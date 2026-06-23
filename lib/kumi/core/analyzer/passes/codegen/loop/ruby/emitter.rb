@@ -10,8 +10,13 @@ module Kumi
               # Serializes LoopIR into Ruby. Every opcode maps to a fixed
               # syntax shape; all semantic decisions were made by Loop::Lower.
               class Emitter
-                def initialize(registry)
+                # access: :hash (default) reads inputs via indifferent hash access
+                # (input["x"] || input[:x]); :object reads via method calls
+                # (input.x, obj.field) so a kernel can run directly over an object
+                # graph (e.g. an ActiveRecord record and its associations).
+                def initialize(registry, access: :hash)
                   @registry = registry
+                  @access = access
                   @buffer = OutputBuffer.new
                   @helper_kernels = []
                 end
@@ -48,11 +53,11 @@ module Kumi
                     @buffer.write "#{reg(instr.result)} = #{format_literal(instr.attributes[:value])}"
                   when :load_input
                     key = instr.attributes[:key]
-                    @buffer.write "#{reg(instr.result)} = input[\"#{key}\"] || input[:#{key}]"
+                    @buffer.write "#{reg(instr.result)} = #{read_input(key)}"
                   when :load_field
                     field = instr.attributes[:field]
                     obj = reg(instr.inputs.first)
-                    @buffer.write "#{reg(instr.result)} = #{obj}[\"#{field}\"] || #{obj}[:#{field}]"
+                    @buffer.write "#{reg(instr.result)} = #{read_field(obj, field)}"
                   when :kernel_call
                     args = instr.inputs.map { reg(_1) }
                     @buffer.write "#{reg(instr.result)} = #{kernel_expr(instr.attributes[:fn], args)}"
@@ -100,6 +105,14 @@ module Kumi
                   else
                     raise Kumi::Core::Errors::UnsupportedFeature, "Ruby loop codegen does not support opcode #{instr.opcode.inspect}"
                   end
+                end
+
+                def read_input(key)
+                  @access == :object ? "input.#{key}" : "input[\"#{key}\"] || input[:#{key}]"
+                end
+
+                def read_field(obj, field)
+                  @access == :object ? "#{obj}.#{field}" : "#{obj}[\"#{field}\"] || #{obj}[:#{field}]"
                 end
 
                 def emit_shift_read(instr)

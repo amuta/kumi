@@ -14,7 +14,8 @@ module Kumi
               registry = get_state(:registry, required: true)
               schema_digest = get_state(:schema_digest)
 
-              emitter = Codegen::Loop::Ruby::Emitter.new(registry)
+              access = schema.hints.dig(:codegen, :access) == :object ? :object : :hash
+              emitter = Codegen::Loop::Ruby::Emitter.new(registry, access: access)
               src = emitter.emit(loop_module, schema_digest: schema_digest)
 
               state.with(:ruby_codegen_files, { "codegen.rb" => src })
