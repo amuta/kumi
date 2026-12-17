@@ -29,7 +29,8 @@ function __kumiViolation(path, code, expected, actual, message) {
 function __kumiDomainValid(value, domain) {
   if (!domain) return true;
   if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
-  return value >= domain.min && (domain.exclusive_end ? value < domain.max : value <= domain.max);
+  if (domain.min !== null && value < domain.min) return false;
+  return domain.max === null || (domain.exclusive_end ? value < domain.max : value <= domain.max);
 }
 function __kumiValidateNode(value, spec, path, out) {
   const address = __kumiPath(path);

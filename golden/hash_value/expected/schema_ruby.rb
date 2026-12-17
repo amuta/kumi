@@ -18,7 +18,7 @@ module Kumi::Compiled::KUMI_ad653991c89579fc8e77cb8453de46d5287f120563cf6b30d9ec
     t14.each_with_index do |users_el15, users_i16|
       t17 = users_el15.key?("name") ? users_el15["name"] : users_el15[:name]
       t18 = "John"
-      t13 = t17.class == t18.class && t17 == t18
+      t13 = t17 == t18
       arr19 << t13
     end
     return arr19
@@ -30,7 +30,7 @@ module Kumi::Compiled::KUMI_ad653991c89579fc8e77cb8453de46d5287f120563cf6b30d9ec
     t32.each_with_index do |users_el33, users_i34|
       t35 = users_el33.key?("name") ? users_el33["name"] : users_el33[:name]
       t36 = "John"
-      t24 = t35.class == t36.class && t35 == t36
+      t24 = t35 == t36
       t37 = users_el33.key?("state") ? users_el33["state"] : users_el33[:state]
       t31 = { "name" => t35, "state" => t37 }
       t38 = "NOT_JOHN"
@@ -50,7 +50,7 @@ module Kumi::Compiled::KUMI_ad653991c89579fc8e77cb8453de46d5287f120563cf6b30d9ec
       t7 = { "name" => t20, "state" => t21 }
       arr24 << t7
       t22 = "John"
-      t13 = t20.class == t22.class && t20 == t22
+      t13 = t20 == t22
       t23 = "NOT_JOHN"
       t16 = t13 ? t7 : t23
       arr25 << t16

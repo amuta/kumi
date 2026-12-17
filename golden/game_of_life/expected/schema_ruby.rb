@@ -388,7 +388,7 @@ module Kumi::Compiled::KUMI_0f3faebabafdf6efdfb5bebc9a50c44dfc7302908ac15a5c5594
         acc5 = acc4 + t47
         acc6 = acc5 + t48
         t99 = 3
-        t37 = acc6.class == t99.class && acc6 == t99
+        t37 = acc6 == t99
         arr101 << t37
       end
       arr100 << arr101
@@ -471,7 +471,7 @@ module Kumi::Compiled::KUMI_0f3faebabafdf6efdfb5bebc9a50c44dfc7302908ac15a5c5594
         acc5 = acc4 + t51
         acc6 = acc5 + t52
         t103 = 2
-        t41 = acc6.class == t103.class && acc6 == t103
+        t41 = acc6 == t103
         arr105 << t41
       end
       arr104 << arr105
@@ -554,7 +554,7 @@ module Kumi::Compiled::KUMI_0f3faebabafdf6efdfb5bebc9a50c44dfc7302908ac15a5c5594
         acc5 = acc4 + t54
         acc6 = acc5 + t55
         t114 = 2
-        t60 = acc6.class == t114.class && acc6 == t114
+        t60 = acc6 == t114
         t115 = 0
         t63 = col_el88 > t115
         t44 = t60 && t63
@@ -640,9 +640,9 @@ module Kumi::Compiled::KUMI_0f3faebabafdf6efdfb5bebc9a50c44dfc7302908ac15a5c5594
         acc5 = acc4 + t57
         acc6 = acc5 + t58
         t121 = 3
-        t63 = acc6.class == t121.class && acc6 == t121
+        t63 = acc6 == t121
         t122 = 2
-        t66 = acc6.class == t122.class && acc6 == t122
+        t66 = acc6 == t122
         t123 = 0
         t69 = col_el95 > t123
         t70 = t66 && t69
@@ -729,9 +729,9 @@ module Kumi::Compiled::KUMI_0f3faebabafdf6efdfb5bebc9a50c44dfc7302908ac15a5c5594
         acc5 = acc4 + t63
         acc6 = acc5 + t64
         t128 = 3
-        t69 = acc6.class == t128.class && acc6 == t128
+        t69 = acc6 == t128
         t129 = 2
-        t72 = acc6.class == t129.class && acc6 == t129
+        t72 = acc6 == t129
         t130 = 0
         t75 = col_el102 > t130
         t76 = t72 && t75
@@ -820,9 +820,9 @@ module Kumi::Compiled::KUMI_0f3faebabafdf6efdfb5bebc9a50c44dfc7302908ac15a5c5594
         acc5 = acc4 + t10
         acc6 = acc5 + t11
         t80 = 3
-        t16 = acc6.class == t80.class && acc6 == t80
+        t16 = acc6 == t80
         t81 = 2
-        t19 = acc6.class == t81.class && acc6 == t81
+        t19 = acc6 == t81
         t82 = 0
         t22 = col_el54 > t82
         t23 = t19 && t22

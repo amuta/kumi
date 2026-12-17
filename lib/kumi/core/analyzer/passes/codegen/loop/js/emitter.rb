@@ -167,7 +167,7 @@ module Kumi
                 def to_s = @out.join
 
                 def emit_function(fn)
-                  method_name = fn.name == :__kumi_evaluate ? "evaluate" : "_#{fn.name}"
+                  method_name = fn.joint_evaluator? ? "evaluate" : "_#{fn.name}"
                   signature = method_name == "evaluate" ? "input, { validate = false } = {}" : "input"
                   write "export function #{method_name}(#{signature}) {"
                   indented do
@@ -201,8 +201,10 @@ module Kumi
                       cursor = cursor_name(plan.target_reg)
                       write "#{target_var}.length = #{cursor};"
                     end
-                    write %(target["#{fn.name}"] = #{reg(fn.return_reg)};)
-                    write "return #{reg(fn.return_reg)};"
+                    result = reg(fn.return_reg)
+                    result = "__kumiSerialize(#{result}, true)" if @decimal_used
+                    write %(target["#{fn.name}"] = #{result};)
+                    write %(return target["#{fn.name}"];)
                   end
                   write "}\n"
                 end
@@ -233,7 +235,9 @@ module Kumi
                     write "let #{reg(instr.result)} = #{kernel_expr(instr.attributes[:fn], args, instr: instr)};"
                   when :select
                     cond, on_true, on_false = instr.inputs.map { reg(_1) }
-                    write "let #{reg(instr.result)} = #{cond} ? #{on_true} : #{on_false};"
+                    result = reg(instr.result)
+                    write "let #{result} = #{cond} ? #{on_true} : #{on_false};"
+                    write "if (#{result} !== null) #{result} = __kumiDecimal(#{result});" if decimal_dtype?(instr.dtype)
                   when :make_object
                     emit_make_object(instr, plan)
                   when :ref
@@ -268,6 +272,7 @@ module Kumi
                     write "let #{out} = #{out}_j >= 0 && #{out}_j < #{length};"
                   when :acc_init
                     init = instr.attributes[:nil_init] ? "null" : format_literal(instr.attributes[:init])
+                    init = "__kumiDecimal(#{init})" if decimal_dtype?(instr.dtype) && !instr.attributes[:nil_init]
                     write "let #{reg(instr.result)} = #{init};"
                   when :acc_step
                     emit_acc_step(instr)
@@ -312,7 +317,7 @@ module Kumi
                   values = instr.inputs.map { reg(_1) }
                   parent = plan&.managed_objects&.[](instr.result)
                   unless parent
-                    write "let #{reg(instr.result)} = #{format_object(keys, values)};"
+                    write "let #{reg(instr.result)} = #{format_object(keys, values, joint: instr.metadata[:joint_root])};"
                     return
                   end
 
@@ -441,6 +446,7 @@ module Kumi
                 def format_literal(value)
                   case value
                   when nil then "null"
+                  when BigDecimal then "__kumiDecimal(#{value.to_s.inspect})"
                   when Symbol then value.to_s.inspect
                   else value.inspect
                   end
@@ -509,7 +515,8 @@ module Kumi
                     function __kumiDomainValid(value, domain) {
                       if (!domain) return true;
                       if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
-                      return value >= domain.min && (domain.exclusive_end ? value < domain.max : value <= domain.max);
+                      if (domain.min !== null && value < domain.min) return false;
+                      return domain.max === null || (domain.exclusive_end ? value < domain.max : value <= domain.max);
                     }
                     function __kumiValidateNode(value, spec, path, out) {
                       const address = __kumiPath(path);
@@ -705,19 +712,28 @@ module Kumi
                       if (fn === "core.mod") return new __KumiDecimal(((ac % bc) + bc) % bc, scale);
                       throw new KumiDecimalError(`unsupported decimal operation ${fn}`);
                     }
-                    function __kumiSerialize(value) {
+                    function __kumiSerialize(value, reuse = false) {
                       if (value instanceof __KumiDecimal) return value.toString();
-                      if (Array["isArray"](value)) return value.map(__kumiSerialize);
-                      if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, __kumiSerialize(v)]));
+                      if (!value || typeof value !== "object") return value;
+                      if (!reuse) {
+                        if (Array["isArray"](value)) return value.map(item => __kumiSerialize(item));
+                        return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, __kumiSerialize(v)]));
+                      }
+                      // Preserve streaming buffers and record identities across calls.
+                      for (const key of Object.keys(value)) {
+                        const item = value[key];
+                        const serialized = __kumiSerialize(item, true);
+                        if (serialized !== item) value[key] = serialized;
+                      }
                       return value;
                     }
                   JS
                 end
 
-                def format_object(keys, values)
-                  return "[]" if keys.empty?
+                def format_object(keys, values, joint:)
+                  return joint ? "{}" : "[]" if keys.empty?
 
-                  if tuple_keys?(keys)
+                  if !joint && tuple_keys?(keys)
                     "[#{values.join(', ')}]"
                   else
                     pairs = keys.zip(values).map { |k, v| "\"#{k}\": #{v}" }

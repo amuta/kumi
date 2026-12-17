@@ -40,7 +40,7 @@ module Kumi
                 private
 
                 def emit_function(fn)
-                  method_name = fn.name == :__kumi_evaluate ? "evaluate" : "_#{fn.name}"
+                  method_name = fn.joint_evaluator? ? "evaluate" : "_#{fn.name}"
                   @register_dtypes = fn.entry_block.instructions.each_with_object({}) do |instr, dtypes|
                     dtypes[instr.result] = instr.dtype if instr.result
                   end
@@ -74,11 +74,13 @@ module Kumi
                     @buffer.write "#{reg(instr.result)} = #{kernel_expr(instr.attributes[:fn], args, instr: instr)}"
                   when :select
                     cond, on_true, on_false = instr.inputs.map { reg(_1) }
-                    @buffer.write "#{reg(instr.result)} = #{cond} ? #{on_true} : #{on_false}"
+                    result = reg(instr.result)
+                    @buffer.write "#{result} = #{cond} ? #{on_true} : #{on_false}"
+                    @buffer.write "#{result} = __kumi_decimal(#{result}) unless #{result}.nil?" if decimal_dtype?(instr.dtype)
                   when :make_object
                     keys = Array(instr.attributes[:keys])
                     values = instr.inputs.map { reg(_1) }
-                    @buffer.write "#{reg(instr.result)} = #{format_object(keys, values)}"
+                    @buffer.write "#{reg(instr.result)} = #{format_object(keys, values, joint: instr.metadata[:joint_root])}"
                   when :ref
                     @buffer.write "#{reg(instr.result)} = #{reg(instr.inputs.first)}"
                   when :loop_start
@@ -108,6 +110,7 @@ module Kumi
                     @buffer.write "#{out} = #{out}_j >= 0 && #{out}_j < #{length}"
                   when :acc_init
                     init = instr.attributes[:nil_init] ? "nil" : format_literal(instr.attributes[:init])
+                    init = decimal_coercion(init) if decimal_dtype?(instr.dtype) && !instr.attributes[:nil_init]
                     @buffer.write "#{reg(instr.result)} = #{init}"
                   when :acc_step
                     emit_acc_step(instr)
@@ -280,6 +283,8 @@ module Kumi
                 end
 
                 def format_literal(value)
+                  return decimal_coercion(value.to_s.inspect) if value.is_a?(BigDecimal)
+
                   value.inspect
                 end
 
@@ -291,10 +296,10 @@ module Kumi
                   "__kumi_decimal(#{expr})"
                 end
 
-                def format_object(keys, values)
-                  return "[]" if keys.empty?
+                def format_object(keys, values, joint:)
+                  return joint ? "{}" : "[]" if keys.empty?
 
-                  if tuple_keys?(keys)
+                  if !joint && tuple_keys?(keys)
                     "[#{values.join(', ')}]"
                   else
                     pairs = keys.zip(values).map { |k, v| "\"#{k}\" => #{v}" }

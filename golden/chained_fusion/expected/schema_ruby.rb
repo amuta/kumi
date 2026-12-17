@@ -24,7 +24,7 @@ module Kumi::Compiled::KUMI_518ea1dedb18421763d6e4a7f206ad10eafc52a88a67d639c74e
       t24.each_with_index do |employees_el25, employees_i26|
         t27 = employees_el25.key?("role") ? employees_el25["role"] : employees_el25[:role]
         t28 = "manager"
-        t14 = t27.class == t28.class && t27 == t28
+        t14 = t27 == t28
         t29 = 1
         t30 = 0
         t19 = t14 ? t29 : t30
@@ -44,7 +44,7 @@ module Kumi::Compiled::KUMI_518ea1dedb18421763d6e4a7f206ad10eafc52a88a67d639c74e
       t38.each_with_index do |employees_el39, employees_i40|
         t41 = employees_el39.key?("role") ? employees_el39["role"] : employees_el39[:role]
         t42 = "senior"
-        t28 = t41.class == t42.class && t41 == t42
+        t28 = t41 == t42
         t43 = 1
         t44 = 0
         t33 = t28 ? t43 : t44
@@ -85,13 +85,13 @@ module Kumi::Compiled::KUMI_518ea1dedb18421763d6e4a7f206ad10eafc52a88a67d639c74e
         acc96 += t95
         t97 = employees_el93.key?("role") ? employees_el93["role"] : employees_el93[:role]
         t98 = "manager"
-        t62 = t97.class == t98.class && t97 == t98
+        t62 = t97 == t98
         t99 = 1
         t100 = 0
         t67 = t62 ? t99 : t100
         acc101 += t67
         t102 = "senior"
-        t76 = t97.class == t102.class && t97 == t102
+        t76 = t97 == t102
         t81 = t76 ? t99 : t100
         acc103 += t81
         acc104 ||= t95
@@ -122,13 +122,13 @@ module Kumi::Compiled::KUMI_518ea1dedb18421763d6e4a7f206ad10eafc52a88a67d639c74e
         acc52 += t51
         t53 = employees_el49.key?("role") ? employees_el49["role"] : employees_el49[:role]
         t54 = "manager"
-        t14 = t53.class == t54.class && t53 == t54
+        t14 = t53 == t54
         t55 = 1
         t56 = 0
         t19 = t14 ? t55 : t56
         acc57 += t19
         t58 = "senior"
-        t28 = t53.class == t58.class && t53 == t58
+        t28 = t53 == t58
         t33 = t28 ? t55 : t56
         acc59 += t33
         acc60 ||= t51

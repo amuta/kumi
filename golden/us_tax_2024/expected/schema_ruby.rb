@@ -87,7 +87,7 @@ module Kumi::Compiled::KUMI_758183fe6a4da105defe48c054fe0f27c8a8f5e781021907238c
       t48.each_with_index do |rates_el49, rates_i50|
         t51 = rates_el49.key?("hi") ? rates_el49["hi"] : rates_el49[:hi]
         t52 = -1
-        t35 = t51.class == t52.class && t51 == t52
+        t35 = t51 == t52
         t53 = 100000000000.0
         t39 = t35 ? t53 : t51
         arr55 << t39
@@ -113,7 +113,7 @@ module Kumi::Compiled::KUMI_758183fe6a4da105defe48c054fe0f27c8a8f5e781021907238c
         t43 = acc0 - t84
         t85 = rates_el82.key?("hi") ? rates_el82["hi"] : rates_el82[:hi]
         t86 = -1
-        t71 = t85.class == t86.class && t85 == t86
+        t71 = t85 == t86
         t87 = 100000000000.0
         t74 = t71 ? t87 : t85
         t48 = t74 - t84
@@ -142,7 +142,7 @@ module Kumi::Compiled::KUMI_758183fe6a4da105defe48c054fe0f27c8a8f5e781021907238c
         t69 = acc0 - t99
         t100 = rates_el97.key?("hi") ? rates_el97["hi"] : rates_el97[:hi]
         t101 = -1
-        t79 = t100.class == t101.class && t100 == t101
+        t79 = t100 == t101
         t102 = 100000000000.0
         t82 = t79 ? t102 : t100
         t83 = t82 - t99
@@ -173,7 +173,7 @@ module Kumi::Compiled::KUMI_758183fe6a4da105defe48c054fe0f27c8a8f5e781021907238c
         t57 = acc0 >= t97
         t98 = rates_el95.key?("hi") ? rates_el95["hi"] : rates_el95[:hi]
         t99 = -1
-        t84 = t98.class == t99.class && t98 == t99
+        t84 = t98 == t99
         t100 = 100000000000.0
         t87 = t84 ? t100 : t98
         t61 = acc0 < t87
@@ -201,7 +201,7 @@ module Kumi::Compiled::KUMI_758183fe6a4da105defe48c054fe0f27c8a8f5e781021907238c
         t84 = acc0 >= t113
         t114 = rates_el111.key?("hi") ? rates_el111["hi"] : rates_el111[:hi]
         t115 = -1
-        t93 = t114.class == t115.class && t114 == t115
+        t93 = t114 == t115
         t116 = 100000000000.0
         t96 = t93 ? t116 : t114
         t97 = acc0 < t96
@@ -235,7 +235,7 @@ module Kumi::Compiled::KUMI_758183fe6a4da105defe48c054fe0f27c8a8f5e781021907238c
         t91 = acc0 - t123
         t124 = rates_el121.key?("hi") ? rates_el121["hi"] : rates_el121[:hi]
         t125 = -1
-        t101 = t124.class == t125.class && t124 == t125
+        t101 = t124 == t125
         t126 = 100000000000.0
         t104 = t101 ? t126 : t124
         t105 = t104 - t123
@@ -384,7 +384,7 @@ module Kumi::Compiled::KUMI_758183fe6a4da105defe48c054fe0f27c8a8f5e781021907238c
         t138 = acc0 - t200
         t201 = rates_el198.key?("hi") ? rates_el198["hi"] : rates_el198[:hi]
         t202 = -1
-        t148 = t201.class == t202.class && t201 == t202
+        t148 = t201 == t202
         t203 = 100000000000.0
         t151 = t148 ? t203 : t201
         t152 = t151 - t200
@@ -440,7 +440,7 @@ module Kumi::Compiled::KUMI_758183fe6a4da105defe48c054fe0f27c8a8f5e781021907238c
         t145 = acc0 - t212
         t213 = rates_el210.key?("hi") ? rates_el210["hi"] : rates_el210[:hi]
         t214 = -1
-        t155 = t213.class == t214.class && t213 == t214
+        t155 = t213 == t214
         t215 = 100000000000.0
         t158 = t155 ? t215 : t213
         t159 = t158 - t212
@@ -495,7 +495,7 @@ module Kumi::Compiled::KUMI_758183fe6a4da105defe48c054fe0f27c8a8f5e781021907238c
         t149 = acc0 - t216
         t217 = rates_el214.key?("hi") ? rates_el214["hi"] : rates_el214[:hi]
         t218 = -1
-        t159 = t217.class == t218.class && t217 == t218
+        t159 = t217 == t218
         t219 = 100000000000.0
         t162 = t159 ? t219 : t217
         t163 = t162 - t216
@@ -551,7 +551,7 @@ module Kumi::Compiled::KUMI_758183fe6a4da105defe48c054fe0f27c8a8f5e781021907238c
         t155 = acc0 - t223
         t224 = rates_el221.key?("hi") ? rates_el221["hi"] : rates_el221[:hi]
         t225 = -1
-        t165 = t224.class == t225.class && t224 == t225
+        t165 = t224 == t225
         t226 = 100000000000.0
         t168 = t165 ? t226 : t224
         t169 = t168 - t223
@@ -614,7 +614,7 @@ module Kumi::Compiled::KUMI_758183fe6a4da105defe48c054fe0f27c8a8f5e781021907238c
         t178 = acc0 >= t278
         t279 = rates_el276.key?("hi") ? rates_el276["hi"] : rates_el276[:hi]
         t280 = -1
-        t187 = t279.class == t280.class && t279 == t280
+        t187 = t279 == t280
         t281 = 100000000000.0
         t190 = t187 ? t281 : t279
         t191 = acc0 < t190
@@ -690,7 +690,7 @@ module Kumi::Compiled::KUMI_758183fe6a4da105defe48c054fe0f27c8a8f5e781021907238c
         t19 = acc0 >= t130
         t131 = rates_el128.key?("hi") ? rates_el128["hi"] : rates_el128[:hi]
         t132 = -1
-        t28 = t131.class == t132.class && t131 == t132
+        t28 = t131 == t132
         t133 = 100000000000.0
         t31 = t28 ? t133 : t131
         t32 = acc0 < t31

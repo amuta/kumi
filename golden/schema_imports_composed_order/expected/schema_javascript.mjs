@@ -29,7 +29,8 @@ function __kumiViolation(path, code, expected, actual, message) {
 function __kumiDomainValid(value, domain) {
   if (!domain) return true;
   if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
-  return value >= domain.min && (domain.exclusive_end ? value < domain.max : value <= domain.max);
+  if (domain.min !== null && value < domain.min) return false;
+  return domain.max === null || (domain.exclusive_end ? value < domain.max : value <= domain.max);
 }
 function __kumiValidateNode(value, spec, path, out) {
   const address = __kumiPath(path);
@@ -220,10 +221,19 @@ function __kumiDecimalOp(fn, ...args) {
   if (fn === "core.mod") return new __KumiDecimal(((ac % bc) + bc) % bc, scale);
   throw new KumiDecimalError(`unsupported decimal operation ${fn}`);
 }
-function __kumiSerialize(value) {
+function __kumiSerialize(value, reuse = false) {
   if (value instanceof __KumiDecimal) return value.toString();
-  if (Array["isArray"](value)) return value.map(__kumiSerialize);
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, __kumiSerialize(v)]));
+  if (!value || typeof value !== "object") return value;
+  if (!reuse) {
+    if (Array["isArray"](value)) return value.map(item => __kumiSerialize(item));
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, __kumiSerialize(v)]));
+  }
+  // Preserve streaming buffers and record identities across calls.
+  for (const key of Object.keys(value)) {
+    const item = value[key];
+    const serialized = __kumiSerialize(item, true);
+    if (serialized !== item) value[key] = serialized;
+  }
   return value;
 }
 export function _subtotal(input) {

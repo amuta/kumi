@@ -147,7 +147,7 @@ module Kumi::Compiled::KUMI_d42011d1a3cf4694640fecf5ec31756e9157942fce7cf4a20a8d
 
   def self._total_revenue(input)
     t51 = input.key?("orders") ? input["orders"] : input[:orders]
-    acc64 = 0
+    acc64 = __kumi_decimal(0)
     t51.each_with_index do |orders_el52, orders_i53|
       t54 = orders_el52.key?("items") ? orders_el52["items"] : orders_el52[:items]
       acc59 = 0
@@ -173,7 +173,7 @@ module Kumi::Compiled::KUMI_d42011d1a3cf4694640fecf5ec31756e9157942fce7cf4a20a8d
 
   def self._total_tax_collected(input)
     t52 = input.key?("orders") ? input["orders"] : input[:orders]
-    acc65 = 0
+    acc65 = __kumi_decimal(0)
     t52.each_with_index do |orders_el53, orders_i54|
       t55 = orders_el53.key?("items") ? orders_el53["items"] : orders_el53[:items]
       acc60 = 0
@@ -198,7 +198,7 @@ module Kumi::Compiled::KUMI_d42011d1a3cf4694640fecf5ec31756e9157942fce7cf4a20a8d
 
   def self._total_discount_given(input)
     t52 = input.key?("orders") ? input["orders"] : input[:orders]
-    acc64 = 0
+    acc64 = __kumi_decimal(0)
     t52.each_with_index do |orders_el53, orders_i54|
       t55 = orders_el53.key?("items") ? orders_el53["items"] : orders_el53[:items]
       acc60 = 0
@@ -223,9 +223,9 @@ module Kumi::Compiled::KUMI_d42011d1a3cf4694640fecf5ec31756e9157942fce7cf4a20a8d
   def self.evaluate(input)
     t32 = input.key?("orders") ? input["orders"] : input[:orders]
     acc46 = 0
-    acc47 = 0
-    acc48 = 0
-    acc49 = 0
+    acc47 = __kumi_decimal(0)
+    acc48 = __kumi_decimal(0)
+    acc49 = __kumi_decimal(0)
     arr50 = []
     arr51 = []
     arr52 = []
