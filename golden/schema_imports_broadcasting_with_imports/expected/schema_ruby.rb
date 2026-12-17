@@ -43,9 +43,12 @@ module Kumi::Compiled::KUMI_04b3b1cac640abae54cace66c490b0eec32a3fa776475e58ee1a
   private
 
   def self.__kumi_decimal(value)
-    return value if value.is_a?(BigDecimal)
-    raise Kumi::DecimalError, "decimal cannot be converted from a nonfinite float" if value.is_a?(Float) && !value.finite?
-    BigDecimal(value.to_s)
+    if (value.is_a?(Integer) || value.is_a?(Float)) && value.finite? && value.abs > 9_007_199_254_740_991
+      raise Kumi::DecimalError, "unsafe integer cannot be converted to decimal"
+    end
+    decimal = value.is_a?(BigDecimal) ? value : BigDecimal(value.to_s)
+    raise Kumi::DecimalError, "decimal must be finite" unless decimal.finite?
+    decimal
   rescue ArgumentError => e
     raise Kumi::DecimalError, e.message
   end

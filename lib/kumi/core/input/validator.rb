@@ -13,21 +13,20 @@ module Kumi
       class Validator
         SAFE_INTEGER_MIN = -9_007_199_254_740_991
         SAFE_INTEGER_MAX = 9_007_199_254_740_991
-        DECIMAL_PATTERN = /\A(?:0|-[1-9]\d*|[1-9]\d*)(?:\.\d*[1-9])?\z/
+        DECIMAL_PATTERN = /\A(?!-0\z)-?(?:0|[1-9]\d*)(?:\.\d*[1-9])?\z/
         MISSING = Object.new.freeze
 
         class << self
-          def validate(context, input_meta)
-            root = context.is_a?(Hash) ? context : {}
+          def validate(context, input_meta, access: :hash)
             violations = []
-            unless context.is_a?(Hash)
+            unless input_object?(context, access)
               violations << violation([], :type, "object", actual_type(context), "input must be an object")
               return violations
             end
 
             input_meta.each do |name, node|
-              value = read_key(root, name)
-              validate_node(value, node, [name.to_s], violations)
+              value = read_key(context, name, access)
+              validate_node(value, node, [name.to_s], violations, access)
             end
             violations
           end
@@ -76,10 +75,13 @@ module Kumi
 
           def decimal_value(value)
             case value
-            when BigDecimal then value
-            when Integer then BigDecimal(value.to_s)
-            when Float
+            when BigDecimal
+              raise ArgumentError, "decimal must be finite" unless value.finite?
+
+              value
+            when Float, Integer
               raise ArgumentError, "decimal cannot be converted from a nonfinite float" unless value.finite?
+              raise ArgumentError, "unsafe integer cannot be converted to decimal" unless value.between?(SAFE_INTEGER_MIN, SAFE_INTEGER_MAX)
 
               BigDecimal(value.to_s)
             when String
@@ -98,41 +100,51 @@ module Kumi
             text == "-0" ? "0" : text
           end
 
-          def contract(input_meta)
-            input_meta.transform_keys(&:to_s).transform_values { |node| contract_node(node) }
+          def contract(input_meta, include_names: false)
+            input_meta.transform_keys(&:to_s).transform_values { |node| contract_node(node, include_names:) }
           end
 
           def structured_domain(domain) = domain_contract(domain)
 
           private
 
-          def contract_node(node)
+          def contract_node(node, include_names:)
             container = node_attr(node, :container)
             base = { "kind" => expected(node) }
             domain = node_attr(node, :domain)
-            base["domain"] = domain_contract(domain) if domain
+            base["domain"] = domain_contract(domain, decimal: base["kind"] == "decimal") if domain
             case container
             when :array
-              child = node_attr(node, :children)&.values&.first
-              base["element"] = contract_node(child) if child
+              name, child = node_attr(node, :children)&.first
+              base["element_name"] = name.to_s if include_names
+              base["element"] = contract_node(child, include_names:) if child
             when :hash, :object
-              base["fields"] = (node_attr(node, :children) || {}).transform_keys(&:to_s).transform_values { |child| contract_node(child) }
+              base["fields"] = contract(node_attr(node, :children) || {}, include_names:)
             end
             base
           end
 
-          def domain_contract(domain)
+          # JSON numbers larger than a safe integer lose precision in JS.
+          # Encode such decimal bounds as text before the runtime sees them.
+          def domain_contract(domain, decimal: false)
+            encode = lambda do |bound|
+              next bound unless decimal && bound.is_a?(Numeric)
+              next bound if !bound.is_a?(BigDecimal) && bound.between?(SAFE_INTEGER_MIN, SAFE_INTEGER_MAX)
+
+              canonical_decimal(BigDecimal(bound.to_s))
+            end
             if domain.is_a?(Range)
               {
-                "type" => "range", "min" => domain.begin, "max" => domain.end,
+                "type" => "range", "min" => encode.call(domain.begin), "max" => encode.call(domain.end),
                 "exclusive_end" => domain.exclude_end?
               }
             else
-              { "type" => "enum", "values" => domain.respond_to?(:to_a) ? domain.to_a : Array(domain) }
+              values = domain.respond_to?(:to_a) ? domain.to_a : Array(domain)
+              { "type" => "enum", "values" => values.map(&encode) }
             end
           end
 
-          def validate_node(value, node, path, violations)
+          def validate_node(value, node, path, violations, access)
             if value.equal?(MISSING)
               violations << violation(path, :missing, expected(node), "missing", "input #{format_path(path)} is required")
               return
@@ -146,16 +158,16 @@ module Kumi
                 return
               end
               child = node_attr(node, :children)&.values&.first
-              value.each_with_index { |item, index| validate_node(item, child, path + [index], violations) } if child
+              value.each_with_index { |item, index| validate_node(item, child, path + [index], violations, access) } if child
               validate_domain(value, node, path, violations)
             when :hash, :object
-              unless value.is_a?(Hash)
+              unless input_object?(value, access)
                 violations << type_violation(path, "object", value)
                 return
               end
               (node_attr(node, :children) || {}).each do |name, child|
                 child_path = path + [name.to_s]
-                validate_node(read_key(value, name), child, child_path, violations)
+                validate_node(read_key(value, name, access), child, child_path, violations, access)
               end
               validate_domain(value, node, path, violations)
             else
@@ -185,7 +197,7 @@ module Kumi
               end
             when :decimal
               unless decimal_input?(value)
-                code = value.is_a?(String) || value.is_a?(Float) ? :invalid_decimal : :type
+                code = value.is_a?(String) || value.is_a?(Numeric) ? :invalid_decimal : :type
                 violations << violation(path, code, "decimal", actual_type(value),
                                         "input #{format_path(path)} must be a canonical decimal")
                 return
@@ -200,23 +212,37 @@ module Kumi
           end
 
           def decimal_input?(value)
-            value.is_a?(BigDecimal) || value.is_a?(Integer) ||
-              (value.is_a?(Float) && value.finite?) || canonical_decimal?(value)
+            case value
+            when BigDecimal then value.finite?
+            when Integer, Float then value.finite? && value.between?(SAFE_INTEGER_MIN, SAFE_INTEGER_MAX)
+            else canonical_decimal?(value)
+            end
           end
 
           def validate_domain(value, node, path, violations)
             domain = node_attr(node, :domain)
             return unless domain
 
-            comparable = scalar_kind(node_attr(node, :type)) == :decimal ? decimal_value(value) : value
-            valid = domain.respond_to?(:include?) && domain.include?(comparable)
-            return if valid
+            decimal = scalar_kind(node_attr(node, :type)) == :decimal
+            return if domain_valid?(value, domain, decimal:)
 
-            violations << violation(path, :domain, domain_expected(domain), actual_value(value),
-                                    "input #{format_path(path)} is outside domain #{domain_expected(domain)}")
+            expected = domain_contract(domain, decimal:).to_json
+            violations << violation(path, :domain, expected, actual_value(value),
+                                    "input #{format_path(path)} is outside domain #{expected}")
+          end
+
+          def domain_valid?(value, domain, decimal:)
+            return domain.respond_to?(:include?) && domain.include?(value) unless decimal
+
+            value = decimal_value(value)
+            return Array(domain).any? { |candidate| BigDecimal(candidate.to_s) == value } unless domain.is_a?(Range)
+            return false if domain.begin && value < BigDecimal(domain.begin.to_s)
+            return true unless domain.end
+
+            upper = BigDecimal(domain.end.to_s)
+            domain.exclude_end? ? value < upper : value <= upper
           rescue ArgumentError, TypeError
-            violations << violation(path, :domain, domain_expected(domain), actual_value(value),
-                                    "input #{format_path(path)} is outside domain #{domain_expected(domain)}")
+            false
           end
 
           def coerce_node(value, node)
@@ -250,9 +276,21 @@ module Kumi
             node.respond_to?(name) ? node.public_send(name) : node[name]
           end
 
-          def read_key(hash, name)
-            key = present_key(hash, name)
-            key ? hash[key] : MISSING
+          def input_object?(value, access)
+            return value.is_a?(Hash) unless access == :object
+
+            !value.nil? && !value.is_a?(Array) && !value.is_a?(Hash)
+          end
+
+          def read_key(record, name, access)
+            if access == :object
+              return MISSING unless record.respond_to?(name)
+
+              return record.public_send(name)
+            end
+
+            key = present_key(record, name)
+            key ? record[key] : MISSING
           end
 
           def present_key(hash, name)
@@ -314,16 +352,6 @@ module Kumi
                        else
                          (text.empty? ? part : ".#{part}")
                        end)
-            end
-          end
-
-          def domain_expected(domain)
-            case domain
-            when Range
-              { type: "range", min: domain.begin, max: domain.end, exclusive_end: domain.exclude_end? }.to_json
-            else
-              values = domain.respond_to?(:to_a) ? domain.to_a : Array(domain)
-              { type: "enum", values: values }.to_json
             end
           end
         end

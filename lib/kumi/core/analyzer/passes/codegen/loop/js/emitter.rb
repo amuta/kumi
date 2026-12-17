@@ -25,7 +25,9 @@ module Kumi
                   @decimal_used = loop_module.functions.values.any? do |fn|
                     fn.blocks.any? { |block| block.instructions.any? { |instr| decimal_dtype?(instr.dtype) } }
                   end
-                  emit_decimal_runtime if @decimal_used
+                  # Validation covers every declared input, including fields
+                  # that were optimized out of the executable.
+                  emit_decimal_runtime if @decimal_used || decimal_domain?(input_contract)
 
                   loop_module.each_function do |fn|
                     emit_function(fn)
@@ -354,7 +356,12 @@ module Kumi
                   acc = reg(instr.inputs[0])
                   value = reg(instr.inputs[1])
                   if @decimal_used && decimal_dtype?(instr.dtype)
-                    write "#{acc} = __kumiDecimalOp(#{instr.attributes[:fn].to_s.inspect}, #{acc}, #{value});"
+                    expression = "__kumiDecimalOp(#{instr.attributes[:fn].to_s.inspect}, #{acc}, #{value})"
+                    if instr.attributes[:nil_init]
+                      write "if (#{value} !== null) #{acc} = #{acc} === null ? #{value} : #{expression};"
+                    else
+                      write "#{acc} = #{expression};"
+                    end
                     return
                   end
                   kernel = @registry.kernel_for(instr.attributes[:fn], target: :javascript)
@@ -463,6 +470,13 @@ module Kumi
                   validation_runtime_source.each_line { |line| write(line.chomp) }
                 end
 
+                def decimal_domain?(contract)
+                  return false unless contract.is_a?(Hash)
+                  return true if contract["kind"] == "decimal" && contract["domain"]
+
+                  contract.each_value.any? { |child| decimal_domain?(child) }
+                end
+
                 def validation_runtime_source
                   <<~'JS'
                     export class KumiInputError extends Error {
@@ -473,7 +487,7 @@ module Kumi
                       }
                     }
                     const __kumiMissing = Symbol("missing");
-                    const __kumiDecimalPattern = /^(?:0|-[1-9]\d*|[1-9]\d*)(?:\.\d*[1-9])?$/;
+                    const __kumiDecimalPattern = /^(?!-0$)-?(?:0|[1-9]\d*)(?:\.\d*[1-9])?$/;
                     function __kumiPath(path) {
                       return path.map((part, index) => typeof part === "number" ? `[${part}]` : `${index ? "." : ""}${part}`).join("");
                     }
@@ -525,7 +539,7 @@ module Kumi
                       if (spec.kind === "decimal") {
                         const valid = (typeof value === "string" && __kumiDecimalPattern.test(value)) || (typeof value === "number" && Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value)));
                         if (!valid) out.push(__kumiViolation(path, typeof value === "string" || typeof value === "number" ? "invalid_decimal" : "type", "decimal", __kumiActual(value), `input ${address} must be a canonical decimal`));
-                        else if (!__kumiDomainValid(Number(value), spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+                        else if (spec.domain && !__kumiDecimalDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
                         return;
                       }
                       const matches = spec.kind === "any" || (spec.kind === "null" && value === null) ||
@@ -550,11 +564,10 @@ module Kumi
                     export class KumiDecimalError extends TypeError {
                       constructor(message) { super(message); this.name = "KumiDecimalError"; }
                     }
-                    const __kumiPow10Cache = [1n];
                     function __kumiPow10(n) {
                       if (!Number.isInteger(n) || n < 0) throw new KumiDecimalError("decimal scale must be a nonnegative integer");
-                      while (__kumiPow10Cache.length <= n) __kumiPow10Cache.push(__kumiPow10Cache.at(-1) * 10n);
-                      return __kumiPow10Cache[n];
+                      // Do not retain every intermediate power for high-precision inputs.
+                      return 10n ** BigInt(n);
                     }
                     function __kumiParts(value) {
                       if (value instanceof __KumiDecimal) return [value.coefficient, value.scale];
@@ -582,7 +595,7 @@ module Kumi
                     class __KumiDecimal {
                       constructor(coefficient, scale = 0) {
                         coefficient = BigInt(coefficient);
-                        while (scale > 0 && coefficient % 10n === 0n) { coefficient /= 10n; scale--; }
+                        while (coefficient !== 0n && scale > 0 && coefficient % 10n === 0n) { coefficient /= 10n; scale--; }
                         this.coefficient = coefficient === 0n ? 0n : coefficient;
                         this.scale = coefficient === 0n ? 0 : scale;
                         Object.freeze(this);
@@ -609,6 +622,14 @@ module Kumi
                     function __kumiCompare(left, right) {
                       const [a, b] = __kumiAlign(__kumiDecimal(left), __kumiDecimal(right));
                       return a < b ? -1 : a > b ? 1 : 0;
+                    }
+                    function __kumiDecimalDomainValid(value, domain) {
+                      const decimal = __kumiDecimal(value);
+                      if (domain.type === "enum") return domain.values.some((candidate) => __kumiCompare(decimal, candidate) === 0);
+                      if (domain.min !== null && __kumiCompare(decimal, domain.min) < 0) return false;
+                      if (domain.max === null) return true;
+                      const upper = __kumiCompare(decimal, domain.max);
+                      return domain.exclusive_end ? upper < 0 : upper <= 0;
                     }
                     const __kumiModes = new Set(["half_even", "half_up", "down", "up", "floor", "ceiling"]);
                     function __kumiRoundQuotient(numerator, denominator, mode) {
@@ -662,7 +683,7 @@ module Kumi
                         if (fn === "core.lt") return comparison < 0;
                         return comparison <= 0;
                       }
-                      if (fn === "core.div") return Number(__kumiDecimal(args[0]).toString()) / Number(__kumiDecimal(args[1]).toString());
+                      if (fn === "core.div") return Number(args[0]) / Number(args[1]);
                       const a = __kumiDecimal(args[0]);
                       if (fn === "core.abs") return new __KumiDecimal(a.coefficient < 0n ? -a.coefficient : a.coefficient, a.scale);
                       if (fn === "core.pow") {

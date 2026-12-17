@@ -147,7 +147,12 @@ module Kumi
                   value = reg(instr.inputs[1])
                   if @decimal_used && decimal_dtype?(instr.dtype)
                     expression = decimal_kernel_expr(instr.attributes[:fn], [acc, value])
-                    @buffer.write "#{acc} = #{expression}"
+                    if instr.attributes[:nil_init]
+                      # Nested min/max reductions may pass an empty group's nil.
+                      @buffer.write "#{acc} = (#{acc}.nil? ? #{value} : #{expression}) unless #{value}.nil?"
+                    else
+                      @buffer.write "#{acc} = #{expression}"
+                    end
                     return
                   end
                   kernel = @registry.kernel_for(instr.attributes[:fn], target: :ruby)
@@ -175,7 +180,7 @@ module Kumi
                 def decimal_operation?(fn_id, instr)
                   id = fn_id.to_s
                   return true if %w[core.to_decimal core.decimal_div core.round_decimal].include?(id)
-                  return decimal_inputs?(instr) if %w[core.eq core.neq core.gt core.gte core.lt core.lte].include?(id)
+                  return decimal_inputs?(instr) if %w[core.eq core.neq core.gt core.gte core.lt core.lte core.div core.to_string].include?(id)
                   return false unless instr && decimal_dtype?(instr.dtype)
 
                   %w[core.abs core.add core.sub core.mul:numeric core.mod core.max core.min core.pow core.clamp].include?(id)
@@ -190,6 +195,8 @@ module Kumi
                   decimal = ->(arg) { decimal_coercion(arg) }
                   case id
                   when "core.to_decimal" then decimal.call(args[0])
+                  when "core.to_string" then %(#{args[0]}.zero? ? "0" : #{decimal.call(args[0])}.to_s("F").delete_suffix(".0"))
+                  when "core.div" then "#{args[0]}.to_f / #{args[1]}.to_f"
                   when "core.add", "agg.sum" then "#{decimal.call(args[0])} + #{decimal.call(args[1])}"
                   when "core.sub" then "#{decimal.call(args[0])} - #{decimal.call(args[1])}"
                   when "core.mul:numeric" then "#{decimal.call(args[0])} * #{decimal.call(args[1])}"
@@ -203,6 +210,9 @@ module Kumi
                     @helper_kernels << kernel
                     "#{kernel_method_name(kernel.fn_id)}(#{decimal.call(args[0])}, #{args[1]})"
                   when "core.decimal_div", "core.round_decimal"
+                    # The Ruby round kernel delegates to the same exact quotient
+                    # helper, even when decimal_div isn't called by the schema.
+                    @helper_kernels << @registry.kernel_for("core.decimal_div", target: :ruby) if id == "core.round_decimal"
                     kernel = @registry.kernel_for(fn_id, target: :ruby)
                     @helper_kernels << kernel
                     "#{kernel_method_name(kernel.fn_id)}(#{args.join(', ')})"
@@ -231,10 +241,12 @@ module Kumi
                   @buffer.section("private") do
                     if @decimal_used
                       @buffer.write "def self.__kumi_decimal(value)", 1
-                      @buffer.write "return value if value.is_a?(BigDecimal)", 2
-                      nonfinite_guard = 'raise Kumi::DecimalError, "decimal cannot be converted from a nonfinite float" '
-                      @buffer.write "#{nonfinite_guard}if value.is_a?(Float) && !value.finite?", 2
-                      @buffer.write "BigDecimal(value.to_s)", 2
+                      @buffer.write "if (value.is_a?(Integer) || value.is_a?(Float)) && value.finite? && value.abs > 9_007_199_254_740_991", 2
+                      @buffer.write 'raise Kumi::DecimalError, "unsafe integer cannot be converted to decimal"', 3
+                      @buffer.write "end", 2
+                      @buffer.write "decimal = value.is_a?(BigDecimal) ? value : BigDecimal(value.to_s)", 2
+                      @buffer.write 'raise Kumi::DecimalError, "decimal must be finite" unless decimal.finite?', 2
+                      @buffer.write "decimal", 2
                       @buffer.write "rescue ArgumentError => e", 1
                       @buffer.write "raise Kumi::DecimalError, e.message", 2
                       @buffer.write "end\n", 1
