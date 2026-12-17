@@ -100,26 +100,25 @@ module Kumi
             text == "-0" ? "0" : text
           end
 
-          def contract(input_meta, include_names: false)
-            input_meta.transform_keys(&:to_s).transform_values { |node| contract_node(node, include_names:) }
+          def contract(input_meta)
+            input_meta.transform_keys(&:to_s).transform_values { |node| contract_node(node) }
           end
 
           def structured_domain(domain) = domain_contract(domain)
 
           private
 
-          def contract_node(node, include_names:)
+          def contract_node(node)
             container = node_attr(node, :container)
             base = { "kind" => expected(node) }
             domain = node_attr(node, :domain)
             base["domain"] = domain_contract(domain, decimal: base["kind"] == "decimal") if domain
             case container
             when :array
-              name, child = node_attr(node, :children)&.first
-              base["element_name"] = name.to_s if include_names
-              base["element"] = contract_node(child, include_names:) if child
+              child = node_attr(node, :children)&.values&.first
+              base["element"] = contract_node(child) if child
             when :hash, :object
-              base["fields"] = contract(node_attr(node, :children) || {}, include_names:)
+              base["fields"] = contract(node_attr(node, :children) || {})
             end
             base
           end

@@ -87,7 +87,7 @@ RSpec.describe "loading Kumi as an installed gem" do
       module Price
         extend Kumi::Schema
         schema do
-          input { decimal :amount }
+          input { key :amount, type: :decimal }
           value :total, input.amount * 2
         end
       end

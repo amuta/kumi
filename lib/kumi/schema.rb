@@ -249,7 +249,7 @@ module Kumi
         end
 
         Kumi::Artifact.load_verified(@__kumi_syntax_tree__, output_dir: config.cache_path, registry:) do |directory, manifest|
-          analysis ||= Kumi::Analyzer::Result.new(state: Kumi::Artifact.state_from_manifest(manifest))
+          analysis ||= Kumi::Analyzer::Result.new(state: Kumi::Artifact.state_from_manifest(manifest, inputs: @__kumi_syntax_tree__.inputs))
           @__kumi_compiled_module__ = load_module(directory)
           @__kumi_analyzer_result__ = analysis
           @kumi_compiled_for = key

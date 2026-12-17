@@ -115,6 +115,30 @@ RSpec.describe "artifact runtime" do
     end
   end
 
+  it "keeps Ruby type objects, enum values and bare hashes intact on cache hits" do
+    model = named_schema("ArtifactEnums") do
+      input do
+        key :kind, type: :symbol, domain: %i[small large]
+        key :qty, type: :integer
+        hash :bag
+        decimal :price, domain: ["0.25", "1.5"]
+      end
+      value :amount, input.qty * input.price
+    end
+    input = { kind: :small, qty: 3, bag: {}, price: "0.25" }
+    expect(model.validate(input)).to be_empty
+    original = model.schema_metadata
+    model.compile_artifact(output_dir: directory, targets: [:ruby])
+    allow(Kumi::Analyzer).to receive(:analyze!).and_raise("unexpected cache miss")
+    %i[jit aot].each do |mode|
+      Kumi.configuration.compilation_mode = mode
+      expect(model.evaluate(input, validate: true)).to eq("amount" => "0.75")
+      expect(model.schema_metadata.inputs).to eq(original.inputs)
+      expect(model.schema_metadata.input_tree).to eq(original.input_tree)
+      expect(model.validate(input.merge(kind: :other)).map(&:code)).to eq(["domain"])
+    end
+  end
+
   it "retains exact decimal domain boundaries in AOT" do
     upper_bound = BigDecimal("1.00000000000000001")
     model = named_schema("ArtifactDecimalRange") do

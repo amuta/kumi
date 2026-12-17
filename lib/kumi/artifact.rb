@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "bigdecimal"
 require "digest"
 require "fileutils"
 require "json"
@@ -171,8 +170,10 @@ module Kumi
       "sha256:#{Digest::SHA256.hexdigest(JSON.generate(manifest.except('manifest_sha256')))}"
     end
 
-    def state_from_manifest(manifest)
-      metadata = metadata_from_contract(manifest.fetch("inputs"))
+    def state_from_manifest(manifest, inputs:)
+      # The artifact identity covers the original input declarations. Their
+      # Ruby types and symbol domains cannot be recovered from plain JSON.
+      metadata = Core::Analyzer::Passes::InputCollectorPass.metadata_for(inputs).freeze
       {
         semantic_profile: manifest.fetch("semantic_profile"),
         input_metadata: metadata,
@@ -219,7 +220,7 @@ module Kumi
         "source_digest" => "sha256:#{Digest::SHA256.hexdigest(Kumi::Syntax::Root.stable_encode([syntax_tree, syntax_tree.hints]))}",
         "transitive_imports" => transitive_imports(syntax_tree),
         "registry_digest" => registry.registry_ref,
-        "inputs" => Kumi::Core::Input::Validator.contract(state[:input_metadata] || {}, include_names: true),
+        "inputs" => Kumi::Core::Input::Validator.contract(state[:input_metadata] || {}),
         "navigation" => state.fetch(:precomputed_plan_by_fqn).transform_values { |plan| plan.fetch(:steps) },
         "dependents" => state.fetch(:dependents),
         "outputs" => {
@@ -258,40 +259,6 @@ module Kumi
     ensure
       FileUtils.rm_rf(temporary) if temporary && File.exist?(temporary)
       File.rename(backup, destination) if backup && File.exist?(backup) && !File.exist?(destination)
-    end
-
-    def metadata_from_contract(contract)
-      contract.transform_keys(&:to_sym).transform_values { |spec| metadata_node(spec) }
-    end
-
-    def metadata_node(spec)
-      kind = spec.fetch("kind")
-      domain = domain_from_contract(spec["domain"], decimal: kind == "decimal")
-      case kind
-      when "array"
-        child = metadata_node(spec.fetch("element"))
-        Kumi::Core::Analyzer::Passes::InputCollectorPass::Node.new(
-          type: :array, domain:, container: :array, children: { spec.fetch("element_name").to_sym => child }, child_steps: {}
-        )
-      when "object", "hash"
-        Kumi::Core::Analyzer::Passes::InputCollectorPass::Node.new(
-          type: :hash, domain:, container: :hash,
-          children: spec.fetch("fields", {}).transform_keys(&:to_sym).transform_values { |child| metadata_node(child) }, child_steps: {}
-        )
-      else
-        Kumi::Core::Analyzer::Passes::InputCollectorPass::Node.new(
-          type: kind.to_sym, domain:, container: :scalar, children: nil, child_steps: {}
-        )
-      end
-    end
-
-    def domain_from_contract(domain, decimal:)
-      return unless domain
-
-      decode = ->(bound) { decimal && bound.is_a?(String) ? BigDecimal(bound) : bound }
-      return domain.fetch("values").map(&decode) if domain.fetch("type") == "enum"
-
-      Range.new(decode.call(domain.fetch("min")), decode.call(domain.fetch("max")), domain.fetch("exclusive_end"))
     end
 
     def normalize_targets(targets)
