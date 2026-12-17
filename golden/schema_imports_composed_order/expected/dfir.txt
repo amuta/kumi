@@ -13,3 +13,9 @@ function discount_amt:
 function final_total:
   %v10 = decl_ref [name=:price_after_discount] [] -> decimal
   %v11 = import_call (:v10) [fn_name=:total, source_module="Kumi::TestSharedSchemas::Tax", mapping_keys=[:amount]] [] -> decimal
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:subtotal] [] -> decimal
+  %joint_value_1 = decl_ref [name=:price_after_discount] [] -> decimal
+  %joint_value_2 = decl_ref [name=:discount_amt] [] -> decimal
+  %joint_value_3 = decl_ref [name=:final_total] [] -> decimal
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3) [keys=[:subtotal, :price_after_discount, :discount_amt, :final_total]] [] -> hash

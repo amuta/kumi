@@ -21,3 +21,8 @@ function high_value_sum:
   %v18 = axis_broadcast (:v17) [from_axes=[], to_axes=[:items]] [items] -> integer
   %v19 = select (:v13, :v16, :v18) [items] -> integer
   %v20 = reduce (:v19) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:total_value] [] -> integer
+  %joint_value_1 = decl_ref [name=:half_total] [] -> float
+  %joint_value_2 = decl_ref [name=:high_value_sum] [] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:total_value, :half_total, :high_value_sum]] [] -> hash

@@ -1,3 +1,81 @@
+const __kumiInputContract = {"hidden":{"kind":"array","element":{"kind":"hash","fields":{"w2":{"kind":"float"},"b1":{"kind":"float"},"win":{"kind":"array","element":{"kind":"hash","fields":{"w":{"kind":"float"},"x":{"kind":"float"}}}}}}},"b_out":{"kind":"float"},"y":{"kind":"float"}};
+export class KumiInputError extends Error {
+  constructor(violations) {
+    super(violations.map((v) => v.message).join("\n"));
+    this.name = "KumiInputError";
+    this.violations = violations;
+  }
+}
+const __kumiMissing = Symbol("missing");
+const __kumiDecimalPattern = /^(?:0|-[1-9]\d*|[1-9]\d*)(?:\.\d*[1-9])?$/;
+function __kumiPath(path) {
+  return path.map((part, index) => typeof part === "number" ? `[${part}]` : `${index ? "." : ""}${part}`).join("");
+}
+function __kumiActual(value) {
+  if (value === __kumiMissing) return "missing";
+  if (value === null) return "null";
+  if (Array["isArray"](value)) return "array";
+  if (typeof value === "number") return Number.isInteger(value) ? "integer" : "float";
+  if (typeof value === "object") return "object";
+  return typeof value;
+}
+function __kumiActualValue(value) {
+  if (typeof value === "string" || Array["isArray"](value) || (value && typeof value === "object")) return JSON.stringify(value);
+  return String(value);
+}
+function __kumiViolation(path, code, expected, actual, message) {
+  return { path, code, expected: String(expected), actual: String(actual), message };
+}
+function __kumiDomainValid(value, domain) {
+  if (!domain) return true;
+  if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
+  return value >= domain.min && (domain.exclusive_end ? value < domain.max : value <= domain.max);
+}
+function __kumiValidateNode(value, spec, path, out) {
+  const address = __kumiPath(path);
+  if (value === __kumiMissing) {
+    out.push(__kumiViolation(path, "missing", spec.kind, "missing", `input ${address} is required`));
+    return;
+  }
+  if (spec.kind === "array") {
+    if (!Array["isArray"](value)) out.push(__kumiViolation(path, "type", "array", __kumiActual(value), `input ${address} must be array, got ${__kumiActual(value)}`));
+    else {
+      if (spec.element) value.forEach((item, index) => __kumiValidateNode(item, spec.element, path.concat(index), out));
+      if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), JSON.stringify(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    }
+    return;
+  }
+  if (spec.kind === "hash" || spec.kind === "object") {
+    if (!value || Array["isArray"](value) || typeof value !== "object") out.push(__kumiViolation(path, "type", "object", __kumiActual(value), `input ${address} must be object, got ${__kumiActual(value)}`));
+    else Object.entries(spec.fields || {}).forEach(([name, child]) => __kumiValidateNode(Object.hasOwn(value, name) ? value[name] : __kumiMissing, child, path.concat(name), out));
+    return;
+  }
+  if (spec.kind === "integer") {
+    if (typeof value !== "number" || !Number.isInteger(value)) out.push(__kumiViolation(path, "type", "integer", __kumiActual(value), `input ${address} must be integer, got ${__kumiActual(value)}`));
+    else if (!Number.isSafeInteger(value)) out.push(__kumiViolation(path, "unsafe_integer", "safe integer", String(value), `input ${address} must be between -9007199254740991 and 9007199254740991`));
+    else if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    return;
+  }
+  if (spec.kind === "decimal") {
+    const valid = (typeof value === "string" && __kumiDecimalPattern.test(value)) || (typeof value === "number" && Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value)));
+    if (!valid) out.push(__kumiViolation(path, typeof value === "string" || typeof value === "number" ? "invalid_decimal" : "type", "decimal", __kumiActual(value), `input ${address} must be a canonical decimal`));
+    else if (!__kumiDomainValid(Number(value), spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    return;
+  }
+  const matches = spec.kind === "any" || (spec.kind === "null" && value === null) ||
+    (spec.kind === "float" && typeof value === "number" && Number.isFinite(value)) ||
+    (spec.kind === "string" && typeof value === "string") ||
+    (spec.kind === "boolean" && typeof value === "boolean");
+  if (!matches) out.push(__kumiViolation(path, "type", spec.kind, __kumiActual(value), `input ${address} must be ${spec.kind}, got ${__kumiActual(value)}`));
+  else if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+}
+function __kumiValidate(input) {
+  const out = [];
+  if (!input || Array["isArray"](input) || typeof input !== "object") return [__kumiViolation([], "type", "object", __kumiActual(input), "input must be an object")];
+  Object.entries(__kumiInputContract).forEach(([name, spec]) => __kumiValidateNode(Object.hasOwn(input, name) ? input[name] : __kumiMissing, spec, [name], out));
+  return out;
+}
+export function validate(input) { return __kumiValidate(input); }
 export function _pre(input) {
   let t17 = input["hidden"];
   let arr27 = [];
@@ -411,106 +489,180 @@ export function _grad_w2(input) {
 }
 
 export function _grad_b1(input) {
-  let t155 = input["hidden"];
-  let acc166 = 0.0;
-  let arr174 = [];
-  for (let hidden_i157 = 0; hidden_i157 < t155.length; hidden_i157++) {
-    let hidden_el156 = t155[hidden_i157];
-    let t158 = hidden_el156["win"];
-    let acc163 = 0.0;
-    for (let win_i160 = 0; win_i160 < t158.length; win_i160++) {
-      let win_el159 = t158[win_i160];
-      let t161 = win_el159["w"];
-      let t162 = win_el159["x"];
-      let t94 = t161 * t162;
-      acc163 += t94;
+  let t121 = input["hidden"];
+  let acc132 = 0.0;
+  let arr140 = [];
+  for (let hidden_i123 = 0; hidden_i123 < t121.length; hidden_i123++) {
+    let hidden_el122 = t121[hidden_i123];
+    let t124 = hidden_el122["win"];
+    let acc129 = 0.0;
+    for (let win_i126 = 0; win_i126 < t124.length; win_i126++) {
+      let win_el125 = t124[win_i126];
+      let t127 = win_el125["w"];
+      let t128 = win_el125["x"];
+      let t94 = t127 * t128;
+      acc129 += t94;
     }
-    let t164 = hidden_el156["b1"];
-    let t99 = acc163 + t164;
+    let t130 = hidden_el122["b1"];
+    let t99 = acc129 + t130;
     let t100 = Math.tanh(t99);
-    arr174.push(t100);
-    let t165 = hidden_el156["w2"];
-    let t101 = t165 * t100;
-    acc166 += t101;
+    arr140.push(t100);
+    let t131 = hidden_el122["w2"];
+    let t101 = t131 * t100;
+    acc132 += t101;
   }
-  let t167 = input["b_out"];
-  let t104 = acc166 + t167;
-  let t168 = 0.0;
-  let t105 = t168 - t104;
+  let t133 = input["b_out"];
+  let t104 = acc132 + t133;
+  let t134 = 0.0;
+  let t105 = t134 - t104;
   let t106 = Math.exp(t105);
-  let t169 = 1.0;
-  let t107 = t169 + t106;
-  let t108 = t169 / t107;
-  let t170 = input["y"];
-  let t110 = t108 - t170;
-  let arr177 = [];
-  for (let hidden_i172 = 0; hidden_i172 < t155.length; hidden_i172++) {
-    let hidden_el171 = t155[hidden_i172];
-    let t173 = hidden_el171["w2"];
-    let t115 = t110 * t173;
-    let t175 = arr174[hidden_i172];
-    let t152 = t175 * t175;
-    let t176 = 1.0;
-    let t153 = t176 - t152;
-    let t154 = t115 * t153;
-    arr177.push(t154);
+  let t135 = 1.0;
+  let t107 = t135 + t106;
+  let t108 = t135 / t107;
+  let t136 = input["y"];
+  let t110 = t108 - t136;
+  let arr143 = [];
+  for (let hidden_i138 = 0; hidden_i138 < t121.length; hidden_i138++) {
+    let hidden_el137 = t121[hidden_i138];
+    let t139 = hidden_el137["w2"];
+    let t115 = t110 * t139;
+    let t141 = arr140[hidden_i138];
+    let t118 = t141 * t141;
+    let t142 = 1.0;
+    let t119 = t142 - t118;
+    let t120 = t115 * t119;
+    arr143.push(t120);
   }
-  return arr177;
+  return arr143;
 }
 
 export function _grad_w1(input) {
-  let t163 = input["hidden"];
-  let acc174 = 0.0;
-  let arr182 = [];
-  for (let hidden_i165 = 0; hidden_i165 < t163.length; hidden_i165++) {
-    let hidden_el164 = t163[hidden_i165];
-    let t166 = hidden_el164["win"];
-    let acc171 = 0.0;
-    for (let win_i168 = 0; win_i168 < t166.length; win_i168++) {
-      let win_el167 = t166[win_i168];
-      let t169 = win_el167["w"];
-      let t170 = win_el167["x"];
-      let t102 = t169 * t170;
-      acc171 += t102;
+  let t129 = input["hidden"];
+  let acc140 = 0.0;
+  let arr148 = [];
+  for (let hidden_i131 = 0; hidden_i131 < t129.length; hidden_i131++) {
+    let hidden_el130 = t129[hidden_i131];
+    let t132 = hidden_el130["win"];
+    let acc137 = 0.0;
+    for (let win_i134 = 0; win_i134 < t132.length; win_i134++) {
+      let win_el133 = t132[win_i134];
+      let t135 = win_el133["w"];
+      let t136 = win_el133["x"];
+      let t102 = t135 * t136;
+      acc137 += t102;
     }
-    let t172 = hidden_el164["b1"];
-    let t107 = acc171 + t172;
+    let t138 = hidden_el130["b1"];
+    let t107 = acc137 + t138;
     let t108 = Math.tanh(t107);
-    arr182.push(t108);
-    let t173 = hidden_el164["w2"];
-    let t109 = t173 * t108;
-    acc174 += t109;
+    arr148.push(t108);
+    let t139 = hidden_el130["w2"];
+    let t109 = t139 * t108;
+    acc140 += t109;
   }
-  let t175 = input["b_out"];
-  let t112 = acc174 + t175;
-  let t176 = 0.0;
-  let t113 = t176 - t112;
+  let t141 = input["b_out"];
+  let t112 = acc140 + t141;
+  let t142 = 0.0;
+  let t113 = t142 - t112;
   let t114 = Math.exp(t113);
-  let t177 = 1.0;
-  let t115 = t177 + t114;
-  let t116 = t177 / t115;
-  let t178 = input["y"];
-  let t118 = t116 - t178;
-  let arr189 = [];
-  for (let hidden_i180 = 0; hidden_i180 < t163.length; hidden_i180++) {
-    let hidden_el179 = t163[hidden_i180];
-    let t181 = hidden_el179["w2"];
-    let t123 = t118 * t181;
-    let t183 = arr182[hidden_i180];
-    let t160 = t183 * t183;
-    let t184 = 1.0;
-    let t161 = t184 - t160;
-    let t162 = t123 * t161;
-    let t185 = hidden_el179["win"];
-    let arr190 = [];
-    for (let win_i187 = 0; win_i187 < t185.length; win_i187++) {
-      let win_el186 = t185[win_i187];
-      let t188 = win_el186["x"];
-      let t85 = t162 * t188;
-      arr190.push(t85);
+  let t143 = 1.0;
+  let t115 = t143 + t114;
+  let t116 = t143 / t115;
+  let t144 = input["y"];
+  let t118 = t116 - t144;
+  let arr155 = [];
+  for (let hidden_i146 = 0; hidden_i146 < t129.length; hidden_i146++) {
+    let hidden_el145 = t129[hidden_i146];
+    let t147 = hidden_el145["w2"];
+    let t123 = t118 * t147;
+    let t149 = arr148[hidden_i146];
+    let t126 = t149 * t149;
+    let t150 = 1.0;
+    let t127 = t150 - t126;
+    let t128 = t123 * t127;
+    let t151 = hidden_el145["win"];
+    let arr156 = [];
+    for (let win_i153 = 0; win_i153 < t151.length; win_i153++) {
+      let win_el152 = t151[win_i153];
+      let t154 = win_el152["x"];
+      let t85 = t128 * t154;
+      arr156.push(t85);
     }
-    arr189.push(arr190);
+    arr155.push(arr156);
   }
-  return arr189;
+  return arr155;
+}
+
+export function evaluate(input, { validate = false } = {}) {
+  if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
+  let t69 = input["hidden"];
+  let acc80 = 0.0;
+  let arr89 = [];
+  for (let hidden_i71 = 0; hidden_i71 < t69.length; hidden_i71++) {
+    let hidden_el70 = t69[hidden_i71];
+    let t72 = hidden_el70["win"];
+    let acc77 = 0.0;
+    for (let win_i74 = 0; win_i74 < t72.length; win_i74++) {
+      let win_el73 = t72[win_i74];
+      let t75 = win_el73["w"];
+      let t76 = win_el73["x"];
+      let t17 = t75 * t76;
+      acc77 += t17;
+    }
+    let t78 = hidden_el70["b1"];
+    let t22 = acc77 + t78;
+    let t23 = Math.tanh(t22);
+    arr89.push(t23);
+    let t79 = hidden_el70["w2"];
+    let t24 = t79 * t23;
+    acc80 += t24;
+  }
+  let t81 = input["b_out"];
+  let t27 = acc80 + t81;
+  let t82 = 0.0;
+  let t28 = t82 - t27;
+  let t29 = Math.exp(t28);
+  let t83 = 1.0;
+  let t30 = t83 + t29;
+  let t31 = t83 / t30;
+  let t84 = 1.0e-06;
+  let t85 = 0.999999;
+  let t36 = Math.min(Math.max(t31, t84), t85);
+  let t37 = Math.log(t36);
+  let t86 = input["y"];
+  let t38 = t86 * t37;
+  let t41 = t83 - t86;
+  let t43 = t83 - t36;
+  let t44 = Math.log(t43);
+  let t45 = t41 * t44;
+  let t46 = t38 + t45;
+  let t47 = t82 - t46;
+  let t49 = t31 - t86;
+  let arr97 = [];
+  let arr98 = [];
+  let arr99 = [];
+  for (let hidden_i88 = 0; hidden_i88 < t69.length; hidden_i88++) {
+    let hidden_el87 = t69[hidden_i88];
+    let t90 = arr89[hidden_i88];
+    let t51 = t49 * t90;
+    arr97.push(t51);
+    let t91 = hidden_el87["w2"];
+    let t56 = t49 * t91;
+    let t59 = t90 * t90;
+    let t92 = 1.0;
+    let t60 = t92 - t59;
+    let t61 = t56 * t60;
+    arr98.push(t61);
+    let t93 = hidden_el87["win"];
+    let arr100 = [];
+    for (let win_i95 = 0; win_i95 < t93.length; win_i95++) {
+      let win_el94 = t93[win_i95];
+      let t96 = win_el94["x"];
+      let t68 = t61 * t96;
+      arr100.push(t68);
+    }
+    arr99.push(arr100);
+  }
+  let joint_result = { "output": t31, "loss": t47, "grad_b_out": t49, "grad_w2": arr97, "grad_b1": arr98, "grad_w1": arr99 };
+  return joint_result;
 }
 

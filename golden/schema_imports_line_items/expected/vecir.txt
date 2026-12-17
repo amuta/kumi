@@ -16,11 +16,22 @@ function tax_amount:
   %v5 = map (:v12, :v4) [fn=:core.mul:numeric] [] -> integer
 function total:
   %v9 = load_input [key=:order_items, chain=[]] [] -> array<hash>
-  %v15 = load_field (:v9) [field=:item] [order_items] -> integer
-  %v16 = load_field (:v15) [field=:quantity] [order_items] -> integer
-  %v17 = load_field (:v15) [field=:unit_price] [order_items] -> integer
-  %v18 = map (:v16, :v17) [fn=:core.mul:numeric] [order_items] -> integer
-  %v19 = reduce (:v18) [fn=:agg.sum, over_axes=[:order_items]] [] -> integer
-  %v13 = load_input [key=:tax_rate, chain=[]] [] -> integer
-  %v14 = map (:v19, :v13) [fn=:core.mul:numeric] [] -> integer
-  %v8 = map (:v19, :v14) [fn=:core.add] [] -> integer
+  %v13 = load_field (:v9) [field=:item] [order_items] -> integer
+  %v14 = load_field (:v13) [field=:quantity] [order_items] -> integer
+  %v15 = load_field (:v13) [field=:unit_price] [order_items] -> integer
+  %v16 = map (:v14, :v15) [fn=:core.mul:numeric] [order_items] -> integer
+  %v17 = reduce (:v16) [fn=:agg.sum, over_axes=[:order_items]] [] -> integer
+  %v11 = load_input [key=:tax_rate, chain=[]] [] -> integer
+  %v12 = map (:v17, :v11) [fn=:core.mul:numeric] [] -> integer
+  %v8 = map (:v17, :v12) [fn=:core.add] [] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:order_items, chain=[]] [] -> array<hash>
+  %v6 = load_field (:v1) [field=:item] [order_items] -> integer
+  %v7 = load_field (:v6) [field=:quantity] [order_items] -> integer
+  %v8 = load_field (:v6) [field=:unit_price] [order_items] -> integer
+  %v9 = map (:v7, :v8) [fn=:core.mul:numeric] [order_items] -> integer
+  %v10 = reduce (:v9) [fn=:agg.sum, over_axes=[:order_items]] [] -> integer
+  %v3 = load_input [key=:tax_rate, chain=[]] [] -> integer
+  %v4 = map (:v10, :v3) [fn=:core.mul:numeric] [] -> integer
+  %v5 = map (:v10, :v4) [fn=:core.add] [] -> integer
+  %joint_result = make_object (:v10, :v4, :v5) [keys=[:order_subtotal, :tax_amount, :total]] [] -> hash

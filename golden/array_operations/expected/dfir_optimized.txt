@@ -34,3 +34,18 @@ function electronics:
   %v29 = constant [value="electronics"] [] -> string
   %v30 = axis_broadcast (:v29) [from_axes=[], to_axes=[:items]] [items] -> string
   %v31 = map (:v28, :v30) [fn=:core.eq] [items] -> boolean
+function __kumi_evaluate:
+  %v1 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> float
+  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] [items] -> float
+  %v3 = load_field (:v2) [field=:price, plan_ref="items.item.price"] [items] -> float
+  %v4 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> integer
+  %v5 = load_field (:v4) [field=:item, plan_ref="items.item"] [items] -> integer
+  %v6 = load_field (:v5) [field=:quantity, plan_ref="items.item.quantity"] [items] -> integer
+  %v7 = map (:v3, :v6) [fn=:core.mul:numeric] [items] -> float
+  %v11 = constant [value=0.9] [] -> float
+  %v12 = axis_broadcast (:v11) [from_axes=[], to_axes=[:items]] [items] -> float
+  %v13 = map (:v3, :v12) [fn=:core.mul:numeric] [items] -> float
+  %v17 = constant [value=0] [] -> integer
+  %v18 = axis_broadcast (:v17) [from_axes=[], to_axes=[:items]] [items] -> integer
+  %v19 = map (:v6, :v18) [fn=:core.gt] [items] -> boolean
+  %joint_result = make_object (:v7, :v13, :v19) [keys=[:subtotals, :discounted_price, :is_valid_quantity]] [] -> hash

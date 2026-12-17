@@ -122,3 +122,11 @@ function adj:
   %v111 = map (:v109, :v110) [fn=:core.mul:numeric] [] -> float
   %v112 = map (:v106, :v111) [fn=:core.mul:numeric] [] -> float
   %v113 = map (:v105, :v112) [fn=:core.add] [] -> float
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:full_retirement_age] [] -> float
+  %joint_value_1 = decl_ref [name=:months_delayed] [] -> float
+  %joint_value_2 = decl_ref [name=:months_early] [] -> float
+  %joint_value_3 = decl_ref [name=:months_early_first_36] [] -> float
+  %joint_value_4 = decl_ref [name=:months_early_additional] [] -> float
+  %joint_value_5 = decl_ref [name=:adj] [] -> float
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5) [keys=[:full_retirement_age, :months_delayed, :months_early, :months_early_first_36, :months_early_additional, :adj]] [] -> hash

@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "artifact_id": "<sha256>",
+  "semantic_profile": "portable-v1",
+  "compiler_version": "0.2.0",
+  "source_digest": "<sha256>",
+  "registry_digest": "<sha256>",
+  "transitive_imports": {},
+  "outputs": {
+    "joint": ["self_differences", "pair_sums"],
+    "fields": {
+      "self_differences": {"kind": "value", "type": "integer", "axes": ["left", "left__x"]},
+      "pair_sums": {"kind": "value", "type": "integer", "axes": ["left", "right__o"]}
+    }
+  },
+  "targets": {
+    "ruby": {"file": "schema.rb", "sha256": "<sha256>"},
+    "javascript": {"file": "schema.mjs", "sha256": "<sha256>"}
+  }
+}
+

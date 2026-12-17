@@ -133,13 +133,51 @@ function brightness:
   %v85 = map (:v68, :v84) [fn=:core.add] [lights__o] -> float
   %v86 = axis_broadcast (:v85) [from_axes=[:lights__o], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
   %v87 = map (:v64, :v86) [fn=:core.sub] [pixels, lights__o] -> float
-  %v115 = map (:v87, :v87) [fn=:core.mul:numeric] [pixels, lights__o] -> float
-  %v116 = constant [value=0.01] [] -> float
-  %v117 = axis_broadcast (:v116) [from_axes=[], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
-  %v118 = map (:v115, :v117) [fn=:core.add] [pixels, lights__o] -> float
-  %v119 = map (:v60, :v118) [fn=:core.div] [pixels, lights__o] -> float
-  %v122 = load_field (:v57) [field=:wr] [lights] -> float
-  %v123 = axis_outer (:v122) [axis=:lights__o, source_axis=:lights] [lights__o] -> float
-  %v53 = axis_broadcast (:v123) [from_axes=[:lights__o], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
-  %v54 = map (:v119, :v53) [fn=:core.mul:numeric] [pixels, lights__o] -> float
+  %v88 = map (:v87, :v87) [fn=:core.mul:numeric] [pixels, lights__o] -> float
+  %v89 = constant [value=0.01] [] -> float
+  %v90 = axis_broadcast (:v89) [from_axes=[], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
+  %v91 = map (:v88, :v90) [fn=:core.add] [pixels, lights__o] -> float
+  %v92 = map (:v60, :v91) [fn=:core.div] [pixels, lights__o] -> float
+  %v95 = load_field (:v57) [field=:wr] [lights] -> float
+  %v96 = axis_outer (:v95) [axis=:lights__o, source_axis=:lights] [lights__o] -> float
+  %v53 = axis_broadcast (:v96) [from_axes=[:lights__o], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
+  %v54 = map (:v92, :v53) [fn=:core.mul:numeric] [pixels, lights__o] -> float
   %v55 = reduce (:v54) [fn=:agg.sum, over_axes=[:lights__o]] [pixels] -> float
+function __kumi_evaluate:
+  %v1 = load_input [key=:lights, chain=[]] [lights] -> float
+  %v2 = load_field (:v1) [field=:l] [lights] -> float
+  %v3 = load_field (:v2) [field=:glow] [lights] -> float
+  %v4 = axis_outer (:v3) [axis=:lights__o, source_axis=:lights] [lights__o] -> float
+  %v5 = axis_broadcast (:v4) [from_axes=[:lights__o], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
+  %v6 = load_input [key=:pixels, chain=[]] [pixels] -> float
+  %v7 = load_field (:v6) [field=:p] [pixels] -> float
+  %v8 = load_field (:v7) [field=:px] [pixels] -> float
+  %v9 = axis_broadcast (:v8) [from_axes=[:pixels], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
+  %v12 = load_field (:v2) [field=:bx] [lights] -> float
+  %v13 = axis_outer (:v12) [axis=:lights__o, source_axis=:lights] [lights__o] -> float
+  %v14 = load_input [key=:step, chain=[]] [] -> integer
+  %v15 = map (:v14) [fn=:core.to_float] [] -> float
+  %v16 = constant [value=0.03] [] -> float
+  %v17 = map (:v15, :v16) [fn=:core.mul:numeric] [] -> float
+  %v18 = axis_broadcast (:v17) [from_axes=[], to_axes=[:lights__o]] [lights__o] -> float
+  %v21 = load_field (:v2) [field=:ph] [lights] -> float
+  %v22 = axis_outer (:v21) [axis=:lights__o, source_axis=:lights] [lights__o] -> float
+  %v23 = map (:v18, :v22) [fn=:core.add] [lights__o] -> float
+  %v24 = map (:v23) [fn=:core.cos] [lights__o] -> float
+  %v27 = load_field (:v2) [field=:r] [lights] -> float
+  %v28 = axis_outer (:v27) [axis=:lights__o, source_axis=:lights] [lights__o] -> float
+  %v29 = map (:v24, :v28) [fn=:core.mul:numeric] [lights__o] -> float
+  %v30 = map (:v13, :v29) [fn=:core.add] [lights__o] -> float
+  %v31 = axis_broadcast (:v30) [from_axes=[:lights__o], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
+  %v32 = map (:v9, :v31) [fn=:core.sub] [pixels, lights__o] -> float
+  %v33 = map (:v32, :v32) [fn=:core.mul:numeric] [pixels, lights__o] -> float
+  %v34 = constant [value=0.01] [] -> float
+  %v35 = axis_broadcast (:v34) [from_axes=[], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
+  %v36 = map (:v33, :v35) [fn=:core.add] [pixels, lights__o] -> float
+  %v37 = map (:v5, :v36) [fn=:core.div] [pixels, lights__o] -> float
+  %v40 = load_field (:v2) [field=:wr] [lights] -> float
+  %v41 = axis_outer (:v40) [axis=:lights__o, source_axis=:lights] [lights__o] -> float
+  %v42 = axis_broadcast (:v41) [from_axes=[:lights__o], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
+  %v43 = map (:v37, :v42) [fn=:core.mul:numeric] [pixels, lights__o] -> float
+  %v44 = reduce (:v43) [fn=:agg.sum, over_axes=[:lights__o]] [pixels] -> float
+  %joint_result = make_object (:v44) [keys=[:brightness]] [] -> hash

@@ -35,3 +35,19 @@ function dept_total_masked:
   %v29 = axis_broadcast (:v28) [from_axes=[], to_axes=[:depts, :teams]] [depts, teams] -> integer
   %v30 = select (:v39, :v36, :v29) [depts, teams] -> integer
   %v31 = reduce (:v30) [fn=:agg.sum, over_axes=[:teams]] [depts] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:depts, chain=[]] [depts, teams] -> integer
+  %v2 = load_field (:v1) [field=:dept] [depts, teams] -> integer
+  %v3 = load_field (:v2) [field=:teams] [depts, teams] -> integer
+  %v4 = load_field (:v3) [field=:team] [depts, teams] -> integer
+  %v5 = load_field (:v4) [field=:headcount] [depts, teams] -> integer
+  %v6 = reduce (:v5) [fn=:agg.sum, over_axes=[:teams]] [depts] -> integer
+  %v13 = reduce (:v6) [fn=:agg.sum, over_axes=[:depts]] [] -> integer
+  %v19 = constant [value=10] [] -> integer
+  %v20 = axis_broadcast (:v19) [from_axes=[], to_axes=[:depts, :teams]] [depts, teams] -> integer
+  %v21 = map (:v5, :v20) [fn=:core.gt] [depts, teams] -> boolean
+  %v27 = constant [value=0] [] -> integer
+  %v28 = axis_broadcast (:v27) [from_axes=[], to_axes=[:depts, :teams]] [depts, teams] -> integer
+  %v29 = select (:v21, :v5, :v28) [depts, teams] -> integer
+  %v30 = reduce (:v29) [fn=:agg.sum, over_axes=[:teams]] [depts] -> integer
+  %joint_result = make_object (:v6, :v13, :v30) [keys=[:dept_total, :company_total, :dept_total_masked]] [] -> hash

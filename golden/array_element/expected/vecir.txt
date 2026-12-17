@@ -3,3 +3,9 @@ function v_sum_y:
   %v2 = load_field (:v1) [field=:y] [x, y] -> integer
   %v3 = load_field (:v2) [field=:v] [x, y] -> integer
   %v4 = reduce (:v3) [fn=:agg.sum, over_axes=[:y]] [x] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:x, chain=[]] [x, y] -> integer
+  %v2 = load_field (:v1) [field=:y] [x, y] -> integer
+  %v3 = load_field (:v2) [field=:v] [x, y] -> integer
+  %v4 = reduce (:v3) [fn=:agg.sum, over_axes=[:y]] [x] -> integer
+  %joint_result = make_object (:v4) [keys=[:v_sum_y]] [] -> hash

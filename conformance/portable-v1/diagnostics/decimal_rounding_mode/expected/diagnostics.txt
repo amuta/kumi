@@ -1,0 +1,2 @@
+schema.kumi:7:55: round_decimal rounding mode must be one of half_even, half_up, down, up, floor, ceiling as a literal
+

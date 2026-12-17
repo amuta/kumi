@@ -11,3 +11,11 @@ function total_tax:
   %v11 = constant [value=0.15] [items] -> float
   %v12 = map (:v9, :v11) [fn=:core.mul:numeric] [items] -> decimal
   %v6 = reduce (:v12) [fn=:agg.sum, over_axes=[:items]] [] -> decimal
+function __kumi_evaluate:
+  %v1 = load_input [key=:items, chain=[]] [items] -> decimal
+  %v2 = load_field (:v1) [field=:item] [items] -> decimal
+  %v3 = load_field (:v2) [field=:amount] [items] -> decimal
+  %v6 = constant [value=0.15] [items] -> float
+  %v7 = map (:v3, :v6) [fn=:core.mul:numeric] [items] -> decimal
+  %v5 = reduce (:v7) [fn=:agg.sum, over_axes=[:items]] [] -> decimal
+  %joint_result = make_object (:v7, :v5) [keys=[:item_taxes, :total_tax]] [] -> hash

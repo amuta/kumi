@@ -1,3 +1,81 @@
+const __kumiInputContract = {"birth_year":{"kind":"integer","domain":{"type":"range","min":1900,"max":2024,"exclusive_end":false}},"claiming_age":{"kind":"integer","domain":{"type":"range","min":62,"max":70,"exclusive_end":false}}};
+export class KumiInputError extends Error {
+  constructor(violations) {
+    super(violations.map((v) => v.message).join("\n"));
+    this.name = "KumiInputError";
+    this.violations = violations;
+  }
+}
+const __kumiMissing = Symbol("missing");
+const __kumiDecimalPattern = /^(?:0|-[1-9]\d*|[1-9]\d*)(?:\.\d*[1-9])?$/;
+function __kumiPath(path) {
+  return path.map((part, index) => typeof part === "number" ? `[${part}]` : `${index ? "." : ""}${part}`).join("");
+}
+function __kumiActual(value) {
+  if (value === __kumiMissing) return "missing";
+  if (value === null) return "null";
+  if (Array["isArray"](value)) return "array";
+  if (typeof value === "number") return Number.isInteger(value) ? "integer" : "float";
+  if (typeof value === "object") return "object";
+  return typeof value;
+}
+function __kumiActualValue(value) {
+  if (typeof value === "string" || Array["isArray"](value) || (value && typeof value === "object")) return JSON.stringify(value);
+  return String(value);
+}
+function __kumiViolation(path, code, expected, actual, message) {
+  return { path, code, expected: String(expected), actual: String(actual), message };
+}
+function __kumiDomainValid(value, domain) {
+  if (!domain) return true;
+  if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
+  return value >= domain.min && (domain.exclusive_end ? value < domain.max : value <= domain.max);
+}
+function __kumiValidateNode(value, spec, path, out) {
+  const address = __kumiPath(path);
+  if (value === __kumiMissing) {
+    out.push(__kumiViolation(path, "missing", spec.kind, "missing", `input ${address} is required`));
+    return;
+  }
+  if (spec.kind === "array") {
+    if (!Array["isArray"](value)) out.push(__kumiViolation(path, "type", "array", __kumiActual(value), `input ${address} must be array, got ${__kumiActual(value)}`));
+    else {
+      if (spec.element) value.forEach((item, index) => __kumiValidateNode(item, spec.element, path.concat(index), out));
+      if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), JSON.stringify(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    }
+    return;
+  }
+  if (spec.kind === "hash" || spec.kind === "object") {
+    if (!value || Array["isArray"](value) || typeof value !== "object") out.push(__kumiViolation(path, "type", "object", __kumiActual(value), `input ${address} must be object, got ${__kumiActual(value)}`));
+    else Object.entries(spec.fields || {}).forEach(([name, child]) => __kumiValidateNode(Object.hasOwn(value, name) ? value[name] : __kumiMissing, child, path.concat(name), out));
+    return;
+  }
+  if (spec.kind === "integer") {
+    if (typeof value !== "number" || !Number.isInteger(value)) out.push(__kumiViolation(path, "type", "integer", __kumiActual(value), `input ${address} must be integer, got ${__kumiActual(value)}`));
+    else if (!Number.isSafeInteger(value)) out.push(__kumiViolation(path, "unsafe_integer", "safe integer", String(value), `input ${address} must be between -9007199254740991 and 9007199254740991`));
+    else if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    return;
+  }
+  if (spec.kind === "decimal") {
+    const valid = (typeof value === "string" && __kumiDecimalPattern.test(value)) || (typeof value === "number" && Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value)));
+    if (!valid) out.push(__kumiViolation(path, typeof value === "string" || typeof value === "number" ? "invalid_decimal" : "type", "decimal", __kumiActual(value), `input ${address} must be a canonical decimal`));
+    else if (!__kumiDomainValid(Number(value), spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    return;
+  }
+  const matches = spec.kind === "any" || (spec.kind === "null" && value === null) ||
+    (spec.kind === "float" && typeof value === "number" && Number.isFinite(value)) ||
+    (spec.kind === "string" && typeof value === "string") ||
+    (spec.kind === "boolean" && typeof value === "boolean");
+  if (!matches) out.push(__kumiViolation(path, "type", spec.kind, __kumiActual(value), `input ${address} must be ${spec.kind}, got ${__kumiActual(value)}`));
+  else if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+}
+function __kumiValidate(input) {
+  const out = [];
+  if (!input || Array["isArray"](input) || typeof input !== "object") return [__kumiViolation([], "type", "object", __kumiActual(input), "input must be an object")];
+  Object.entries(__kumiInputContract).forEach(([name, spec]) => __kumiValidateNode(Object.hasOwn(input, name) ? input[name] : __kumiMissing, spec, [name], out));
+  return out;
+}
+export function validate(input) { return __kumiValidate(input); }
 export function _b1(input) {
   let t4 = input["birth_year"];
   let t5 = 1937;
@@ -264,72 +342,144 @@ export function _months_early_additional(input) {
 }
 
 export function _adj(input) {
-  let t306 = input["birth_year"];
-  let t307 = 1937;
-  let t119 = t306 <= t307;
-  let t308 = 1938;
-  let t123 = t306 >= t308;
-  let t309 = 1942;
-  let t126 = t306 <= t309;
+  let t191 = input["birth_year"];
+  let t192 = 1937;
+  let t119 = t191 <= t192;
+  let t193 = 1938;
+  let t123 = t191 >= t193;
+  let t194 = 1942;
+  let t126 = t191 <= t194;
   let t127 = t123 && t126;
-  let t131 = t306 - t307;
-  let t310 = 2.0;
-  let t311 = 12.0;
-  let t134 = t310 / t311;
+  let t131 = t191 - t192;
+  let t195 = 2.0;
+  let t196 = 12.0;
+  let t134 = t195 / t196;
   let t135 = t131 * t134;
-  let t312 = 65.0;
-  let t136 = t312 + t135;
-  let t313 = 1943;
-  let t139 = t306 >= t313;
-  let t314 = 1954;
-  let t142 = t306 <= t314;
+  let t197 = 65.0;
+  let t136 = t197 + t135;
+  let t198 = 1943;
+  let t139 = t191 >= t198;
+  let t199 = 1954;
+  let t142 = t191 <= t199;
   let t143 = t139 && t142;
-  let t315 = 1955;
-  let t147 = t306 >= t315;
-  let t316 = 1959;
-  let t150 = t306 <= t316;
+  let t200 = 1955;
+  let t147 = t191 >= t200;
+  let t201 = 1959;
+  let t150 = t191 <= t201;
   let t151 = t147 && t150;
-  let t155 = t306 - t314;
+  let t155 = t191 - t199;
   let t159 = t155 * t134;
-  let t317 = 66.0;
-  let t160 = t317 + t159;
-  let t318 = 67.0;
-  let t167 = t151 ? t160 : t318;
-  let t168 = t143 ? t317 : t167;
+  let t202 = 66.0;
+  let t160 = t202 + t159;
+  let t203 = 67.0;
+  let t167 = t151 ? t160 : t203;
+  let t168 = t143 ? t202 : t167;
   let t169 = t127 ? t136 : t168;
-  let t170 = t119 ? t312 : t169;
-  let t319 = input["claiming_age"];
-  let t172 = t170 - t319;
-  let t320 = 12;
-  let t173 = t320 * t172;
-  let t321 = 0;
-  let acc0 = Math.max(t321, t173);
-  let t322 = 36;
-  let acc1 = Math.min(t322, acc0);
-  let t323 = -5.0;
-  let t324 = 9.0;
-  let t93 = t323 / t324;
-  let t325 = 0.01;
-  let t95 = t93 * t325;
+  let t170 = t119 ? t197 : t169;
+  let t204 = input["claiming_age"];
+  let t172 = t170 - t204;
+  let t205 = 12;
+  let t173 = t205 * t172;
+  let t206 = 0;
+  let acc0 = Math.max(t206, t173);
+  let t207 = 36;
+  let acc1 = Math.min(t207, acc0);
+  let t208 = -5.0;
+  let t209 = 9.0;
+  let t93 = t208 / t209;
+  let t210 = 0.01;
+  let t95 = t93 * t210;
   let t96 = acc1 * t95;
-  let t326 = 1.0;
-  let t97 = t326 + t96;
-  let t241 = acc0 - t322;
-  let acc3 = Math.max(t321, t241);
-  let t327 = 24;
-  let acc4 = Math.min(acc3, t327);
-  let t101 = t323 / t311;
-  let t103 = t101 * t325;
-  let t104 = acc4 * t103;
+  let t211 = 1.0;
+  let t97 = t211 + t96;
+  let t180 = acc0 - t207;
+  let acc2 = Math.max(t206, t180);
+  let t212 = 24;
+  let acc3 = Math.min(acc2, t212);
+  let t101 = t208 / t196;
+  let t103 = t101 * t210;
+  let t104 = acc3 * t103;
   let t105 = t97 + t104;
-  let t304 = t319 - t170;
-  let t305 = t320 * t304;
-  let acc5 = Math.max(t321, t305);
-  let t328 = 3.0;
-  let t109 = t310 / t328;
-  let t111 = t109 * t325;
-  let t112 = acc5 * t111;
+  let t189 = t204 - t170;
+  let t190 = t205 * t189;
+  let acc4 = Math.max(t206, t190);
+  let t213 = 3.0;
+  let t109 = t195 / t213;
+  let t111 = t109 * t210;
+  let t112 = acc4 * t111;
   let t113 = t105 + t112;
   return t113;
+}
+
+export function evaluate(input, { validate = false } = {}) {
+  if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
+  let t102 = input["birth_year"];
+  let t103 = 1937;
+  let t3 = t102 <= t103;
+  let t104 = 1938;
+  let t7 = t102 >= t104;
+  let t105 = 1942;
+  let t10 = t102 <= t105;
+  let t11 = t7 && t10;
+  let t15 = t102 - t103;
+  let t106 = 2.0;
+  let t107 = 12.0;
+  let t18 = t106 / t107;
+  let t19 = t15 * t18;
+  let t108 = 65.0;
+  let t20 = t108 + t19;
+  let t109 = 1943;
+  let t23 = t102 >= t109;
+  let t110 = 1954;
+  let t26 = t102 <= t110;
+  let t27 = t23 && t26;
+  let t111 = 1955;
+  let t31 = t102 >= t111;
+  let t112 = 1959;
+  let t34 = t102 <= t112;
+  let t35 = t31 && t34;
+  let t39 = t102 - t110;
+  let t43 = t39 * t18;
+  let t113 = 66.0;
+  let t44 = t113 + t43;
+  let t114 = 67.0;
+  let t51 = t35 ? t44 : t114;
+  let t52 = t27 ? t113 : t51;
+  let t53 = t11 ? t20 : t52;
+  let t54 = t3 ? t108 : t53;
+  let t115 = input["claiming_age"];
+  let t58 = t115 - t54;
+  let t116 = 12;
+  let t59 = t116 * t58;
+  let t117 = 0;
+  let acc0 = Math.max(t117, t59);
+  let t65 = t54 - t115;
+  let t66 = t116 * t65;
+  let acc1 = Math.max(t117, t66);
+  let t118 = 36;
+  let acc2 = Math.min(t118, acc1);
+  let t74 = acc1 - t118;
+  let acc3 = Math.max(t117, t74);
+  let t119 = 24;
+  let acc4 = Math.min(acc3, t119);
+  let t120 = -5.0;
+  let t121 = 9.0;
+  let t83 = t120 / t121;
+  let t122 = 0.01;
+  let t85 = t83 * t122;
+  let t86 = acc2 * t85;
+  let t123 = 1.0;
+  let t87 = t123 + t86;
+  let t90 = t120 / t107;
+  let t92 = t90 * t122;
+  let t93 = acc4 * t92;
+  let t94 = t87 + t93;
+  let t124 = 3.0;
+  let t97 = t106 / t124;
+  let t99 = t97 * t122;
+  let t100 = acc0 * t99;
+  let t101 = t94 + t100;
+  let joint_result = { "full_retirement_age": t54, "months_delayed": acc0, "months_early": acc1, "months_early_first_36": acc2, "months_early_additional": acc4, "adj": t101 };
+  return joint_result;
 }
 

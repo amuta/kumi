@@ -187,3 +187,6 @@ function summary:
   %v160 = load_input [key=:retirement_contrib, chain=[], plan_ref="retirement_contrib"] [] -> float
   %v161 = decl_ref [name=:take_home] [statuses] -> float
   %v162 = make_object (:v140, :v144, :v147, :v151, :v155, :v158, :v159, :v160, :v161) [keys=[:filing_status, :federal, :fica, :state, :local, :total, :after_tax, :retirement_contrib, :take_home]] [statuses] -> hash
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:summary] [statuses] -> hash
+  %joint_result = make_object (:joint_value_0) [keys=[:summary]] [] -> hash

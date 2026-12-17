@@ -20,3 +20,18 @@ function status:
   %v16 = select (:v21, :v14, :v15) [] -> string
   %v17 = select (:v24, :v12, :v16) [] -> string
   %v18 = select (:v9, :v10, :v17) [] -> string
+function __kumi_evaluate:
+  %v1 = load_input [key=:y, chain=[], plan_ref="y"] [] -> integer
+  %v2 = constant [value=0] [] -> integer
+  %v3 = map (:v1, :v2) [fn=:core.gt] [] -> boolean
+  %v4 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
+  %v6 = map (:v4, :v2) [fn=:core.gt] [] -> boolean
+  %v7 = map (:v3, :v6) [fn=:core.and] [] -> boolean
+  %v8 = constant [value="both positive"] [] -> string
+  %v9 = constant [value="x positive"] [] -> string
+  %v10 = constant [value="y positive"] [] -> string
+  %v11 = constant [value="neither positive"] [] -> string
+  %v12 = select (:v3, :v10, :v11) [] -> string
+  %v13 = select (:v6, :v9, :v12) [] -> string
+  %v14 = select (:v7, :v8, :v13) [] -> string
+  %joint_result = make_object (:v14) [keys=[:status]] [] -> hash

@@ -1,28 +1,38 @@
 function price:
-  %v3 = load_input [key=:unit_price]
+  %v3 = load_input [key=:unit_price] [] -> string
   %v2 = kernel_call (:v3) [fn=:core.to_decimal] [] -> decimal
 function rate:
-  %v5 = load_input [key=:tax_rate]
+  %v5 = load_input [key=:tax_rate] [] -> string
   %v4 = kernel_call (:v5) [fn=:core.to_decimal] [] -> decimal
 function subtotal:
-  %v10 = load_input [key=:unit_price]
+  %v10 = load_input [key=:unit_price] [] -> string
   %v9 = kernel_call (:v10) [fn=:core.to_decimal] [] -> decimal
-  %v11 = load_input [key=:quantity]
+  %v11 = load_input [key=:quantity] [] -> integer
   %v7 = kernel_call (:v9, :v11) [fn=:core.mul:numeric] [] -> decimal
 function tax_amount:
-  %v17 = load_input [key=:unit_price]
+  %v17 = load_input [key=:unit_price] [] -> string
   %v12 = kernel_call (:v17) [fn=:core.to_decimal] [] -> decimal
-  %v18 = load_input [key=:quantity]
+  %v18 = load_input [key=:quantity] [] -> integer
   %v14 = kernel_call (:v12, :v18) [fn=:core.mul:numeric] [] -> decimal
-  %v19 = load_input [key=:tax_rate]
+  %v19 = load_input [key=:tax_rate] [] -> string
   %v16 = kernel_call (:v19) [fn=:core.to_decimal] [] -> decimal
   %v10 = kernel_call (:v14, :v16) [fn=:core.mul:numeric] [] -> decimal
 function total:
-  %v25 = load_input [key=:unit_price]
-  %v15 = kernel_call (:v25) [fn=:core.to_decimal] [] -> decimal
-  %v26 = load_input [key=:quantity]
-  %v17 = kernel_call (:v15, :v26) [fn=:core.mul:numeric] [] -> decimal
-  %v27 = load_input [key=:tax_rate]
-  %v23 = kernel_call (:v27) [fn=:core.to_decimal] [] -> decimal
-  %v24 = kernel_call (:v17, :v23) [fn=:core.mul:numeric] [] -> decimal
-  %v13 = kernel_call (:v17, :v24) [fn=:core.add] [] -> decimal
+  %v21 = load_input [key=:unit_price] [] -> string
+  %v15 = kernel_call (:v21) [fn=:core.to_decimal] [] -> decimal
+  %v22 = load_input [key=:quantity] [] -> integer
+  %v17 = kernel_call (:v15, :v22) [fn=:core.mul:numeric] [] -> decimal
+  %v23 = load_input [key=:tax_rate] [] -> string
+  %v19 = kernel_call (:v23) [fn=:core.to_decimal] [] -> decimal
+  %v20 = kernel_call (:v17, :v19) [fn=:core.mul:numeric] [] -> decimal
+  %v13 = kernel_call (:v17, :v20) [fn=:core.add] [] -> decimal
+function __kumi_evaluate:
+  %v9 = load_input [key=:unit_price] [] -> string
+  %v2 = kernel_call (:v9) [fn=:core.to_decimal] [] -> decimal
+  %v10 = load_input [key=:quantity] [] -> integer
+  %v4 = kernel_call (:v2, :v10) [fn=:core.mul:numeric] [] -> decimal
+  %v11 = load_input [key=:tax_rate] [] -> string
+  %v6 = kernel_call (:v11) [fn=:core.to_decimal] [] -> decimal
+  %v7 = kernel_call (:v4, :v6) [fn=:core.mul:numeric] [] -> decimal
+  %v8 = kernel_call (:v4, :v7) [fn=:core.add] [] -> decimal
+  %joint_result = make_object (:v4, :v7, :v8) [keys=[:subtotal, :tax_amount, :total]] [] -> hash

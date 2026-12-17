@@ -40,3 +40,20 @@ function min_2:
   %acc1 = map (:acc0, :v19) [fn=:core.min] [] -> integer
   %acc2 = map (:acc1, :v20) [fn=:core.min] [] -> integer
   %acc3 = map (:acc2, :v21) [fn=:core.min] [] -> integer
+function __kumi_evaluate:
+  %v1 = constant [value=1] [] -> integer
+  %v2 = constant [value=2] [] -> integer
+  %v3 = constant [value=3] [] -> integer
+  %v4 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
+  %v5 = make_object (:v1, :v2, :v3, :v4) [keys=[:_0, :_1, :_2, :_3]] [] -> tuple<integer, integer, integer, integer>
+  %acc0 = map (:v1, :v2) [fn=:core.max] [] -> integer
+  %acc1 = map (:acc0, :v3) [fn=:core.max] [] -> integer
+  %acc2 = map (:acc1, :v4) [fn=:core.max] [] -> integer
+  %v11 = constant [value=1000] [] -> integer
+  %acc6 = map (:acc2, :v11) [fn=:core.max] [] -> integer
+  %acc7 = map (:v1, :v2) [fn=:core.min] [] -> integer
+  %acc8 = map (:acc7, :v3) [fn=:core.min] [] -> integer
+  %acc9 = map (:acc8, :v4) [fn=:core.min] [] -> integer
+  %v19 = constant [value=-100] [] -> integer
+  %acc13 = map (:acc9, :v19) [fn=:core.min] [] -> integer
+  %joint_result = make_object (:v5, :acc2, :acc6, :acc9, :acc13) [keys=[:tuple, :max_1, :max_2, :min_1, :min_2]] [] -> hash

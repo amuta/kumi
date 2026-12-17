@@ -1,0 +1,14 @@
+{
+  "a": -7,
+  "b": 3,
+  "x": 1.0,
+  "base": 2.0,
+  "exponent": 0.5,
+  "left": "1.25",
+  "right": "0.05",
+  "divisor": 8,
+  "numeric_text": "12abc",
+  "p": true,
+  "q": false
+}
+

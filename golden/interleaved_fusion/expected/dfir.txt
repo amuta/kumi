@@ -33,3 +33,9 @@ function department_summary:
   %v29 = decl_ref [name=:payroll_tax] [departments] -> float
   %v30 = decl_ref [name=:manager_count] [departments] -> integer
   %v31 = make_object (:v27, :v28, :v29, :v30) [keys=[:name, :payroll, :tax, :managers]] [departments] -> hash
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:total_payroll] [departments] -> integer
+  %joint_value_1 = decl_ref [name=:payroll_tax] [departments] -> float
+  %joint_value_2 = decl_ref [name=:manager_count] [departments] -> integer
+  %joint_value_3 = decl_ref [name=:department_summary] [departments] -> hash
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3) [keys=[:total_payroll, :payroll_tax, :manager_count, :department_summary]] [] -> hash

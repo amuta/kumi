@@ -1,0 +1,37 @@
+{
+  "id": "portable-v1",
+  "format_version": 1,
+  "runtime": {
+    "ruby": ">= 3.1",
+    "javascript": "BigInt"
+  },
+  "integer": {
+    "minimum": -9007199254740991,
+    "maximum": 9007199254740991,
+    "overflow": "outside-portable-contract"
+  },
+  "decimal": {
+    "representation": "signed-coefficient-and-scale",
+    "serialization": "canonical-plain-string",
+    "division": "float",
+    "rounding_modes": ["half_even", "half_up", "down", "up", "floor", "ceiling"]
+  },
+  "validation": {
+    "default": "opt-in",
+    "unknown_object_keys": "ignore",
+    "missing_is_null": false,
+    "codes": ["missing", "type", "domain", "unsafe_integer", "invalid_decimal"]
+  },
+  "operations": {
+    "equality": "strict-non-decimal",
+    "string_length": "unicode-codepoints",
+    "array_index": "negative-from-end-null-out-of-range",
+    "empty_sum": 0,
+    "empty_min_max": null,
+    "non_ascii_case": "target-runtime-dependent"
+  },
+  "serialization": {
+    "object_keys": "strings",
+    "decimal": "recursive-canonical-string"
+  }
+}

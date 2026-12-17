@@ -58,3 +58,20 @@ function shift_rows_up_wrap:
   %v47 = load_field (:v46) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
   %v48 = load_field (:v47) [field=:v, plan_ref="rows.col.v"] [rows, col] -> integer
   %v45 = axis_shift (:v48) [axis=:rows, offset=-1, policy=:wrap] [rows, col] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
+  %v2 = load_field (:v1) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
+  %v3 = load_field (:v2) [field=:v, plan_ref="rows.col.v"] [rows, col] -> integer
+  %v4 = axis_shift (:v3) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
+  %v8 = axis_shift (:v3) [axis=:col, offset=1, policy=:clamp] [rows, col] -> integer
+  %v12 = axis_shift (:v3) [axis=:col, offset=1, policy=:wrap] [rows, col] -> integer
+  %v16 = axis_shift (:v3) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
+  %v20 = axis_shift (:v3) [axis=:col, offset=-1, policy=:clamp] [rows, col] -> integer
+  %v24 = axis_shift (:v3) [axis=:col, offset=-1, policy=:wrap] [rows, col] -> integer
+  %v28 = axis_shift (:v3) [axis=:rows, offset=1, policy=:zero] [rows, col] -> integer
+  %v32 = axis_shift (:v3) [axis=:rows, offset=1, policy=:clamp] [rows, col] -> integer
+  %v36 = axis_shift (:v3) [axis=:rows, offset=1, policy=:wrap] [rows, col] -> integer
+  %v40 = axis_shift (:v3) [axis=:rows, offset=-1, policy=:zero] [rows, col] -> integer
+  %v44 = axis_shift (:v3) [axis=:rows, offset=-1, policy=:clamp] [rows, col] -> integer
+  %v48 = axis_shift (:v3) [axis=:rows, offset=-1, policy=:wrap] [rows, col] -> integer
+  %joint_result = make_object (:v4, :v8, :v12, :v16, :v20, :v24, :v28, :v32, :v36, :v40, :v44, :v48) [keys=[:shift_cols_right_zero, :shift_cols_right_clamp, :shift_cols_right_wrap, :shift_cols_left_zero, :shift_cols_left_clamp, :shift_cols_left_wrap, :shift_rows_down_zero, :shift_rows_down_clamp, :shift_rows_down_wrap, :shift_rows_up_zero, :shift_rows_up_clamp, :shift_rows_up_wrap]] [] -> hash

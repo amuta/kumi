@@ -66,3 +66,11 @@ kernels:
   - id: clamp:javascript:v1
     fn: core.clamp
     inline: "= Math.min(Math.max($0, $1), $2)"
+
+  - id: decimal_div:javascript:v1
+    fn: core.decimal_div
+    inline: "= __kumiDecimalDiv($0, $1, $2, String($3))"
+
+  - id: round_decimal:javascript:v1
+    fn: core.round_decimal
+    inline: "= __kumiRoundDecimal($0, $1, String($2))"

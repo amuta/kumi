@@ -1,3 +1,81 @@
+const __kumiInputContract = {"bodies":{"kind":"array","element":{"kind":"hash","fields":{"x":{"kind":"float"},"m":{"kind":"float"}}}},"eps":{"kind":"float"}};
+export class KumiInputError extends Error {
+  constructor(violations) {
+    super(violations.map((v) => v.message).join("\n"));
+    this.name = "KumiInputError";
+    this.violations = violations;
+  }
+}
+const __kumiMissing = Symbol("missing");
+const __kumiDecimalPattern = /^(?:0|-[1-9]\d*|[1-9]\d*)(?:\.\d*[1-9])?$/;
+function __kumiPath(path) {
+  return path.map((part, index) => typeof part === "number" ? `[${part}]` : `${index ? "." : ""}${part}`).join("");
+}
+function __kumiActual(value) {
+  if (value === __kumiMissing) return "missing";
+  if (value === null) return "null";
+  if (Array["isArray"](value)) return "array";
+  if (typeof value === "number") return Number.isInteger(value) ? "integer" : "float";
+  if (typeof value === "object") return "object";
+  return typeof value;
+}
+function __kumiActualValue(value) {
+  if (typeof value === "string" || Array["isArray"](value) || (value && typeof value === "object")) return JSON.stringify(value);
+  return String(value);
+}
+function __kumiViolation(path, code, expected, actual, message) {
+  return { path, code, expected: String(expected), actual: String(actual), message };
+}
+function __kumiDomainValid(value, domain) {
+  if (!domain) return true;
+  if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
+  return value >= domain.min && (domain.exclusive_end ? value < domain.max : value <= domain.max);
+}
+function __kumiValidateNode(value, spec, path, out) {
+  const address = __kumiPath(path);
+  if (value === __kumiMissing) {
+    out.push(__kumiViolation(path, "missing", spec.kind, "missing", `input ${address} is required`));
+    return;
+  }
+  if (spec.kind === "array") {
+    if (!Array["isArray"](value)) out.push(__kumiViolation(path, "type", "array", __kumiActual(value), `input ${address} must be array, got ${__kumiActual(value)}`));
+    else {
+      if (spec.element) value.forEach((item, index) => __kumiValidateNode(item, spec.element, path.concat(index), out));
+      if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), JSON.stringify(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    }
+    return;
+  }
+  if (spec.kind === "hash" || spec.kind === "object") {
+    if (!value || Array["isArray"](value) || typeof value !== "object") out.push(__kumiViolation(path, "type", "object", __kumiActual(value), `input ${address} must be object, got ${__kumiActual(value)}`));
+    else Object.entries(spec.fields || {}).forEach(([name, child]) => __kumiValidateNode(Object.hasOwn(value, name) ? value[name] : __kumiMissing, child, path.concat(name), out));
+    return;
+  }
+  if (spec.kind === "integer") {
+    if (typeof value !== "number" || !Number.isInteger(value)) out.push(__kumiViolation(path, "type", "integer", __kumiActual(value), `input ${address} must be integer, got ${__kumiActual(value)}`));
+    else if (!Number.isSafeInteger(value)) out.push(__kumiViolation(path, "unsafe_integer", "safe integer", String(value), `input ${address} must be between -9007199254740991 and 9007199254740991`));
+    else if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    return;
+  }
+  if (spec.kind === "decimal") {
+    const valid = (typeof value === "string" && __kumiDecimalPattern.test(value)) || (typeof value === "number" && Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value)));
+    if (!valid) out.push(__kumiViolation(path, typeof value === "string" || typeof value === "number" ? "invalid_decimal" : "type", "decimal", __kumiActual(value), `input ${address} must be a canonical decimal`));
+    else if (!__kumiDomainValid(Number(value), spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    return;
+  }
+  const matches = spec.kind === "any" || (spec.kind === "null" && value === null) ||
+    (spec.kind === "float" && typeof value === "number" && Number.isFinite(value)) ||
+    (spec.kind === "string" && typeof value === "string") ||
+    (spec.kind === "boolean" && typeof value === "boolean");
+  if (!matches) out.push(__kumiViolation(path, "type", spec.kind, __kumiActual(value), `input ${address} must be ${spec.kind}, got ${__kumiActual(value)}`));
+  else if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+}
+function __kumiValidate(input) {
+  const out = [];
+  if (!input || Array["isArray"](input) || typeof input !== "object") return [__kumiViolation([], "type", "object", __kumiActual(input), "input must be an object")];
+  Object.entries(__kumiInputContract).forEach(([name, spec]) => __kumiValidateNode(Object.hasOwn(input, name) ? input[name] : __kumiMissing, spec, [name], out));
+  return out;
+}
+export function validate(input) { return __kumiValidate(input); }
 export function _xi(input) {
   let t4 = input["bodies"];
   let arr9 = [];
@@ -85,29 +163,58 @@ export function _dist(input) {
 }
 
 export function _accel(input) {
-  let t57 = input["bodies"];
-  let arr68 = [];
-  for (let bodies_i59 = 0; bodies_i59 < t57.length; bodies_i59++) {
-    let bodies_el58 = t57[bodies_i59];
-    let t60 = input["bodies"];
-    let acc67 = 0.0;
-    for (let bodies__x_i62 = 0; bodies__x_i62 < t60.length; bodies__x_i62++) {
-      let bodies__x_el61 = t60[bodies__x_i62];
-      let t63 = bodies__x_el61["m"];
-      let t64 = bodies__x_el61["x"];
-      let t65 = bodies_el58["x"];
-      let t43 = t64 - t65;
-      let t23 = t63 * t43;
-      let t53 = Math.abs(t43);
-      let t66 = input["eps"];
-      let t56 = t53 + t66;
-      let t26 = t56 * t56;
-      let t28 = t26 * t56;
+  let t48 = input["bodies"];
+  let arr59 = [];
+  for (let bodies_i50 = 0; bodies_i50 < t48.length; bodies_i50++) {
+    let bodies_el49 = t48[bodies_i50];
+    let t51 = input["bodies"];
+    let acc58 = 0.0;
+    for (let bodies__x_i53 = 0; bodies__x_i53 < t51.length; bodies__x_i53++) {
+      let bodies__x_el52 = t51[bodies__x_i53];
+      let t54 = bodies__x_el52["m"];
+      let t55 = bodies__x_el52["x"];
+      let t56 = bodies_el49["x"];
+      let t43 = t55 - t56;
+      let t23 = t54 * t43;
+      let t44 = Math.abs(t43);
+      let t57 = input["eps"];
+      let t47 = t44 + t57;
+      let t26 = t47 * t47;
+      let t28 = t26 * t47;
       let t29 = t23 / t28;
-      acc67 += t29;
+      acc58 += t29;
     }
-    arr68.push(acc67);
+    arr59.push(acc58);
   }
-  return arr68;
+  return arr59;
+}
+
+export function evaluate(input, { validate = false } = {}) {
+  if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
+  let t23 = input["bodies"];
+  let arr34 = [];
+  for (let bodies_i25 = 0; bodies_i25 < t23.length; bodies_i25++) {
+    let bodies_el24 = t23[bodies_i25];
+    let t26 = input["bodies"];
+    let acc33 = 0.0;
+    for (let bodies__x_i28 = 0; bodies__x_i28 < t26.length; bodies__x_i28++) {
+      let bodies__x_el27 = t26[bodies__x_i28];
+      let t29 = bodies__x_el27["m"];
+      let t30 = bodies__x_el27["x"];
+      let t31 = bodies_el24["x"];
+      let t13 = t30 - t31;
+      let t14 = t29 * t13;
+      let t15 = Math.abs(t13);
+      let t32 = input["eps"];
+      let t18 = t15 + t32;
+      let t19 = t18 * t18;
+      let t20 = t19 * t18;
+      let t21 = t14 / t20;
+      acc33 += t21;
+    }
+    arr34.push(acc33);
+  }
+  let joint_result = { "accel": arr34 };
+  return joint_result;
 }
 

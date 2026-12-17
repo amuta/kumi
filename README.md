@@ -34,7 +34,7 @@ No loops, no iteration plumbing: `line_totals` is computed per item because that
 
 ## Why
 
-- **One source of truth, two targets.** The same schema compiles to Ruby and JavaScript with identical semantics — write pricing logic once, run it in your backend and in the browser preview.
+- **One source of truth, defined portable semantics.** The versioned `portable-v1` profile gives exact parity for booleans, safe integers, decimals, structures, and supported string operations across Ruby and JavaScript.
 - **Broadcasting from data shape.** Operations align over arrays automatically based on the declared input structure, including nested and ragged data.
 - **Static checks at compile time.** Type checking, dependency cycle detection, and unsatisfiable-constraint detection happen when the schema is defined, not in production.
 - **Boring generated code.** Output is deterministic, dependency-free, straight-line code with explicit loops. What you read is what runs.
@@ -57,7 +57,7 @@ Tax engines, pricing models, financial projections, compliance rules, insurance 
 gem install kumi
 ```
 
-Requires Ruby 3.1+. Runtime dependencies: `mutex_m` and `zeitwerk` (bundled via Rubygems).
+Requires Ruby 3.1+ and, for generated JavaScript, a modern runtime with `BigInt`. Runtime dependencies are `bigdecimal`, `mutex_m`, and `zeitwerk`.
 
 ## Quick Start
 
@@ -76,6 +76,10 @@ end
 # Execute in Ruby
 result = Double.from(x: 5)
 result[:doubled]  # => 10
+result.to_h       # => {"doubled" => 10}, evaluated as one joint schedule
+
+Double.validate(x: 5)                 # => []
+Double.evaluate({ x: 5 }, validate: true) # => {"doubled" => 10}
 
 # or just call the method directly
 Double._doubled(x: 5) # => 10
@@ -128,8 +132,8 @@ module Order
   end
 end
 
-Order.from(items: [{ price: 100 }, { price: 200 }, { price: 300 }])[:total_tax]
-# => 90.0
+Order.from(items: [{ price: "100" }, { price: "200" }, { price: "300" }])[:total_tax]
+# => "90"
 ```
 
 The generated JavaScript for `total_tax` shows what "inline everything" means — the imported tax rule **and** the `sum` reduction are fused into one loop, with no call to `TaxPolicy`, no intermediate array, and no runtime to ship:
@@ -152,14 +156,16 @@ export function _total_tax(input) {
 
 See [Schema Imports](docs/SCHEMA_IMPORTS.md) for renamed inputs, multiple imports, and imports over nested arrays.
 
-## Performance
+## Production artifacts
 
-Compiled schemas are straight-line code with fused loops — there is no interpreter, rule engine, or library call in the artifact, so the runtime cost is whatever the host language charges for a `for` loop.
+Build checksummed Ruby and JavaScript artifacts before deployment:
 
-Two playground examples make this tangible:
+```bash
+bin/kumi build app/pricing.kumi --out-dir build/kumi --targets ruby,javascript
+KUMI_SCHEMAS="app/schemas/**/*.rb" bundle exec rake kumi:compile
+```
 
-- **[Payroll at Scale](https://kumi-play-web.fly.dev/?example=payroll-at-scale)** — a full payroll run (overtime split, progressive withholding bands, ten aggregates) over **10,000 employees in ~0.2 ms per call** in desktop Chrome. Press **Benchmark ×100** in the Execute tab to measure median / p95 on your own machine.
-- **[Game of Life XL](https://kumi-play-web.fly.dev/?example=life-xl)** — Conway's rules over an **83,000-cell grid**, stepping live in a worker with the nine neighbor reads fused into a single pass — millions of cell updates per second, rendered in real time with a live counter.
+Set `Kumi.configuration.cache_path` to that directory and `compilation_mode = :aot` in production. AOT verifies the manifest and target checksum and never runs analyzer or code-generation passes. See [Artifacts](docs/ARTIFACTS.md) and the [0.2 migration guide](docs/MIGRATING_TO_0_2.md).
 
 ## Examples
 
@@ -178,7 +184,7 @@ The playground's example picker groups these by theme (language tour, business l
 - **[Syntax Notes](docs/SYNTAX_NOTES.md)** — parser differences, nested input recipes, expression literals, and post-parse errors
 - **[Input Shapes](docs/INPUTS.md)** — declaring scalars, arrays, hashes, and the element rule
 - **[Functions Reference](docs/FUNCTIONS.md)** — auto-generated docs for all functions and kernels ([machine-readable JSON](docs/functions-reference.json))
-- **[Cross-Target Semantics](docs/CROSS_TARGET_SEMANTICS.md)** — where Ruby and JS would diverge (float `to_string`, string conversions, `pow`) and how the kernels keep them identical
+- **[Cross-Target Semantics](docs/CROSS_TARGET_SEMANTICS.md)** — the `portable-v1` contract, exact decimals, and documented runtime-dependent edges
 - **[Schema Imports](docs/SCHEMA_IMPORTS.md)** — composing and reusing schemas
 - **[Architecture](docs/ARCHITECTURE.md)** — the compiler pipeline and IR stack
 - **[Golden Tests](docs/GOLDEN_TESTS.md)** — the end-to-end test harness

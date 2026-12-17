@@ -29,3 +29,9 @@ function sigmoid:
   %v24 = map (:v23) [fn=:core.exp] [xs] -> float
   %v25 = map (:v22, :v24) [fn=:core.add] [xs] -> float
   %v26 = map (:v20, :v25) [fn=:core.div] [xs] -> float
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:e] [xs] -> float
+  %joint_value_1 = decl_ref [name=:l] [xs] -> float
+  %joint_value_2 = decl_ref [name=:t] [xs] -> float
+  %joint_value_3 = decl_ref [name=:sigmoid] [xs] -> float
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3) [keys=[:e, :l, :t, :sigmoid]] [] -> hash

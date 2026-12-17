@@ -1,5 +1,5 @@
 function t:
-  %v5 = load_input [key=:step]
+  %v5 = load_input [key=:step] [] -> integer
   %v2 = kernel_call (:v5) [fn=:core.to_float] [] -> float
   %v6 = constant [value=0.03] [] -> float
   %v4 = kernel_call (:v2, :v6) [fn=:core.mul:numeric] [] -> float
@@ -7,75 +7,75 @@ function px:
   %v8 = load_input [key=:pixels]
   %arr13 = array_init
   %pixels_el9 = loop_start (:v8) [axis=:pixels, index=:pixels_i10]
-    %v11 = load_field (:pixels_el9) [field=:px]
+    %v11 = load_field (:pixels_el9) [field=:px] [] -> float
     array_push (:arr13, :v11)
   loop_end [axis=:pixels]
 function lbx:
   %v12 = load_input [key=:lights]
   %arr17 = array_init
   %lights__o_el13 = loop_start (:v12) [axis=:lights__o, index=:lights__o_i14]
-    %v15 = load_field (:lights__o_el13) [field=:bx]
+    %v15 = load_field (:lights__o_el13) [field=:bx] [] -> float
     array_push (:arr17, :v15)
   loop_end [axis=:lights__o]
 function lr:
   %v16 = load_input [key=:lights]
   %arr21 = array_init
   %lights__o_el17 = loop_start (:v16) [axis=:lights__o, index=:lights__o_i18]
-    %v19 = load_field (:lights__o_el17) [field=:r]
+    %v19 = load_field (:lights__o_el17) [field=:r] [] -> float
     array_push (:arr21, :v19)
   loop_end [axis=:lights__o]
 function lph:
   %v20 = load_input [key=:lights]
   %arr25 = array_init
   %lights__o_el21 = loop_start (:v20) [axis=:lights__o, index=:lights__o_i22]
-    %v23 = load_field (:lights__o_el21) [field=:ph]
+    %v23 = load_field (:lights__o_el21) [field=:ph] [] -> float
     array_push (:arr25, :v23)
   loop_end [axis=:lights__o]
 function lglow:
   %v24 = load_input [key=:lights]
   %arr29 = array_init
   %lights__o_el25 = loop_start (:v24) [axis=:lights__o, index=:lights__o_i26]
-    %v27 = load_field (:lights__o_el25) [field=:glow]
+    %v27 = load_field (:lights__o_el25) [field=:glow] [] -> float
     array_push (:arr29, :v27)
   loop_end [axis=:lights__o]
 function lwr:
   %v28 = load_input [key=:lights]
   %arr33 = array_init
   %lights__o_el29 = loop_start (:v28) [axis=:lights__o, index=:lights__o_i30]
-    %v31 = load_field (:lights__o_el29) [field=:wr]
+    %v31 = load_field (:lights__o_el29) [field=:wr] [] -> float
     array_push (:arr33, :v31)
   loop_end [axis=:lights__o]
 function lx:
-  %v53 = load_input [key=:step]
+  %v53 = load_input [key=:step] [] -> integer
   %v42 = kernel_call (:v53) [fn=:core.to_float] [] -> float
   %v54 = constant [value=0.03] [] -> float
   %v44 = kernel_call (:v42, :v54) [fn=:core.mul:numeric] [] -> float
   %v55 = load_input [key=:lights]
   %arr61 = array_init
   %lights__o_el56 = loop_start (:v55) [axis=:lights__o, index=:lights__o_i57]
-    %v58 = load_field (:lights__o_el56) [field=:ph]
+    %v58 = load_field (:lights__o_el56) [field=:ph] [] -> float
     %v32 = kernel_call (:v44, :v58) [fn=:core.add] [lights__o] -> float
     %v33 = kernel_call (:v32) [fn=:core.cos] [lights__o] -> float
-    %v59 = load_field (:lights__o_el56) [field=:r]
+    %v59 = load_field (:lights__o_el56) [field=:r] [] -> float
     %v35 = kernel_call (:v33, :v59) [fn=:core.mul:numeric] [lights__o] -> float
-    %v60 = load_field (:lights__o_el56) [field=:bx]
+    %v60 = load_field (:lights__o_el56) [field=:bx] [] -> float
     %v36 = kernel_call (:v60, :v35) [fn=:core.add] [lights__o] -> float
     array_push (:arr61, :v36)
   loop_end [axis=:lights__o]
 function dx:
-  %v66 = load_input [key=:step]
+  %v66 = load_input [key=:step] [] -> integer
   %v50 = kernel_call (:v66) [fn=:core.to_float] [] -> float
   %v67 = constant [value=0.03] [] -> float
   %v52 = kernel_call (:v50, :v67) [fn=:core.mul:numeric] [] -> float
   %v68 = load_input [key=:lights]
   %arr81 = array_init
   %lights__o_el69 = loop_start (:v68) [axis=:lights__o, index=:lights__o_i70]
-    %v71 = load_field (:lights__o_el69) [field=:ph]
+    %v71 = load_field (:lights__o_el69) [field=:ph] [] -> float
     %v58 = kernel_call (:v52, :v71) [fn=:core.add] [lights__o] -> float
     %v59 = kernel_call (:v58) [fn=:core.cos] [lights__o] -> float
-    %v72 = load_field (:lights__o_el69) [field=:r]
+    %v72 = load_field (:lights__o_el69) [field=:r] [] -> float
     %v64 = kernel_call (:v59, :v72) [fn=:core.mul:numeric] [lights__o] -> float
-    %v73 = load_field (:lights__o_el69) [field=:bx]
+    %v73 = load_field (:lights__o_el69) [field=:bx] [] -> float
     %v65 = kernel_call (:v73, :v64) [fn=:core.add] [lights__o] -> float
     array_push (:arr81, :v65)
   loop_end [axis=:lights__o]
@@ -85,7 +85,7 @@ function dx:
     %v77 = load_input [key=:lights]
     %arr84 = array_init
     %lights__o_el78 = loop_start (:v77) [axis=:lights__o, index=:lights__o_i79]
-      %v80 = load_field (:pixels_el75) [field=:px]
+      %v80 = load_field (:pixels_el75) [field=:px] [] -> float
       %v82 = index_read (:arr81, :lights__o_i79)
       %v41 = kernel_call (:v80, :v82) [fn=:core.sub] [pixels, lights__o] -> float
       array_push (:arr84, :v41)
@@ -93,19 +93,19 @@ function dx:
     array_push (:arr83, :arr84)
   loop_end [axis=:pixels]
 function intensity:
-  %v82 = load_input [key=:step]
+  %v82 = load_input [key=:step] [] -> integer
   %v64 = kernel_call (:v82) [fn=:core.to_float] [] -> float
   %v83 = constant [value=0.03] [] -> float
   %v66 = kernel_call (:v64, :v83) [fn=:core.mul:numeric] [] -> float
   %v84 = load_input [key=:lights]
   %arr97 = array_init
   %lights__o_el85 = loop_start (:v84) [axis=:lights__o, index=:lights__o_i86]
-    %v87 = load_field (:lights__o_el85) [field=:ph]
+    %v87 = load_field (:lights__o_el85) [field=:ph] [] -> float
     %v72 = kernel_call (:v66, :v87) [fn=:core.add] [lights__o] -> float
     %v73 = kernel_call (:v72) [fn=:core.cos] [lights__o] -> float
-    %v88 = load_field (:lights__o_el85) [field=:r]
+    %v88 = load_field (:lights__o_el85) [field=:r] [] -> float
     %v78 = kernel_call (:v73, :v88) [fn=:core.mul:numeric] [lights__o] -> float
-    %v89 = load_field (:lights__o_el85) [field=:bx]
+    %v89 = load_field (:lights__o_el85) [field=:bx] [] -> float
     %v79 = kernel_call (:v89, :v78) [fn=:core.add] [lights__o] -> float
     array_push (:arr97, :v79)
   loop_end [axis=:lights__o]
@@ -115,52 +115,90 @@ function intensity:
     %v93 = load_input [key=:lights]
     %arr102 = array_init
     %lights__o_el94 = loop_start (:v93) [axis=:lights__o, index=:lights__o_i95]
-      %v96 = load_field (:pixels_el91) [field=:px]
+      %v96 = load_field (:pixels_el91) [field=:px] [] -> float
       %v98 = index_read (:arr97, :lights__o_i95)
       %v81 = kernel_call (:v96, :v98) [fn=:core.sub] [pixels, lights__o] -> float
       %v46 = kernel_call (:v81, :v81) [fn=:core.mul:numeric] [pixels, lights__o] -> float
       %v99 = constant [value=0.01] [] -> float
       %v49 = kernel_call (:v46, :v99) [fn=:core.add] [pixels, lights__o] -> float
-      %v100 = load_field (:lights__o_el94) [field=:glow]
+      %v100 = load_field (:lights__o_el94) [field=:glow] [] -> float
       %v50 = kernel_call (:v100, :v49) [fn=:core.div] [pixels, lights__o] -> float
       array_push (:arr102, :v50)
     loop_end [axis=:lights__o]
     array_push (:arr101, :arr102)
   loop_end [axis=:pixels]
 function brightness:
-  %v124 = load_input [key=:step]
-  %v70 = kernel_call (:v124) [fn=:core.to_float] [] -> float
-  %v125 = constant [value=0.03] [] -> float
-  %v72 = kernel_call (:v70, :v125) [fn=:core.mul:numeric] [] -> float
-  %v126 = load_input [key=:lights]
-  %arr139 = array_init
-  %lights__o_el127 = loop_start (:v126) [axis=:lights__o, index=:lights__o_i128]
-    %v129 = load_field (:lights__o_el127) [field=:ph]
-    %v78 = kernel_call (:v72, :v129) [fn=:core.add] [lights__o] -> float
+  %v97 = load_input [key=:step] [] -> integer
+  %v70 = kernel_call (:v97) [fn=:core.to_float] [] -> float
+  %v98 = constant [value=0.03] [] -> float
+  %v72 = kernel_call (:v70, :v98) [fn=:core.mul:numeric] [] -> float
+  %v99 = load_input [key=:lights]
+  %arr112 = array_init
+  %lights__o_el100 = loop_start (:v99) [axis=:lights__o, index=:lights__o_i101]
+    %v102 = load_field (:lights__o_el100) [field=:ph] [] -> float
+    %v78 = kernel_call (:v72, :v102) [fn=:core.add] [lights__o] -> float
     %v79 = kernel_call (:v78) [fn=:core.cos] [lights__o] -> float
-    %v130 = load_field (:lights__o_el127) [field=:r]
-    %v84 = kernel_call (:v79, :v130) [fn=:core.mul:numeric] [lights__o] -> float
-    %v131 = load_field (:lights__o_el127) [field=:bx]
-    %v85 = kernel_call (:v131, :v84) [fn=:core.add] [lights__o] -> float
-    array_push (:arr139, :v85)
+    %v103 = load_field (:lights__o_el100) [field=:r] [] -> float
+    %v84 = kernel_call (:v79, :v103) [fn=:core.mul:numeric] [lights__o] -> float
+    %v104 = load_field (:lights__o_el100) [field=:bx] [] -> float
+    %v85 = kernel_call (:v104, :v84) [fn=:core.add] [lights__o] -> float
+    array_push (:arr112, :v85)
   loop_end [axis=:lights__o]
-  %v132 = load_input [key=:pixels]
-  %arr145 = array_init
-  %pixels_el133 = loop_start (:v132) [axis=:pixels, index=:pixels_i134]
-    %v135 = load_input [key=:lights]
-    %acc144 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %lights__o_el136 = loop_start (:v135) [axis=:lights__o, index=:lights__o_i137]
-      %v138 = load_field (:pixels_el133) [field=:px]
-      %v140 = index_read (:arr139, :lights__o_i137)
-      %v87 = kernel_call (:v138, :v140) [fn=:core.sub] [pixels, lights__o] -> float
-      %v115 = kernel_call (:v87, :v87) [fn=:core.mul:numeric] [pixels, lights__o] -> float
-      %v141 = constant [value=0.01] [] -> float
-      %v118 = kernel_call (:v115, :v141) [fn=:core.add] [pixels, lights__o] -> float
-      %v142 = load_field (:lights__o_el136) [field=:glow]
-      %v119 = kernel_call (:v142, :v118) [fn=:core.div] [pixels, lights__o] -> float
-      %v143 = load_field (:lights__o_el136) [field=:wr]
-      %v54 = kernel_call (:v119, :v143) [fn=:core.mul:numeric] [pixels, lights__o] -> float
-      acc_step (:acc144, :v54) [fn=:agg.sum, nil_init=false]
+  %v105 = load_input [key=:pixels]
+  %arr118 = array_init
+  %pixels_el106 = loop_start (:v105) [axis=:pixels, index=:pixels_i107]
+    %v108 = load_input [key=:lights]
+    %acc117 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+    %lights__o_el109 = loop_start (:v108) [axis=:lights__o, index=:lights__o_i110]
+      %v111 = load_field (:pixels_el106) [field=:px] [] -> float
+      %v113 = index_read (:arr112, :lights__o_i110)
+      %v87 = kernel_call (:v111, :v113) [fn=:core.sub] [pixels, lights__o] -> float
+      %v88 = kernel_call (:v87, :v87) [fn=:core.mul:numeric] [pixels, lights__o] -> float
+      %v114 = constant [value=0.01] [] -> float
+      %v91 = kernel_call (:v88, :v114) [fn=:core.add] [pixels, lights__o] -> float
+      %v115 = load_field (:lights__o_el109) [field=:glow] [] -> float
+      %v92 = kernel_call (:v115, :v91) [fn=:core.div] [pixels, lights__o] -> float
+      %v116 = load_field (:lights__o_el109) [field=:wr] [] -> float
+      %v54 = kernel_call (:v92, :v116) [fn=:core.mul:numeric] [pixels, lights__o] -> float
+      acc_step (:acc117, :v54) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:lights__o]
-    array_push (:arr145, :acc144)
+    array_push (:arr118, :acc117)
   loop_end [axis=:pixels]
+function __kumi_evaluate:
+  %v45 = load_input [key=:step] [] -> integer
+  %v15 = kernel_call (:v45) [fn=:core.to_float] [] -> float
+  %v46 = constant [value=0.03] [] -> float
+  %v17 = kernel_call (:v15, :v46) [fn=:core.mul:numeric] [] -> float
+  %v47 = load_input [key=:lights]
+  %arr60 = array_init
+  %lights__o_el48 = loop_start (:v47) [axis=:lights__o, index=:lights__o_i49]
+    %v50 = load_field (:lights__o_el48) [field=:ph] [] -> float
+    %v23 = kernel_call (:v17, :v50) [fn=:core.add] [lights__o] -> float
+    %v24 = kernel_call (:v23) [fn=:core.cos] [lights__o] -> float
+    %v51 = load_field (:lights__o_el48) [field=:r] [] -> float
+    %v29 = kernel_call (:v24, :v51) [fn=:core.mul:numeric] [lights__o] -> float
+    %v52 = load_field (:lights__o_el48) [field=:bx] [] -> float
+    %v30 = kernel_call (:v52, :v29) [fn=:core.add] [lights__o] -> float
+    array_push (:arr60, :v30)
+  loop_end [axis=:lights__o]
+  %v53 = load_input [key=:pixels]
+  %arr66 = array_init
+  %pixels_el54 = loop_start (:v53) [axis=:pixels, index=:pixels_i55]
+    %v56 = load_input [key=:lights]
+    %acc65 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+    %lights__o_el57 = loop_start (:v56) [axis=:lights__o, index=:lights__o_i58]
+      %v59 = load_field (:pixels_el54) [field=:px] [] -> float
+      %v61 = index_read (:arr60, :lights__o_i58)
+      %v32 = kernel_call (:v59, :v61) [fn=:core.sub] [pixels, lights__o] -> float
+      %v33 = kernel_call (:v32, :v32) [fn=:core.mul:numeric] [pixels, lights__o] -> float
+      %v62 = constant [value=0.01] [] -> float
+      %v36 = kernel_call (:v33, :v62) [fn=:core.add] [pixels, lights__o] -> float
+      %v63 = load_field (:lights__o_el57) [field=:glow] [] -> float
+      %v37 = kernel_call (:v63, :v36) [fn=:core.div] [pixels, lights__o] -> float
+      %v64 = load_field (:lights__o_el57) [field=:wr] [] -> float
+      %v43 = kernel_call (:v37, :v64) [fn=:core.mul:numeric] [pixels, lights__o] -> float
+      acc_step (:acc65, :v43) [fn=:agg.sum, nil_init=false] [] -> float
+    loop_end [axis=:lights__o]
+    array_push (:arr66, :acc65)
+  loop_end [axis=:pixels]
+  %joint_result = make_object (:arr66) [keys=[:brightness]] [] -> hash

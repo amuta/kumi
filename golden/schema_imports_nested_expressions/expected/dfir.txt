@@ -12,3 +12,8 @@ function doubled:
   %v9 = decl_ref [name=:total_over_periods] [] -> decimal
   %v10 = constant [value=2] [] -> integer
   %v11 = map (:v9, :v10) [fn=:core.mul:numeric] [] -> decimal
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:interest] [] -> decimal
+  %joint_value_1 = decl_ref [name=:total_over_periods] [] -> decimal
+  %joint_value_2 = decl_ref [name=:doubled] [] -> decimal
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:interest, :total_over_periods, :doubled]] [] -> hash

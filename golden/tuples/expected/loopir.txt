@@ -2,7 +2,7 @@ function tuple:
   %v6 = constant [value=1] [] -> integer
   %v7 = constant [value=2] [] -> integer
   %v8 = constant [value=3] [] -> integer
-  %v9 = load_input [key=:x]
+  %v9 = load_input [key=:x] [] -> integer
   %v5 = make_object (:v6, :v7, :v8, :v9) [keys=[:_0, :_1, :_2, :_3]] [] -> tuple<integer, integer, integer, integer>
 function max_1:
   %v12 = constant [value=1] [] -> integer
@@ -10,7 +10,7 @@ function max_1:
   %acc0 = kernel_call (:v12, :v13) [fn=:core.max] [] -> integer
   %v14 = constant [value=3] [] -> integer
   %acc1 = kernel_call (:acc0, :v14) [fn=:core.max] [] -> integer
-  %v15 = load_input [key=:x]
+  %v15 = load_input [key=:x] [] -> integer
   %acc2 = kernel_call (:acc1, :v15) [fn=:core.max] [] -> integer
 function max_2:
   %v13 = constant [value=1] [] -> integer
@@ -18,7 +18,7 @@ function max_2:
   %acc0 = kernel_call (:v13, :v14) [fn=:core.max] [] -> integer
   %v15 = constant [value=3] [] -> integer
   %acc1 = kernel_call (:acc0, :v15) [fn=:core.max] [] -> integer
-  %v16 = load_input [key=:x]
+  %v16 = load_input [key=:x] [] -> integer
   %acc2 = kernel_call (:acc1, :v16) [fn=:core.max] [] -> integer
   %v17 = constant [value=1000] [] -> integer
   %acc3 = kernel_call (:acc2, :v17) [fn=:core.max] [] -> integer
@@ -28,7 +28,7 @@ function min_1:
   %acc0 = kernel_call (:v21, :v22) [fn=:core.min] [] -> integer
   %v23 = constant [value=3] [] -> integer
   %acc1 = kernel_call (:acc0, :v23) [fn=:core.min] [] -> integer
-  %v24 = load_input [key=:x]
+  %v24 = load_input [key=:x] [] -> integer
   %acc2 = kernel_call (:acc1, :v24) [fn=:core.min] [] -> integer
 function min_2:
   %v22 = constant [value=1] [] -> integer
@@ -36,7 +36,24 @@ function min_2:
   %acc0 = kernel_call (:v22, :v23) [fn=:core.min] [] -> integer
   %v24 = constant [value=3] [] -> integer
   %acc1 = kernel_call (:acc0, :v24) [fn=:core.min] [] -> integer
-  %v25 = load_input [key=:x]
+  %v25 = load_input [key=:x] [] -> integer
   %acc2 = kernel_call (:acc1, :v25) [fn=:core.min] [] -> integer
   %v26 = constant [value=-100] [] -> integer
   %acc3 = kernel_call (:acc2, :v26) [fn=:core.min] [] -> integer
+function __kumi_evaluate:
+  %v20 = constant [value=1] [] -> integer
+  %v21 = constant [value=2] [] -> integer
+  %v22 = constant [value=3] [] -> integer
+  %v23 = load_input [key=:x] [] -> integer
+  %v5 = make_object (:v20, :v21, :v22, :v23) [keys=[:_0, :_1, :_2, :_3]] [] -> tuple<integer, integer, integer, integer>
+  %acc0 = kernel_call (:v20, :v21) [fn=:core.max] [] -> integer
+  %acc1 = kernel_call (:acc0, :v22) [fn=:core.max] [] -> integer
+  %acc2 = kernel_call (:acc1, :v23) [fn=:core.max] [] -> integer
+  %v24 = constant [value=1000] [] -> integer
+  %acc6 = kernel_call (:acc2, :v24) [fn=:core.max] [] -> integer
+  %acc7 = kernel_call (:v20, :v21) [fn=:core.min] [] -> integer
+  %acc8 = kernel_call (:acc7, :v22) [fn=:core.min] [] -> integer
+  %acc9 = kernel_call (:acc8, :v23) [fn=:core.min] [] -> integer
+  %v25 = constant [value=-100] [] -> integer
+  %acc13 = kernel_call (:acc9, :v25) [fn=:core.min] [] -> integer
+  %joint_result = make_object (:v5, :acc2, :acc6, :acc9, :acc13) [keys=[:tuple, :max_1, :max_2, :min_1, :min_2]] [] -> hash

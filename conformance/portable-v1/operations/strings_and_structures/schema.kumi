@@ -1,0 +1,27 @@
+schema do
+  input do
+    string :text
+    string :suffix
+    integer :repeat_count
+    integer :number
+    boolean :flag
+    array :numbers do
+      integer :item
+    end
+  end
+
+  value :length, fn(:length, input.text)
+  value :last_codepoint, fn(:at, input.text, -1)
+  value :out_of_range, fn(:at, input.text, 99)
+  value :array_size, fn(:array_size, input.numbers)
+  value :last_array_item, fn(:at, input.numbers, -1)
+  value :concatenated, fn(:concat, input.text, input.suffix)
+  value :repeated, input.text * input.repeat_count
+  value :upper, fn(:upcase, input.text)
+  value :lower, fn(:downcase, input.text)
+  value :integer_text, fn(:to_string, input.number)
+
+  value :record, { present: input.flag, label: input.text }
+  value :present, fn(:fetch, record, :present)
+  value :missing, fn(:fetch, record, :missing)
+end

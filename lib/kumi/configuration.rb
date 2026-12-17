@@ -28,12 +28,17 @@ module Kumi
     # :explicit: User must explicitly call to_decimal() in the schema
     attr_accessor :decimal_coercion_mode
 
+    # Maximum optimized DF instructions allowed in the synthetic joint root.
+    # Guards accidental dependency-inlining explosions.
+    attr_accessor :max_inlined_instructions
+
     def initialize
       # Set smart, environment-aware defaults.
       @cache_path = default_cache_path
       @compilation_mode = default_compilation_mode
       @force_recompile = false
       @decimal_coercion_mode = :automatic
+      @max_inlined_instructions = Integer(ENV.fetch("KUMI_MAX_INLINED_INSTRUCTIONS", "50000"))
       @code_version = nil
     end
 

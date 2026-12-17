@@ -15,3 +15,8 @@ kernels:
     fn: core.at
     inline: "= $0[$1]"        # assumes non-negative integer index
 
+  - id: hash_fetch:ruby:v1
+    fn: core.hash_fetch
+    # Generated object keys are normally symbols while JSON-style inputs use
+    # strings. Presence checks retain false/nil values instead of falling back.
+    inline: "= $0.key?($1) ? $0[$1] : $0[$1.to_s]"

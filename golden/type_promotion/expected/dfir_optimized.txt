@@ -49,3 +49,24 @@ function total_scaled:
 function amount_count:
   %v27 = load_input [key=:amounts, chain=[], plan_ref="amounts"] [] -> array<hash>
   %v28 = map (:v27) [fn=:core.array_size] [] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:count, chain=[], plan_ref="count"] [] -> integer
+  %v2 = load_input [key=:weight, chain=[], plan_ref="weight"] [] -> float
+  %v3 = map (:v1, :v2) [fn=:core.mul:numeric] [] -> float
+  %v4 = load_input [key=:price_text, chain=[], plan_ref="price_text"] [] -> string
+  %v5 = map (:v4) [fn=:core.to_decimal] [] -> decimal
+  %v7 = map (:v5, :v1) [fn=:core.mul:numeric] [] -> decimal
+  %v9 = map (:v5, :v2) [fn=:core.add] [] -> decimal
+  %v12 = map (:v2, :v1) [fn=:core.add] [] -> float
+  %v13 = load_input [key=:amounts, chain=[], plan_ref="amounts"] [amounts] -> string
+  %v14 = load_field (:v13) [field=:amount, plan_ref="amounts.amount"] [amounts] -> string
+  %v15 = load_field (:v14) [field=:value, plan_ref="amounts.amount.value"] [amounts] -> string
+  %v16 = map (:v15) [fn=:core.to_decimal] [amounts] -> decimal
+  %v17 = load_input [key=:rate_text, chain=[], plan_ref="rate_text"] [] -> string
+  %v18 = map (:v17) [fn=:core.to_decimal] [] -> decimal
+  %v19 = axis_broadcast (:v18) [from_axes=[], to_axes=[:amounts]] [amounts] -> decimal
+  %v20 = map (:v16, :v19) [fn=:core.mul:numeric] [amounts] -> decimal
+  %v21 = reduce (:v20) [fn=:agg.sum, over_axes=[:amounts]] [] -> decimal
+  %v22 = load_input [key=:amounts, chain=[], plan_ref="amounts"] [] -> array<hash>
+  %v23 = map (:v22) [fn=:core.array_size] [] -> integer
+  %joint_result = make_object (:v3, :v7, :v9, :v12, :v20, :v21, :v23) [keys=[:int_times_float, :decimal_times_int, :decimal_plus_float, :float_plus_int, :scaled_amounts, :total_scaled, :amount_count]] [] -> hash

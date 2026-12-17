@@ -23,21 +23,23 @@ module Kumi
           end
 
           def node_to_form_field(node)
-            case node.container
-            when :scalar
-              { type: node.type }
-            when :array
-              element = node.children.values.first
-              {
-                type: :array,
-                element: element ? node_to_form_field(element) : nil
-              }
-            when :hash
-              {
-                type: :object,
-                fields: (node.children || {}).transform_values { |child| node_to_form_field(child) }
-              }
-            end
+            field = case node.container
+                    when :scalar
+                      { type: node.type }
+                    when :array
+                      element = node.children.values.first
+                      {
+                        type: :array,
+                        element: element ? node_to_form_field(element) : nil
+                      }
+                    when :hash
+                      {
+                        type: :object,
+                        fields: (node.children || {}).transform_values { |child| node_to_form_field(child) }
+                      }
+                    end
+            field[:domain] = Kumi::Core::Input::Validator.structured_domain(node.domain) if node.domain
+            field
           end
         end
       end

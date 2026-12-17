@@ -2,7 +2,7 @@ function times_one:
   %v7 = load_input [key=:items]
   %arr12 = array_init
   %items_el8 = loop_start (:v7) [axis=:items, index=:items_i9]
-    %v10 = load_field (:items_el8) [field=:price]
+    %v10 = load_field (:items_el8) [field=:price] [] -> float
     %v11 = constant [value=1.0] [] -> float
     %v6 = kernel_call (:v10, :v11) [fn=:core.mul:numeric] [items] -> float
     array_push (:arr12, :v6)
@@ -11,7 +11,7 @@ function div_one:
   %v13 = load_input [key=:items]
   %arr18 = array_init
   %items_el14 = loop_start (:v13) [axis=:items, index=:items_i15]
-    %v16 = load_field (:items_el14) [field=:price]
+    %v16 = load_field (:items_el14) [field=:price] [] -> float
     %v17 = constant [value=1.0] [] -> float
     %v12 = kernel_call (:v16, :v17) [fn=:core.div] [items] -> float
     array_push (:arr18, :v12)
@@ -20,7 +20,7 @@ function sub_zero:
   %v19 = load_input [key=:items]
   %arr24 = array_init
   %items_el20 = loop_start (:v19) [axis=:items, index=:items_i21]
-    %v22 = load_field (:items_el20) [field=:price]
+    %v22 = load_field (:items_el20) [field=:price] [] -> float
     %v23 = constant [value=0.0] [] -> float
     %v18 = kernel_call (:v22, :v23) [fn=:core.sub] [items] -> float
     array_push (:arr24, :v18)
@@ -29,7 +29,7 @@ function plus_zero:
   %v25 = load_input [key=:items]
   %arr30 = array_init
   %items_el26 = loop_start (:v25) [axis=:items, index=:items_i27]
-    %v28 = load_field (:items_el26) [field=:qty]
+    %v28 = load_field (:items_el26) [field=:qty] [] -> integer
     %v29 = constant [value=0] [] -> integer
     %v24 = kernel_call (:v28, :v29) [fn=:core.add] [items] -> integer
     array_push (:arr30, :v24)
@@ -38,7 +38,7 @@ function mul_zero:
   %v31 = load_input [key=:items]
   %arr36 = array_init
   %items_el32 = loop_start (:v31) [axis=:items, index=:items_i33]
-    %v34 = load_field (:items_el32) [field=:qty]
+    %v34 = load_field (:items_el32) [field=:qty] [] -> integer
     %v35 = constant [value=0] [] -> integer
     %v30 = kernel_call (:v34, :v35) [fn=:core.mul:numeric] [items] -> integer
     array_push (:arr36, :v30)
@@ -47,15 +47,28 @@ function price_check:
   %v40 = load_input [key=:items]
   %acc44 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
   %items_el41 = loop_start (:v40) [axis=:items, index=:items_i42]
-    %v43 = load_field (:items_el41) [field=:price]
+    %v43 = load_field (:items_el41) [field=:price] [] -> float
     %v33 = kernel_call (:v43, :v43) [fn=:core.add] [items] -> float
     %v35 = kernel_call (:v33, :v43) [fn=:core.sub] [items] -> float
-    acc_step (:acc44, :v35) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc44, :v35) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:items]
 function qty_check:
   %v44 = load_input [key=:items]
   %acc48 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
   %items_el45 = loop_start (:v44) [axis=:items, index=:items_i46]
-    %v47 = load_field (:items_el45) [field=:qty]
-    acc_step (:acc48, :v47) [fn=:agg.sum, nil_init=false]
+    %v47 = load_field (:items_el45) [field=:qty] [] -> integer
+    acc_step (:acc48, :v47) [fn=:agg.sum, nil_init=false] [] -> integer
   loop_end [axis=:items]
+function __kumi_evaluate:
+  %v36 = load_input [key=:items]
+  %acc40 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+  %acc42 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+  %items_el37 = loop_start (:v36) [axis=:items, index=:items_i38]
+    %v39 = load_field (:items_el37) [field=:price] [] -> float
+    %v13 = kernel_call (:v39, :v39) [fn=:core.add] [items] -> float
+    %v20 = kernel_call (:v13, :v39) [fn=:core.sub] [items] -> float
+    acc_step (:acc40, :v20) [fn=:agg.sum, nil_init=false] [] -> float
+    %v41 = load_field (:items_el37) [field=:qty] [] -> integer
+    acc_step (:acc42, :v41) [fn=:agg.sum, nil_init=false] [] -> integer
+  loop_end [axis=:items]
+  %joint_result = make_object (:acc40, :acc42) [keys=[:price_check, :qty_check]] [] -> hash

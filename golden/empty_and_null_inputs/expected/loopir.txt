@@ -5,8 +5,8 @@ function regional_sales:
     %v10 = load_field (:regions_el8) [field=:sales]
     %acc14 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
     %sales_el11 = loop_start (:v10) [axis=:sales, index=:sales_i12]
-      %v13 = load_field (:sales_el11) [field=:amount]
-      acc_step (:acc14, :v13) [fn=:agg.sum, nil_init=false]
+      %v13 = load_field (:sales_el11) [field=:amount] [] -> integer
+      acc_step (:acc14, :v13) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:sales]
     array_push (:arr15, :acc14)
   loop_end [axis=:regions]
@@ -17,10 +17,10 @@ function total_sales:
     %v18 = load_field (:regions_el16) [field=:sales]
     %acc22 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
     %sales_el19 = loop_start (:v18) [axis=:sales, index=:sales_i20]
-      %v21 = load_field (:sales_el19) [field=:amount]
-      acc_step (:acc22, :v21) [fn=:agg.sum, nil_init=false]
+      %v21 = load_field (:sales_el19) [field=:amount] [] -> integer
+      acc_step (:acc22, :v21) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:sales]
-    acc_step (:acc23, :acc22) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc23, :acc22) [fn=:agg.sum, nil_init=false] [] -> integer
   loop_end [axis=:regions]
 function adjusted_total:
   %v19 = load_input [key=:regions]
@@ -29,10 +29,27 @@ function adjusted_total:
     %v22 = load_field (:regions_el20) [field=:sales]
     %acc26 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
     %sales_el23 = loop_start (:v22) [axis=:sales, index=:sales_i24]
-      %v25 = load_field (:sales_el23) [field=:amount]
-      acc_step (:acc26, :v25) [fn=:agg.sum, nil_init=false]
+      %v25 = load_field (:sales_el23) [field=:amount] [] -> integer
+      acc_step (:acc26, :v25) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:sales]
-    acc_step (:acc27, :acc26) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc27, :acc26) [fn=:agg.sum, nil_init=false] [] -> integer
   loop_end [axis=:regions]
-  %v28 = load_input [key=:adjustment]
+  %v28 = load_input [key=:adjustment] [] -> integer
   %v11 = kernel_call (:acc27, :v28) [fn=:core.add] [] -> integer
+function __kumi_evaluate:
+  %v10 = load_input [key=:regions]
+  %acc18 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+  %arr20 = array_init
+  %regions_el11 = loop_start (:v10) [axis=:regions, index=:regions_i12]
+    %v13 = load_field (:regions_el11) [field=:sales]
+    %acc17 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+    %sales_el14 = loop_start (:v13) [axis=:sales, index=:sales_i15]
+      %v16 = load_field (:sales_el14) [field=:amount] [] -> integer
+      acc_step (:acc17, :v16) [fn=:agg.sum, nil_init=false] [] -> integer
+    loop_end [axis=:sales]
+    array_push (:arr20, :acc17)
+    acc_step (:acc18, :acc17) [fn=:agg.sum, nil_init=false] [] -> integer
+  loop_end [axis=:regions]
+  %v19 = load_input [key=:adjustment] [] -> integer
+  %v9 = kernel_call (:acc18, :v19) [fn=:core.add] [] -> integer
+  %joint_result = make_object (:arr20, :acc18, :v9) [keys=[:regional_sales, :total_sales, :adjusted_total]] [] -> hash

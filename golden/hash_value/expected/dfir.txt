@@ -19,3 +19,7 @@ function john_user:
   %v16 = constant [value="NOT_JOHN"] [] -> string
   %v17 = axis_broadcast (:v16) [from_axes=[], to_axes=[:users]] [users] -> string
   %v18 = select (:v14, :v15, :v17) [users] -> hash
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:users] [users] -> hash
+  %joint_value_1 = decl_ref [name=:john_user] [users] -> hash
+  %joint_result = make_object (:joint_value_0, :joint_value_1) [keys=[:users, :john_user]] [] -> hash

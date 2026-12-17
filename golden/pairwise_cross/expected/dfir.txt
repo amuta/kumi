@@ -34,3 +34,6 @@ function accel:
   %v28 = map (:v26, :v27) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
   %v29 = map (:v23, :v28) [fn=:core.div] [bodies, bodies__x] -> float
   %v30 = reduce (:v29) [fn=:agg.sum, over_axes=[:bodies__x]] [bodies] -> float
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:accel] [bodies] -> float
+  %joint_result = make_object (:joint_value_0) [keys=[:accel]] [] -> hash

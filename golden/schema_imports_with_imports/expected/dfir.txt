@@ -5,3 +5,7 @@ function total:
   %v3 = load_input [key=:amount, chain=[], plan_ref="amount"] [] -> decimal
   %v4 = decl_ref [name=:tax_result] [] -> decimal
   %v5 = map (:v3, :v4) [fn=:core.add] [] -> decimal
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:tax_result] [] -> decimal
+  %joint_value_1 = decl_ref [name=:total] [] -> decimal
+  %joint_result = make_object (:joint_value_0, :joint_value_1) [keys=[:tax_result, :total]] [] -> hash

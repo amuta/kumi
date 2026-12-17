@@ -284,19 +284,87 @@ function adj:
   %v95 = map (:v93, :v94) [fn=:core.mul:numeric] [] -> float
   %v96 = map (:acc1, :v95) [fn=:core.mul:numeric] [] -> float
   %v97 = map (:v89, :v96) [fn=:core.add] [] -> float
-  %v241 = map (:acc0, :v114) [fn=:core.sub] [] -> float
-  %acc3 = map (:v115, :v241) [fn=:core.max] [] -> integer
-  %v244 = constant [value=24] [] -> integer
-  %acc4 = map (:acc3, :v244) [fn=:core.min] [] -> integer
+  %v180 = map (:acc0, :v114) [fn=:core.sub] [] -> float
+  %acc2 = map (:v115, :v180) [fn=:core.max] [] -> integer
+  %v183 = constant [value=24] [] -> integer
+  %acc3 = map (:acc2, :v183) [fn=:core.min] [] -> integer
   %v101 = map (:v91, :v133) [fn=:core.div] [] -> float
   %v103 = map (:v101, :v94) [fn=:core.mul:numeric] [] -> float
-  %v104 = map (:acc4, :v103) [fn=:core.mul:numeric] [] -> float
+  %v104 = map (:acc3, :v103) [fn=:core.mul:numeric] [] -> float
   %v105 = map (:v97, :v104) [fn=:core.add] [] -> float
-  %v304 = map (:v171, :v170) [fn=:core.sub] [] -> float
-  %v305 = map (:v116, :v304) [fn=:core.mul:numeric] [] -> float
-  %acc5 = map (:v115, :v305) [fn=:core.max] [] -> integer
+  %v189 = map (:v171, :v170) [fn=:core.sub] [] -> float
+  %v190 = map (:v116, :v189) [fn=:core.mul:numeric] [] -> float
+  %acc4 = map (:v115, :v190) [fn=:core.max] [] -> integer
   %v108 = constant [value=3.0] [] -> float
   %v109 = map (:v132, :v108) [fn=:core.div] [] -> float
   %v111 = map (:v109, :v94) [fn=:core.mul:numeric] [] -> float
-  %v112 = map (:acc5, :v111) [fn=:core.mul:numeric] [] -> float
+  %v112 = map (:acc4, :v111) [fn=:core.mul:numeric] [] -> float
   %v113 = map (:v105, :v112) [fn=:core.add] [] -> float
+function __kumi_evaluate:
+  %v1 = load_input [key=:birth_year, chain=[]] [] -> integer
+  %v2 = constant [value=1937] [] -> integer
+  %v3 = map (:v1, :v2) [fn=:core.lte] [] -> boolean
+  %v4 = constant [value=65.0] [] -> float
+  %v6 = constant [value=1938] [] -> integer
+  %v7 = map (:v1, :v6) [fn=:core.gte] [] -> boolean
+  %v9 = constant [value=1942] [] -> integer
+  %v10 = map (:v1, :v9) [fn=:core.lte] [] -> boolean
+  %v11 = map (:v7, :v10) [fn=:core.and] [] -> boolean
+  %v15 = map (:v1, :v2) [fn=:core.sub] [] -> integer
+  %v16 = constant [value=2.0] [] -> float
+  %v17 = constant [value=12.0] [] -> float
+  %v18 = map (:v16, :v17) [fn=:core.div] [] -> float
+  %v19 = map (:v15, :v18) [fn=:core.mul:numeric] [] -> float
+  %v20 = map (:v4, :v19) [fn=:core.add] [] -> float
+  %v22 = constant [value=1943] [] -> integer
+  %v23 = map (:v1, :v22) [fn=:core.gte] [] -> boolean
+  %v25 = constant [value=1954] [] -> integer
+  %v26 = map (:v1, :v25) [fn=:core.lte] [] -> boolean
+  %v27 = map (:v23, :v26) [fn=:core.and] [] -> boolean
+  %v28 = constant [value=66.0] [] -> float
+  %v30 = constant [value=1955] [] -> integer
+  %v31 = map (:v1, :v30) [fn=:core.gte] [] -> boolean
+  %v33 = constant [value=1959] [] -> integer
+  %v34 = map (:v1, :v33) [fn=:core.lte] [] -> boolean
+  %v35 = map (:v31, :v34) [fn=:core.and] [] -> boolean
+  %v39 = map (:v1, :v25) [fn=:core.sub] [] -> integer
+  %v43 = map (:v39, :v18) [fn=:core.mul:numeric] [] -> float
+  %v44 = map (:v28, :v43) [fn=:core.add] [] -> float
+  %v48 = constant [value=67.0] [] -> float
+  %v51 = select (:v35, :v44, :v48) [] -> float
+  %v52 = select (:v27, :v28, :v51) [] -> float
+  %v53 = select (:v11, :v20, :v52) [] -> float
+  %v54 = select (:v3, :v4, :v53) [] -> float
+  %v55 = constant [value=0] [] -> integer
+  %v56 = constant [value=12] [] -> integer
+  %v57 = load_input [key=:claiming_age, chain=[]] [] -> integer
+  %v58 = map (:v57, :v54) [fn=:core.sub] [] -> float
+  %v59 = map (:v56, :v58) [fn=:core.mul:numeric] [] -> float
+  %acc0 = map (:v55, :v59) [fn=:core.max] [] -> integer
+  %v65 = map (:v54, :v57) [fn=:core.sub] [] -> float
+  %v66 = map (:v56, :v65) [fn=:core.mul:numeric] [] -> float
+  %acc1 = map (:v55, :v66) [fn=:core.max] [] -> integer
+  %v69 = constant [value=36] [] -> integer
+  %acc2 = map (:v69, :acc1) [fn=:core.min] [] -> integer
+  %v74 = map (:acc1, :v69) [fn=:core.sub] [] -> float
+  %acc3 = map (:v55, :v74) [fn=:core.max] [] -> integer
+  %v77 = constant [value=24] [] -> integer
+  %acc4 = map (:acc3, :v77) [fn=:core.min] [] -> integer
+  %v80 = constant [value=1.0] [] -> float
+  %v81 = constant [value=-5.0] [] -> float
+  %v82 = constant [value=9.0] [] -> float
+  %v83 = map (:v81, :v82) [fn=:core.div] [] -> float
+  %v84 = constant [value=0.01] [] -> float
+  %v85 = map (:v83, :v84) [fn=:core.mul:numeric] [] -> float
+  %v86 = map (:acc2, :v85) [fn=:core.mul:numeric] [] -> float
+  %v87 = map (:v80, :v86) [fn=:core.add] [] -> float
+  %v90 = map (:v81, :v17) [fn=:core.div] [] -> float
+  %v92 = map (:v90, :v84) [fn=:core.mul:numeric] [] -> float
+  %v93 = map (:acc4, :v92) [fn=:core.mul:numeric] [] -> float
+  %v94 = map (:v87, :v93) [fn=:core.add] [] -> float
+  %v96 = constant [value=3.0] [] -> float
+  %v97 = map (:v16, :v96) [fn=:core.div] [] -> float
+  %v99 = map (:v97, :v84) [fn=:core.mul:numeric] [] -> float
+  %v100 = map (:acc0, :v99) [fn=:core.mul:numeric] [] -> float
+  %v101 = map (:v94, :v100) [fn=:core.add] [] -> float
+  %joint_result = make_object (:v54, :acc0, :acc1, :acc2, :acc4, :v101) [keys=[:full_retirement_age, :months_delayed, :months_early, :months_early_first_36, :months_early_additional, :adj]] [] -> hash

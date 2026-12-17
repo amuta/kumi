@@ -25,3 +25,8 @@ function is_above_average_team:
   %v21 = decl_ref [name=:avg_headcount_per_dept] [departments] -> float
   %v22 = axis_broadcast (:v21) [from_axes=[:departments], to_axes=[:departments, :teams]] [departments, teams] -> float
   %v23 = map (:v20, :v22) [fn=:core.gt] [departments, teams] -> boolean
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:dept_headcount] [departments] -> integer
+  %joint_value_1 = decl_ref [name=:teams_per_dept] [departments] -> integer
+  %joint_value_2 = decl_ref [name=:avg_headcount_per_dept] [departments] -> float
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:dept_headcount, :teams_per_dept, :avg_headcount_per_dept]] [] -> hash

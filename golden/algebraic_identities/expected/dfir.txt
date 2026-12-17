@@ -45,3 +45,7 @@ function qty_check:
   %v38 = decl_ref [name=:mul_zero] [items] -> integer
   %v39 = map (:v37, :v38) [fn=:core.add] [items] -> integer
   %v40 = reduce (:v39) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:price_check] [] -> float
+  %joint_value_1 = decl_ref [name=:qty_check] [] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1) [keys=[:price_check, :qty_check]] [] -> hash

@@ -15,3 +15,10 @@ function discount_amount:
   %v11 = import_call (:v9, :v10) [fn_name=:savings, source_module="Kumi::TestSharedSchemas::Discount", mapping_keys=[:price, :rate]] [] -> decimal
 function final_price:
   %v12 = decl_ref [name=:discounted_price] [] -> decimal
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:tax_amount] [] -> decimal
+  %joint_value_1 = decl_ref [name=:price_after_tax] [] -> decimal
+  %joint_value_2 = decl_ref [name=:discounted_price] [] -> decimal
+  %joint_value_3 = decl_ref [name=:discount_amount] [] -> decimal
+  %joint_value_4 = decl_ref [name=:final_price] [] -> decimal
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4) [keys=[:tax_amount, :price_after_tax, :discounted_price, :discount_amount, :final_price]] [] -> hash

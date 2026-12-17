@@ -17,3 +17,9 @@ function out:
   %v13 = decl_ref [name=:sum_y] [] -> float
   %v14 = decl_ref [name=:tail] [] -> float
   %v15 = make_object (:v12, :v13, :v14) [keys=[:x, :y, :t]] [] -> hash
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:sum_x] [] -> float
+  %joint_value_1 = decl_ref [name=:sum_y] [] -> float
+  %joint_value_2 = decl_ref [name=:tail] [] -> float
+  %joint_value_3 = decl_ref [name=:out] [] -> hash
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3) [keys=[:sum_x, :sum_y, :tail, :out]] [] -> hash

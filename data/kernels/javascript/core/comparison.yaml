@@ -1,7 +1,7 @@
 kernels:
   - id: eq:javascript:v1
     fn: core.eq
-    inline: "= $0 == $1"
+    inline: "= $0 === $1"
 
   - id: gt:javascript:v1
     fn: core.gt
@@ -21,4 +21,4 @@ kernels:
 
   - id: neq:javascript:v1
     fn: core.neq
-    inline: "= $0 != $1"
+    inline: "= $0 !== $1"

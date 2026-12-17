@@ -64,3 +64,6 @@ function brightness:
   %v53 = axis_broadcast (:v52) [from_axes=[:lights__o], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
   %v54 = map (:v51, :v53) [fn=:core.mul:numeric] [pixels, lights__o] -> float
   %v55 = reduce (:v54) [fn=:agg.sum, over_axes=[:lights__o]] [pixels] -> float
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:brightness] [pixels] -> float
+  %joint_result = make_object (:joint_value_0) [keys=[:brightness]] [] -> hash

@@ -40,6 +40,22 @@ bundle exec bin/kumi golden test            # regenerate + execute Ruby and JS
 bundle exec bin/kumi golden test <schema>
 ```
 
+## Semantic Conformance
+
+Use the compact `portable-v1` corpus when changing public behavior rather than
+compiler representation. It separately verifies generated Ruby and real Node
+outputs, structured violations, compiler diagnostics, and artifact manifests:
+
+```bash
+bundle exec bin/kumi conformance list
+bundle exec bin/kumi conformance verify
+bundle exec bin/kumi conformance verify operations/scalars
+```
+
+The layout and operation-coverage rules are documented in
+`conformance/portable-v1/README.md`. A new registry function must be classified
+in `operations.yml` and every public function must belong to exactly one suite.
+
 ## Search Goldens Instead of Reading Them
 
 Some golden artifacts are large (`game_of_life`, `us_tax_2024`) — grep them:

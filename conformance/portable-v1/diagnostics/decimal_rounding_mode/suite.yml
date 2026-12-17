@@ -1,0 +1,4 @@
+kind: diagnostic
+summary: Exact decimal rounding modes must be literals so both targets compile the same contract.
+covers: []
+

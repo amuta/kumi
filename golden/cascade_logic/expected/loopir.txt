@@ -1,16 +1,16 @@
 function y_positive:
-  %v4 = load_input [key=:y]
+  %v4 = load_input [key=:y] [] -> integer
   %v5 = constant [value=0] [] -> integer
   %v3 = kernel_call (:v4, :v5) [fn=:core.gt] [] -> boolean
 function x_positive:
-  %v7 = load_input [key=:x]
+  %v7 = load_input [key=:x] [] -> integer
   %v8 = constant [value=0] [] -> integer
   %v6 = kernel_call (:v7, :v8) [fn=:core.gt] [] -> boolean
 function status:
-  %v25 = load_input [key=:y]
+  %v25 = load_input [key=:y] [] -> integer
   %v26 = constant [value=0] [] -> integer
   %v21 = kernel_call (:v25, :v26) [fn=:core.gt] [] -> boolean
-  %v27 = load_input [key=:x]
+  %v27 = load_input [key=:x] [] -> integer
   %v24 = kernel_call (:v27, :v26) [fn=:core.gt] [] -> boolean
   %v9 = kernel_call (:v21, :v24) [fn=:core.and] [] -> boolean
   %v28 = constant [value="y positive"] [] -> string
@@ -20,3 +20,18 @@ function status:
   %v17 = select (:v24, :v30, :v16) [] -> string
   %v31 = constant [value="both positive"] [] -> string
   %v18 = select (:v9, :v31, :v17) [] -> string
+function __kumi_evaluate:
+  %v15 = load_input [key=:y] [] -> integer
+  %v16 = constant [value=0] [] -> integer
+  %v3 = kernel_call (:v15, :v16) [fn=:core.gt] [] -> boolean
+  %v17 = load_input [key=:x] [] -> integer
+  %v6 = kernel_call (:v17, :v16) [fn=:core.gt] [] -> boolean
+  %v7 = kernel_call (:v3, :v6) [fn=:core.and] [] -> boolean
+  %v18 = constant [value="y positive"] [] -> string
+  %v19 = constant [value="neither positive"] [] -> string
+  %v12 = select (:v3, :v18, :v19) [] -> string
+  %v20 = constant [value="x positive"] [] -> string
+  %v13 = select (:v6, :v20, :v12) [] -> string
+  %v21 = constant [value="both positive"] [] -> string
+  %v14 = select (:v7, :v21, :v13) [] -> string
+  %joint_result = make_object (:v14) [keys=[:status]] [] -> hash

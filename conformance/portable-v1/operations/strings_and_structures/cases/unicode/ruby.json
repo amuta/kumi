@@ -1,0 +1,19 @@
+{
+  "length": 3,
+  "last_codepoint": "é",
+  "out_of_range": null,
+  "array_size": 1,
+  "last_array_item": -4,
+  "concatenated": "A😀é?",
+  "repeated": "A😀é",
+  "upper": "A😀É",
+  "lower": "a😀é",
+  "integer_text": "-4",
+  "record": {
+    "present": true,
+    "label": "A😀é"
+  },
+  "present": true,
+  "missing": null
+}
+

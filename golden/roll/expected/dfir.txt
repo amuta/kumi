@@ -14,3 +14,9 @@ function roll_left_clamp:
   %v11 = load_input [key=:cells, chain=[], plan_ref="cells"] [cells] -> integer
   %v12 = load_field (:v11) [field=:value, plan_ref="cells.value"] [cells] -> integer
   %v10 = axis_shift (:v12) [axis=:cells, offset=-1, policy=:clamp] [cells] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:roll_right] [cells] -> integer
+  %joint_value_1 = decl_ref [name=:roll_left] [cells] -> integer
+  %joint_value_2 = decl_ref [name=:roll_right_clamp] [cells] -> integer
+  %joint_value_3 = decl_ref [name=:roll_left_clamp] [cells] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3) [keys=[:roll_right, :roll_left, :roll_right_clamp, :roll_left_clamp]] [] -> hash

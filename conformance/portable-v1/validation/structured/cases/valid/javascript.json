@@ -1,0 +1,13 @@
+{
+  "summary": [
+    {
+      "count": 2,
+      "portable_integer": 9007199254740991,
+      "amount": "0.3",
+      "active": false,
+      "name": "Ada",
+      "prices": "1.2",
+      "quantities": 2
+    }
+  ]
+}

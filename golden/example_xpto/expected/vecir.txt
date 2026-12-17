@@ -8,3 +8,10 @@ function affine:
   %v6 = map (:v4, :v5) [fn=:core.mul:numeric] [] -> integer
   %v7 = constant [value=5] [] -> integer
   %v8 = map (:v6, :v7) [fn=:core.add] [] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:x, chain=[]] [] -> integer
+  %v2 = constant [value=10] [] -> integer
+  %v3 = map (:v1, :v2) [fn=:core.mul:numeric] [] -> integer
+  %v7 = constant [value=5] [] -> integer
+  %v8 = map (:v3, :v7) [fn=:core.add] [] -> integer
+  %joint_result = make_object (:v3, :v8) [keys=[:scaled, :affine]] [] -> hash

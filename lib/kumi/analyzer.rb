@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 module Kumi
+  # Analyzer orchestration intentionally keeps the ordered phase contract and
+  # checkpoint/error handling together.
+  # rubocop:disable Metrics/ModuleLength
   module Analyzer
     Result = Struct.new(:definitions, :dependency_graph, :leaf_map, :topo_order, :decl_types, :state, keyword_init: true)
     Passes = Core::Analyzer::Passes
@@ -42,13 +45,20 @@ module Kumi
       Passes::Codegen::LoopJsPass
     ].freeze
 
-    def self.analyze!(schema, passes: DEFAULT_PASSES, registry: nil, **opts)
+    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
+    def self.analyze!(schema, passes: DEFAULT_PASSES, registry: nil, targets: %i[ruby javascript],
+                      semantic_profile: Kumi::SemanticProfile::DEFAULT, **opts)
       errors = []
       schema_digest = schema.digest
       Core::Analyzer::Checkpoint.stop_after
 
       registry ||= Kumi::FunctionRegistry.load
-      state = Core::Analyzer::AnalysisState.new(opts).with(:registry, registry).with(:schema_digest, schema_digest)
+      profile = Kumi::SemanticProfile.fetch(semantic_profile)
+      state = Core::Analyzer::AnalysisState.new(opts)
+                                           .with(:registry, registry)
+                                           .with(:schema_digest, schema_digest)
+                                           .with(:semantic_profile, profile.fetch("id"))
+                                           .with(:semantic_profile_contract, profile)
       state, stopped = run_analysis_passes(schema, passes, state, errors)
       return create_analysis_result(state) if stopped
 
@@ -59,11 +69,20 @@ module Kumi
 
       handle_analysis_errors(errors) unless errors.empty?
 
-      state, = run_analysis_passes(schema, TARGET_PASSES, state, errors)
+      wanted_targets = Array(targets).map(&:to_sym)
+      unknown_targets = wanted_targets - %i[ruby javascript]
+      raise Kumi::Core::Errors::ConfigurationError, "unknown code generation target(s): #{unknown_targets.join(', ')}" unless unknown_targets.empty?
+
+      target_passes = TARGET_PASSES.select do |pass|
+        (pass == Passes::Codegen::LoopRubyPass && wanted_targets.include?(:ruby)) ||
+          (pass == Passes::Codegen::LoopJsPass && wanted_targets.include?(:javascript))
+      end
+      state, = run_analysis_passes(schema, target_passes, state, errors)
 
       handle_analysis_errors(errors) unless errors.empty?
       create_analysis_result(state)
     end
+    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
 
     def self.run_analysis_passes(schema, passes, state, errors)
       # Resume from a saved state if configured
@@ -136,4 +155,5 @@ module Kumi
       errors.map(&:to_s).join("\n")
     end
   end
+  # rubocop:enable Metrics/ModuleLength
 end

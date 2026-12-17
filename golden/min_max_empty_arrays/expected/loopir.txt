@@ -5,8 +5,8 @@ function region_max:
     %v10 = load_field (:regions_el8) [field=:sales]
     %acc14 = acc_init [fn=:agg.max, init=nil, nil_init=true] [] -> integer
     %sales_el11 = loop_start (:v10) [axis=:sales, index=:sales_i12]
-      %v13 = load_field (:sales_el11) [field=:amount]
-      acc_step (:acc14, :v13) [fn=:agg.max, nil_init=true]
+      %v13 = load_field (:sales_el11) [field=:amount] [] -> integer
+      acc_step (:acc14, :v13) [fn=:agg.max, nil_init=true] [] -> integer
     loop_end [axis=:sales]
     array_push (:arr15, :acc14)
   loop_end [axis=:regions]
@@ -17,8 +17,8 @@ function region_min:
     %v16 = load_field (:regions_el14) [field=:sales]
     %acc20 = acc_init [fn=:agg.min, init=nil, nil_init=true] [] -> integer
     %sales_el17 = loop_start (:v16) [axis=:sales, index=:sales_i18]
-      %v19 = load_field (:sales_el17) [field=:amount]
-      acc_step (:acc20, :v19) [fn=:agg.min, nil_init=true]
+      %v19 = load_field (:sales_el17) [field=:amount] [] -> integer
+      acc_step (:acc20, :v19) [fn=:agg.min, nil_init=true] [] -> integer
     loop_end [axis=:sales]
     array_push (:arr21, :acc20)
   loop_end [axis=:regions]
@@ -29,8 +29,8 @@ function region_labels:
     %v22 = load_field (:regions_el20) [field=:tags]
     %acc26 = acc_init [fn=:agg.join, init="", nil_init=false] [] -> string
     %tags_el23 = loop_start (:v22) [axis=:tags, index=:tags_i24]
-      %v25 = load_field (:tags_el23) [field=:label]
-      acc_step (:acc26, :v25) [fn=:agg.join, nil_init=false]
+      %v25 = load_field (:tags_el23) [field=:label] [] -> string
+      acc_step (:acc26, :v25) [fn=:agg.join, nil_init=false] [] -> string
     loop_end [axis=:tags]
     array_push (:arr27, :acc26)
   loop_end [axis=:regions]
@@ -41,10 +41,10 @@ function best_region_sale:
     %v30 = load_field (:regions_el28) [field=:sales]
     %acc34 = acc_init [fn=:agg.max, init=nil, nil_init=true] [] -> integer
     %sales_el31 = loop_start (:v30) [axis=:sales, index=:sales_i32]
-      %v33 = load_field (:sales_el31) [field=:amount]
-      acc_step (:acc34, :v33) [fn=:agg.max, nil_init=true]
+      %v33 = load_field (:sales_el31) [field=:amount] [] -> integer
+      acc_step (:acc34, :v33) [fn=:agg.max, nil_init=true] [] -> integer
     loop_end [axis=:sales]
-    acc_step (:acc35, :acc34) [fn=:agg.max, nil_init=true]
+    acc_step (:acc35, :acc34) [fn=:agg.max, nil_init=true] [] -> integer
   loop_end [axis=:regions]
 function worst_region_sale:
   %v29 = load_input [key=:regions]
@@ -53,8 +53,37 @@ function worst_region_sale:
     %v32 = load_field (:regions_el30) [field=:sales]
     %acc36 = acc_init [fn=:agg.min, init=nil, nil_init=true] [] -> integer
     %sales_el33 = loop_start (:v32) [axis=:sales, index=:sales_i34]
-      %v35 = load_field (:sales_el33) [field=:amount]
-      acc_step (:acc36, :v35) [fn=:agg.min, nil_init=true]
+      %v35 = load_field (:sales_el33) [field=:amount] [] -> integer
+      acc_step (:acc36, :v35) [fn=:agg.min, nil_init=true] [] -> integer
     loop_end [axis=:sales]
-    acc_step (:acc37, :acc36) [fn=:agg.min, nil_init=true]
+    acc_step (:acc37, :acc36) [fn=:agg.min, nil_init=true] [] -> integer
   loop_end [axis=:regions]
+function __kumi_evaluate:
+  %v21 = load_input [key=:regions]
+  %acc35 = acc_init [fn=:agg.max, init=nil, nil_init=true] [] -> integer
+  %acc36 = acc_init [fn=:agg.min, init=nil, nil_init=true] [] -> integer
+  %arr37 = array_init
+  %arr38 = array_init
+  %arr39 = array_init
+  %regions_el22 = loop_start (:v21) [axis=:regions, index=:regions_i23]
+    %v24 = load_field (:regions_el22) [field=:sales]
+    %acc28 = acc_init [fn=:agg.max, init=nil, nil_init=true] [] -> integer
+    %acc29 = acc_init [fn=:agg.min, init=nil, nil_init=true] [] -> integer
+    %sales_el25 = loop_start (:v24) [axis=:sales, index=:sales_i26]
+      %v27 = load_field (:sales_el25) [field=:amount] [] -> integer
+      acc_step (:acc28, :v27) [fn=:agg.max, nil_init=true] [] -> integer
+      acc_step (:acc29, :v27) [fn=:agg.min, nil_init=true] [] -> integer
+    loop_end [axis=:sales]
+    array_push (:arr37, :acc28)
+    array_push (:arr38, :acc29)
+    %v30 = load_field (:regions_el22) [field=:tags]
+    %acc34 = acc_init [fn=:agg.join, init="", nil_init=false] [] -> string
+    %tags_el31 = loop_start (:v30) [axis=:tags, index=:tags_i32]
+      %v33 = load_field (:tags_el31) [field=:label] [] -> string
+      acc_step (:acc34, :v33) [fn=:agg.join, nil_init=false] [] -> string
+    loop_end [axis=:tags]
+    array_push (:arr39, :acc34)
+    acc_step (:acc35, :acc28) [fn=:agg.max, nil_init=true] [] -> integer
+    acc_step (:acc36, :acc29) [fn=:agg.min, nil_init=true] [] -> integer
+  loop_end [axis=:regions]
+  %joint_result = make_object (:arr37, :arr38, :arr39, :acc35, :acc36) [keys=[:region_max, :region_min, :region_labels, :best_region_sale, :worst_region_sale]] [] -> hash

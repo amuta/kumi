@@ -1,34 +1,45 @@
 function tax_amount:
-  %v5 = load_input [key=:amount]
+  %v5 = load_input [key=:amount] [] -> decimal
   %v6 = constant [value=0.15] [] -> float
   %v4 = kernel_call (:v5, :v6) [fn=:core.mul:numeric] [] -> decimal
 function price_after_tax:
-  %v10 = load_input [key=:amount]
+  %v10 = load_input [key=:amount] [] -> decimal
   %v11 = constant [value=0.15] [] -> float
   %v9 = kernel_call (:v10, :v11) [fn=:core.mul:numeric] [] -> decimal
   %v5 = kernel_call (:v10, :v9) [fn=:core.add] [] -> decimal
 function discounted_price:
-  %v18 = load_input [key=:amount]
+  %v18 = load_input [key=:amount] [] -> decimal
   %v19 = constant [value=0.15] [] -> float
   %v14 = kernel_call (:v18, :v19) [fn=:core.mul:numeric] [] -> decimal
   %v12 = kernel_call (:v18, :v14) [fn=:core.add] [] -> decimal
   %v20 = constant [value=1.0] [] -> float
-  %v21 = load_input [key=:discount_rate]
+  %v21 = load_input [key=:discount_rate] [] -> decimal
   %v16 = kernel_call (:v20, :v21) [fn=:core.sub] [] -> decimal
   %v17 = kernel_call (:v12, :v16) [fn=:core.mul:numeric] [] -> decimal
 function discount_amount:
-  %v19 = load_input [key=:amount]
+  %v19 = load_input [key=:amount] [] -> decimal
   %v20 = constant [value=0.15] [] -> float
   %v17 = kernel_call (:v19, :v20) [fn=:core.mul:numeric] [] -> decimal
   %v15 = kernel_call (:v19, :v17) [fn=:core.add] [] -> decimal
-  %v21 = load_input [key=:discount_rate]
+  %v21 = load_input [key=:discount_rate] [] -> decimal
   %v18 = kernel_call (:v15, :v21) [fn=:core.mul:numeric] [] -> decimal
 function final_price:
-  %v24 = load_input [key=:amount]
+  %v24 = load_input [key=:amount] [] -> decimal
   %v25 = constant [value=0.15] [] -> float
   %v20 = kernel_call (:v24, :v25) [fn=:core.mul:numeric] [] -> decimal
   %v16 = kernel_call (:v24, :v20) [fn=:core.add] [] -> decimal
   %v26 = constant [value=1.0] [] -> float
-  %v27 = load_input [key=:discount_rate]
+  %v27 = load_input [key=:discount_rate] [] -> decimal
   %v22 = kernel_call (:v26, :v27) [fn=:core.sub] [] -> decimal
   %v23 = kernel_call (:v16, :v22) [fn=:core.mul:numeric] [] -> decimal
+function __kumi_evaluate:
+  %v15 = load_input [key=:amount] [] -> decimal
+  %v16 = constant [value=0.15] [] -> float
+  %v10 = kernel_call (:v15, :v16) [fn=:core.mul:numeric] [] -> decimal
+  %v4 = kernel_call (:v15, :v10) [fn=:core.add] [] -> decimal
+  %v17 = constant [value=1.0] [] -> float
+  %v18 = load_input [key=:discount_rate] [] -> decimal
+  %v12 = kernel_call (:v17, :v18) [fn=:core.sub] [] -> decimal
+  %v13 = kernel_call (:v4, :v12) [fn=:core.mul:numeric] [] -> decimal
+  %v14 = kernel_call (:v4, :v18) [fn=:core.mul:numeric] [] -> decimal
+  %joint_result = make_object (:v10, :v4, :v13, :v14, :v13) [keys=[:tax_amount, :price_after_tax, :discounted_price, :discount_amount, :final_price]] [] -> hash

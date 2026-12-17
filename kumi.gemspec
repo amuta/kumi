@@ -28,6 +28,7 @@ Gem::Specification.new do |spec|
   spec.files = IO.popen(%w[git ls-files -z], chdir: __dir__, err: IO::NULL) do |ls|
     ls.readlines("\0", chomp: true).reject do |f|
       (f == gemspec) ||
+        !File.file?(File.join(__dir__, f)) ||
         f.end_with?(".gem") ||
         f.start_with?(*%w[bin/ test/ spec/ features/ .git .github appveyor Gemfile])
     end
@@ -36,6 +37,7 @@ Gem::Specification.new do |spec|
 
   # Uncomment to register a new dependency of your gem
   # spec.add_dependency "example-gem", "~> 1.0"
+  spec.add_dependency "bigdecimal", ">= 3.1"
   spec.add_dependency "mutex_m", "~> 0.3.0"
   spec.add_dependency "zeitwerk", "~> 2.6.0"
 

@@ -33,3 +33,8 @@ function rank:
   %v26 = axis_broadcast (:v24) [from_axes=[], to_axes=[:items, :items__x]] [items, items__x] -> integer
   %v27 = select (:v22, :v25, :v26) [items, items__x] -> integer
   %v28 = reduce (:v27) [fn=:agg.sum, over_axes=[:items__x]] [items] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:pair_total] [items] -> float
+  %joint_value_1 = decl_ref [name=:self_diff] [items] -> float
+  %joint_value_2 = decl_ref [name=:rank] [items] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:pair_total, :self_diff, :rank]] [] -> hash

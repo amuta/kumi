@@ -1,0 +1,25 @@
+schema do
+  input do
+    integer :count, domain: 0..10
+    integer :portable_integer
+    decimal :amount
+    boolean :active
+    string :name
+    array :items do
+      hash :item do
+        decimal :price
+        integer :quantity, domain: 1..5
+      end
+    end
+  end
+
+  value :summary, {
+    count: input.count,
+    portable_integer: input.portable_integer,
+    amount: input.amount,
+    active: input.active,
+    name: input.name,
+    prices: input.items.item.price,
+    quantities: input.items.item.quantity
+  }
+end

@@ -20,3 +20,10 @@ function total_ports:
   %v15 = load_field (:v14) [field=:server, plan_ref="config.servers.server"] [servers] -> integer
   %v16 = load_field (:v15) [field=:port, plan_ref="config.servers.server.port"] [servers] -> integer
   %v17 = reduce (:v16) [fn=:agg.sum, over_axes=[:servers]] [] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:app_name] [] -> string
+  %joint_value_1 = decl_ref [name=:all_flags] [feature_flags] -> string
+  %joint_value_2 = decl_ref [name=:server_hostnames] [servers] -> string
+  %joint_value_3 = decl_ref [name=:server_count] [] -> integer
+  %joint_value_4 = decl_ref [name=:total_ports] [] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4) [keys=[:app_name, :all_flags, :server_hostnames, :server_count, :total_ports]] [] -> hash

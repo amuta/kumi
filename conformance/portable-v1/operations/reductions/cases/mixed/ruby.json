@@ -1,0 +1,14 @@
+{
+  "sum": 10,
+  "count": 3,
+  "minimum": -2,
+  "maximum": 8,
+  "mean": 3.3333333333333335,
+  "any_enabled": true,
+  "all_enabled": false,
+  "positive_sum": 12,
+  "manager_count": 2,
+  "positive_mean": 6.0,
+  "joined": "ABC"
+}
+

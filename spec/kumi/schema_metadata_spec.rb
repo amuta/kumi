@@ -43,7 +43,7 @@ RSpec.describe Kumi::SchemaMetadata do
     let(:md) do
       build do
         input do
-          integer :age, domain: 18..99
+          integer :age, domain: 0..99
           float :income
         end
         trait :adult, input.age >= 18

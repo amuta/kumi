@@ -38,3 +38,11 @@ function row_sum_affine:
 function batch_total_affine:
   %v33 = decl_ref [name=:row_sum_affine] [batch, row] -> float
   %v34 = reduce (:v33) [fn=:agg.sum, over_axes=[:row]] [batch] -> float
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:global_offset_plus] [] -> float
+  %joint_value_1 = decl_ref [name=:batch_bias] [batch] -> float
+  %joint_value_2 = decl_ref [name=:row_scale2] [batch, row] -> float
+  %joint_value_3 = decl_ref [name=:elem_affine] [batch, row, col] -> float
+  %joint_value_4 = decl_ref [name=:row_sum_affine] [batch, row] -> float
+  %joint_value_5 = decl_ref [name=:batch_total_affine] [batch] -> float
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5) [keys=[:global_offset_plus, :batch_bias, :row_scale2, :elem_affine, :row_sum_affine, :batch_total_affine]] [] -> hash

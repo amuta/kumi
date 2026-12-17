@@ -1,0 +1,17 @@
+schema do
+  input do
+    array :cells, index: :cell do
+      integer :value
+    end
+  end
+
+  value :positions, index(:cell)
+  value :roll_right_wrap, roll(input.cells.value, 1)
+  value :roll_left_wrap, roll(input.cells.value, -1)
+  value :roll_right_clamp, roll(input.cells.value, 1, policy: :clamp)
+  value :shift_right_zero, shift(input.cells.value, 1)
+  value :shift_left_zero, shift(input.cells.value, -1)
+  value :shift_right_clamp, shift(input.cells.value, 1, policy: :clamp)
+  value :shift_left_wrap, shift(input.cells.value, -1, policy: :wrap)
+end
+

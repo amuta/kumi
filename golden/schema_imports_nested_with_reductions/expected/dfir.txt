@@ -13,3 +13,9 @@ function grand_total:
   %v9 = decl_ref [name=:total_before_tax] [] -> integer
   %v10 = decl_ref [name=:tax_for_all] [] -> decimal
   %v11 = map (:v9, :v10) [fn=:core.add] [] -> decimal
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:order_subtotals] [orders] -> integer
+  %joint_value_1 = decl_ref [name=:total_before_tax] [] -> integer
+  %joint_value_2 = decl_ref [name=:tax_for_all] [] -> decimal
+  %joint_value_3 = decl_ref [name=:grand_total] [] -> decimal
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3) [keys=[:order_subtotals, :total_before_tax, :tax_for_all, :grand_total]] [] -> hash

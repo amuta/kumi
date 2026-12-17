@@ -2,7 +2,7 @@ function xi:
   %v4 = load_input [key=:bodies]
   %arr9 = array_init
   %bodies_el5 = loop_start (:v4) [axis=:bodies, index=:bodies_i6]
-    %v7 = load_field (:bodies_el5) [field=:x]
+    %v7 = load_field (:bodies_el5) [field=:x] [] -> float
     array_push (:arr9, :v7)
   loop_end [axis=:bodies]
 function xj:
@@ -12,7 +12,7 @@ function xj:
     %v11 = load_input [key=:bodies]
     %arr16 = array_init
     %bodies__x_el12 = loop_start (:v11) [axis=:bodies__x, index=:bodies__x_i13]
-      %v14 = load_field (:bodies__x_el12) [field=:x]
+      %v14 = load_field (:bodies__x_el12) [field=:x] [] -> float
       array_push (:arr16, :v14)
     loop_end [axis=:bodies__x]
     array_push (:arr15, :arr16)
@@ -24,7 +24,7 @@ function mj:
     %v15 = load_input [key=:bodies]
     %arr20 = array_init
     %bodies__x_el16 = loop_start (:v15) [axis=:bodies__x, index=:bodies__x_i17]
-      %v18 = load_field (:bodies__x_el16) [field=:m]
+      %v18 = load_field (:bodies__x_el16) [field=:m] [] -> float
       array_push (:arr20, :v18)
     loop_end [axis=:bodies__x]
     array_push (:arr19, :arr20)
@@ -36,8 +36,8 @@ function dx:
     %v23 = load_input [key=:bodies]
     %arr29 = array_init
     %bodies__x_el24 = loop_start (:v23) [axis=:bodies__x, index=:bodies__x_i25]
-      %v26 = load_field (:bodies__x_el24) [field=:x]
-      %v27 = load_field (:bodies_el21) [field=:x]
+      %v26 = load_field (:bodies__x_el24) [field=:x] [] -> float
+      %v27 = load_field (:bodies_el21) [field=:x] [] -> float
       %v15 = kernel_call (:v26, :v27) [fn=:core.sub] [bodies, bodies__x] -> float
       array_push (:arr29, :v15)
     loop_end [axis=:bodies__x]
@@ -50,35 +50,58 @@ function dist:
     %v33 = load_input [key=:bodies]
     %arr40 = array_init
     %bodies__x_el34 = loop_start (:v33) [axis=:bodies__x, index=:bodies__x_i35]
-      %v36 = load_field (:bodies__x_el34) [field=:x]
-      %v37 = load_field (:bodies_el31) [field=:x]
+      %v36 = load_field (:bodies__x_el34) [field=:x] [] -> float
+      %v37 = load_field (:bodies_el31) [field=:x] [] -> float
       %v29 = kernel_call (:v36, :v37) [fn=:core.sub] [bodies, bodies__x] -> float
       %v17 = kernel_call (:v29) [fn=:core.abs] [bodies, bodies__x] -> float
-      %v38 = load_input [key=:eps]
+      %v38 = load_input [key=:eps] [] -> float
       %v20 = kernel_call (:v17, :v38) [fn=:core.add] [bodies, bodies__x] -> float
       array_push (:arr40, :v20)
     loop_end [axis=:bodies__x]
     array_push (:arr39, :arr40)
   loop_end [axis=:bodies]
 function accel:
-  %v57 = load_input [key=:bodies]
-  %arr68 = array_init
-  %bodies_el58 = loop_start (:v57) [axis=:bodies, index=:bodies_i59]
-    %v60 = load_input [key=:bodies]
-    %acc67 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %bodies__x_el61 = loop_start (:v60) [axis=:bodies__x, index=:bodies__x_i62]
-      %v63 = load_field (:bodies__x_el61) [field=:m]
-      %v64 = load_field (:bodies__x_el61) [field=:x]
-      %v65 = load_field (:bodies_el58) [field=:x]
-      %v43 = kernel_call (:v64, :v65) [fn=:core.sub] [bodies, bodies__x] -> float
-      %v23 = kernel_call (:v63, :v43) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-      %v53 = kernel_call (:v43) [fn=:core.abs] [bodies, bodies__x] -> float
-      %v66 = load_input [key=:eps]
-      %v56 = kernel_call (:v53, :v66) [fn=:core.add] [bodies, bodies__x] -> float
-      %v26 = kernel_call (:v56, :v56) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-      %v28 = kernel_call (:v26, :v56) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
+  %v48 = load_input [key=:bodies]
+  %arr59 = array_init
+  %bodies_el49 = loop_start (:v48) [axis=:bodies, index=:bodies_i50]
+    %v51 = load_input [key=:bodies]
+    %acc58 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+    %bodies__x_el52 = loop_start (:v51) [axis=:bodies__x, index=:bodies__x_i53]
+      %v54 = load_field (:bodies__x_el52) [field=:m] [] -> float
+      %v55 = load_field (:bodies__x_el52) [field=:x] [] -> float
+      %v56 = load_field (:bodies_el49) [field=:x] [] -> float
+      %v43 = kernel_call (:v55, :v56) [fn=:core.sub] [bodies, bodies__x] -> float
+      %v23 = kernel_call (:v54, :v43) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
+      %v44 = kernel_call (:v43) [fn=:core.abs] [bodies, bodies__x] -> float
+      %v57 = load_input [key=:eps] [] -> float
+      %v47 = kernel_call (:v44, :v57) [fn=:core.add] [bodies, bodies__x] -> float
+      %v26 = kernel_call (:v47, :v47) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
+      %v28 = kernel_call (:v26, :v47) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
       %v29 = kernel_call (:v23, :v28) [fn=:core.div] [bodies, bodies__x] -> float
-      acc_step (:acc67, :v29) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc58, :v29) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:bodies__x]
-    array_push (:arr68, :acc67)
+    array_push (:arr59, :acc58)
   loop_end [axis=:bodies]
+function __kumi_evaluate:
+  %v23 = load_input [key=:bodies]
+  %arr34 = array_init
+  %bodies_el24 = loop_start (:v23) [axis=:bodies, index=:bodies_i25]
+    %v26 = load_input [key=:bodies]
+    %acc33 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+    %bodies__x_el27 = loop_start (:v26) [axis=:bodies__x, index=:bodies__x_i28]
+      %v29 = load_field (:bodies__x_el27) [field=:m] [] -> float
+      %v30 = load_field (:bodies__x_el27) [field=:x] [] -> float
+      %v31 = load_field (:bodies_el24) [field=:x] [] -> float
+      %v13 = kernel_call (:v30, :v31) [fn=:core.sub] [bodies, bodies__x] -> float
+      %v14 = kernel_call (:v29, :v13) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
+      %v15 = kernel_call (:v13) [fn=:core.abs] [bodies, bodies__x] -> float
+      %v32 = load_input [key=:eps] [] -> float
+      %v18 = kernel_call (:v15, :v32) [fn=:core.add] [bodies, bodies__x] -> float
+      %v19 = kernel_call (:v18, :v18) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
+      %v20 = kernel_call (:v19, :v18) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
+      %v21 = kernel_call (:v14, :v20) [fn=:core.div] [bodies, bodies__x] -> float
+      acc_step (:acc33, :v21) [fn=:agg.sum, nil_init=false] [] -> float
+    loop_end [axis=:bodies__x]
+    array_push (:arr34, :acc33)
+  loop_end [axis=:bodies]
+  %joint_result = make_object (:arr34) [keys=[:accel]] [] -> hash

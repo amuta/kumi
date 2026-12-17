@@ -107,3 +107,34 @@ function batch_total_affine:
   %v61 = map (:v51, :v60) [fn=:core.add] [batch, row, col] -> float
   %v62 = reduce (:v61) [fn=:agg.sum, over_axes=[:col]] [batch, row] -> float
   %v34 = reduce (:v62) [fn=:agg.sum, over_axes=[:row]] [batch] -> float
+function __kumi_evaluate:
+  %v1 = load_input [key=:global_offset, chain=[]] [] -> float
+  %v2 = constant [value=1.0] [] -> float
+  %v3 = map (:v1, :v2) [fn=:core.add] [] -> float
+  %v4 = load_input [key=:batch, chain=[]] [batch] -> float
+  %v5 = load_field (:v4) [field=:b] [batch] -> float
+  %v6 = load_field (:v5) [field=:mean] [batch] -> float
+  %v7 = axis_broadcast (:v3) [from_axes=[], to_axes=[:batch]] [batch] -> float
+  %v8 = map (:v6, :v7) [fn=:core.add] [batch] -> float
+  %v9 = load_input [key=:batch, chain=[]] [batch, row] -> float
+  %v10 = load_field (:v9) [field=:b] [batch, row] -> float
+  %v11 = load_field (:v10) [field=:row] [batch, row] -> float
+  %v12 = load_field (:v11) [field=:r] [batch, row] -> float
+  %v13 = load_field (:v12) [field=:scale] [batch, row] -> float
+  %v14 = constant [value=2.0] [] -> float
+  %v15 = axis_broadcast (:v14) [from_axes=[], to_axes=[:batch, :row]] [batch, row] -> float
+  %v16 = map (:v13, :v15) [fn=:core.mul:numeric] [batch, row] -> float
+  %v17 = load_input [key=:batch, chain=[]] [batch, row, col] -> float
+  %v18 = load_field (:v17) [field=:b] [batch, row, col] -> float
+  %v19 = load_field (:v18) [field=:row] [batch, row, col] -> float
+  %v20 = load_field (:v19) [field=:r] [batch, row, col] -> float
+  %v21 = load_field (:v20) [field=:col] [batch, row, col] -> float
+  %v22 = load_field (:v21) [field=:c] [batch, row, col] -> float
+  %v23 = load_field (:v22) [field=:val] [batch, row, col] -> float
+  %v24 = axis_broadcast (:v16) [from_axes=[:batch, :row], to_axes=[:batch, :row, :col]] [batch, row, col] -> float
+  %v25 = map (:v23, :v24) [fn=:core.mul:numeric] [batch, row, col] -> float
+  %v26 = axis_broadcast (:v8) [from_axes=[:batch], to_axes=[:batch, :row, :col]] [batch, row, col] -> float
+  %v27 = map (:v25, :v26) [fn=:core.add] [batch, row, col] -> float
+  %v28 = reduce (:v27) [fn=:agg.sum, over_axes=[:col]] [batch, row] -> float
+  %v29 = reduce (:v28) [fn=:agg.sum, over_axes=[:row]] [batch] -> float
+  %joint_result = make_object (:v3, :v8, :v16, :v27, :v28, :v29) [keys=[:global_offset_plus, :batch_bias, :row_scale2, :elem_affine, :row_sum_affine, :batch_total_affine]] [] -> hash

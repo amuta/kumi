@@ -12,3 +12,8 @@ function adjusted_total:
   %v9 = decl_ref [name=:total_sales] [] -> integer
   %v10 = load_input [key=:adjustment, chain=[], plan_ref="adjustment"] [] -> integer
   %v11 = map (:v9, :v10) [fn=:core.add] [] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:regional_sales] [regions] -> integer
+  %joint_value_1 = decl_ref [name=:total_sales] [] -> integer
+  %joint_value_2 = decl_ref [name=:adjusted_total] [] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:regional_sales, :total_sales, :adjusted_total]] [] -> hash

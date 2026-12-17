@@ -1,0 +1,13 @@
+kind: executable
+summary: Unicode strings, collection size/indexing, string repetition, objects, and key-preserving fetch.
+covers:
+  - core.array_size
+  - core.at
+  - core.concat
+  - core.downcase
+  - core.hash_fetch
+  - core.length
+  - core.mul:string_repeat
+  - core.to_string
+  - core.upcase
+

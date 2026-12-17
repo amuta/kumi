@@ -121,16 +121,29 @@ module Kumi
       # Stable content hash of the loaded functions + kernels, used to detect
       # drift between a compiled artifact and the registry it was built against.
       def registry_ref
-        kernels = @by_id.values
-                        .map { |k| { "id" => k.id, "fn" => k.fn_id, "target" => k.target.to_s, "impl" => k.impl } }
-                        .sort_by { _1["id"] }
-        functions = @functions.transform_values do |f|
-          { "kind" => f.kind.to_s, "aliases" => f.aliases, "params" => f.params }
-        end
+        kernels = @by_id.values.map { kernel_fingerprint(_1) }.sort_by { _1["id"] }
+        functions = @functions.transform_values { function_fingerprint(_1) }
         "sha256:#{Digest::SHA256.hexdigest(JSON.generate(kernels: kernels, functions: functions))}"
       end
 
       private
+
+      def kernel_fingerprint(kernel)
+        {
+          "id" => kernel.id, "fn" => kernel.fn_id, "target" => kernel.target.to_s,
+          "impl" => kernel.impl, "inline" => kernel.inline,
+          "fold_inline" => kernel.fold_inline, "identity" => kernel.identity
+        }
+      end
+
+      def function_fingerprint(function)
+        {
+          "kind" => function.kind.to_s, "aliases" => function.aliases, "params" => function.params,
+          "dtype" => function.dtype, "expand" => function.expand, "options" => function.options,
+          "folding_class_method" => function.folding_class_method,
+          "reduction_strategy" => function.reduction_strategy&.to_s
+        }
+      end
 
       def build_alias(functions)
         functions.values.each_with_object({}) do |func, acc|

@@ -31,13 +31,18 @@ module Kumi
           def rewrite_block(block, graph, reg_gen)
             replacements = {}
             new_instructions = []
+            # A declaration is pure and every function root reads the same
+            # input object. Reuse its first inlined result within this root so
+            # a dependency DAG stays a DAG instead of becoming an exponential
+            # expression tree that CSE only repairs later.
+            memo = {}
 
             block.each do |instr|
               new_inputs = instr.uses.map { |reg| replacements.fetch(reg, reg) }
 
               if instr.opcode == :decl_ref
                 ref_name = instr.attributes[:name]&.to_sym
-                inlined = inline_declaration(graph, ref_name, reg_gen, Set.new)
+                inlined = inline_declaration(graph, ref_name, reg_gen, Set.new, memo)
                 if inlined
                   new_instructions.concat(inlined.instructions)
                   if (result = instr.defs.first)
@@ -57,10 +62,11 @@ module Kumi
             Kumi::IR::Base::Block.new(name: block.name, instructions: new_instructions)
           end
 
-          def inline_declaration(graph, name, reg_gen, stack)
+          def inline_declaration(graph, name, reg_gen, stack, memo)
             function = graph.functions[name]
             return nil unless function
             return nil if stack.include?(name)
+            return InlineResult.new([], memo.fetch(name)) if memo.key?(name)
 
             stack = stack.dup
             stack << name
@@ -72,7 +78,7 @@ module Kumi
               block.instructions.each do |instr|
                 if instr.opcode == :decl_ref
                   nested_name = instr.attributes[:name]&.to_sym
-                  nested = inline_declaration(graph, nested_name, reg_gen, stack)
+                  nested = inline_declaration(graph, nested_name, reg_gen, stack, memo)
                   return nil unless nested
 
                   emitted.concat(nested.instructions)
@@ -101,6 +107,7 @@ module Kumi
             final_reg = last_instr && replacements[last_instr.defs.first]
             return nil unless final_reg
 
+            memo[name] = final_reg
             InlineResult.new(emitted, final_reg)
           end
         end

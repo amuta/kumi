@@ -9,7 +9,7 @@ module Kumi
   module Dev
     # Executes a golden schema's generated Ruby AND JavaScript against its
     # input.json and returns a canonical JSON of the outputs — and, crucially,
-    # asserts the two targets agree (Kumi's core bit-identical guarantee).
+    # asserts the two targets agree under Kumi's portable-v1 contract.
     #
     # Used by golden_v2's `runtime` representation: `update` snapshots the
     # outputs, `verify` re-runs and diffs (catching output regressions) while
@@ -35,31 +35,10 @@ module Kumi
         decls = output_decl_names(res)
         ruby_out = run_ruby(res, input, decls)
 
-        # JS parity is asserted EXACTLY (Kumi's bit-identical guarantee), except:
-        #  - imports: JS needs generated shared modules (matches v1's skip).
-        #  - decimals: `to_decimal` uses Ruby BigDecimal (exact) but JS has no
-        #    decimal type and computes in float — a real, documented semantic gap,
-        #    not a regression. We still snapshot the Ruby outputs for regression
-        #    detection, but don't require Ruby == JS for these.
-        parity_skipped =
-          if schema_has_imports?(schema_path)
-            "imports"
-          elsif schema_uses_decimal?(schema_path)
-            "decimal (Ruby BigDecimal vs JS float)"
-          end
+        js_out = run_js(res, input, decls, dir)
+        assert_parity!(ruby_out, js_out, schema_path)
 
-        unless parity_skipped
-          js_out = run_js(res, input, decls, dir)
-          assert_parity!(ruby_out, js_out, schema_path)
-        end
-
-        snapshot_with_note(ruby_out, parity_skipped)
-      end
-
-      def snapshot_with_note(ruby_out, parity_skipped)
-        body = normalize(ruby_out)
-        body = { "__ruby_js_parity_skipped" => parity_skipped, "outputs" => body } if parity_skipped
-        JSON.pretty_generate(body)
+        JSON.pretty_generate(normalize(ruby_out))
       end
 
       def output_decl_names(res)
@@ -85,7 +64,6 @@ module Kumi
         # before we reference it below.
         Kumi.const_get(:Schema)
 
-        input = convert_decimal_strings(input)
         module_name = code.match(/module (Kumi::Compiled::\S+)/)[1]
         # eval defines the module if not already present; const_get either way.
         eval(code) unless Object.const_defined?(module_name) # rubocop:disable Security/Eval
@@ -119,7 +97,7 @@ module Kumi
         raise "Ruby/JS output mismatch for #{schema_path}:\n  ruby: #{rk}\n  js:   #{jk}"
       end
 
-      # Stable, normalized JSON: BigDecimals to floats, keys sorted, so snapshots
+      # Stable, normalized JSON: BigDecimals to canonical strings, keys sorted, so snapshots
       # are deterministic and Ruby/JS compare equal.
       def canonical(value)
         JSON.pretty_generate(normalize(value))
@@ -129,7 +107,7 @@ module Kumi
         case value
         when Hash  then value.keys.sort_by(&:to_s).to_h { |k| [k.to_s, normalize(value[k])] }
         when Array then value.map { |v| normalize(v) }
-        when BigDecimal then value.to_f
+        when BigDecimal then Kumi::Runtime.canonical_decimal(value)
         # Ruby distinguishes 0.0 (Float) from 0 (Integer); JS does not, so an
         # integer-valued result serializes as "0.0" in Ruby and "0" from the JS
         # runner. Render every number as a Float so the two compare equal and the
@@ -139,24 +117,6 @@ module Kumi
           f.zero? ? 0.0 : f # collapse -0.0 to 0.0 (JS prints both as 0)
         else value
         end
-      end
-
-      def convert_decimal_strings(value)
-        case value
-        when Hash  then value.transform_values { |v| convert_decimal_strings(v) }
-        when Array then value.map { |v| convert_decimal_strings(v) }
-        when String
-          value.match?(/\A-?\d+(\.\d+)?\z/) ? BigDecimal(value) : value
-        else value
-        end
-      end
-
-      def schema_has_imports?(schema_path)
-        File.exist?(schema_path) && File.read(schema_path).match?(/\bimport\s+/)
-      end
-
-      def schema_uses_decimal?(schema_path)
-        File.exist?(schema_path) && File.read(schema_path).match?(/\bto_decimal\b|\bdecimal\b/)
       end
     end
   end

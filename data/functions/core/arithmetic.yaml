@@ -190,3 +190,26 @@ functions:
       rule: same_as
       param: x
     aliases: ["clamp"]
+
+  - id: core.decimal_div
+    kind: elementwise
+    params:
+      - { name: value, dtype: decimal }
+      - { name: divisor, dtype: numeric }
+      - { name: scale, dtype: integer }
+      - { name: rounding_mode }
+    dtype:
+      rule: scalar
+      kind: decimal
+    aliases: ["decimal_div"]
+
+  - id: core.round_decimal
+    kind: elementwise
+    params:
+      - { name: value, dtype: decimal }
+      - { name: scale, dtype: integer }
+      - { name: rounding_mode }
+    dtype:
+      rule: scalar
+      kind: decimal
+    aliases: ["round_decimal"]

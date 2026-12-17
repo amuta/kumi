@@ -1,0 +1,72 @@
+{
+  "$error": "KumiInputError",
+  "violations": [
+    {
+      "path": [
+        "count"
+      ],
+      "code": "domain",
+      "expected": "{\"type\":\"range\",\"min\":0,\"max\":10,\"exclusive_end\":false}",
+      "actual": "11",
+      "message": "input count is outside domain {\"type\":\"range\",\"min\":0,\"max\":10,\"exclusive_end\":false}"
+    },
+    {
+      "path": [
+        "portable_integer"
+      ],
+      "code": "unsafe_integer",
+      "expected": "safe integer",
+      "actual": "9007199254740992",
+      "message": "input portable_integer must be between -9007199254740991 and 9007199254740991"
+    },
+    {
+      "path": [
+        "amount"
+      ],
+      "code": "invalid_decimal",
+      "expected": "decimal",
+      "actual": "string",
+      "message": "input amount must be a canonical decimal"
+    },
+    {
+      "path": [
+        "active"
+      ],
+      "code": "missing",
+      "expected": "boolean",
+      "actual": "missing",
+      "message": "input active is required"
+    },
+    {
+      "path": [
+        "name"
+      ],
+      "code": "type",
+      "expected": "string",
+      "actual": "null",
+      "message": "input name must be string, got null"
+    },
+    {
+      "path": [
+        "items",
+        0,
+        "price"
+      ],
+      "code": "missing",
+      "expected": "decimal",
+      "actual": "missing",
+      "message": "input items[0].price is required"
+    },
+    {
+      "path": [
+        "items",
+        0,
+        "quantity"
+      ],
+      "code": "domain",
+      "expected": "{\"type\":\"range\",\"min\":1,\"max\":5,\"exclusive_end\":false}",
+      "actual": "0",
+      "message": "input items[0].quantity is outside domain {\"type\":\"range\",\"min\":1,\"max\":5,\"exclusive_end\":false}"
+    }
+  ]
+}

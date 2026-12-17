@@ -35,3 +35,20 @@ function worst_region_sale:
   %v27 = load_field (:v26) [field=:amount, plan_ref="regions.region.sales.sale.amount"] [regions, sales] -> integer
   %v28 = reduce (:v27) [fn=:agg.min, over_axes=[:sales]] [regions] -> integer
   %v22 = reduce (:v28) [fn=:agg.min, over_axes=[:regions]] [] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, sales] -> integer
+  %v2 = load_field (:v1) [field=:region, plan_ref="regions.region"] [regions, sales] -> integer
+  %v3 = load_field (:v2) [field=:sales, plan_ref="regions.region.sales"] [regions, sales] -> integer
+  %v4 = load_field (:v3) [field=:sale, plan_ref="regions.region.sales.sale"] [regions, sales] -> integer
+  %v5 = load_field (:v4) [field=:amount, plan_ref="regions.region.sales.sale.amount"] [regions, sales] -> integer
+  %v6 = reduce (:v5) [fn=:agg.max, over_axes=[:sales]] [regions] -> integer
+  %v12 = reduce (:v5) [fn=:agg.min, over_axes=[:sales]] [regions] -> integer
+  %v13 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, tags] -> string
+  %v14 = load_field (:v13) [field=:region, plan_ref="regions.region"] [regions, tags] -> string
+  %v15 = load_field (:v14) [field=:tags, plan_ref="regions.region.tags"] [regions, tags] -> string
+  %v16 = load_field (:v15) [field=:tag, plan_ref="regions.region.tags.tag"] [regions, tags] -> string
+  %v17 = load_field (:v16) [field=:label, plan_ref="regions.region.tags.tag.label"] [regions, tags] -> string
+  %v18 = reduce (:v17) [fn=:agg.join, over_axes=[:tags]] [regions] -> string
+  %v19 = reduce (:v6) [fn=:agg.max, over_axes=[:regions]] [] -> integer
+  %v20 = reduce (:v12) [fn=:agg.min, over_axes=[:regions]] [] -> integer
+  %joint_result = make_object (:v6, :v12, :v18, :v19, :v20) [keys=[:region_max, :region_min, :region_labels, :best_region_sale, :worst_region_sale]] [] -> hash

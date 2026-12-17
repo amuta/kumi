@@ -58,3 +58,17 @@ function shift_rows_up_wrap:
   %v47 = load_field (:v46) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
   %v48 = load_field (:v47) [field=:v, plan_ref="rows.col.v"] [rows, col] -> integer
   %v45 = axis_shift (:v48) [axis=:rows, offset=-1, policy=:wrap] [rows, col] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:shift_cols_right_zero] [rows, col] -> integer
+  %joint_value_1 = decl_ref [name=:shift_cols_right_clamp] [rows, col] -> integer
+  %joint_value_2 = decl_ref [name=:shift_cols_right_wrap] [rows, col] -> integer
+  %joint_value_3 = decl_ref [name=:shift_cols_left_zero] [rows, col] -> integer
+  %joint_value_4 = decl_ref [name=:shift_cols_left_clamp] [rows, col] -> integer
+  %joint_value_5 = decl_ref [name=:shift_cols_left_wrap] [rows, col] -> integer
+  %joint_value_6 = decl_ref [name=:shift_rows_down_zero] [rows, col] -> integer
+  %joint_value_7 = decl_ref [name=:shift_rows_down_clamp] [rows, col] -> integer
+  %joint_value_8 = decl_ref [name=:shift_rows_down_wrap] [rows, col] -> integer
+  %joint_value_9 = decl_ref [name=:shift_rows_up_zero] [rows, col] -> integer
+  %joint_value_10 = decl_ref [name=:shift_rows_up_clamp] [rows, col] -> integer
+  %joint_value_11 = decl_ref [name=:shift_rows_up_wrap] [rows, col] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5, :joint_value_6, :joint_value_7, :joint_value_8, :joint_value_9, :joint_value_10, :joint_value_11) [keys=[:shift_cols_right_zero, :shift_cols_right_clamp, :shift_cols_right_wrap, :shift_cols_left_zero, :shift_cols_left_clamp, :shift_cols_left_wrap, :shift_rows_down_zero, :shift_rows_down_clamp, :shift_rows_down_wrap, :shift_rows_up_zero, :shift_rows_up_clamp, :shift_rows_up_wrap]] [] -> hash

@@ -1,9 +1,15 @@
 function tax_result:
-  %v5 = load_input [key=:amount]
+  %v5 = load_input [key=:amount] [] -> decimal
   %v6 = constant [value=0.15] [] -> float
   %v4 = kernel_call (:v5, :v6) [fn=:core.mul:numeric] [] -> decimal
 function total:
-  %v10 = load_input [key=:amount]
+  %v10 = load_input [key=:amount] [] -> decimal
   %v11 = constant [value=0.15] [] -> float
   %v9 = kernel_call (:v10, :v11) [fn=:core.mul:numeric] [] -> decimal
   %v5 = kernel_call (:v10, :v9) [fn=:core.add] [] -> decimal
+function __kumi_evaluate:
+  %v7 = load_input [key=:amount] [] -> decimal
+  %v8 = constant [value=0.15] [] -> float
+  %v6 = kernel_call (:v7, :v8) [fn=:core.mul:numeric] [] -> decimal
+  %v4 = kernel_call (:v7, :v6) [fn=:core.add] [] -> decimal
+  %joint_result = make_object (:v6, :v4) [keys=[:tax_result, :total]] [] -> hash

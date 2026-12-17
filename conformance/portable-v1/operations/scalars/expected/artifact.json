@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "artifact_id": "<sha256>",
+  "semantic_profile": "portable-v1",
+  "compiler_version": "0.2.0",
+  "source_digest": "<sha256>",
+  "registry_digest": "<sha256>",
+  "transitive_imports": {},
+  "outputs": {
+    "joint": [
+      "absolute", "square_root", "sine", "cosine", "exponential", "logarithm", "hyperbolic_tangent",
+      "sum", "difference", "product", "power", "quotient", "remainder", "clamped",
+      "decimal_sum", "decimal_product", "decimal_quotient", "rounded_half_even", "rounded_half_up",
+      "rounded_down", "rounded_up", "rounded_floor", "rounded_ceiling", "both", "either", "negated",
+      "equal", "not_equal", "less", "less_or_equal", "greater", "greater_or_equal", "selected",
+      "as_decimal", "as_integer", "as_float", "float_text"
+    ]
+  },
+  "targets": {
+    "ruby": {"file": "schema.rb", "sha256": "<sha256>"},
+    "javascript": {"file": "schema.mjs", "sha256": "<sha256>"}
+  }
+}
+

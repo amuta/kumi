@@ -20,3 +20,22 @@ function total_ports:
   %v15 = load_field (:v14) [field=:server, plan_ref="config.servers.server"] [servers] -> integer
   %v16 = load_field (:v15) [field=:port, plan_ref="config.servers.server.port"] [servers] -> integer
   %v17 = reduce (:v16) [fn=:agg.sum, over_axes=[:servers]] [] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:config, chain=[], plan_ref="config"] [] -> string
+  %v2 = load_field (:v1) [field=:app_name, plan_ref="config.app_name"] [] -> string
+  %v3 = load_input [key=:config, chain=[], plan_ref="config"] [feature_flags] -> string
+  %v4 = load_field (:v3) [field=:feature_flags, plan_ref="config.feature_flags"] [feature_flags] -> string
+  %v5 = load_field (:v4) [field=:flag_name, plan_ref="config.feature_flags.flag_name"] [feature_flags] -> string
+  %v6 = load_input [key=:config, chain=[], plan_ref="config"] [servers] -> string
+  %v7 = load_field (:v6) [field=:servers, plan_ref="config.servers"] [servers] -> string
+  %v8 = load_field (:v7) [field=:server, plan_ref="config.servers.server"] [servers] -> string
+  %v9 = load_field (:v8) [field=:hostname, plan_ref="config.servers.server.hostname"] [servers] -> string
+  %v10 = load_input [key=:config, chain=[], plan_ref="config"] [] -> array<hash>
+  %v11 = load_field (:v10) [field=:servers, plan_ref="config.servers"] [] -> array<hash>
+  %v12 = map (:v11) [fn=:core.array_size] [] -> integer
+  %v13 = load_input [key=:config, chain=[], plan_ref="config"] [servers] -> integer
+  %v14 = load_field (:v13) [field=:servers, plan_ref="config.servers"] [servers] -> integer
+  %v15 = load_field (:v14) [field=:server, plan_ref="config.servers.server"] [servers] -> integer
+  %v16 = load_field (:v15) [field=:port, plan_ref="config.servers.server.port"] [servers] -> integer
+  %v17 = reduce (:v16) [fn=:agg.sum, over_axes=[:servers]] [] -> integer
+  %joint_result = make_object (:v2, :v5, :v9, :v12, :v17) [keys=[:app_name, :all_flags, :server_hostnames, :server_count, :total_ports]] [] -> hash

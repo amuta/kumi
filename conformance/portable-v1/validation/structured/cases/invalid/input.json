@@ -1,0 +1,9 @@
+{
+  "count": 11,
+  "portable_integer": 9007199254740992,
+  "amount": "not-a-decimal",
+  "name": null,
+  "items": [
+    {"quantity": 0}
+  ]
+}

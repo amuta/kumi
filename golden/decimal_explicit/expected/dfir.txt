@@ -16,3 +16,8 @@ function total:
   %v11 = decl_ref [name=:subtotal] [] -> decimal
   %v12 = decl_ref [name=:tax_amount] [] -> decimal
   %v13 = map (:v11, :v12) [fn=:core.add] [] -> decimal
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:subtotal] [] -> decimal
+  %joint_value_1 = decl_ref [name=:tax_amount] [] -> decimal
+  %joint_value_2 = decl_ref [name=:total] [] -> decimal
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:subtotal, :tax_amount, :total]] [] -> hash

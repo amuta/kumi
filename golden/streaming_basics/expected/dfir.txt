@@ -41,3 +41,12 @@ function cart_total:
 function cart_total_effective:
   %v35 = decl_ref [name=:items_effective] [items] -> float
   %v36 = reduce (:v35) [fn=:agg.sum, over_axes=[:items]] [] -> float
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:items_subtotal] [items] -> float
+  %joint_value_1 = decl_ref [name=:items_discounted] [items] -> float
+  %joint_value_2 = decl_ref [name=:items_is_big] [items] -> boolean
+  %joint_value_3 = decl_ref [name=:items_effective] [items] -> float
+  %joint_value_4 = decl_ref [name=:total_qty] [] -> integer
+  %joint_value_5 = decl_ref [name=:cart_total] [] -> float
+  %joint_value_6 = decl_ref [name=:cart_total_effective] [] -> float
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5, :joint_value_6) [keys=[:items_subtotal, :items_discounted, :items_is_big, :items_effective, :total_qty, :cart_total, :cart_total_effective]] [] -> hash

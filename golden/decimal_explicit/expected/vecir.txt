@@ -22,7 +22,17 @@ function total:
   %v15 = map (:v14) [fn=:core.to_decimal] [] -> decimal
   %v16 = load_input [key=:quantity, chain=[]] [] -> integer
   %v17 = map (:v15, :v16) [fn=:core.mul:numeric] [] -> decimal
-  %v22 = load_input [key=:tax_rate, chain=[]] [] -> string
-  %v23 = map (:v22) [fn=:core.to_decimal] [] -> decimal
-  %v24 = map (:v17, :v23) [fn=:core.mul:numeric] [] -> decimal
-  %v13 = map (:v17, :v24) [fn=:core.add] [] -> decimal
+  %v18 = load_input [key=:tax_rate, chain=[]] [] -> string
+  %v19 = map (:v18) [fn=:core.to_decimal] [] -> decimal
+  %v20 = map (:v17, :v19) [fn=:core.mul:numeric] [] -> decimal
+  %v13 = map (:v17, :v20) [fn=:core.add] [] -> decimal
+function __kumi_evaluate:
+  %v1 = load_input [key=:unit_price, chain=[]] [] -> string
+  %v2 = map (:v1) [fn=:core.to_decimal] [] -> decimal
+  %v3 = load_input [key=:quantity, chain=[]] [] -> integer
+  %v4 = map (:v2, :v3) [fn=:core.mul:numeric] [] -> decimal
+  %v5 = load_input [key=:tax_rate, chain=[]] [] -> string
+  %v6 = map (:v5) [fn=:core.to_decimal] [] -> decimal
+  %v7 = map (:v4, :v6) [fn=:core.mul:numeric] [] -> decimal
+  %v8 = map (:v4, :v7) [fn=:core.add] [] -> decimal
+  %joint_result = make_object (:v4, :v7, :v8) [keys=[:subtotal, :tax_amount, :total]] [] -> hash

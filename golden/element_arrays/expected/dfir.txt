@@ -40,3 +40,11 @@ function count_over_limit:
   %v33 = reduce (:v32) [fn=:agg.sum, over_axes=[:row]] [cube, layer] -> integer
   %v34 = reduce (:v33) [fn=:agg.sum, over_axes=[:layer]] [cube] -> integer
   %v35 = reduce (:v34) [fn=:agg.sum, over_axes=[:cube]] [] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:cube] [] -> array<array<array<integer>>>
+  %joint_value_1 = decl_ref [name=:layer] [cube] -> array<array<integer>>
+  %joint_value_2 = decl_ref [name=:row] [cube, layer] -> array<integer>
+  %joint_value_3 = decl_ref [name=:cell] [cube, layer, row] -> integer
+  %joint_value_4 = decl_ref [name=:cell_sum] [cube, layer] -> integer
+  %joint_value_5 = decl_ref [name=:count_over_limit] [] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5) [keys=[:cube, :layer, :row, :cell, :cell_sum, :count_over_limit]] [] -> hash

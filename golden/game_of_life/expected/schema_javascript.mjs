@@ -1,3 +1,81 @@
+const __kumiInputContract = {"rows":{"kind":"array","element":{"kind":"array","element":{"kind":"integer"}}}};
+export class KumiInputError extends Error {
+  constructor(violations) {
+    super(violations.map((v) => v.message).join("\n"));
+    this.name = "KumiInputError";
+    this.violations = violations;
+  }
+}
+const __kumiMissing = Symbol("missing");
+const __kumiDecimalPattern = /^(?:0|-[1-9]\d*|[1-9]\d*)(?:\.\d*[1-9])?$/;
+function __kumiPath(path) {
+  return path.map((part, index) => typeof part === "number" ? `[${part}]` : `${index ? "." : ""}${part}`).join("");
+}
+function __kumiActual(value) {
+  if (value === __kumiMissing) return "missing";
+  if (value === null) return "null";
+  if (Array["isArray"](value)) return "array";
+  if (typeof value === "number") return Number.isInteger(value) ? "integer" : "float";
+  if (typeof value === "object") return "object";
+  return typeof value;
+}
+function __kumiActualValue(value) {
+  if (typeof value === "string" || Array["isArray"](value) || (value && typeof value === "object")) return JSON.stringify(value);
+  return String(value);
+}
+function __kumiViolation(path, code, expected, actual, message) {
+  return { path, code, expected: String(expected), actual: String(actual), message };
+}
+function __kumiDomainValid(value, domain) {
+  if (!domain) return true;
+  if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
+  return value >= domain.min && (domain.exclusive_end ? value < domain.max : value <= domain.max);
+}
+function __kumiValidateNode(value, spec, path, out) {
+  const address = __kumiPath(path);
+  if (value === __kumiMissing) {
+    out.push(__kumiViolation(path, "missing", spec.kind, "missing", `input ${address} is required`));
+    return;
+  }
+  if (spec.kind === "array") {
+    if (!Array["isArray"](value)) out.push(__kumiViolation(path, "type", "array", __kumiActual(value), `input ${address} must be array, got ${__kumiActual(value)}`));
+    else {
+      if (spec.element) value.forEach((item, index) => __kumiValidateNode(item, spec.element, path.concat(index), out));
+      if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), JSON.stringify(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    }
+    return;
+  }
+  if (spec.kind === "hash" || spec.kind === "object") {
+    if (!value || Array["isArray"](value) || typeof value !== "object") out.push(__kumiViolation(path, "type", "object", __kumiActual(value), `input ${address} must be object, got ${__kumiActual(value)}`));
+    else Object.entries(spec.fields || {}).forEach(([name, child]) => __kumiValidateNode(Object.hasOwn(value, name) ? value[name] : __kumiMissing, child, path.concat(name), out));
+    return;
+  }
+  if (spec.kind === "integer") {
+    if (typeof value !== "number" || !Number.isInteger(value)) out.push(__kumiViolation(path, "type", "integer", __kumiActual(value), `input ${address} must be integer, got ${__kumiActual(value)}`));
+    else if (!Number.isSafeInteger(value)) out.push(__kumiViolation(path, "unsafe_integer", "safe integer", String(value), `input ${address} must be between -9007199254740991 and 9007199254740991`));
+    else if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    return;
+  }
+  if (spec.kind === "decimal") {
+    const valid = (typeof value === "string" && __kumiDecimalPattern.test(value)) || (typeof value === "number" && Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value)));
+    if (!valid) out.push(__kumiViolation(path, typeof value === "string" || typeof value === "number" ? "invalid_decimal" : "type", "decimal", __kumiActual(value), `input ${address} must be a canonical decimal`));
+    else if (!__kumiDomainValid(Number(value), spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    return;
+  }
+  const matches = spec.kind === "any" || (spec.kind === "null" && value === null) ||
+    (spec.kind === "float" && typeof value === "number" && Number.isFinite(value)) ||
+    (spec.kind === "string" && typeof value === "string") ||
+    (spec.kind === "boolean" && typeof value === "boolean");
+  if (!matches) out.push(__kumiViolation(path, "type", spec.kind, __kumiActual(value), `input ${address} must be ${spec.kind}, got ${__kumiActual(value)}`));
+  else if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+}
+function __kumiValidate(input) {
+  const out = [];
+  if (!input || Array["isArray"](input) || typeof input !== "object") return [__kumiViolation([], "type", "object", __kumiActual(input), "input must be an object")];
+  Object.entries(__kumiInputContract).forEach(([name, spec]) => __kumiValidateNode(Object.hasOwn(input, name) ? input[name] : __kumiMissing, spec, [name], out));
+  return out;
+}
+export function validate(input) { return __kumiValidate(input); }
 export function _a(input) {
   let t4 = input["rows"];
   let arr10 = [];
@@ -238,87 +316,87 @@ export function _se(input) {
 }
 
 export function _neighbors(input) {
-  let t66 = input["rows"];
-  let arr116 = [];
-  for (let rows_i68 = 0; rows_i68 < t66.length; rows_i68++) {
-    let rows_el67 = t66[rows_i68];
+  let t41 = input["rows"];
+  let arr91 = [];
+  for (let rows_i43 = 0; rows_i43 < t41.length; rows_i43++) {
+    let rows_el42 = t41[rows_i43];
+    let arr64 = [];
+    let arr75 = [];
+    let arr86 = [];
     let arr89 = [];
-    let arr100 = [];
-    let arr111 = [];
-    let arr114 = [];
-    for (let col_i70 = 0; col_i70 < rows_el67.length; col_i70++) {
-      let col_el69 = rows_el67[col_i70];
-      let t71 = input["rows"];
-      let t72 = t71.length;
-      let t73 = t71[Math.min(Math.max(rows_i68 - (-1), 0), t72 - 1)];
-      let t74 = t73[col_i70];
-      let t75_j = rows_i68 - (-1);
-      let t75 = t75_j >= 0 && t75_j < t72;
-      let t76 = 0;
-      let t33 = t75 ? t74 : t76;
-      arr89.push(t33);
-      let t77 = t71[Math.min(Math.max(rows_i68 - (1), 0), t72 - 1)];
-      let t78 = t77[col_i70];
-      let t79_j = rows_i68 - (1);
-      let t79 = t79_j >= 0 && t79_j < t72;
-      let t80 = 0;
-      let t37 = t79 ? t78 : t80;
-      arr100.push(t37);
-      let t81 = rows_el67.length;
-      let t82 = rows_el67[Math.min(Math.max(col_i70 - (-1), 0), t81 - 1)];
-      let t83_j = col_i70 - (-1);
-      let t83 = t83_j >= 0 && t83_j < t81;
-      let t84 = 0;
-      let t41 = t83 ? t82 : t84;
-      arr111.push(t41);
-      let t85 = rows_el67[Math.min(Math.max(col_i70 - (1), 0), t81 - 1)];
-      let t86_j = col_i70 - (1);
-      let t86 = t86_j >= 0 && t86_j < t81;
-      let t87 = 0;
-      let t45 = t86 ? t85 : t87;
-      arr114.push(t45);
+    for (let col_i45 = 0; col_i45 < rows_el42.length; col_i45++) {
+      let col_el44 = rows_el42[col_i45];
+      let t46 = input["rows"];
+      let t47 = t46.length;
+      let t48 = t46[Math.min(Math.max(rows_i43 - (-1), 0), t47 - 1)];
+      let t49 = t48[col_i45];
+      let t50_j = rows_i43 - (-1);
+      let t50 = t50_j >= 0 && t50_j < t47;
+      let t51 = 0;
+      let t33 = t50 ? t49 : t51;
+      arr64.push(t33);
+      let t52 = t46[Math.min(Math.max(rows_i43 - (1), 0), t47 - 1)];
+      let t53 = t52[col_i45];
+      let t54_j = rows_i43 - (1);
+      let t54 = t54_j >= 0 && t54_j < t47;
+      let t55 = 0;
+      let t34 = t54 ? t53 : t55;
+      arr75.push(t34);
+      let t56 = rows_el42.length;
+      let t57 = rows_el42[Math.min(Math.max(col_i45 - (-1), 0), t56 - 1)];
+      let t58_j = col_i45 - (-1);
+      let t58 = t58_j >= 0 && t58_j < t56;
+      let t59 = 0;
+      let t35 = t58 ? t57 : t59;
+      arr86.push(t35);
+      let t60 = rows_el42[Math.min(Math.max(col_i45 - (1), 0), t56 - 1)];
+      let t61_j = col_i45 - (1);
+      let t61 = t61_j >= 0 && t61_j < t56;
+      let t62 = 0;
+      let t36 = t61 ? t60 : t62;
+      arr89.push(t36);
     }
-    let arr117 = [];
-    for (let col_i91 = 0; col_i91 < rows_el67.length; col_i91++) {
-      let col_el90 = rows_el67[col_i91];
-      let t92 = arr89.length;
-      let t93 = arr89[Math.min(Math.max(col_i91 - (-1), 0), t92 - 1)];
-      let t94_j = col_i91 - (-1);
-      let t94 = t94_j >= 0 && t94_j < t92;
-      let t95 = 0;
-      let t50 = t94 ? t93 : t95;
-      let t96 = arr89[Math.min(Math.max(col_i91 - (1), 0), t92 - 1)];
-      let t97_j = col_i91 - (1);
-      let t97 = t97_j >= 0 && t97_j < t92;
-      let t98 = 0;
-      let t55 = t97 ? t96 : t98;
-      let t101 = arr100.length;
-      let t102 = arr100[Math.min(Math.max(col_i91 - (-1), 0), t101 - 1)];
-      let t103_j = col_i91 - (-1);
-      let t103 = t103_j >= 0 && t103_j < t101;
-      let t104 = 0;
-      let t60 = t103 ? t102 : t104;
-      let t105 = arr100[Math.min(Math.max(col_i91 - (1), 0), t101 - 1)];
-      let t106_j = col_i91 - (1);
-      let t106 = t106_j >= 0 && t106_j < t101;
-      let t107 = 0;
-      let t65 = t106 ? t105 : t107;
-      let t108 = arr89[col_i91];
-      let t109 = arr100[col_i91];
-      let acc0 = t108 + t109;
-      let t112 = arr111[col_i91];
-      let acc1 = acc0 + t112;
-      let t115 = arr114[col_i91];
-      let acc2 = acc1 + t115;
-      let acc3 = acc2 + t50;
-      let acc4 = acc3 + t55;
-      let acc5 = acc4 + t60;
-      let acc6 = acc5 + t65;
-      arr117.push(acc6);
+    let arr92 = [];
+    for (let col_i66 = 0; col_i66 < rows_el42.length; col_i66++) {
+      let col_el65 = rows_el42[col_i66];
+      let t67 = arr64.length;
+      let t68 = arr64[Math.min(Math.max(col_i66 - (-1), 0), t67 - 1)];
+      let t69_j = col_i66 - (-1);
+      let t69 = t69_j >= 0 && t69_j < t67;
+      let t70 = 0;
+      let t37 = t69 ? t68 : t70;
+      let t71 = arr64[Math.min(Math.max(col_i66 - (1), 0), t67 - 1)];
+      let t72_j = col_i66 - (1);
+      let t72 = t72_j >= 0 && t72_j < t67;
+      let t73 = 0;
+      let t38 = t72 ? t71 : t73;
+      let t76 = arr75.length;
+      let t77 = arr75[Math.min(Math.max(col_i66 - (-1), 0), t76 - 1)];
+      let t78_j = col_i66 - (-1);
+      let t78 = t78_j >= 0 && t78_j < t76;
+      let t79 = 0;
+      let t39 = t78 ? t77 : t79;
+      let t80 = arr75[Math.min(Math.max(col_i66 - (1), 0), t76 - 1)];
+      let t81_j = col_i66 - (1);
+      let t81 = t81_j >= 0 && t81_j < t76;
+      let t82 = 0;
+      let t40 = t81 ? t80 : t82;
+      let t83 = arr64[col_i66];
+      let t84 = arr75[col_i66];
+      let acc0 = t83 + t84;
+      let t87 = arr86[col_i66];
+      let acc1 = acc0 + t87;
+      let t90 = arr89[col_i66];
+      let acc2 = acc1 + t90;
+      let acc3 = acc2 + t37;
+      let acc4 = acc3 + t38;
+      let acc5 = acc4 + t39;
+      let acc6 = acc5 + t40;
+      arr92.push(acc6);
     }
-    arr116.push(arr117);
+    arr91.push(arr92);
   }
-  return arr116;
+  return arr91;
 }
 
 export function _alive(input) {
@@ -339,94 +417,361 @@ export function _alive(input) {
 }
 
 export function _n3_alive(input) {
-  let t74 = input["rows"];
-  let arr125 = [];
-  for (let rows_i76 = 0; rows_i76 < t74.length; rows_i76++) {
-    let rows_el75 = t74[rows_i76];
+  let t49 = input["rows"];
+  let arr100 = [];
+  for (let rows_i51 = 0; rows_i51 < t49.length; rows_i51++) {
+    let rows_el50 = t49[rows_i51];
+    let arr72 = [];
+    let arr83 = [];
+    let arr94 = [];
     let arr97 = [];
-    let arr108 = [];
-    let arr119 = [];
-    let arr122 = [];
-    for (let col_i78 = 0; col_i78 < rows_el75.length; col_i78++) {
-      let col_el77 = rows_el75[col_i78];
-      let t79 = input["rows"];
-      let t80 = t79.length;
-      let t81 = t79[Math.min(Math.max(rows_i76 - (-1), 0), t80 - 1)];
-      let t82 = t81[col_i78];
-      let t83_j = rows_i76 - (-1);
-      let t83 = t83_j >= 0 && t83_j < t80;
-      let t84 = 0;
-      let t41 = t83 ? t82 : t84;
-      arr97.push(t41);
-      let t85 = t79[Math.min(Math.max(rows_i76 - (1), 0), t80 - 1)];
-      let t86 = t85[col_i78];
-      let t87_j = rows_i76 - (1);
-      let t87 = t87_j >= 0 && t87_j < t80;
-      let t88 = 0;
-      let t45 = t87 ? t86 : t88;
-      arr108.push(t45);
-      let t89 = rows_el75.length;
-      let t90 = rows_el75[Math.min(Math.max(col_i78 - (-1), 0), t89 - 1)];
-      let t91_j = col_i78 - (-1);
-      let t91 = t91_j >= 0 && t91_j < t89;
-      let t92 = 0;
-      let t49 = t91 ? t90 : t92;
-      arr119.push(t49);
-      let t93 = rows_el75[Math.min(Math.max(col_i78 - (1), 0), t89 - 1)];
-      let t94_j = col_i78 - (1);
-      let t94 = t94_j >= 0 && t94_j < t89;
-      let t95 = 0;
-      let t53 = t94 ? t93 : t95;
-      arr122.push(t53);
+    for (let col_i53 = 0; col_i53 < rows_el50.length; col_i53++) {
+      let col_el52 = rows_el50[col_i53];
+      let t54 = input["rows"];
+      let t55 = t54.length;
+      let t56 = t54[Math.min(Math.max(rows_i51 - (-1), 0), t55 - 1)];
+      let t57 = t56[col_i53];
+      let t58_j = rows_i51 - (-1);
+      let t58 = t58_j >= 0 && t58_j < t55;
+      let t59 = 0;
+      let t41 = t58 ? t57 : t59;
+      arr72.push(t41);
+      let t60 = t54[Math.min(Math.max(rows_i51 - (1), 0), t55 - 1)];
+      let t61 = t60[col_i53];
+      let t62_j = rows_i51 - (1);
+      let t62 = t62_j >= 0 && t62_j < t55;
+      let t63 = 0;
+      let t42 = t62 ? t61 : t63;
+      arr83.push(t42);
+      let t64 = rows_el50.length;
+      let t65 = rows_el50[Math.min(Math.max(col_i53 - (-1), 0), t64 - 1)];
+      let t66_j = col_i53 - (-1);
+      let t66 = t66_j >= 0 && t66_j < t64;
+      let t67 = 0;
+      let t43 = t66 ? t65 : t67;
+      arr94.push(t43);
+      let t68 = rows_el50[Math.min(Math.max(col_i53 - (1), 0), t64 - 1)];
+      let t69_j = col_i53 - (1);
+      let t69 = t69_j >= 0 && t69_j < t64;
+      let t70 = 0;
+      let t44 = t69 ? t68 : t70;
+      arr97.push(t44);
     }
-    let arr126 = [];
-    for (let col_i99 = 0; col_i99 < rows_el75.length; col_i99++) {
-      let col_el98 = rows_el75[col_i99];
-      let t100 = arr97.length;
-      let t101 = arr97[Math.min(Math.max(col_i99 - (-1), 0), t100 - 1)];
-      let t102_j = col_i99 - (-1);
-      let t102 = t102_j >= 0 && t102_j < t100;
-      let t103 = 0;
-      let t58 = t102 ? t101 : t103;
-      let t104 = arr97[Math.min(Math.max(col_i99 - (1), 0), t100 - 1)];
-      let t105_j = col_i99 - (1);
-      let t105 = t105_j >= 0 && t105_j < t100;
-      let t106 = 0;
-      let t63 = t105 ? t104 : t106;
-      let t109 = arr108.length;
-      let t110 = arr108[Math.min(Math.max(col_i99 - (-1), 0), t109 - 1)];
-      let t111_j = col_i99 - (-1);
-      let t111 = t111_j >= 0 && t111_j < t109;
-      let t112 = 0;
-      let t68 = t111 ? t110 : t112;
-      let t113 = arr108[Math.min(Math.max(col_i99 - (1), 0), t109 - 1)];
-      let t114_j = col_i99 - (1);
-      let t114 = t114_j >= 0 && t114_j < t109;
-      let t115 = 0;
-      let t73 = t114 ? t113 : t115;
-      let t116 = arr97[col_i99];
-      let t117 = arr108[col_i99];
-      let acc0 = t116 + t117;
-      let t120 = arr119[col_i99];
-      let acc1 = acc0 + t120;
-      let t123 = arr122[col_i99];
-      let acc2 = acc1 + t123;
-      let acc3 = acc2 + t58;
-      let acc4 = acc3 + t63;
-      let acc5 = acc4 + t68;
-      let acc6 = acc5 + t73;
-      let t124 = 3;
-      let t37 = acc6 == t124;
-      arr126.push(t37);
+    let arr101 = [];
+    for (let col_i74 = 0; col_i74 < rows_el50.length; col_i74++) {
+      let col_el73 = rows_el50[col_i74];
+      let t75 = arr72.length;
+      let t76 = arr72[Math.min(Math.max(col_i74 - (-1), 0), t75 - 1)];
+      let t77_j = col_i74 - (-1);
+      let t77 = t77_j >= 0 && t77_j < t75;
+      let t78 = 0;
+      let t45 = t77 ? t76 : t78;
+      let t79 = arr72[Math.min(Math.max(col_i74 - (1), 0), t75 - 1)];
+      let t80_j = col_i74 - (1);
+      let t80 = t80_j >= 0 && t80_j < t75;
+      let t81 = 0;
+      let t46 = t80 ? t79 : t81;
+      let t84 = arr83.length;
+      let t85 = arr83[Math.min(Math.max(col_i74 - (-1), 0), t84 - 1)];
+      let t86_j = col_i74 - (-1);
+      let t86 = t86_j >= 0 && t86_j < t84;
+      let t87 = 0;
+      let t47 = t86 ? t85 : t87;
+      let t88 = arr83[Math.min(Math.max(col_i74 - (1), 0), t84 - 1)];
+      let t89_j = col_i74 - (1);
+      let t89 = t89_j >= 0 && t89_j < t84;
+      let t90 = 0;
+      let t48 = t89 ? t88 : t90;
+      let t91 = arr72[col_i74];
+      let t92 = arr83[col_i74];
+      let acc0 = t91 + t92;
+      let t95 = arr94[col_i74];
+      let acc1 = acc0 + t95;
+      let t98 = arr97[col_i74];
+      let acc2 = acc1 + t98;
+      let acc3 = acc2 + t45;
+      let acc4 = acc3 + t46;
+      let acc5 = acc4 + t47;
+      let acc6 = acc5 + t48;
+      let t99 = 3;
+      let t37 = acc6 === t99;
+      arr101.push(t37);
     }
-    arr125.push(arr126);
+    arr100.push(arr101);
   }
-  return arr125;
+  return arr100;
 }
 
 export function _n2_alive(input) {
+  let t53 = input["rows"];
+  let arr104 = [];
+  for (let rows_i55 = 0; rows_i55 < t53.length; rows_i55++) {
+    let rows_el54 = t53[rows_i55];
+    let arr76 = [];
+    let arr87 = [];
+    let arr98 = [];
+    let arr101 = [];
+    for (let col_i57 = 0; col_i57 < rows_el54.length; col_i57++) {
+      let col_el56 = rows_el54[col_i57];
+      let t58 = input["rows"];
+      let t59 = t58.length;
+      let t60 = t58[Math.min(Math.max(rows_i55 - (-1), 0), t59 - 1)];
+      let t61 = t60[col_i57];
+      let t62_j = rows_i55 - (-1);
+      let t62 = t62_j >= 0 && t62_j < t59;
+      let t63 = 0;
+      let t45 = t62 ? t61 : t63;
+      arr76.push(t45);
+      let t64 = t58[Math.min(Math.max(rows_i55 - (1), 0), t59 - 1)];
+      let t65 = t64[col_i57];
+      let t66_j = rows_i55 - (1);
+      let t66 = t66_j >= 0 && t66_j < t59;
+      let t67 = 0;
+      let t46 = t66 ? t65 : t67;
+      arr87.push(t46);
+      let t68 = rows_el54.length;
+      let t69 = rows_el54[Math.min(Math.max(col_i57 - (-1), 0), t68 - 1)];
+      let t70_j = col_i57 - (-1);
+      let t70 = t70_j >= 0 && t70_j < t68;
+      let t71 = 0;
+      let t47 = t70 ? t69 : t71;
+      arr98.push(t47);
+      let t72 = rows_el54[Math.min(Math.max(col_i57 - (1), 0), t68 - 1)];
+      let t73_j = col_i57 - (1);
+      let t73 = t73_j >= 0 && t73_j < t68;
+      let t74 = 0;
+      let t48 = t73 ? t72 : t74;
+      arr101.push(t48);
+    }
+    let arr105 = [];
+    for (let col_i78 = 0; col_i78 < rows_el54.length; col_i78++) {
+      let col_el77 = rows_el54[col_i78];
+      let t79 = arr76.length;
+      let t80 = arr76[Math.min(Math.max(col_i78 - (-1), 0), t79 - 1)];
+      let t81_j = col_i78 - (-1);
+      let t81 = t81_j >= 0 && t81_j < t79;
+      let t82 = 0;
+      let t49 = t81 ? t80 : t82;
+      let t83 = arr76[Math.min(Math.max(col_i78 - (1), 0), t79 - 1)];
+      let t84_j = col_i78 - (1);
+      let t84 = t84_j >= 0 && t84_j < t79;
+      let t85 = 0;
+      let t50 = t84 ? t83 : t85;
+      let t88 = arr87.length;
+      let t89 = arr87[Math.min(Math.max(col_i78 - (-1), 0), t88 - 1)];
+      let t90_j = col_i78 - (-1);
+      let t90 = t90_j >= 0 && t90_j < t88;
+      let t91 = 0;
+      let t51 = t90 ? t89 : t91;
+      let t92 = arr87[Math.min(Math.max(col_i78 - (1), 0), t88 - 1)];
+      let t93_j = col_i78 - (1);
+      let t93 = t93_j >= 0 && t93_j < t88;
+      let t94 = 0;
+      let t52 = t93 ? t92 : t94;
+      let t95 = arr76[col_i78];
+      let t96 = arr87[col_i78];
+      let acc0 = t95 + t96;
+      let t99 = arr98[col_i78];
+      let acc1 = acc0 + t99;
+      let t102 = arr101[col_i78];
+      let acc2 = acc1 + t102;
+      let acc3 = acc2 + t49;
+      let acc4 = acc3 + t50;
+      let acc5 = acc4 + t51;
+      let acc6 = acc5 + t52;
+      let t103 = 2;
+      let t41 = acc6 === t103;
+      arr105.push(t41);
+    }
+    arr104.push(arr105);
+  }
+  return arr104;
+}
+
+export function _keep_alive(input) {
+  let t64 = input["rows"];
+  let arr116 = [];
+  for (let rows_i66 = 0; rows_i66 < t64.length; rows_i66++) {
+    let rows_el65 = t64[rows_i66];
+    let arr87 = [];
+    let arr98 = [];
+    let arr109 = [];
+    let arr112 = [];
+    for (let col_i68 = 0; col_i68 < rows_el65.length; col_i68++) {
+      let col_el67 = rows_el65[col_i68];
+      let t69 = input["rows"];
+      let t70 = t69.length;
+      let t71 = t69[Math.min(Math.max(rows_i66 - (-1), 0), t70 - 1)];
+      let t72 = t71[col_i68];
+      let t73_j = rows_i66 - (-1);
+      let t73 = t73_j >= 0 && t73_j < t70;
+      let t74 = 0;
+      let t48 = t73 ? t72 : t74;
+      arr87.push(t48);
+      let t75 = t69[Math.min(Math.max(rows_i66 - (1), 0), t70 - 1)];
+      let t76 = t75[col_i68];
+      let t77_j = rows_i66 - (1);
+      let t77 = t77_j >= 0 && t77_j < t70;
+      let t78 = 0;
+      let t49 = t77 ? t76 : t78;
+      arr98.push(t49);
+      let t79 = rows_el65.length;
+      let t80 = rows_el65[Math.min(Math.max(col_i68 - (-1), 0), t79 - 1)];
+      let t81_j = col_i68 - (-1);
+      let t81 = t81_j >= 0 && t81_j < t79;
+      let t82 = 0;
+      let t50 = t81 ? t80 : t82;
+      arr109.push(t50);
+      let t83 = rows_el65[Math.min(Math.max(col_i68 - (1), 0), t79 - 1)];
+      let t84_j = col_i68 - (1);
+      let t84 = t84_j >= 0 && t84_j < t79;
+      let t85 = 0;
+      let t51 = t84 ? t83 : t85;
+      arr112.push(t51);
+    }
+    let arr117 = [];
+    for (let col_i89 = 0; col_i89 < rows_el65.length; col_i89++) {
+      let col_el88 = rows_el65[col_i89];
+      let t90 = arr87.length;
+      let t91 = arr87[Math.min(Math.max(col_i89 - (-1), 0), t90 - 1)];
+      let t92_j = col_i89 - (-1);
+      let t92 = t92_j >= 0 && t92_j < t90;
+      let t93 = 0;
+      let t52 = t92 ? t91 : t93;
+      let t94 = arr87[Math.min(Math.max(col_i89 - (1), 0), t90 - 1)];
+      let t95_j = col_i89 - (1);
+      let t95 = t95_j >= 0 && t95_j < t90;
+      let t96 = 0;
+      let t53 = t95 ? t94 : t96;
+      let t99 = arr98.length;
+      let t100 = arr98[Math.min(Math.max(col_i89 - (-1), 0), t99 - 1)];
+      let t101_j = col_i89 - (-1);
+      let t101 = t101_j >= 0 && t101_j < t99;
+      let t102 = 0;
+      let t54 = t101 ? t100 : t102;
+      let t103 = arr98[Math.min(Math.max(col_i89 - (1), 0), t99 - 1)];
+      let t104_j = col_i89 - (1);
+      let t104 = t104_j >= 0 && t104_j < t99;
+      let t105 = 0;
+      let t55 = t104 ? t103 : t105;
+      let t106 = arr87[col_i89];
+      let t107 = arr98[col_i89];
+      let acc0 = t106 + t107;
+      let t110 = arr109[col_i89];
+      let acc1 = acc0 + t110;
+      let t113 = arr112[col_i89];
+      let acc2 = acc1 + t113;
+      let acc3 = acc2 + t52;
+      let acc4 = acc3 + t53;
+      let acc5 = acc4 + t54;
+      let acc6 = acc5 + t55;
+      let t114 = 2;
+      let t60 = acc6 === t114;
+      let t115 = 0;
+      let t63 = col_el88 > t115;
+      let t44 = t60 && t63;
+      arr117.push(t44);
+    }
+    arr116.push(arr117);
+  }
+  return arr116;
+}
+
+export function _next_alive(input) {
+  let t71 = input["rows"];
+  let arr124 = [];
+  for (let rows_i73 = 0; rows_i73 < t71.length; rows_i73++) {
+    let rows_el72 = t71[rows_i73];
+    let arr94 = [];
+    let arr105 = [];
+    let arr116 = [];
+    let arr119 = [];
+    for (let col_i75 = 0; col_i75 < rows_el72.length; col_i75++) {
+      let col_el74 = rows_el72[col_i75];
+      let t76 = input["rows"];
+      let t77 = t76.length;
+      let t78 = t76[Math.min(Math.max(rows_i73 - (-1), 0), t77 - 1)];
+      let t79 = t78[col_i75];
+      let t80_j = rows_i73 - (-1);
+      let t80 = t80_j >= 0 && t80_j < t77;
+      let t81 = 0;
+      let t51 = t80 ? t79 : t81;
+      arr94.push(t51);
+      let t82 = t76[Math.min(Math.max(rows_i73 - (1), 0), t77 - 1)];
+      let t83 = t82[col_i75];
+      let t84_j = rows_i73 - (1);
+      let t84 = t84_j >= 0 && t84_j < t77;
+      let t85 = 0;
+      let t52 = t84 ? t83 : t85;
+      arr105.push(t52);
+      let t86 = rows_el72.length;
+      let t87 = rows_el72[Math.min(Math.max(col_i75 - (-1), 0), t86 - 1)];
+      let t88_j = col_i75 - (-1);
+      let t88 = t88_j >= 0 && t88_j < t86;
+      let t89 = 0;
+      let t53 = t88 ? t87 : t89;
+      arr116.push(t53);
+      let t90 = rows_el72[Math.min(Math.max(col_i75 - (1), 0), t86 - 1)];
+      let t91_j = col_i75 - (1);
+      let t91 = t91_j >= 0 && t91_j < t86;
+      let t92 = 0;
+      let t54 = t91 ? t90 : t92;
+      arr119.push(t54);
+    }
+    let arr125 = [];
+    for (let col_i96 = 0; col_i96 < rows_el72.length; col_i96++) {
+      let col_el95 = rows_el72[col_i96];
+      let t97 = arr94.length;
+      let t98 = arr94[Math.min(Math.max(col_i96 - (-1), 0), t97 - 1)];
+      let t99_j = col_i96 - (-1);
+      let t99 = t99_j >= 0 && t99_j < t97;
+      let t100 = 0;
+      let t55 = t99 ? t98 : t100;
+      let t101 = arr94[Math.min(Math.max(col_i96 - (1), 0), t97 - 1)];
+      let t102_j = col_i96 - (1);
+      let t102 = t102_j >= 0 && t102_j < t97;
+      let t103 = 0;
+      let t56 = t102 ? t101 : t103;
+      let t106 = arr105.length;
+      let t107 = arr105[Math.min(Math.max(col_i96 - (-1), 0), t106 - 1)];
+      let t108_j = col_i96 - (-1);
+      let t108 = t108_j >= 0 && t108_j < t106;
+      let t109 = 0;
+      let t57 = t108 ? t107 : t109;
+      let t110 = arr105[Math.min(Math.max(col_i96 - (1), 0), t106 - 1)];
+      let t111_j = col_i96 - (1);
+      let t111 = t111_j >= 0 && t111_j < t106;
+      let t112 = 0;
+      let t58 = t111 ? t110 : t112;
+      let t113 = arr94[col_i96];
+      let t114 = arr105[col_i96];
+      let acc0 = t113 + t114;
+      let t117 = arr116[col_i96];
+      let acc1 = acc0 + t117;
+      let t120 = arr119[col_i96];
+      let acc2 = acc1 + t120;
+      let acc3 = acc2 + t55;
+      let acc4 = acc3 + t56;
+      let acc5 = acc4 + t57;
+      let acc6 = acc5 + t58;
+      let t121 = 3;
+      let t63 = acc6 === t121;
+      let t122 = 2;
+      let t66 = acc6 === t122;
+      let t123 = 0;
+      let t69 = col_el95 > t123;
+      let t70 = t66 && t69;
+      let t47 = t63 || t70;
+      arr125.push(t47);
+    }
+    arr124.push(arr125);
+  }
+  return arr124;
+}
+
+export function _next_state(input) {
   let t78 = input["rows"];
-  let arr129 = [];
+  let arr132 = [];
   for (let rows_i80 = 0; rows_i80 < t78.length; rows_i80++) {
     let rows_el79 = t78[rows_i80];
     let arr101 = [];
@@ -442,30 +787,30 @@ export function _n2_alive(input) {
       let t87_j = rows_i80 - (-1);
       let t87 = t87_j >= 0 && t87_j < t84;
       let t88 = 0;
-      let t45 = t87 ? t86 : t88;
-      arr101.push(t45);
+      let t57 = t87 ? t86 : t88;
+      arr101.push(t57);
       let t89 = t83[Math.min(Math.max(rows_i80 - (1), 0), t84 - 1)];
       let t90 = t89[col_i82];
       let t91_j = rows_i80 - (1);
       let t91 = t91_j >= 0 && t91_j < t84;
       let t92 = 0;
-      let t49 = t91 ? t90 : t92;
-      arr112.push(t49);
+      let t58 = t91 ? t90 : t92;
+      arr112.push(t58);
       let t93 = rows_el79.length;
       let t94 = rows_el79[Math.min(Math.max(col_i82 - (-1), 0), t93 - 1)];
       let t95_j = col_i82 - (-1);
       let t95 = t95_j >= 0 && t95_j < t93;
       let t96 = 0;
-      let t53 = t95 ? t94 : t96;
-      arr123.push(t53);
+      let t59 = t95 ? t94 : t96;
+      arr123.push(t59);
       let t97 = rows_el79[Math.min(Math.max(col_i82 - (1), 0), t93 - 1)];
       let t98_j = col_i82 - (1);
       let t98 = t98_j >= 0 && t98_j < t93;
       let t99 = 0;
-      let t57 = t98 ? t97 : t99;
-      arr126.push(t57);
+      let t60 = t98 ? t97 : t99;
+      arr126.push(t60);
     }
-    let arr130 = [];
+    let arr133 = [];
     for (let col_i103 = 0; col_i103 < rows_el79.length; col_i103++) {
       let col_el102 = rows_el79[col_i103];
       let t104 = arr101.length;
@@ -473,23 +818,23 @@ export function _n2_alive(input) {
       let t106_j = col_i103 - (-1);
       let t106 = t106_j >= 0 && t106_j < t104;
       let t107 = 0;
-      let t62 = t106 ? t105 : t107;
+      let t61 = t106 ? t105 : t107;
       let t108 = arr101[Math.min(Math.max(col_i103 - (1), 0), t104 - 1)];
       let t109_j = col_i103 - (1);
       let t109 = t109_j >= 0 && t109_j < t104;
       let t110 = 0;
-      let t67 = t109 ? t108 : t110;
+      let t62 = t109 ? t108 : t110;
       let t113 = arr112.length;
       let t114 = arr112[Math.min(Math.max(col_i103 - (-1), 0), t113 - 1)];
       let t115_j = col_i103 - (-1);
       let t115 = t115_j >= 0 && t115_j < t113;
       let t116 = 0;
-      let t72 = t115 ? t114 : t116;
+      let t63 = t115 ? t114 : t116;
       let t117 = arr112[Math.min(Math.max(col_i103 - (1), 0), t113 - 1)];
       let t118_j = col_i103 - (1);
       let t118 = t118_j >= 0 && t118_j < t113;
       let t119 = 0;
-      let t77 = t118 ? t117 : t119;
+      let t64 = t118 ? t117 : t119;
       let t120 = arr101[col_i103];
       let t121 = arr112[col_i103];
       let acc0 = t120 + t121;
@@ -497,291 +842,120 @@ export function _n2_alive(input) {
       let acc1 = acc0 + t124;
       let t127 = arr126[col_i103];
       let acc2 = acc1 + t127;
-      let acc3 = acc2 + t62;
-      let acc4 = acc3 + t67;
-      let acc5 = acc4 + t72;
-      let acc6 = acc5 + t77;
-      let t128 = 2;
-      let t41 = acc6 == t128;
-      arr130.push(t41);
-    }
-    arr129.push(arr130);
-  }
-  return arr129;
-}
-
-export function _keep_alive(input) {
-  let t92 = input["rows"];
-  let arr144 = [];
-  for (let rows_i94 = 0; rows_i94 < t92.length; rows_i94++) {
-    let rows_el93 = t92[rows_i94];
-    let arr115 = [];
-    let arr126 = [];
-    let arr137 = [];
-    let arr140 = [];
-    for (let col_i96 = 0; col_i96 < rows_el93.length; col_i96++) {
-      let col_el95 = rows_el93[col_i96];
-      let t97 = input["rows"];
-      let t98 = t97.length;
-      let t99 = t97[Math.min(Math.max(rows_i94 - (-1), 0), t98 - 1)];
-      let t100 = t99[col_i96];
-      let t101_j = rows_i94 - (-1);
-      let t101 = t101_j >= 0 && t101_j < t98;
-      let t102 = 0;
-      let t48 = t101 ? t100 : t102;
-      arr115.push(t48);
-      let t103 = t97[Math.min(Math.max(rows_i94 - (1), 0), t98 - 1)];
-      let t104 = t103[col_i96];
-      let t105_j = rows_i94 - (1);
-      let t105 = t105_j >= 0 && t105_j < t98;
-      let t106 = 0;
-      let t52 = t105 ? t104 : t106;
-      arr126.push(t52);
-      let t107 = rows_el93.length;
-      let t108 = rows_el93[Math.min(Math.max(col_i96 - (-1), 0), t107 - 1)];
-      let t109_j = col_i96 - (-1);
-      let t109 = t109_j >= 0 && t109_j < t107;
-      let t110 = 0;
-      let t56 = t109 ? t108 : t110;
-      arr137.push(t56);
-      let t111 = rows_el93[Math.min(Math.max(col_i96 - (1), 0), t107 - 1)];
-      let t112_j = col_i96 - (1);
-      let t112 = t112_j >= 0 && t112_j < t107;
-      let t113 = 0;
-      let t60 = t112 ? t111 : t113;
-      arr140.push(t60);
-    }
-    let arr145 = [];
-    for (let col_i117 = 0; col_i117 < rows_el93.length; col_i117++) {
-      let col_el116 = rows_el93[col_i117];
-      let t118 = arr115.length;
-      let t119 = arr115[Math.min(Math.max(col_i117 - (-1), 0), t118 - 1)];
-      let t120_j = col_i117 - (-1);
-      let t120 = t120_j >= 0 && t120_j < t118;
-      let t121 = 0;
-      let t65 = t120 ? t119 : t121;
-      let t122 = arr115[Math.min(Math.max(col_i117 - (1), 0), t118 - 1)];
-      let t123_j = col_i117 - (1);
-      let t123 = t123_j >= 0 && t123_j < t118;
-      let t124 = 0;
-      let t70 = t123 ? t122 : t124;
-      let t127 = arr126.length;
-      let t128 = arr126[Math.min(Math.max(col_i117 - (-1), 0), t127 - 1)];
-      let t129_j = col_i117 - (-1);
-      let t129 = t129_j >= 0 && t129_j < t127;
+      let acc3 = acc2 + t61;
+      let acc4 = acc3 + t62;
+      let acc5 = acc4 + t63;
+      let acc6 = acc5 + t64;
+      let t128 = 3;
+      let t69 = acc6 === t128;
+      let t129 = 2;
+      let t72 = acc6 === t129;
       let t130 = 0;
-      let t75 = t129 ? t128 : t130;
-      let t131 = arr126[Math.min(Math.max(col_i117 - (1), 0), t127 - 1)];
-      let t132_j = col_i117 - (1);
-      let t132 = t132_j >= 0 && t132_j < t127;
-      let t133 = 0;
-      let t80 = t132 ? t131 : t133;
-      let t134 = arr115[col_i117];
-      let t135 = arr126[col_i117];
-      let acc0 = t134 + t135;
-      let t138 = arr137[col_i117];
-      let acc1 = acc0 + t138;
-      let t141 = arr140[col_i117];
-      let acc2 = acc1 + t141;
-      let acc3 = acc2 + t65;
-      let acc4 = acc3 + t70;
-      let acc5 = acc4 + t75;
-      let acc6 = acc5 + t80;
-      let t142 = 2;
-      let t85 = acc6 == t142;
-      let t143 = 0;
-      let t91 = col_el116 > t143;
-      let t44 = t85 && t91;
-      arr145.push(t44);
+      let t75 = col_el102 > t130;
+      let t76 = t72 && t75;
+      let t77 = t69 || t76;
+      let t131 = 1;
+      let t53 = t77 ? t131 : t130;
+      arr133.push(t53);
     }
-    arr144.push(arr145);
+    arr132.push(arr133);
   }
-  return arr144;
+  return arr132;
 }
 
-export function _next_alive(input) {
-  let t137 = input["rows"];
-  let arr190 = [];
-  for (let rows_i139 = 0; rows_i139 < t137.length; rows_i139++) {
-    let rows_el138 = t137[rows_i139];
-    let arr160 = [];
-    let arr171 = [];
-    let arr182 = [];
-    let arr185 = [];
-    for (let col_i141 = 0; col_i141 < rows_el138.length; col_i141++) {
-      let col_el140 = rows_el138[col_i141];
-      let t142 = input["rows"];
-      let t143 = t142.length;
-      let t144 = t142[Math.min(Math.max(rows_i139 - (-1), 0), t143 - 1)];
-      let t145 = t144[col_i141];
-      let t146_j = rows_i139 - (-1);
-      let t146 = t146_j >= 0 && t146_j < t143;
-      let t147 = 0;
-      let t51 = t146 ? t145 : t147;
-      arr160.push(t51);
-      let t148 = t142[Math.min(Math.max(rows_i139 - (1), 0), t143 - 1)];
-      let t149 = t148[col_i141];
-      let t150_j = rows_i139 - (1);
-      let t150 = t150_j >= 0 && t150_j < t143;
-      let t151 = 0;
-      let t55 = t150 ? t149 : t151;
-      arr171.push(t55);
-      let t152 = rows_el138.length;
-      let t153 = rows_el138[Math.min(Math.max(col_i141 - (-1), 0), t152 - 1)];
-      let t154_j = col_i141 - (-1);
-      let t154 = t154_j >= 0 && t154_j < t152;
-      let t155 = 0;
-      let t59 = t154 ? t153 : t155;
-      arr182.push(t59);
-      let t156 = rows_el138[Math.min(Math.max(col_i141 - (1), 0), t152 - 1)];
-      let t157_j = col_i141 - (1);
-      let t157 = t157_j >= 0 && t157_j < t152;
-      let t158 = 0;
-      let t63 = t157 ? t156 : t158;
-      arr185.push(t63);
+export function evaluate(input, { validate = false } = {}) {
+  if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
+  let t30 = input["rows"];
+  let arr84 = [];
+  for (let rows_i32 = 0; rows_i32 < t30.length; rows_i32++) {
+    let rows_el31 = t30[rows_i32];
+    let arr53 = [];
+    let arr64 = [];
+    let arr75 = [];
+    let arr78 = [];
+    for (let col_i34 = 0; col_i34 < rows_el31.length; col_i34++) {
+      let col_el33 = rows_el31[col_i34];
+      let t35 = input["rows"];
+      let t36 = t35.length;
+      let t37 = t35[Math.min(Math.max(rows_i32 - (-1), 0), t36 - 1)];
+      let t38 = t37[col_i34];
+      let t39_j = rows_i32 - (-1);
+      let t39 = t39_j >= 0 && t39_j < t36;
+      let t40 = 0;
+      let t4 = t39 ? t38 : t40;
+      arr53.push(t4);
+      let t41 = t35[Math.min(Math.max(rows_i32 - (1), 0), t36 - 1)];
+      let t42 = t41[col_i34];
+      let t43_j = rows_i32 - (1);
+      let t43 = t43_j >= 0 && t43_j < t36;
+      let t44 = 0;
+      let t5 = t43 ? t42 : t44;
+      arr64.push(t5);
+      let t45 = rows_el31.length;
+      let t46 = rows_el31[Math.min(Math.max(col_i34 - (-1), 0), t45 - 1)];
+      let t47_j = col_i34 - (-1);
+      let t47 = t47_j >= 0 && t47_j < t45;
+      let t48 = 0;
+      let t6 = t47 ? t46 : t48;
+      arr75.push(t6);
+      let t49 = rows_el31[Math.min(Math.max(col_i34 - (1), 0), t45 - 1)];
+      let t50_j = col_i34 - (1);
+      let t50 = t50_j >= 0 && t50_j < t45;
+      let t51 = 0;
+      let t7 = t50 ? t49 : t51;
+      arr78.push(t7);
     }
-    let arr191 = [];
-    for (let col_i162 = 0; col_i162 < rows_el138.length; col_i162++) {
-      let col_el161 = rows_el138[col_i162];
-      let t163 = arr160.length;
-      let t164 = arr160[Math.min(Math.max(col_i162 - (-1), 0), t163 - 1)];
-      let t165_j = col_i162 - (-1);
-      let t165 = t165_j >= 0 && t165_j < t163;
-      let t166 = 0;
-      let t68 = t165 ? t164 : t166;
-      let t167 = arr160[Math.min(Math.max(col_i162 - (1), 0), t163 - 1)];
-      let t168_j = col_i162 - (1);
-      let t168 = t168_j >= 0 && t168_j < t163;
-      let t169 = 0;
-      let t73 = t168 ? t167 : t169;
-      let t172 = arr171.length;
-      let t173 = arr171[Math.min(Math.max(col_i162 - (-1), 0), t172 - 1)];
-      let t174_j = col_i162 - (-1);
-      let t174 = t174_j >= 0 && t174_j < t172;
-      let t175 = 0;
-      let t78 = t174 ? t173 : t175;
-      let t176 = arr171[Math.min(Math.max(col_i162 - (1), 0), t172 - 1)];
-      let t177_j = col_i162 - (1);
-      let t177 = t177_j >= 0 && t177_j < t172;
-      let t178 = 0;
-      let t83 = t177 ? t176 : t178;
-      let t179 = arr160[col_i162];
-      let t180 = arr171[col_i162];
-      let acc0 = t179 + t180;
-      let t183 = arr182[col_i162];
-      let acc1 = acc0 + t183;
-      let t186 = arr185[col_i162];
-      let acc2 = acc1 + t186;
-      let acc3 = acc2 + t68;
-      let acc4 = acc3 + t73;
-      let acc5 = acc4 + t78;
-      let acc6 = acc5 + t83;
-      let t187 = 3;
-      let t88 = acc6 == t187;
-      let t188 = 2;
-      let t129 = acc6 == t188;
-      let t189 = 0;
-      let t135 = col_el161 > t189;
-      let t136 = t129 && t135;
-      let t47 = t88 || t136;
-      arr191.push(t47);
+    let arr85 = [];
+    for (let col_i55 = 0; col_i55 < rows_el31.length; col_i55++) {
+      let col_el54 = rows_el31[col_i55];
+      let t56 = arr53.length;
+      let t57 = arr53[Math.min(Math.max(col_i55 - (-1), 0), t56 - 1)];
+      let t58_j = col_i55 - (-1);
+      let t58 = t58_j >= 0 && t58_j < t56;
+      let t59 = 0;
+      let t8 = t58 ? t57 : t59;
+      let t60 = arr53[Math.min(Math.max(col_i55 - (1), 0), t56 - 1)];
+      let t61_j = col_i55 - (1);
+      let t61 = t61_j >= 0 && t61_j < t56;
+      let t62 = 0;
+      let t9 = t61 ? t60 : t62;
+      let t65 = arr64.length;
+      let t66 = arr64[Math.min(Math.max(col_i55 - (-1), 0), t65 - 1)];
+      let t67_j = col_i55 - (-1);
+      let t67 = t67_j >= 0 && t67_j < t65;
+      let t68 = 0;
+      let t10 = t67 ? t66 : t68;
+      let t69 = arr64[Math.min(Math.max(col_i55 - (1), 0), t65 - 1)];
+      let t70_j = col_i55 - (1);
+      let t70 = t70_j >= 0 && t70_j < t65;
+      let t71 = 0;
+      let t11 = t70 ? t69 : t71;
+      let t72 = arr53[col_i55];
+      let t73 = arr64[col_i55];
+      let acc0 = t72 + t73;
+      let t76 = arr75[col_i55];
+      let acc1 = acc0 + t76;
+      let t79 = arr78[col_i55];
+      let acc2 = acc1 + t79;
+      let acc3 = acc2 + t8;
+      let acc4 = acc3 + t9;
+      let acc5 = acc4 + t10;
+      let acc6 = acc5 + t11;
+      let t80 = 3;
+      let t16 = acc6 === t80;
+      let t81 = 2;
+      let t19 = acc6 === t81;
+      let t82 = 0;
+      let t22 = col_el54 > t82;
+      let t23 = t19 && t22;
+      let t24 = t16 || t23;
+      let t83 = 1;
+      let t29 = t24 ? t83 : t82;
+      arr85.push(t29);
     }
-    arr190.push(arr191);
+    arr84.push(arr85);
   }
-  return arr190;
-}
-
-export function _next_state(input) {
-  let t144 = input["rows"];
-  let arr198 = [];
-  for (let rows_i146 = 0; rows_i146 < t144.length; rows_i146++) {
-    let rows_el145 = t144[rows_i146];
-    let arr167 = [];
-    let arr178 = [];
-    let arr189 = [];
-    let arr192 = [];
-    for (let col_i148 = 0; col_i148 < rows_el145.length; col_i148++) {
-      let col_el147 = rows_el145[col_i148];
-      let t149 = input["rows"];
-      let t150 = t149.length;
-      let t151 = t149[Math.min(Math.max(rows_i146 - (-1), 0), t150 - 1)];
-      let t152 = t151[col_i148];
-      let t153_j = rows_i146 - (-1);
-      let t153 = t153_j >= 0 && t153_j < t150;
-      let t154 = 0;
-      let t57 = t153 ? t152 : t154;
-      arr167.push(t57);
-      let t155 = t149[Math.min(Math.max(rows_i146 - (1), 0), t150 - 1)];
-      let t156 = t155[col_i148];
-      let t157_j = rows_i146 - (1);
-      let t157 = t157_j >= 0 && t157_j < t150;
-      let t158 = 0;
-      let t61 = t157 ? t156 : t158;
-      arr178.push(t61);
-      let t159 = rows_el145.length;
-      let t160 = rows_el145[Math.min(Math.max(col_i148 - (-1), 0), t159 - 1)];
-      let t161_j = col_i148 - (-1);
-      let t161 = t161_j >= 0 && t161_j < t159;
-      let t162 = 0;
-      let t65 = t161 ? t160 : t162;
-      arr189.push(t65);
-      let t163 = rows_el145[Math.min(Math.max(col_i148 - (1), 0), t159 - 1)];
-      let t164_j = col_i148 - (1);
-      let t164 = t164_j >= 0 && t164_j < t159;
-      let t165 = 0;
-      let t69 = t164 ? t163 : t165;
-      arr192.push(t69);
-    }
-    let arr199 = [];
-    for (let col_i169 = 0; col_i169 < rows_el145.length; col_i169++) {
-      let col_el168 = rows_el145[col_i169];
-      let t170 = arr167.length;
-      let t171 = arr167[Math.min(Math.max(col_i169 - (-1), 0), t170 - 1)];
-      let t172_j = col_i169 - (-1);
-      let t172 = t172_j >= 0 && t172_j < t170;
-      let t173 = 0;
-      let t74 = t172 ? t171 : t173;
-      let t174 = arr167[Math.min(Math.max(col_i169 - (1), 0), t170 - 1)];
-      let t175_j = col_i169 - (1);
-      let t175 = t175_j >= 0 && t175_j < t170;
-      let t176 = 0;
-      let t79 = t175 ? t174 : t176;
-      let t179 = arr178.length;
-      let t180 = arr178[Math.min(Math.max(col_i169 - (-1), 0), t179 - 1)];
-      let t181_j = col_i169 - (-1);
-      let t181 = t181_j >= 0 && t181_j < t179;
-      let t182 = 0;
-      let t84 = t181 ? t180 : t182;
-      let t183 = arr178[Math.min(Math.max(col_i169 - (1), 0), t179 - 1)];
-      let t184_j = col_i169 - (1);
-      let t184 = t184_j >= 0 && t184_j < t179;
-      let t185 = 0;
-      let t89 = t184 ? t183 : t185;
-      let t186 = arr167[col_i169];
-      let t187 = arr178[col_i169];
-      let acc0 = t186 + t187;
-      let t190 = arr189[col_i169];
-      let acc1 = acc0 + t190;
-      let t193 = arr192[col_i169];
-      let acc2 = acc1 + t193;
-      let acc3 = acc2 + t74;
-      let acc4 = acc3 + t79;
-      let acc5 = acc4 + t84;
-      let acc6 = acc5 + t89;
-      let t194 = 3;
-      let t94 = acc6 == t194;
-      let t195 = 2;
-      let t135 = acc6 == t195;
-      let t196 = 0;
-      let t141 = col_el168 > t196;
-      let t142 = t135 && t141;
-      let t143 = t94 || t142;
-      let t197 = 1;
-      let t53 = t143 ? t197 : t196;
-      arr199.push(t53);
-    }
-    arr198.push(arr199);
-  }
-  return arr198;
+  let joint_result = { "next_state": arr84 };
+  return joint_result;
 }
 

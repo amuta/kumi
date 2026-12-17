@@ -1,0 +1,19 @@
+{
+  "length": 2,
+  "last_codepoint": "b",
+  "out_of_range": null,
+  "array_size": 3,
+  "last_array_item": 3,
+  "concatenated": "Ab!",
+  "repeated": "AbAb",
+  "upper": "AB",
+  "lower": "ab",
+  "integer_text": "12",
+  "record": {
+    "present": false,
+    "label": "Ab"
+  },
+  "present": false,
+  "missing": null
+}
+

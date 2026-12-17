@@ -7,3 +7,9 @@ function total:
   %v8 = constant [value=0.15] [] -> float
   %v9 = map (:v3, :v8) [fn=:core.mul:numeric] [] -> decimal
   %v5 = map (:v3, :v9) [fn=:core.add] [] -> decimal
+function __kumi_evaluate:
+  %v1 = load_input [key=:amount, chain=[], plan_ref="amount"] [] -> decimal
+  %v5 = constant [value=0.15] [] -> float
+  %v6 = map (:v1, :v5) [fn=:core.mul:numeric] [] -> decimal
+  %v4 = map (:v1, :v6) [fn=:core.add] [] -> decimal
+  %joint_result = make_object (:v6, :v4) [keys=[:tax_result, :total]] [] -> hash

@@ -74,6 +74,8 @@ module Kumi
           @context.imported_names.merge(names)
         end
 
+        # Two independently optional hints each need presence and value checks.
+        # rubocop:disable Metrics/AbcSize
         def codegen(**kwargs)
           update_location
           unknown = kwargs.keys - %i[streaming access]
@@ -94,6 +96,7 @@ module Kumi
 
           @context.merge_root_hint(:codegen, kwargs)
         end
+        # rubocop:enable Metrics/AbcSize
 
         def fn(fn_name, *args, **kwargs)
           update_location

@@ -166,3 +166,91 @@ function shift_rows_up_wrap:
     loop_end [axis=:col]
     array_push (:arr58, :arr59)
   loop_end [axis=:rows]
+function __kumi_evaluate:
+  %v49 = load_input [key=:rows]
+  %arr83 = array_init
+  %arr85 = array_init
+  %arr87 = array_init
+  %arr89 = array_init
+  %arr91 = array_init
+  %arr93 = array_init
+  %arr95 = array_init
+  %arr97 = array_init
+  %arr99 = array_init
+  %arr101 = array_init
+  %arr103 = array_init
+  %arr105 = array_init
+  %rows_el50 = loop_start (:v49) [axis=:rows, index=:rows_i51]
+    %arr84 = array_init
+    %arr86 = array_init
+    %arr88 = array_init
+    %arr90 = array_init
+    %arr92 = array_init
+    %arr94 = array_init
+    %arr96 = array_init
+    %arr98 = array_init
+    %arr100 = array_init
+    %arr102 = array_init
+    %arr104 = array_init
+    %arr106 = array_init
+    %col_el52 = loop_start (:rows_el50) [axis=:col, index=:col_i53]
+      %v54 = array_len (:rows_el50)
+      %v55 = shift_read (:rows_el50, :col_i53, :v54) [offset=1, policy=:clamp] [] -> integer
+      %v56 = shift_in_bounds (:col_i53, :v54) [offset=1] [] -> :boolean
+      %v57 = constant [value=0] [] -> integer
+      %v4 = select (:v56, :v55, :v57) [rows, col] -> integer
+      array_push (:arr84, :v4)
+      %v58 = shift_read (:rows_el50, :col_i53, :v54) [offset=1, policy=:clamp] [] -> integer
+      array_push (:arr86, :v58)
+      %v59 = shift_read (:rows_el50, :col_i53, :v54) [offset=1, policy=:wrap] [] -> integer
+      array_push (:arr88, :v59)
+      %v60 = shift_read (:rows_el50, :col_i53, :v54) [offset=-1, policy=:clamp] [] -> integer
+      %v61 = shift_in_bounds (:col_i53, :v54) [offset=-1] [] -> :boolean
+      %v62 = constant [value=0] [] -> integer
+      %v16 = select (:v61, :v60, :v62) [rows, col] -> integer
+      array_push (:arr90, :v16)
+      %v63 = shift_read (:rows_el50, :col_i53, :v54) [offset=-1, policy=:clamp] [] -> integer
+      array_push (:arr92, :v63)
+      %v64 = shift_read (:rows_el50, :col_i53, :v54) [offset=-1, policy=:wrap] [] -> integer
+      array_push (:arr94, :v64)
+      %v65 = load_input [key=:rows]
+      %v66 = array_len (:v65)
+      %v67 = shift_read (:v65, :rows_i51, :v66) [offset=1, policy=:clamp] [] -> integer
+      %v68 = index_read (:v67, :col_i53)
+      %v69 = shift_in_bounds (:rows_i51, :v66) [offset=1] [] -> :boolean
+      %v70 = constant [value=0] [] -> integer
+      %v28 = select (:v69, :v68, :v70) [rows, col] -> integer
+      array_push (:arr96, :v28)
+      %v71 = shift_read (:v65, :rows_i51, :v66) [offset=1, policy=:clamp] [] -> integer
+      %v72 = index_read (:v71, :col_i53)
+      array_push (:arr98, :v72)
+      %v73 = shift_read (:v65, :rows_i51, :v66) [offset=1, policy=:wrap] [] -> integer
+      %v74 = index_read (:v73, :col_i53)
+      array_push (:arr100, :v74)
+      %v75 = shift_read (:v65, :rows_i51, :v66) [offset=-1, policy=:clamp] [] -> integer
+      %v76 = index_read (:v75, :col_i53)
+      %v77 = shift_in_bounds (:rows_i51, :v66) [offset=-1] [] -> :boolean
+      %v78 = constant [value=0] [] -> integer
+      %v40 = select (:v77, :v76, :v78) [rows, col] -> integer
+      array_push (:arr102, :v40)
+      %v79 = shift_read (:v65, :rows_i51, :v66) [offset=-1, policy=:clamp] [] -> integer
+      %v80 = index_read (:v79, :col_i53)
+      array_push (:arr104, :v80)
+      %v81 = shift_read (:v65, :rows_i51, :v66) [offset=-1, policy=:wrap] [] -> integer
+      %v82 = index_read (:v81, :col_i53)
+      array_push (:arr106, :v82)
+    loop_end [axis=:col]
+    array_push (:arr105, :arr106)
+    array_push (:arr103, :arr104)
+    array_push (:arr101, :arr102)
+    array_push (:arr99, :arr100)
+    array_push (:arr97, :arr98)
+    array_push (:arr95, :arr96)
+    array_push (:arr93, :arr94)
+    array_push (:arr91, :arr92)
+    array_push (:arr89, :arr90)
+    array_push (:arr87, :arr88)
+    array_push (:arr85, :arr86)
+    array_push (:arr83, :arr84)
+  loop_end [axis=:rows]
+  %joint_result = make_object (:arr83, :arr85, :arr87, :arr89, :arr91, :arr93, :arr95, :arr97, :arr99, :arr101, :arr103, :arr105) [keys=[:shift_cols_right_zero, :shift_cols_right_clamp, :shift_cols_right_wrap, :shift_cols_left_zero, :shift_cols_left_clamp, :shift_cols_left_wrap, :shift_rows_down_zero, :shift_rows_down_clamp, :shift_rows_down_wrap, :shift_rows_up_zero, :shift_rows_up_clamp, :shift_rows_up_wrap]] [] -> hash

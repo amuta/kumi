@@ -1,3 +1,81 @@
+const __kumiInputContract = {"rows":{"kind":"array","element":{"kind":"array","element":{"kind":"integer"}}}};
+export class KumiInputError extends Error {
+  constructor(violations) {
+    super(violations.map((v) => v.message).join("\n"));
+    this.name = "KumiInputError";
+    this.violations = violations;
+  }
+}
+const __kumiMissing = Symbol("missing");
+const __kumiDecimalPattern = /^(?:0|-[1-9]\d*|[1-9]\d*)(?:\.\d*[1-9])?$/;
+function __kumiPath(path) {
+  return path.map((part, index) => typeof part === "number" ? `[${part}]` : `${index ? "." : ""}${part}`).join("");
+}
+function __kumiActual(value) {
+  if (value === __kumiMissing) return "missing";
+  if (value === null) return "null";
+  if (Array["isArray"](value)) return "array";
+  if (typeof value === "number") return Number.isInteger(value) ? "integer" : "float";
+  if (typeof value === "object") return "object";
+  return typeof value;
+}
+function __kumiActualValue(value) {
+  if (typeof value === "string" || Array["isArray"](value) || (value && typeof value === "object")) return JSON.stringify(value);
+  return String(value);
+}
+function __kumiViolation(path, code, expected, actual, message) {
+  return { path, code, expected: String(expected), actual: String(actual), message };
+}
+function __kumiDomainValid(value, domain) {
+  if (!domain) return true;
+  if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
+  return value >= domain.min && (domain.exclusive_end ? value < domain.max : value <= domain.max);
+}
+function __kumiValidateNode(value, spec, path, out) {
+  const address = __kumiPath(path);
+  if (value === __kumiMissing) {
+    out.push(__kumiViolation(path, "missing", spec.kind, "missing", `input ${address} is required`));
+    return;
+  }
+  if (spec.kind === "array") {
+    if (!Array["isArray"](value)) out.push(__kumiViolation(path, "type", "array", __kumiActual(value), `input ${address} must be array, got ${__kumiActual(value)}`));
+    else {
+      if (spec.element) value.forEach((item, index) => __kumiValidateNode(item, spec.element, path.concat(index), out));
+      if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), JSON.stringify(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    }
+    return;
+  }
+  if (spec.kind === "hash" || spec.kind === "object") {
+    if (!value || Array["isArray"](value) || typeof value !== "object") out.push(__kumiViolation(path, "type", "object", __kumiActual(value), `input ${address} must be object, got ${__kumiActual(value)}`));
+    else Object.entries(spec.fields || {}).forEach(([name, child]) => __kumiValidateNode(Object.hasOwn(value, name) ? value[name] : __kumiMissing, child, path.concat(name), out));
+    return;
+  }
+  if (spec.kind === "integer") {
+    if (typeof value !== "number" || !Number.isInteger(value)) out.push(__kumiViolation(path, "type", "integer", __kumiActual(value), `input ${address} must be integer, got ${__kumiActual(value)}`));
+    else if (!Number.isSafeInteger(value)) out.push(__kumiViolation(path, "unsafe_integer", "safe integer", String(value), `input ${address} must be between -9007199254740991 and 9007199254740991`));
+    else if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    return;
+  }
+  if (spec.kind === "decimal") {
+    const valid = (typeof value === "string" && __kumiDecimalPattern.test(value)) || (typeof value === "number" && Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value)));
+    if (!valid) out.push(__kumiViolation(path, typeof value === "string" || typeof value === "number" ? "invalid_decimal" : "type", "decimal", __kumiActual(value), `input ${address} must be a canonical decimal`));
+    else if (!__kumiDomainValid(Number(value), spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+    return;
+  }
+  const matches = spec.kind === "any" || (spec.kind === "null" && value === null) ||
+    (spec.kind === "float" && typeof value === "number" && Number.isFinite(value)) ||
+    (spec.kind === "string" && typeof value === "string") ||
+    (spec.kind === "boolean" && typeof value === "boolean");
+  if (!matches) out.push(__kumiViolation(path, "type", spec.kind, __kumiActual(value), `input ${address} must be ${spec.kind}, got ${__kumiActual(value)}`));
+  else if (!__kumiDomainValid(value, spec.domain)) out.push(__kumiViolation(path, "domain", JSON.stringify(spec.domain), __kumiActualValue(value), `input ${address} is outside domain ${JSON.stringify(spec.domain)}`));
+}
+function __kumiValidate(input) {
+  const out = [];
+  if (!input || Array["isArray"](input) || typeof input !== "object") return [__kumiViolation([], "type", "object", __kumiActual(input), "input must be an object")];
+  Object.entries(__kumiInputContract).forEach(([name, spec]) => __kumiValidateNode(Object.hasOwn(input, name) ? input[name] : __kumiMissing, spec, [name], out));
+  return out;
+}
+export function validate(input) { return __kumiValidate(input); }
 export function _shift_cols_right_zero(input) {
   let t5 = input["rows"];
   let arr14 = [];
@@ -228,5 +306,103 @@ export function _shift_rows_up_wrap(input) {
     arr58.push(arr59);
   }
   return arr58;
+}
+
+export function evaluate(input, { validate = false } = {}) {
+  if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
+  let t49 = input["rows"];
+  let arr83 = [];
+  let arr85 = [];
+  let arr87 = [];
+  let arr89 = [];
+  let arr91 = [];
+  let arr93 = [];
+  let arr95 = [];
+  let arr97 = [];
+  let arr99 = [];
+  let arr101 = [];
+  let arr103 = [];
+  let arr105 = [];
+  for (let rows_i51 = 0; rows_i51 < t49.length; rows_i51++) {
+    let rows_el50 = t49[rows_i51];
+    let arr84 = [];
+    let arr86 = [];
+    let arr88 = [];
+    let arr90 = [];
+    let arr92 = [];
+    let arr94 = [];
+    let arr96 = [];
+    let arr98 = [];
+    let arr100 = [];
+    let arr102 = [];
+    let arr104 = [];
+    let arr106 = [];
+    for (let col_i53 = 0; col_i53 < rows_el50.length; col_i53++) {
+      let col_el52 = rows_el50[col_i53];
+      let t54 = rows_el50.length;
+      let t55 = rows_el50[Math.min(Math.max(col_i53 - (1), 0), t54 - 1)];
+      let t56_j = col_i53 - (1);
+      let t56 = t56_j >= 0 && t56_j < t54;
+      let t57 = 0;
+      let t4 = t56 ? t55 : t57;
+      arr84.push(t4);
+      let t58 = rows_el50[Math.min(Math.max(col_i53 - (1), 0), t54 - 1)];
+      arr86.push(t58);
+      let t59 = rows_el50[(((col_i53 - (1)) % t54) + t54) % t54];
+      arr88.push(t59);
+      let t60 = rows_el50[Math.min(Math.max(col_i53 - (-1), 0), t54 - 1)];
+      let t61_j = col_i53 - (-1);
+      let t61 = t61_j >= 0 && t61_j < t54;
+      let t62 = 0;
+      let t16 = t61 ? t60 : t62;
+      arr90.push(t16);
+      let t63 = rows_el50[Math.min(Math.max(col_i53 - (-1), 0), t54 - 1)];
+      arr92.push(t63);
+      let t64 = rows_el50[(((col_i53 - (-1)) % t54) + t54) % t54];
+      arr94.push(t64);
+      let t65 = input["rows"];
+      let t66 = t65.length;
+      let t67 = t65[Math.min(Math.max(rows_i51 - (1), 0), t66 - 1)];
+      let t68 = t67[col_i53];
+      let t69_j = rows_i51 - (1);
+      let t69 = t69_j >= 0 && t69_j < t66;
+      let t70 = 0;
+      let t28 = t69 ? t68 : t70;
+      arr96.push(t28);
+      let t71 = t65[Math.min(Math.max(rows_i51 - (1), 0), t66 - 1)];
+      let t72 = t71[col_i53];
+      arr98.push(t72);
+      let t73 = t65[(((rows_i51 - (1)) % t66) + t66) % t66];
+      let t74 = t73[col_i53];
+      arr100.push(t74);
+      let t75 = t65[Math.min(Math.max(rows_i51 - (-1), 0), t66 - 1)];
+      let t76 = t75[col_i53];
+      let t77_j = rows_i51 - (-1);
+      let t77 = t77_j >= 0 && t77_j < t66;
+      let t78 = 0;
+      let t40 = t77 ? t76 : t78;
+      arr102.push(t40);
+      let t79 = t65[Math.min(Math.max(rows_i51 - (-1), 0), t66 - 1)];
+      let t80 = t79[col_i53];
+      arr104.push(t80);
+      let t81 = t65[(((rows_i51 - (-1)) % t66) + t66) % t66];
+      let t82 = t81[col_i53];
+      arr106.push(t82);
+    }
+    arr105.push(arr106);
+    arr103.push(arr104);
+    arr101.push(arr102);
+    arr99.push(arr100);
+    arr97.push(arr98);
+    arr95.push(arr96);
+    arr93.push(arr94);
+    arr91.push(arr92);
+    arr89.push(arr90);
+    arr87.push(arr88);
+    arr85.push(arr86);
+    arr83.push(arr84);
+  }
+  let joint_result = { "shift_cols_right_zero": arr83, "shift_cols_right_clamp": arr85, "shift_cols_right_wrap": arr87, "shift_cols_left_zero": arr89, "shift_cols_left_clamp": arr91, "shift_cols_left_wrap": arr93, "shift_rows_down_zero": arr95, "shift_rows_down_clamp": arr97, "shift_rows_down_wrap": arr99, "shift_rows_up_zero": arr101, "shift_rows_up_clamp": arr103, "shift_rows_up_wrap": arr105 };
+  return joint_result;
 }
 
