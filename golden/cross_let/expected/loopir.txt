@@ -2,7 +2,7 @@ function double:
   %v7 = load_input [key=:items]
   %arr12 = array_init
   %items_el8 = loop_start (:v7) [axis=:items, index=:items_i9]
-    %v10 = load_field (:items_el8) [field=:price]
+    %v10 = load_field (:items_el8) [field=:price] [] -> float
     %v11 = constant [value=2.0] [] -> float
     %v6 = kernel_call (:v10, :v11) [fn=:core.mul:numeric] [items] -> float
     array_push (:arr12, :v6)
@@ -11,7 +11,7 @@ function dj:
   %v15 = load_input [key=:items]
   %arr20 = array_init
   %items_el16 = loop_start (:v15) [axis=:items, index=:items_i17]
-    %v18 = load_field (:items_el16) [field=:price]
+    %v18 = load_field (:items_el16) [field=:price] [] -> float
     %v19 = constant [value=2.0] [] -> float
     %v14 = kernel_call (:v18, :v19) [fn=:core.mul:numeric] [items] -> float
     array_push (:arr20, :v14)
@@ -30,7 +30,7 @@ function pair_total:
   %v18 = load_input [key=:items]
   %arr23 = array_init
   %items_el19 = loop_start (:v18) [axis=:items, index=:items_i20]
-    %v21 = load_field (:items_el19) [field=:price]
+    %v21 = load_field (:items_el19) [field=:price] [] -> float
     %v22 = constant [value=2.0] [] -> float
     %v16 = kernel_call (:v21, :v22) [fn=:core.mul:numeric] [items] -> float
     array_push (:arr23, :v16)
@@ -41,7 +41,7 @@ function pair_total:
     %acc30 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %items__x_el27 = loop_start (:v26) [axis=:items__x, index=:items__x_i28]
       %v29 = index_read (:arr23, :items__x_i28)
-      acc_step (:acc30, :v29) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc30, :v29) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:items__x]
     array_push (:arr31, :acc30)
   loop_end [axis=:items]
@@ -49,7 +49,7 @@ function self_diff:
   %v23 = load_input [key=:items]
   %arr28 = array_init
   %items_el24 = loop_start (:v23) [axis=:items, index=:items_i25]
-    %v26 = load_field (:items_el24) [field=:price]
+    %v26 = load_field (:items_el24) [field=:price] [] -> float
     %v27 = constant [value=2.0] [] -> float
     %v21 = kernel_call (:v26, :v27) [fn=:core.mul:numeric] [items] -> float
     array_push (:arr28, :v21)
@@ -62,7 +62,7 @@ function self_diff:
       %v34 = index_read (:arr28, :items__x_i33)
       %v35 = index_read (:arr28, :items_i30)
       %v14 = kernel_call (:v34, :v35) [fn=:core.sub] [items, items__x] -> float
-      acc_step (:acc36, :v14) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc36, :v14) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:items__x]
     array_push (:arr37, :acc36)
   loop_end [axis=:items]
@@ -94,7 +94,41 @@ function rank:
       %v37 = constant [value=1] [] -> integer
       %v38 = constant [value=0] [] -> integer
       %v27 = select (:v22, :v37, :v38) [items, items__x] -> integer
-      acc_step (:acc39, :v27) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc39, :v27) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:items__x]
     array_push (:arr40, :acc39)
   loop_end [axis=:items]
+function __kumi_evaluate:
+  %v22 = load_input [key=:items]
+  %arr27 = array_init
+  %items_el23 = loop_start (:v22) [axis=:items, index=:items_i24]
+    %v25 = load_field (:items_el23) [field=:price] [] -> float
+    %v26 = constant [value=2.0] [] -> float
+    %v6 = kernel_call (:v25, :v26) [fn=:core.mul:numeric] [items] -> float
+    array_push (:arr27, :v6)
+  loop_end [axis=:items]
+  %arr40 = array_init
+  %arr41 = array_init
+  %arr42 = array_init
+  %items_el28 = loop_start (:v22) [axis=:items, index=:items_i29]
+    %v30 = load_input [key=:items]
+    %acc34 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+    %acc36 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+    %acc39 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+    %items__x_el31 = loop_start (:v30) [axis=:items__x, index=:items__x_i32]
+      %v33 = index_read (:arr27, :items__x_i32)
+      acc_step (:acc34, :v33) [fn=:agg.sum, nil_init=false] [] -> float
+      %v35 = index_read (:arr27, :items_i29)
+      %v10 = kernel_call (:v33, :v35) [fn=:core.sub] [items, items__x] -> float
+      acc_step (:acc36, :v10) [fn=:agg.sum, nil_init=false] [] -> float
+      %v15 = kernel_call (:items__x_i32, :items_i29) [fn=:core.lt] [items, items__x] -> boolean
+      %v37 = constant [value=1] [] -> integer
+      %v38 = constant [value=0] [] -> integer
+      %v20 = select (:v15, :v37, :v38) [items, items__x] -> integer
+      acc_step (:acc39, :v20) [fn=:agg.sum, nil_init=false] [] -> integer
+    loop_end [axis=:items__x]
+    array_push (:arr40, :acc34)
+    array_push (:arr41, :acc36)
+    array_push (:arr42, :acc39)
+  loop_end [axis=:items]
+  %joint_result = make_object (:arr40, :arr41, :arr42) [keys=[:pair_total, :self_diff, :rank]] [] -> hash

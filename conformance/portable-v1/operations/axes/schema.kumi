@@ -1,0 +1,14 @@
+schema do
+  input do
+    array :left, index: :left_item do
+      integer :value
+    end
+    array :right, index: :right_item do
+      integer :value
+    end
+  end
+
+  let :left_value, input.left.value
+  value :self_differences, cross(left_value) - left_value
+  value :pair_sums, left_value + outer(input.right.value)
+end

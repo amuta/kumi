@@ -5,12 +5,12 @@ function pre:
     %v20 = load_field (:hidden_el18) [field=:win]
     %acc25 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %win_el21 = loop_start (:v20) [axis=:win, index=:win_i22]
-      %v23 = load_field (:win_el21) [field=:w]
-      %v24 = load_field (:win_el21) [field=:x]
+      %v23 = load_field (:win_el21) [field=:w] [] -> float
+      %v24 = load_field (:win_el21) [field=:x] [] -> float
       %v11 = kernel_call (:v23, :v24) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc25, :v11) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc25, :v11) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v26 = load_field (:hidden_el18) [field=:b1]
+    %v26 = load_field (:hidden_el18) [field=:b1] [] -> float
     %v16 = kernel_call (:acc25, :v26) [fn=:core.add] [hidden] -> float
     array_push (:arr27, :v16)
   loop_end [axis=:hidden]
@@ -21,12 +21,12 @@ function h:
     %v38 = load_field (:hidden_el36) [field=:win]
     %acc43 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %win_el39 = loop_start (:v38) [axis=:win, index=:win_i40]
-      %v41 = load_field (:win_el39) [field=:w]
-      %v42 = load_field (:win_el39) [field=:x]
+      %v41 = load_field (:win_el39) [field=:w] [] -> float
+      %v42 = load_field (:win_el39) [field=:x] [] -> float
       %v29 = kernel_call (:v41, :v42) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc43, :v29) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc43, :v29) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v44 = load_field (:hidden_el36) [field=:b1]
+    %v44 = load_field (:hidden_el36) [field=:b1] [] -> float
     %v34 = kernel_call (:acc43, :v44) [fn=:core.add] [hidden] -> float
     %v18 = kernel_call (:v34) [fn=:core.tanh] [hidden] -> float
     array_push (:arr45, :v18)
@@ -38,19 +38,19 @@ function o_pre:
     %v47 = load_field (:hidden_el45) [field=:win]
     %acc52 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %win_el48 = loop_start (:v47) [axis=:win, index=:win_i49]
-      %v50 = load_field (:win_el48) [field=:w]
-      %v51 = load_field (:win_el48) [field=:x]
+      %v50 = load_field (:win_el48) [field=:w] [] -> float
+      %v51 = load_field (:win_el48) [field=:x] [] -> float
       %v37 = kernel_call (:v50, :v51) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc52, :v37) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc52, :v37) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v53 = load_field (:hidden_el45) [field=:b1]
+    %v53 = load_field (:hidden_el45) [field=:b1] [] -> float
     %v42 = kernel_call (:acc52, :v53) [fn=:core.add] [hidden] -> float
     %v43 = kernel_call (:v42) [fn=:core.tanh] [hidden] -> float
-    %v54 = load_field (:hidden_el45) [field=:w2]
+    %v54 = load_field (:hidden_el45) [field=:w2] [] -> float
     %v23 = kernel_call (:v54, :v43) [fn=:core.mul:numeric] [hidden] -> float
-    acc_step (:acc55, :v23) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc55, :v23) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:hidden]
-  %v56 = load_input [key=:b_out]
+  %v56 = load_input [key=:b_out] [] -> float
   %v26 = kernel_call (:acc55, :v56) [fn=:core.add] [] -> float
 function o:
   %v59 = load_input [key=:hidden]
@@ -59,19 +59,19 @@ function o:
     %v62 = load_field (:hidden_el60) [field=:win]
     %acc67 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %win_el63 = loop_start (:v62) [axis=:win, index=:win_i64]
-      %v65 = load_field (:win_el63) [field=:w]
-      %v66 = load_field (:win_el63) [field=:x]
+      %v65 = load_field (:win_el63) [field=:w] [] -> float
+      %v66 = load_field (:win_el63) [field=:x] [] -> float
       %v48 = kernel_call (:v65, :v66) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc67, :v48) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc67, :v48) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v68 = load_field (:hidden_el60) [field=:b1]
+    %v68 = load_field (:hidden_el60) [field=:b1] [] -> float
     %v53 = kernel_call (:acc67, :v68) [fn=:core.add] [hidden] -> float
     %v54 = kernel_call (:v53) [fn=:core.tanh] [hidden] -> float
-    %v69 = load_field (:hidden_el60) [field=:w2]
+    %v69 = load_field (:hidden_el60) [field=:w2] [] -> float
     %v55 = kernel_call (:v69, :v54) [fn=:core.mul:numeric] [hidden] -> float
-    acc_step (:acc70, :v55) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc70, :v55) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:hidden]
-  %v71 = load_input [key=:b_out]
+  %v71 = load_input [key=:b_out] [] -> float
   %v58 = kernel_call (:acc70, :v71) [fn=:core.add] [] -> float
   %v72 = constant [value=0.0] [] -> float
   %v31 = kernel_call (:v72, :v58) [fn=:core.sub] [] -> float
@@ -86,19 +86,19 @@ function output:
     %v70 = load_field (:hidden_el68) [field=:win]
     %acc75 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %win_el71 = loop_start (:v70) [axis=:win, index=:win_i72]
-      %v73 = load_field (:win_el71) [field=:w]
-      %v74 = load_field (:win_el71) [field=:x]
+      %v73 = load_field (:win_el71) [field=:w] [] -> float
+      %v74 = load_field (:win_el71) [field=:x] [] -> float
       %v52 = kernel_call (:v73, :v74) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc75, :v52) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc75, :v52) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v76 = load_field (:hidden_el68) [field=:b1]
+    %v76 = load_field (:hidden_el68) [field=:b1] [] -> float
     %v57 = kernel_call (:acc75, :v76) [fn=:core.add] [hidden] -> float
     %v58 = kernel_call (:v57) [fn=:core.tanh] [hidden] -> float
-    %v77 = load_field (:hidden_el68) [field=:w2]
+    %v77 = load_field (:hidden_el68) [field=:w2] [] -> float
     %v59 = kernel_call (:v77, :v58) [fn=:core.mul:numeric] [hidden] -> float
-    acc_step (:acc78, :v59) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc78, :v59) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:hidden]
-  %v79 = load_input [key=:b_out]
+  %v79 = load_input [key=:b_out] [] -> float
   %v62 = kernel_call (:acc78, :v79) [fn=:core.add] [] -> float
   %v80 = constant [value=0.0] [] -> float
   %v63 = kernel_call (:v80, :v62) [fn=:core.sub] [] -> float
@@ -113,19 +113,19 @@ function oc:
     %v74 = load_field (:hidden_el72) [field=:win]
     %acc79 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %win_el75 = loop_start (:v74) [axis=:win, index=:win_i76]
-      %v77 = load_field (:win_el75) [field=:w]
-      %v78 = load_field (:win_el75) [field=:x]
+      %v77 = load_field (:win_el75) [field=:w] [] -> float
+      %v78 = load_field (:win_el75) [field=:x] [] -> float
       %v56 = kernel_call (:v77, :v78) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc79, :v56) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc79, :v56) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v80 = load_field (:hidden_el72) [field=:b1]
+    %v80 = load_field (:hidden_el72) [field=:b1] [] -> float
     %v61 = kernel_call (:acc79, :v80) [fn=:core.add] [hidden] -> float
     %v62 = kernel_call (:v61) [fn=:core.tanh] [hidden] -> float
-    %v81 = load_field (:hidden_el72) [field=:w2]
+    %v81 = load_field (:hidden_el72) [field=:w2] [] -> float
     %v63 = kernel_call (:v81, :v62) [fn=:core.mul:numeric] [hidden] -> float
-    acc_step (:acc82, :v63) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc82, :v63) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:hidden]
-  %v83 = load_input [key=:b_out]
+  %v83 = load_input [key=:b_out] [] -> float
   %v66 = kernel_call (:acc82, :v83) [fn=:core.add] [] -> float
   %v84 = constant [value=0.0] [] -> float
   %v67 = kernel_call (:v84, :v66) [fn=:core.sub] [] -> float
@@ -143,19 +143,19 @@ function loss:
     %v92 = load_field (:hidden_el90) [field=:win]
     %acc97 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %win_el93 = loop_start (:v92) [axis=:win, index=:win_i94]
-      %v95 = load_field (:win_el93) [field=:w]
-      %v96 = load_field (:win_el93) [field=:x]
+      %v95 = load_field (:win_el93) [field=:w] [] -> float
+      %v96 = load_field (:win_el93) [field=:x] [] -> float
       %v71 = kernel_call (:v95, :v96) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc97, :v71) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc97, :v71) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v98 = load_field (:hidden_el90) [field=:b1]
+    %v98 = load_field (:hidden_el90) [field=:b1] [] -> float
     %v76 = kernel_call (:acc97, :v98) [fn=:core.add] [hidden] -> float
     %v77 = kernel_call (:v76) [fn=:core.tanh] [hidden] -> float
-    %v99 = load_field (:hidden_el90) [field=:w2]
+    %v99 = load_field (:hidden_el90) [field=:w2] [] -> float
     %v78 = kernel_call (:v99, :v77) [fn=:core.mul:numeric] [hidden] -> float
-    acc_step (:acc100, :v78) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc100, :v78) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:hidden]
-  %v101 = load_input [key=:b_out]
+  %v101 = load_input [key=:b_out] [] -> float
   %v81 = kernel_call (:acc100, :v101) [fn=:core.add] [] -> float
   %v102 = constant [value=0.0] [] -> float
   %v82 = kernel_call (:v102, :v81) [fn=:core.sub] [] -> float
@@ -167,7 +167,7 @@ function loss:
   %v105 = constant [value=0.999999] [] -> float
   %v88 = kernel_call (:v85, :v104, :v105) [fn=:core.clamp] [] -> float
   %v43 = kernel_call (:v88) [fn=:core.log] [] -> float
-  %v106 = load_input [key=:y]
+  %v106 = load_input [key=:y] [] -> float
   %v44 = kernel_call (:v106, :v43) [fn=:core.mul:numeric] [] -> float
   %v47 = kernel_call (:v103, :v106) [fn=:core.sub] [] -> float
   %v50 = kernel_call (:v103, :v88) [fn=:core.sub] [] -> float
@@ -182,19 +182,19 @@ function dpre_out:
     %v92 = load_field (:hidden_el90) [field=:win]
     %acc97 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %win_el93 = loop_start (:v92) [axis=:win, index=:win_i94]
-      %v95 = load_field (:win_el93) [field=:w]
-      %v96 = load_field (:win_el93) [field=:x]
+      %v95 = load_field (:win_el93) [field=:w] [] -> float
+      %v96 = load_field (:win_el93) [field=:x] [] -> float
       %v74 = kernel_call (:v95, :v96) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc97, :v74) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc97, :v74) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v98 = load_field (:hidden_el90) [field=:b1]
+    %v98 = load_field (:hidden_el90) [field=:b1] [] -> float
     %v79 = kernel_call (:acc97, :v98) [fn=:core.add] [hidden] -> float
     %v80 = kernel_call (:v79) [fn=:core.tanh] [hidden] -> float
-    %v99 = load_field (:hidden_el90) [field=:w2]
+    %v99 = load_field (:hidden_el90) [field=:w2] [] -> float
     %v81 = kernel_call (:v99, :v80) [fn=:core.mul:numeric] [hidden] -> float
-    acc_step (:acc100, :v81) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc100, :v81) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:hidden]
-  %v101 = load_input [key=:b_out]
+  %v101 = load_input [key=:b_out] [] -> float
   %v84 = kernel_call (:acc100, :v101) [fn=:core.add] [] -> float
   %v102 = constant [value=0.0] [] -> float
   %v85 = kernel_call (:v102, :v84) [fn=:core.sub] [] -> float
@@ -202,7 +202,7 @@ function dpre_out:
   %v103 = constant [value=1.0] [] -> float
   %v87 = kernel_call (:v103, :v86) [fn=:core.add] [] -> float
   %v88 = kernel_call (:v103, :v87) [fn=:core.div] [] -> float
-  %v104 = load_input [key=:y]
+  %v104 = load_input [key=:y] [] -> float
   %v57 = kernel_call (:v88, :v104) [fn=:core.sub] [] -> float
 function dh:
   %v97 = load_input [key=:hidden]
@@ -211,19 +211,19 @@ function dh:
     %v100 = load_field (:hidden_el98) [field=:win]
     %acc105 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %win_el101 = loop_start (:v100) [axis=:win, index=:win_i102]
-      %v103 = load_field (:win_el101) [field=:w]
-      %v104 = load_field (:win_el101) [field=:x]
+      %v103 = load_field (:win_el101) [field=:w] [] -> float
+      %v104 = load_field (:win_el101) [field=:x] [] -> float
       %v80 = kernel_call (:v103, :v104) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc105, :v80) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc105, :v80) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v106 = load_field (:hidden_el98) [field=:b1]
+    %v106 = load_field (:hidden_el98) [field=:b1] [] -> float
     %v85 = kernel_call (:acc105, :v106) [fn=:core.add] [hidden] -> float
     %v86 = kernel_call (:v85) [fn=:core.tanh] [hidden] -> float
-    %v107 = load_field (:hidden_el98) [field=:w2]
+    %v107 = load_field (:hidden_el98) [field=:w2] [] -> float
     %v87 = kernel_call (:v107, :v86) [fn=:core.mul:numeric] [hidden] -> float
-    acc_step (:acc108, :v87) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc108, :v87) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:hidden]
-  %v109 = load_input [key=:b_out]
+  %v109 = load_input [key=:b_out] [] -> float
   %v90 = kernel_call (:acc108, :v109) [fn=:core.add] [] -> float
   %v110 = constant [value=0.0] [] -> float
   %v91 = kernel_call (:v110, :v90) [fn=:core.sub] [] -> float
@@ -231,11 +231,11 @@ function dh:
   %v111 = constant [value=1.0] [] -> float
   %v93 = kernel_call (:v111, :v92) [fn=:core.add] [] -> float
   %v94 = kernel_call (:v111, :v93) [fn=:core.div] [] -> float
-  %v112 = load_input [key=:y]
+  %v112 = load_input [key=:y] [] -> float
   %v96 = kernel_call (:v94, :v112) [fn=:core.sub] [] -> float
   %arr116 = array_init
   %hidden_el113 = loop_start (:v97) [axis=:hidden, index=:hidden_i114]
-    %v115 = load_field (:hidden_el113) [field=:w2]
+    %v115 = load_field (:hidden_el113) [field=:w2] [] -> float
     %v63 = kernel_call (:v96, :v115) [fn=:core.mul:numeric] [hidden] -> float
     array_push (:arr116, :v63)
   loop_end [axis=:hidden]
@@ -247,20 +247,20 @@ function dpre:
     %v113 = load_field (:hidden_el111) [field=:win]
     %acc118 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %win_el114 = loop_start (:v113) [axis=:win, index=:win_i115]
-      %v116 = load_field (:win_el114) [field=:w]
-      %v117 = load_field (:win_el114) [field=:x]
+      %v116 = load_field (:win_el114) [field=:w] [] -> float
+      %v117 = load_field (:win_el114) [field=:x] [] -> float
       %v88 = kernel_call (:v116, :v117) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc118, :v88) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc118, :v88) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v119 = load_field (:hidden_el111) [field=:b1]
+    %v119 = load_field (:hidden_el111) [field=:b1] [] -> float
     %v93 = kernel_call (:acc118, :v119) [fn=:core.add] [hidden] -> float
     %v94 = kernel_call (:v93) [fn=:core.tanh] [hidden] -> float
     array_push (:arr129, :v94)
-    %v120 = load_field (:hidden_el111) [field=:w2]
+    %v120 = load_field (:hidden_el111) [field=:w2] [] -> float
     %v95 = kernel_call (:v120, :v94) [fn=:core.mul:numeric] [hidden] -> float
-    acc_step (:acc121, :v95) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc121, :v95) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:hidden]
-  %v122 = load_input [key=:b_out]
+  %v122 = load_input [key=:b_out] [] -> float
   %v98 = kernel_call (:acc121, :v122) [fn=:core.add] [] -> float
   %v123 = constant [value=0.0] [] -> float
   %v99 = kernel_call (:v123, :v98) [fn=:core.sub] [] -> float
@@ -268,11 +268,11 @@ function dpre:
   %v124 = constant [value=1.0] [] -> float
   %v101 = kernel_call (:v124, :v100) [fn=:core.add] [] -> float
   %v102 = kernel_call (:v124, :v101) [fn=:core.div] [] -> float
-  %v125 = load_input [key=:y]
+  %v125 = load_input [key=:y] [] -> float
   %v104 = kernel_call (:v102, :v125) [fn=:core.sub] [] -> float
   %arr132 = array_init
   %hidden_el126 = loop_start (:v110) [axis=:hidden, index=:hidden_i127]
-    %v128 = load_field (:hidden_el126) [field=:w2]
+    %v128 = load_field (:hidden_el126) [field=:w2] [] -> float
     %v109 = kernel_call (:v104, :v128) [fn=:core.mul:numeric] [hidden] -> float
     %v130 = index_read (:arr129, :hidden_i127)
     %v69 = kernel_call (:v130, :v130) [fn=:core.mul:numeric] [hidden] -> float
@@ -288,19 +288,19 @@ function grad_b_out:
     %v109 = load_field (:hidden_el107) [field=:win]
     %acc114 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %win_el110 = loop_start (:v109) [axis=:win, index=:win_i111]
-      %v112 = load_field (:win_el110) [field=:w]
-      %v113 = load_field (:win_el110) [field=:x]
+      %v112 = load_field (:win_el110) [field=:w] [] -> float
+      %v113 = load_field (:win_el110) [field=:x] [] -> float
       %v89 = kernel_call (:v112, :v113) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc114, :v89) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc114, :v89) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v115 = load_field (:hidden_el107) [field=:b1]
+    %v115 = load_field (:hidden_el107) [field=:b1] [] -> float
     %v94 = kernel_call (:acc114, :v115) [fn=:core.add] [hidden] -> float
     %v95 = kernel_call (:v94) [fn=:core.tanh] [hidden] -> float
-    %v116 = load_field (:hidden_el107) [field=:w2]
+    %v116 = load_field (:hidden_el107) [field=:w2] [] -> float
     %v96 = kernel_call (:v116, :v95) [fn=:core.mul:numeric] [hidden] -> float
-    acc_step (:acc117, :v96) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc117, :v96) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:hidden]
-  %v118 = load_input [key=:b_out]
+  %v118 = load_input [key=:b_out] [] -> float
   %v99 = kernel_call (:acc117, :v118) [fn=:core.add] [] -> float
   %v119 = constant [value=0.0] [] -> float
   %v100 = kernel_call (:v119, :v99) [fn=:core.sub] [] -> float
@@ -308,7 +308,7 @@ function grad_b_out:
   %v120 = constant [value=1.0] [] -> float
   %v102 = kernel_call (:v120, :v101) [fn=:core.add] [] -> float
   %v103 = kernel_call (:v120, :v102) [fn=:core.div] [] -> float
-  %v121 = load_input [key=:y]
+  %v121 = load_input [key=:y] [] -> float
   %v105 = kernel_call (:v103, :v121) [fn=:core.sub] [] -> float
 function grad_w2:
   %v110 = load_input [key=:hidden]
@@ -318,20 +318,20 @@ function grad_w2:
     %v113 = load_field (:hidden_el111) [field=:win]
     %acc118 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
     %win_el114 = loop_start (:v113) [axis=:win, index=:win_i115]
-      %v116 = load_field (:win_el114) [field=:w]
-      %v117 = load_field (:win_el114) [field=:x]
+      %v116 = load_field (:win_el114) [field=:w] [] -> float
+      %v117 = load_field (:win_el114) [field=:x] [] -> float
       %v93 = kernel_call (:v116, :v117) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc118, :v93) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc118, :v93) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v119 = load_field (:hidden_el111) [field=:b1]
+    %v119 = load_field (:hidden_el111) [field=:b1] [] -> float
     %v98 = kernel_call (:acc118, :v119) [fn=:core.add] [hidden] -> float
     %v99 = kernel_call (:v98) [fn=:core.tanh] [hidden] -> float
     array_push (:arr128, :v99)
-    %v120 = load_field (:hidden_el111) [field=:w2]
+    %v120 = load_field (:hidden_el111) [field=:w2] [] -> float
     %v100 = kernel_call (:v120, :v99) [fn=:core.mul:numeric] [hidden] -> float
-    acc_step (:acc121, :v100) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc121, :v100) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:hidden]
-  %v122 = load_input [key=:b_out]
+  %v122 = load_input [key=:b_out] [] -> float
   %v103 = kernel_call (:acc121, :v122) [fn=:core.add] [] -> float
   %v123 = constant [value=0.0] [] -> float
   %v104 = kernel_call (:v123, :v103) [fn=:core.sub] [] -> float
@@ -339,7 +339,7 @@ function grad_w2:
   %v124 = constant [value=1.0] [] -> float
   %v106 = kernel_call (:v124, :v105) [fn=:core.add] [] -> float
   %v107 = kernel_call (:v124, :v106) [fn=:core.div] [] -> float
-  %v125 = load_input [key=:y]
+  %v125 = load_input [key=:y] [] -> float
   %v109 = kernel_call (:v107, :v125) [fn=:core.sub] [] -> float
   %arr130 = array_init
   %hidden_el126 = loop_start (:v110) [axis=:hidden, index=:hidden_i127]
@@ -348,93 +348,159 @@ function grad_w2:
     array_push (:arr130, :v76)
   loop_end [axis=:hidden]
 function grad_b1:
-  %v155 = load_input [key=:hidden]
-  %acc166 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-  %arr174 = array_init
-  %hidden_el156 = loop_start (:v155) [axis=:hidden, index=:hidden_i157]
-    %v158 = load_field (:hidden_el156) [field=:win]
-    %acc163 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %win_el159 = loop_start (:v158) [axis=:win, index=:win_i160]
-      %v161 = load_field (:win_el159) [field=:w]
-      %v162 = load_field (:win_el159) [field=:x]
-      %v94 = kernel_call (:v161, :v162) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc163, :v94) [fn=:agg.sum, nil_init=false]
+  %v121 = load_input [key=:hidden]
+  %acc132 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+  %arr140 = array_init
+  %hidden_el122 = loop_start (:v121) [axis=:hidden, index=:hidden_i123]
+    %v124 = load_field (:hidden_el122) [field=:win]
+    %acc129 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+    %win_el125 = loop_start (:v124) [axis=:win, index=:win_i126]
+      %v127 = load_field (:win_el125) [field=:w] [] -> float
+      %v128 = load_field (:win_el125) [field=:x] [] -> float
+      %v94 = kernel_call (:v127, :v128) [fn=:core.mul:numeric] [hidden, win] -> float
+      acc_step (:acc129, :v94) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v164 = load_field (:hidden_el156) [field=:b1]
-    %v99 = kernel_call (:acc163, :v164) [fn=:core.add] [hidden] -> float
+    %v130 = load_field (:hidden_el122) [field=:b1] [] -> float
+    %v99 = kernel_call (:acc129, :v130) [fn=:core.add] [hidden] -> float
     %v100 = kernel_call (:v99) [fn=:core.tanh] [hidden] -> float
-    array_push (:arr174, :v100)
-    %v165 = load_field (:hidden_el156) [field=:w2]
-    %v101 = kernel_call (:v165, :v100) [fn=:core.mul:numeric] [hidden] -> float
-    acc_step (:acc166, :v101) [fn=:agg.sum, nil_init=false]
+    array_push (:arr140, :v100)
+    %v131 = load_field (:hidden_el122) [field=:w2] [] -> float
+    %v101 = kernel_call (:v131, :v100) [fn=:core.mul:numeric] [hidden] -> float
+    acc_step (:acc132, :v101) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:hidden]
-  %v167 = load_input [key=:b_out]
-  %v104 = kernel_call (:acc166, :v167) [fn=:core.add] [] -> float
-  %v168 = constant [value=0.0] [] -> float
-  %v105 = kernel_call (:v168, :v104) [fn=:core.sub] [] -> float
+  %v133 = load_input [key=:b_out] [] -> float
+  %v104 = kernel_call (:acc132, :v133) [fn=:core.add] [] -> float
+  %v134 = constant [value=0.0] [] -> float
+  %v105 = kernel_call (:v134, :v104) [fn=:core.sub] [] -> float
   %v106 = kernel_call (:v105) [fn=:core.exp] [] -> float
-  %v169 = constant [value=1.0] [] -> float
-  %v107 = kernel_call (:v169, :v106) [fn=:core.add] [] -> float
-  %v108 = kernel_call (:v169, :v107) [fn=:core.div] [] -> float
-  %v170 = load_input [key=:y]
-  %v110 = kernel_call (:v108, :v170) [fn=:core.sub] [] -> float
-  %arr177 = array_init
-  %hidden_el171 = loop_start (:v155) [axis=:hidden, index=:hidden_i172]
-    %v173 = load_field (:hidden_el171) [field=:w2]
-    %v115 = kernel_call (:v110, :v173) [fn=:core.mul:numeric] [hidden] -> float
-    %v175 = index_read (:arr174, :hidden_i172)
-    %v152 = kernel_call (:v175, :v175) [fn=:core.mul:numeric] [hidden] -> float
-    %v176 = constant [value=1.0] [] -> float
-    %v153 = kernel_call (:v176, :v152) [fn=:core.sub] [hidden] -> float
-    %v154 = kernel_call (:v115, :v153) [fn=:core.mul:numeric] [hidden] -> float
-    array_push (:arr177, :v154)
+  %v135 = constant [value=1.0] [] -> float
+  %v107 = kernel_call (:v135, :v106) [fn=:core.add] [] -> float
+  %v108 = kernel_call (:v135, :v107) [fn=:core.div] [] -> float
+  %v136 = load_input [key=:y] [] -> float
+  %v110 = kernel_call (:v108, :v136) [fn=:core.sub] [] -> float
+  %arr143 = array_init
+  %hidden_el137 = loop_start (:v121) [axis=:hidden, index=:hidden_i138]
+    %v139 = load_field (:hidden_el137) [field=:w2] [] -> float
+    %v115 = kernel_call (:v110, :v139) [fn=:core.mul:numeric] [hidden] -> float
+    %v141 = index_read (:arr140, :hidden_i138)
+    %v118 = kernel_call (:v141, :v141) [fn=:core.mul:numeric] [hidden] -> float
+    %v142 = constant [value=1.0] [] -> float
+    %v119 = kernel_call (:v142, :v118) [fn=:core.sub] [hidden] -> float
+    %v120 = kernel_call (:v115, :v119) [fn=:core.mul:numeric] [hidden] -> float
+    array_push (:arr143, :v120)
   loop_end [axis=:hidden]
 function grad_w1:
-  %v163 = load_input [key=:hidden]
-  %acc174 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-  %arr182 = array_init
-  %hidden_el164 = loop_start (:v163) [axis=:hidden, index=:hidden_i165]
-    %v166 = load_field (:hidden_el164) [field=:win]
-    %acc171 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %win_el167 = loop_start (:v166) [axis=:win, index=:win_i168]
-      %v169 = load_field (:win_el167) [field=:w]
-      %v170 = load_field (:win_el167) [field=:x]
-      %v102 = kernel_call (:v169, :v170) [fn=:core.mul:numeric] [hidden, win] -> float
-      acc_step (:acc171, :v102) [fn=:agg.sum, nil_init=false]
+  %v129 = load_input [key=:hidden]
+  %acc140 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+  %arr148 = array_init
+  %hidden_el130 = loop_start (:v129) [axis=:hidden, index=:hidden_i131]
+    %v132 = load_field (:hidden_el130) [field=:win]
+    %acc137 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+    %win_el133 = loop_start (:v132) [axis=:win, index=:win_i134]
+      %v135 = load_field (:win_el133) [field=:w] [] -> float
+      %v136 = load_field (:win_el133) [field=:x] [] -> float
+      %v102 = kernel_call (:v135, :v136) [fn=:core.mul:numeric] [hidden, win] -> float
+      acc_step (:acc137, :v102) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:win]
-    %v172 = load_field (:hidden_el164) [field=:b1]
-    %v107 = kernel_call (:acc171, :v172) [fn=:core.add] [hidden] -> float
+    %v138 = load_field (:hidden_el130) [field=:b1] [] -> float
+    %v107 = kernel_call (:acc137, :v138) [fn=:core.add] [hidden] -> float
     %v108 = kernel_call (:v107) [fn=:core.tanh] [hidden] -> float
-    array_push (:arr182, :v108)
-    %v173 = load_field (:hidden_el164) [field=:w2]
-    %v109 = kernel_call (:v173, :v108) [fn=:core.mul:numeric] [hidden] -> float
-    acc_step (:acc174, :v109) [fn=:agg.sum, nil_init=false]
+    array_push (:arr148, :v108)
+    %v139 = load_field (:hidden_el130) [field=:w2] [] -> float
+    %v109 = kernel_call (:v139, :v108) [fn=:core.mul:numeric] [hidden] -> float
+    acc_step (:acc140, :v109) [fn=:agg.sum, nil_init=false] [] -> float
   loop_end [axis=:hidden]
-  %v175 = load_input [key=:b_out]
-  %v112 = kernel_call (:acc174, :v175) [fn=:core.add] [] -> float
-  %v176 = constant [value=0.0] [] -> float
-  %v113 = kernel_call (:v176, :v112) [fn=:core.sub] [] -> float
+  %v141 = load_input [key=:b_out] [] -> float
+  %v112 = kernel_call (:acc140, :v141) [fn=:core.add] [] -> float
+  %v142 = constant [value=0.0] [] -> float
+  %v113 = kernel_call (:v142, :v112) [fn=:core.sub] [] -> float
   %v114 = kernel_call (:v113) [fn=:core.exp] [] -> float
-  %v177 = constant [value=1.0] [] -> float
-  %v115 = kernel_call (:v177, :v114) [fn=:core.add] [] -> float
-  %v116 = kernel_call (:v177, :v115) [fn=:core.div] [] -> float
-  %v178 = load_input [key=:y]
-  %v118 = kernel_call (:v116, :v178) [fn=:core.sub] [] -> float
-  %arr189 = array_init
-  %hidden_el179 = loop_start (:v163) [axis=:hidden, index=:hidden_i180]
-    %v181 = load_field (:hidden_el179) [field=:w2]
-    %v123 = kernel_call (:v118, :v181) [fn=:core.mul:numeric] [hidden] -> float
-    %v183 = index_read (:arr182, :hidden_i180)
-    %v160 = kernel_call (:v183, :v183) [fn=:core.mul:numeric] [hidden] -> float
-    %v184 = constant [value=1.0] [] -> float
-    %v161 = kernel_call (:v184, :v160) [fn=:core.sub] [hidden] -> float
-    %v162 = kernel_call (:v123, :v161) [fn=:core.mul:numeric] [hidden] -> float
-    %v185 = load_field (:hidden_el179) [field=:win]
-    %arr190 = array_init
-    %win_el186 = loop_start (:v185) [axis=:win, index=:win_i187]
-      %v188 = load_field (:win_el186) [field=:x]
-      %v85 = kernel_call (:v162, :v188) [fn=:core.mul:numeric] [hidden, win] -> float
-      array_push (:arr190, :v85)
+  %v143 = constant [value=1.0] [] -> float
+  %v115 = kernel_call (:v143, :v114) [fn=:core.add] [] -> float
+  %v116 = kernel_call (:v143, :v115) [fn=:core.div] [] -> float
+  %v144 = load_input [key=:y] [] -> float
+  %v118 = kernel_call (:v116, :v144) [fn=:core.sub] [] -> float
+  %arr155 = array_init
+  %hidden_el145 = loop_start (:v129) [axis=:hidden, index=:hidden_i146]
+    %v147 = load_field (:hidden_el145) [field=:w2] [] -> float
+    %v123 = kernel_call (:v118, :v147) [fn=:core.mul:numeric] [hidden] -> float
+    %v149 = index_read (:arr148, :hidden_i146)
+    %v126 = kernel_call (:v149, :v149) [fn=:core.mul:numeric] [hidden] -> float
+    %v150 = constant [value=1.0] [] -> float
+    %v127 = kernel_call (:v150, :v126) [fn=:core.sub] [hidden] -> float
+    %v128 = kernel_call (:v123, :v127) [fn=:core.mul:numeric] [hidden] -> float
+    %v151 = load_field (:hidden_el145) [field=:win]
+    %arr156 = array_init
+    %win_el152 = loop_start (:v151) [axis=:win, index=:win_i153]
+      %v154 = load_field (:win_el152) [field=:x] [] -> float
+      %v85 = kernel_call (:v128, :v154) [fn=:core.mul:numeric] [hidden, win] -> float
+      array_push (:arr156, :v85)
     loop_end [axis=:win]
-    array_push (:arr189, :arr190)
+    array_push (:arr155, :arr156)
   loop_end [axis=:hidden]
+function __kumi_evaluate:
+  %v69 = load_input [key=:hidden]
+  %acc80 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+  %arr89 = array_init
+  %hidden_el70 = loop_start (:v69) [axis=:hidden, index=:hidden_i71]
+    %v72 = load_field (:hidden_el70) [field=:win]
+    %acc77 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+    %win_el73 = loop_start (:v72) [axis=:win, index=:win_i74]
+      %v75 = load_field (:win_el73) [field=:w] [] -> float
+      %v76 = load_field (:win_el73) [field=:x] [] -> float
+      %v17 = kernel_call (:v75, :v76) [fn=:core.mul:numeric] [hidden, win] -> float
+      acc_step (:acc77, :v17) [fn=:agg.sum, nil_init=false] [] -> float
+    loop_end [axis=:win]
+    %v78 = load_field (:hidden_el70) [field=:b1] [] -> float
+    %v22 = kernel_call (:acc77, :v78) [fn=:core.add] [hidden] -> float
+    %v23 = kernel_call (:v22) [fn=:core.tanh] [hidden] -> float
+    array_push (:arr89, :v23)
+    %v79 = load_field (:hidden_el70) [field=:w2] [] -> float
+    %v24 = kernel_call (:v79, :v23) [fn=:core.mul:numeric] [hidden] -> float
+    acc_step (:acc80, :v24) [fn=:agg.sum, nil_init=false] [] -> float
+  loop_end [axis=:hidden]
+  %v81 = load_input [key=:b_out] [] -> float
+  %v27 = kernel_call (:acc80, :v81) [fn=:core.add] [] -> float
+  %v82 = constant [value=0.0] [] -> float
+  %v28 = kernel_call (:v82, :v27) [fn=:core.sub] [] -> float
+  %v29 = kernel_call (:v28) [fn=:core.exp] [] -> float
+  %v83 = constant [value=1.0] [] -> float
+  %v30 = kernel_call (:v83, :v29) [fn=:core.add] [] -> float
+  %v31 = kernel_call (:v83, :v30) [fn=:core.div] [] -> float
+  %v84 = constant [value=1.0e-06] [] -> float
+  %v85 = constant [value=0.999999] [] -> float
+  %v36 = kernel_call (:v31, :v84, :v85) [fn=:core.clamp] [] -> float
+  %v37 = kernel_call (:v36) [fn=:core.log] [] -> float
+  %v86 = load_input [key=:y] [] -> float
+  %v38 = kernel_call (:v86, :v37) [fn=:core.mul:numeric] [] -> float
+  %v41 = kernel_call (:v83, :v86) [fn=:core.sub] [] -> float
+  %v43 = kernel_call (:v83, :v36) [fn=:core.sub] [] -> float
+  %v44 = kernel_call (:v43) [fn=:core.log] [] -> float
+  %v45 = kernel_call (:v41, :v44) [fn=:core.mul:numeric] [] -> float
+  %v46 = kernel_call (:v38, :v45) [fn=:core.add] [] -> float
+  %v47 = kernel_call (:v82, :v46) [fn=:core.sub] [] -> float
+  %v49 = kernel_call (:v31, :v86) [fn=:core.sub] [] -> float
+  %arr97 = array_init
+  %arr98 = array_init
+  %arr99 = array_init
+  %hidden_el87 = loop_start (:v69) [axis=:hidden, index=:hidden_i88]
+    %v90 = index_read (:arr89, :hidden_i88)
+    %v51 = kernel_call (:v49, :v90) [fn=:core.mul:numeric] [hidden] -> float
+    array_push (:arr97, :v51)
+    %v91 = load_field (:hidden_el87) [field=:w2] [] -> float
+    %v56 = kernel_call (:v49, :v91) [fn=:core.mul:numeric] [hidden] -> float
+    %v59 = kernel_call (:v90, :v90) [fn=:core.mul:numeric] [hidden] -> float
+    %v92 = constant [value=1.0] [] -> float
+    %v60 = kernel_call (:v92, :v59) [fn=:core.sub] [hidden] -> float
+    %v61 = kernel_call (:v56, :v60) [fn=:core.mul:numeric] [hidden] -> float
+    array_push (:arr98, :v61)
+    %v93 = load_field (:hidden_el87) [field=:win]
+    %arr100 = array_init
+    %win_el94 = loop_start (:v93) [axis=:win, index=:win_i95]
+      %v96 = load_field (:win_el94) [field=:x] [] -> float
+      %v68 = kernel_call (:v61, :v96) [fn=:core.mul:numeric] [hidden, win] -> float
+      array_push (:arr100, :v68)
+    loop_end [axis=:win]
+    array_push (:arr99, :arr100)
+  loop_end [axis=:hidden]
+  %joint_result = make_object (:v31, :v47, :v49, :arr97, :arr98, :arr99) [keys=[:output, :loss, :grad_b_out, :grad_w2, :grad_b1, :grad_w1]] [] -> hash

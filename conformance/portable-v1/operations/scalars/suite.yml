@@ -1,0 +1,33 @@
+kind: executable
+summary: Scalar arithmetic, booleans, comparisons, conversions, exact decimals, and selection.
+covers:
+  - __select__
+  - core.abs
+  - core.add
+  - core.and
+  - core.clamp
+  - core.cos
+  - core.decimal_div
+  - core.div
+  - core.eq
+  - core.exp
+  - core.gt
+  - core.gte
+  - core.log
+  - core.lt
+  - core.lte
+  - core.mod
+  - core.mul:numeric
+  - core.neq
+  - core.not
+  - core.or
+  - core.pow
+  - core.round_decimal
+  - core.sin
+  - core.sqrt
+  - core.sub
+  - core.tanh
+  - core.to_decimal
+  - core.to_float
+  - core.to_integer
+  - core.to_string:float

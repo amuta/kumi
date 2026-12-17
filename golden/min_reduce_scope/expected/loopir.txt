@@ -5,8 +5,8 @@ function dept_total:
     %v10 = load_field (:depts_el8) [field=:teams]
     %acc14 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
     %teams_el11 = loop_start (:v10) [axis=:teams, index=:teams_i12]
-      %v13 = load_field (:teams_el11) [field=:headcount]
-      acc_step (:acc14, :v13) [fn=:agg.sum, nil_init=false]
+      %v13 = load_field (:teams_el11) [field=:headcount] [] -> integer
+      acc_step (:acc14, :v13) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:teams]
     array_push (:arr15, :acc14)
   loop_end [axis=:depts]
@@ -17,10 +17,10 @@ function company_total:
     %v17 = load_field (:depts_el15) [field=:teams]
     %acc21 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
     %teams_el18 = loop_start (:v17) [axis=:teams, index=:teams_i19]
-      %v20 = load_field (:teams_el18) [field=:headcount]
-      acc_step (:acc21, :v20) [fn=:agg.sum, nil_init=false]
+      %v20 = load_field (:teams_el18) [field=:headcount] [] -> integer
+      acc_step (:acc21, :v20) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:teams]
-    acc_step (:acc22, :acc21) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc22, :acc21) [fn=:agg.sum, nil_init=false] [] -> integer
   loop_end [axis=:depts]
 function big_team:
   %v22 = load_input [key=:depts]
@@ -29,7 +29,7 @@ function big_team:
     %v25 = load_field (:depts_el23) [field=:teams]
     %arr31 = array_init
     %teams_el26 = loop_start (:v25) [axis=:teams, index=:teams_i27]
-      %v28 = load_field (:teams_el26) [field=:headcount]
+      %v28 = load_field (:teams_el26) [field=:headcount] [] -> integer
       %v29 = constant [value=10] [] -> integer
       %v21 = kernel_call (:v28, :v29) [fn=:core.gt] [depts, teams] -> boolean
       array_push (:arr31, :v21)
@@ -43,12 +43,38 @@ function dept_total_masked:
     %v43 = load_field (:depts_el41) [field=:teams]
     %acc49 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
     %teams_el44 = loop_start (:v43) [axis=:teams, index=:teams_i45]
-      %v46 = load_field (:teams_el44) [field=:headcount]
+      %v46 = load_field (:teams_el44) [field=:headcount] [] -> integer
       %v47 = constant [value=10] [] -> integer
       %v39 = kernel_call (:v46, :v47) [fn=:core.gt] [depts, teams] -> boolean
       %v48 = constant [value=0] [] -> integer
       %v30 = select (:v39, :v46, :v48) [depts, teams] -> integer
-      acc_step (:acc49, :v30) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc49, :v30) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:teams]
     array_push (:arr50, :acc49)
   loop_end [axis=:depts]
+function __kumi_evaluate:
+  %v31 = load_input [key=:depts]
+  %acc39 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+  %arr46 = array_init
+  %arr47 = array_init
+  %depts_el32 = loop_start (:v31) [axis=:depts, index=:depts_i33]
+    %v34 = load_field (:depts_el32) [field=:teams]
+    %acc38 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+    %teams_el35 = loop_start (:v34) [axis=:teams, index=:teams_i36]
+      %v37 = load_field (:teams_el35) [field=:headcount] [] -> integer
+      acc_step (:acc38, :v37) [fn=:agg.sum, nil_init=false] [] -> integer
+    loop_end [axis=:teams]
+    array_push (:arr46, :acc38)
+    acc_step (:acc39, :acc38) [fn=:agg.sum, nil_init=false] [] -> integer
+    %acc45 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+    %teams_el40 = loop_start (:v34) [axis=:teams, index=:teams_i41]
+      %v42 = load_field (:teams_el40) [field=:headcount] [] -> integer
+      %v43 = constant [value=10] [] -> integer
+      %v21 = kernel_call (:v42, :v43) [fn=:core.gt] [depts, teams] -> boolean
+      %v44 = constant [value=0] [] -> integer
+      %v29 = select (:v21, :v42, :v44) [depts, teams] -> integer
+      acc_step (:acc45, :v29) [fn=:agg.sum, nil_init=false] [] -> integer
+    loop_end [axis=:teams]
+    array_push (:arr47, :acc45)
+  loop_end [axis=:depts]
+  %joint_result = make_object (:arr46, :acc39, :arr47) [keys=[:dept_total, :company_total, :dept_total_masked]] [] -> hash

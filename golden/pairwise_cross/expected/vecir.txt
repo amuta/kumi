@@ -40,11 +40,30 @@ function accel:
   %v42 = axis_broadcast (:v37) [from_axes=[:bodies], to_axes=[:bodies, :bodies__x]] [bodies, bodies__x] -> float
   %v43 = map (:v38, :v42) [fn=:core.sub] [bodies, bodies__x] -> float
   %v23 = map (:v34, :v43) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-  %v53 = map (:v43) [fn=:core.abs] [bodies, bodies__x] -> float
-  %v54 = load_input [key=:eps, chain=[]] [] -> float
-  %v55 = axis_broadcast (:v54) [from_axes=[], to_axes=[:bodies, :bodies__x]] [bodies, bodies__x] -> float
-  %v56 = map (:v53, :v55) [fn=:core.add] [bodies, bodies__x] -> float
-  %v26 = map (:v56, :v56) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-  %v28 = map (:v26, :v56) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
+  %v44 = map (:v43) [fn=:core.abs] [bodies, bodies__x] -> float
+  %v45 = load_input [key=:eps, chain=[]] [] -> float
+  %v46 = axis_broadcast (:v45) [from_axes=[], to_axes=[:bodies, :bodies__x]] [bodies, bodies__x] -> float
+  %v47 = map (:v44, :v46) [fn=:core.add] [bodies, bodies__x] -> float
+  %v26 = map (:v47, :v47) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
+  %v28 = map (:v26, :v47) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
   %v29 = map (:v23, :v28) [fn=:core.div] [bodies, bodies__x] -> float
   %v30 = reduce (:v29) [fn=:agg.sum, over_axes=[:bodies__x]] [bodies] -> float
+function __kumi_evaluate:
+  %v1 = load_input [key=:bodies, chain=[]] [bodies] -> float
+  %v2 = load_field (:v1) [field=:body] [bodies] -> float
+  %v3 = load_field (:v2) [field=:m] [bodies] -> float
+  %v4 = axis_cross (:v3) [axis=:bodies__x, source_axis=:bodies] [bodies, bodies__x] -> float
+  %v7 = load_field (:v2) [field=:x] [bodies] -> float
+  %v8 = axis_cross (:v7) [axis=:bodies__x, source_axis=:bodies] [bodies, bodies__x] -> float
+  %v12 = axis_broadcast (:v7) [from_axes=[:bodies], to_axes=[:bodies, :bodies__x]] [bodies, bodies__x] -> float
+  %v13 = map (:v8, :v12) [fn=:core.sub] [bodies, bodies__x] -> float
+  %v14 = map (:v4, :v13) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
+  %v15 = map (:v13) [fn=:core.abs] [bodies, bodies__x] -> float
+  %v16 = load_input [key=:eps, chain=[]] [] -> float
+  %v17 = axis_broadcast (:v16) [from_axes=[], to_axes=[:bodies, :bodies__x]] [bodies, bodies__x] -> float
+  %v18 = map (:v15, :v17) [fn=:core.add] [bodies, bodies__x] -> float
+  %v19 = map (:v18, :v18) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
+  %v20 = map (:v19, :v18) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
+  %v21 = map (:v14, :v20) [fn=:core.div] [bodies, bodies__x] -> float
+  %v22 = reduce (:v21) [fn=:agg.sum, over_axes=[:bodies__x]] [bodies] -> float
+  %joint_result = make_object (:v22) [keys=[:accel]] [] -> hash

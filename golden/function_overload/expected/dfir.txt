@@ -8,3 +8,6 @@ function summary:
   %v5 = decl_ref [name=:name_len] [] -> integer
   %v6 = decl_ref [name=:items_count] [] -> integer
   %v7 = make_object (:v5, :v6) [keys=[:name_length, :item_count]] [] -> hash
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:summary] [] -> hash
+  %joint_result = make_object (:joint_value_0) [keys=[:summary]] [] -> hash

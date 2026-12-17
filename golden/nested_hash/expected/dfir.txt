@@ -4,3 +4,6 @@ function double:
   %v3 = load_field (:v2) [field=:z, plan_ref="x.y.z"] [] -> integer
   %v4 = constant [value=2] [] -> integer
   %v5 = map (:v3, :v4) [fn=:core.mul:numeric] [] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:double] [] -> integer
+  %joint_result = make_object (:joint_value_0) [keys=[:double]] [] -> hash

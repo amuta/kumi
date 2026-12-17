@@ -25,7 +25,7 @@ module Kumi
 
       def to_h
         h = { path: path, address: address, type: type, axes: axes, element_path: element_path }
-        h[:domain] = domain.to_s if domain
+        h[:domain] = Kumi::Core::Input::Validator.structured_domain(domain) if domain
         h
       end
     end
@@ -149,6 +149,8 @@ module Kumi
     #
     # @return [Array<Symbol>]
     def evaluation_order
+      return Array(manifest_metadata["evaluation_order"]).map(&:to_sym) if manifest_metadata
+
       Array(@state[:evaluation_order])
     end
 
@@ -172,6 +174,8 @@ module Kumi
     #
     # @return [Array<Symbol>]
     def imported_names
+      return Array(manifest_metadata["imports"]).map(&:to_sym) if manifest_metadata
+
       Array(@state[:imported_declarations]&.keys)
     end
 
@@ -206,7 +210,9 @@ module Kumi
     #
     # @return [Hash{Symbol => Hash}]
     def hints
-      @state[:hints] || {}
+      return @state[:hints] || {} unless manifest_metadata
+
+      manifest_metadata.fetch("hints").transform_keys(&:to_sym).transform_values { |hint| hint.transform_keys(&:to_sym) }
     end
 
     # Total, JSON-safe snapshot of the whole algebra. Safe to hand to a frontend,
@@ -235,6 +241,13 @@ module Kumi
     private
 
     def build_definitions
+      if manifest_metadata
+        return Array(manifest_metadata["definitions"]).to_h do |definition|
+          name = definition.fetch("name").to_sym
+          [name, manifest_definition(name, definition)]
+        end
+      end
+
       decls = @state[:declarations] || {}
       out = @state[:output_schema] || {}
       deps = @state[:dependencies] || {}
@@ -252,6 +265,18 @@ module Kumi
           read_by: Array(dependents[name])
         )
       end
+    end
+
+    def manifest_definition(name, definition)
+      Definition.new(
+        name:, kind: definition.fetch("kind").to_sym, type: definition["type"],
+        axes: Array(definition["axes"]).map(&:to_sym), expression: definition["expression"],
+        reads: Array(definition["reads"]).map(&:to_sym), read_by: Array(definition["read_by"]).map(&:to_sym)
+      )
+    end
+
+    def manifest_metadata
+      @state[:manifest_metadata]
     end
 
     def build_input_field(leaf, plans)

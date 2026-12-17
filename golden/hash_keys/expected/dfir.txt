@@ -12,3 +12,6 @@ function meta:
   %v11 = make_object (:v9, :v10) [keys=[:0, :1]] [] -> hash
   %v12 = make_object (:v8, :v11) [keys=[:cellSize, :palette]] [] -> hash
   %v13 = make_object (:v1, :v4, :v7, :v12) [keys=[:render, :size, :prefill, :ui]] [] -> hash
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:meta] [] -> hash
+  %joint_result = make_object (:joint_value_0) [keys=[:meta]] [] -> hash

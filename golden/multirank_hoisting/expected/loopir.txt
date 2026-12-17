@@ -1,15 +1,15 @@
 function global_offset_plus:
-  %v4 = load_input [key=:global_offset]
+  %v4 = load_input [key=:global_offset] [] -> float
   %v5 = constant [value=1.0] [] -> float
   %v3 = kernel_call (:v4, :v5) [fn=:core.add] [] -> float
 function batch_bias:
-  %v13 = load_input [key=:global_offset]
+  %v13 = load_input [key=:global_offset] [] -> float
   %v14 = constant [value=1.0] [] -> float
   %v12 = kernel_call (:v13, :v14) [fn=:core.add] [] -> float
   %v15 = load_input [key=:batch]
   %arr19 = array_init
   %batch_el16 = loop_start (:v15) [axis=:batch, index=:batch_i17]
-    %v18 = load_field (:batch_el16) [field=:mean]
+    %v18 = load_field (:batch_el16) [field=:mean] [] -> float
     %v9 = kernel_call (:v18, :v12) [fn=:core.add] [batch] -> float
     array_push (:arr19, :v9)
   loop_end [axis=:batch]
@@ -20,7 +20,7 @@ function row_scale2:
     %v21 = load_field (:batch_el19) [field=:row]
     %arr27 = array_init
     %row_el22 = loop_start (:v21) [axis=:row, index=:row_i23]
-      %v24 = load_field (:row_el22) [field=:scale]
+      %v24 = load_field (:row_el22) [field=:scale] [] -> float
       %v25 = constant [value=2.0] [] -> float
       %v17 = kernel_call (:v24, :v25) [fn=:core.mul:numeric] [batch, row] -> float
       array_push (:arr27, :v17)
@@ -29,7 +29,7 @@ function row_scale2:
   loop_end [axis=:batch]
 function elem_affine:
   %v47 = load_input [key=:batch]
-  %v59 = load_input [key=:global_offset]
+  %v59 = load_input [key=:global_offset] [] -> float
   %v60 = constant [value=1.0] [] -> float
   %v44 = kernel_call (:v59, :v60) [fn=:core.add] [] -> float
   %arr76 = array_init
@@ -37,19 +37,19 @@ function elem_affine:
     %v50 = load_field (:batch_el48) [field=:row]
     %arr71 = array_init
     %row_el51 = loop_start (:v50) [axis=:row, index=:row_i52]
-      %v53 = load_field (:row_el51) [field=:scale]
+      %v53 = load_field (:row_el51) [field=:scale] [] -> float
       %v54 = constant [value=2.0] [] -> float
       %v38 = kernel_call (:v53, :v54) [fn=:core.mul:numeric] [batch, row] -> float
       %v55 = load_field (:row_el51) [field=:col]
       %arr72 = array_init
       %col_el56 = loop_start (:v55) [axis=:col, index=:col_i57]
-        %v58 = load_field (:col_el56) [field=:val]
+        %v58 = load_field (:col_el56) [field=:val] [] -> float
         %v27 = kernel_call (:v58, :v38) [fn=:core.mul:numeric] [batch, row, col] -> float
         array_push (:arr72, :v27)
       loop_end [axis=:col]
       array_push (:arr71, :arr72)
     loop_end [axis=:row]
-    %v63 = load_field (:batch_el48) [field=:mean]
+    %v63 = load_field (:batch_el48) [field=:mean] [] -> float
     %v46 = kernel_call (:v63, :v44) [fn=:core.add] [batch] -> float
     %v64 = load_field (:batch_el48) [field=:row]
     %arr77 = array_init
@@ -68,7 +68,7 @@ function elem_affine:
   loop_end [axis=:batch]
 function row_sum_affine:
   %v60 = load_input [key=:batch]
-  %v72 = load_input [key=:global_offset]
+  %v72 = load_input [key=:global_offset] [] -> float
   %v73 = constant [value=1.0] [] -> float
   %v55 = kernel_call (:v72, :v73) [fn=:core.add] [] -> float
   %arr90 = array_init
@@ -76,19 +76,19 @@ function row_sum_affine:
     %v63 = load_field (:batch_el61) [field=:row]
     %arr84 = array_init
     %row_el64 = loop_start (:v63) [axis=:row, index=:row_i65]
-      %v66 = load_field (:row_el64) [field=:scale]
+      %v66 = load_field (:row_el64) [field=:scale] [] -> float
       %v67 = constant [value=2.0] [] -> float
       %v47 = kernel_call (:v66, :v67) [fn=:core.mul:numeric] [batch, row] -> float
       %v68 = load_field (:row_el64) [field=:col]
       %arr85 = array_init
       %col_el69 = loop_start (:v68) [axis=:col, index=:col_i70]
-        %v71 = load_field (:col_el69) [field=:val]
+        %v71 = load_field (:col_el69) [field=:val] [] -> float
         %v49 = kernel_call (:v71, :v47) [fn=:core.mul:numeric] [batch, row, col] -> float
         array_push (:arr85, :v49)
       loop_end [axis=:col]
       array_push (:arr84, :arr85)
     loop_end [axis=:row]
-    %v76 = load_field (:batch_el61) [field=:mean]
+    %v76 = load_field (:batch_el61) [field=:mean] [] -> float
     %v57 = kernel_call (:v76, :v55) [fn=:core.add] [batch] -> float
     %v77 = load_field (:batch_el61) [field=:row]
     %arr91 = array_init
@@ -99,7 +99,7 @@ function row_sum_affine:
         %v87 = index_read (:arr84, :row_i79)
         %v88 = index_read (:v87, :col_i82)
         %v59 = kernel_call (:v88, :v57) [fn=:core.add] [batch, row, col] -> float
-        acc_step (:acc89, :v59) [fn=:agg.sum, nil_init=false]
+        acc_step (:acc89, :v59) [fn=:agg.sum, nil_init=false] [] -> float
       loop_end [axis=:col]
       array_push (:arr91, :acc89)
     loop_end [axis=:row]
@@ -107,7 +107,7 @@ function row_sum_affine:
   loop_end [axis=:batch]
 function batch_total_affine:
   %v63 = load_input [key=:batch]
-  %v75 = load_input [key=:global_offset]
+  %v75 = load_input [key=:global_offset] [] -> float
   %v76 = constant [value=1.0] [] -> float
   %v57 = kernel_call (:v75, :v76) [fn=:core.add] [] -> float
   %arr94 = array_init
@@ -115,19 +115,19 @@ function batch_total_affine:
     %v66 = load_field (:batch_el64) [field=:row]
     %arr87 = array_init
     %row_el67 = loop_start (:v66) [axis=:row, index=:row_i68]
-      %v69 = load_field (:row_el67) [field=:scale]
+      %v69 = load_field (:row_el67) [field=:scale] [] -> float
       %v70 = constant [value=2.0] [] -> float
       %v49 = kernel_call (:v69, :v70) [fn=:core.mul:numeric] [batch, row] -> float
       %v71 = load_field (:row_el67) [field=:col]
       %arr88 = array_init
       %col_el72 = loop_start (:v71) [axis=:col, index=:col_i73]
-        %v74 = load_field (:col_el72) [field=:val]
+        %v74 = load_field (:col_el72) [field=:val] [] -> float
         %v51 = kernel_call (:v74, :v49) [fn=:core.mul:numeric] [batch, row, col] -> float
         array_push (:arr88, :v51)
       loop_end [axis=:col]
       array_push (:arr87, :arr88)
     loop_end [axis=:row]
-    %v79 = load_field (:batch_el64) [field=:mean]
+    %v79 = load_field (:batch_el64) [field=:mean] [] -> float
     %v59 = kernel_call (:v79, :v57) [fn=:core.add] [batch] -> float
     %v80 = load_field (:batch_el64) [field=:row]
     %acc93 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
@@ -138,9 +138,53 @@ function batch_total_affine:
         %v90 = index_read (:arr87, :row_i82)
         %v91 = index_read (:v90, :col_i85)
         %v61 = kernel_call (:v91, :v59) [fn=:core.add] [batch, row, col] -> float
-        acc_step (:acc92, :v61) [fn=:agg.sum, nil_init=false]
+        acc_step (:acc92, :v61) [fn=:agg.sum, nil_init=false] [] -> float
       loop_end [axis=:col]
-      acc_step (:acc93, :acc92) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc93, :acc92) [fn=:agg.sum, nil_init=false] [] -> float
     loop_end [axis=:row]
     array_push (:arr94, :acc93)
   loop_end [axis=:batch]
+function __kumi_evaluate:
+  %v30 = load_input [key=:global_offset] [] -> float
+  %v31 = constant [value=1.0] [] -> float
+  %v3 = kernel_call (:v30, :v31) [fn=:core.add] [] -> float
+  %v32 = load_input [key=:batch]
+  %arr47 = array_init
+  %arr48 = array_init
+  %arr50 = array_init
+  %arr53 = array_init
+  %arr55 = array_init
+  %batch_el33 = loop_start (:v32) [axis=:batch, index=:batch_i34]
+    %v35 = load_field (:batch_el33) [field=:mean] [] -> float
+    %v8 = kernel_call (:v35, :v3) [fn=:core.add] [batch] -> float
+    array_push (:arr47, :v8)
+    %v36 = load_field (:batch_el33) [field=:row]
+    %acc46 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+    %arr49 = array_init
+    %arr51 = array_init
+    %arr54 = array_init
+    %row_el37 = loop_start (:v36) [axis=:row, index=:row_i38]
+      %v39 = load_field (:row_el37) [field=:scale] [] -> float
+      %v40 = constant [value=2.0] [] -> float
+      %v16 = kernel_call (:v39, :v40) [fn=:core.mul:numeric] [batch, row] -> float
+      array_push (:arr49, :v16)
+      %v41 = load_field (:row_el37) [field=:col]
+      %acc45 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
+      %arr52 = array_init
+      %col_el42 = loop_start (:v41) [axis=:col, index=:col_i43]
+        %v44 = load_field (:col_el42) [field=:val] [] -> float
+        %v25 = kernel_call (:v44, :v16) [fn=:core.mul:numeric] [batch, row, col] -> float
+        %v27 = kernel_call (:v25, :v8) [fn=:core.add] [batch, row, col] -> float
+        array_push (:arr52, :v27)
+        acc_step (:acc45, :v27) [fn=:agg.sum, nil_init=false] [] -> float
+      loop_end [axis=:col]
+      array_push (:arr51, :arr52)
+      array_push (:arr54, :acc45)
+      acc_step (:acc46, :acc45) [fn=:agg.sum, nil_init=false] [] -> float
+    loop_end [axis=:row]
+    array_push (:arr53, :arr54)
+    array_push (:arr50, :arr51)
+    array_push (:arr48, :arr49)
+    array_push (:arr55, :acc46)
+  loop_end [axis=:batch]
+  %joint_result = make_object (:v3, :arr47, :arr48, :arr50, :arr53, :arr55) [keys=[:global_offset_plus, :batch_bias, :row_scale2, :elem_affine, :row_sum_affine, :batch_total_affine]] [] -> hash

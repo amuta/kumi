@@ -51,3 +51,10 @@ function department_summary:
   %v46 = decl_ref [name=:senior_employee_count] [departments] -> integer
   %v47 = decl_ref [name=:max_salary] [departments] -> integer
   %v48 = make_object (:v43, :v44, :v45, :v46, :v47) [keys=[:name, :total_payroll, :manager_count, :senior_count, :top_salary]] [departments] -> hash
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:total_payroll] [departments] -> integer
+  %joint_value_1 = decl_ref [name=:manager_count] [departments] -> integer
+  %joint_value_2 = decl_ref [name=:senior_employee_count] [departments] -> integer
+  %joint_value_3 = decl_ref [name=:max_salary] [departments] -> integer
+  %joint_value_4 = decl_ref [name=:department_summary] [departments] -> hash
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4) [keys=[:total_payroll, :manager_count, :senior_employee_count, :max_salary, :department_summary]] [] -> hash

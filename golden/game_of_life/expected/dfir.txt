@@ -67,3 +67,6 @@ function next_state:
   %v51 = axis_broadcast (:v49) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
   %v52 = axis_broadcast (:v50) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
   %v53 = select (:v48, :v51, :v52) [rows, col] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:next_state] [rows, col] -> integer
+  %joint_result = make_object (:joint_value_0) [keys=[:next_state]] [] -> hash

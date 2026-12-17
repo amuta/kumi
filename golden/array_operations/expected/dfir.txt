@@ -34,3 +34,8 @@ function electronics:
   %v29 = constant [value="electronics"] [] -> string
   %v30 = axis_broadcast (:v29) [from_axes=[], to_axes=[:items]] [items] -> string
   %v31 = map (:v28, :v30) [fn=:core.eq] [items] -> boolean
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:subtotals] [items] -> float
+  %joint_value_1 = decl_ref [name=:discounted_price] [items] -> float
+  %joint_value_2 = decl_ref [name=:is_valid_quantity] [items] -> boolean
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:subtotals, :discounted_price, :is_valid_quantity]] [] -> hash

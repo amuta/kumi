@@ -1,11 +1,16 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require "bundler/setup"
+# The installed executable runs with RubyGems activation. Use the local bundle
+# only in a source checkout so direct bin/kumi calls resolve this copy.
+if File.file?(File.expand_path("../Gemfile", __dir__))
+  ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../Gemfile", __dir__)
+  require "bundler/setup"
+end
 require "optparse"
 require_relative "../lib/kumi"
 
-cmd = ARGV.shift or abort "usage: kumi <parse|analyze|pp|golden|diff|profile|pack> ..."
+cmd = ARGV.shift or abort "usage: kumi <parse|analyze|pp|golden|conformance|diff|profile|build> ..."
 
 case cmd
 when "parse"
@@ -88,6 +93,17 @@ when "golden", "golden_v2"
     abort "kumi golden_v2 <list|reprs|update|verify|diff>"
   end
 
+when "conformance"
+  sub = ARGV.shift or abort "kumi conformance <list|verify> [suite ...]"
+  case sub
+  when "list"
+    Kumi::Dev::Conformance.list
+  when "verify"
+    exit(Kumi::Dev::Conformance.verify!(*ARGV) ? 0 : 1)
+  else
+    abort "kumi conformance <list|verify> [suite ...]"
+  end
+
 when "diff"
   sub = ARGV.shift or abort "kumi diff <ir> <path> [--golden NAME]"
   if sub == "ir"
@@ -134,30 +150,24 @@ when "profile"
   success = Kumi::Dev::ProfileRunner.run(script, opts)
   exit(success ? 0 : 1)
 
-when "pack"
-  sub = ARGV.shift or abort "kumi pack <build|print> ..."
-  opts = { targets: %w[ruby], include_ir: false }
-  
+when "build"
+  source = ARGV.shift or abort "kumi build <schema.kumi|schema.rb> [label] --out-dir DIR [--targets ruby,javascript]"
+  opts = { targets: %i[ruby javascript] }
   OptionParser.new do |o|
-    o.on("--schema PATH") { |v| opts[:schema] = v }
     o.on("--out-dir DIR") { |v| opts[:out_dir] = v }
-    o.on("--targets LIST"){ |v| opts[:targets] = v.split(",").map(&:strip) }
-    o.on("--include-ir")  { opts[:include_ir] = true }
-  end.parse!
-  
-  case sub
-  when "build"
-    abort "missing --schema" unless opts[:schema]
-    abort "missing --out-dir" unless opts[:out_dir]
-    puts Kumi::Pack.build(schema: opts[:schema], out_dir: opts[:out_dir],
-                          targets: opts[:targets], include_ir: opts[:include_ir])
-  when "print"
-    abort "missing --schema" unless opts[:schema]
-    puts Kumi::Pack.print(schema: opts[:schema], targets: opts[:targets], include_ir: opts[:include_ir])
-  else
-    abort "kumi pack <build|print>"
+    o.on("--targets LIST") { |v| opts[:targets] = v.split(",").map { _1.strip.to_sym } }
+  end.parse!(ARGV)
+  abort "missing --out-dir" unless opts[:out_dir]
+
+  # A second positional label is accepted for compatibility with build-system
+  # invocations that name their logical schema entry; artifact filenames remain
+  # fixed and content-addressed.
+  ARGV.shift
+  Kumi::Artifact.syntax_trees_from_path(source).each do |mod, tree|
+    manifest = Kumi::Artifact.build(tree, output_dir: opts[:out_dir], targets: opts[:targets])
+    puts [mod&.name, File.join(opts[:out_dir], manifest.fetch("artifact_id"))].compact.join(": ")
   end
 
 else
-  abort "usage: kumi <parse|analyze|pp|golden|diff|profile|codegen|pack> ..."
+  abort "usage: kumi <parse|analyze|pp|golden|conformance|diff|profile|build> ..."
 end

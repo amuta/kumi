@@ -1,0 +1,64 @@
+# Canonical operation inventory. Values name the suite responsible for the
+# operation. The runner verifies these names against suite.yml `covers` lists.
+public:
+  __select__: operations/scalars
+  agg.all: operations/reductions
+  agg.any: operations/reductions
+  agg.count: operations/reductions
+  agg.count_if: operations/reductions
+  agg.join: operations/reductions
+  agg.max: operations/reductions
+  agg.mean: operations/reductions
+  agg.mean_if: operations/reductions
+  agg.min: operations/reductions
+  agg.sum: operations/reductions
+  agg.sum_if: operations/reductions
+  core.abs: operations/scalars
+  core.add: operations/scalars
+  core.and: operations/scalars
+  core.array_size: operations/strings_and_structures
+  core.at: operations/strings_and_structures
+  core.clamp: operations/scalars
+  core.concat: operations/strings_and_structures
+  core.cos: operations/scalars
+  core.decimal_div: operations/scalars
+  core.div: operations/scalars
+  core.downcase: operations/strings_and_structures
+  core.eq: operations/scalars
+  core.exp: operations/scalars
+  core.gt: operations/scalars
+  core.gte: operations/scalars
+  core.hash_fetch: operations/strings_and_structures
+  core.length: operations/strings_and_structures
+  core.log: operations/scalars
+  core.lt: operations/scalars
+  core.lte: operations/scalars
+  core.mod: operations/scalars
+  core.mul:numeric: operations/scalars
+  core.mul:string_repeat: operations/strings_and_structures
+  core.neq: operations/scalars
+  core.not: operations/scalars
+  core.or: operations/scalars
+  core.pow: operations/scalars
+  core.round_decimal: operations/scalars
+  core.sin: operations/scalars
+  core.sqrt: operations/scalars
+  core.sub: operations/scalars
+  core.tanh: operations/scalars
+  core.to_decimal: operations/scalars
+  core.to_float: operations/scalars
+  core.to_integer: operations/scalars
+  core.to_string: operations/strings_and_structures
+  core.to_string:float: operations/scalars
+  core.upcase: operations/strings_and_structures
+  cross: operations/axes
+  index: operations/stencils
+  outer: operations/axes
+  roll: operations/stencils
+  shift: operations/stencils
+
+internal:
+  # Scalar combiners selected internally by min/max reduction lowering. There
+  # is no unqualified public alias; users call agg.min / agg.max.
+  core.max: reduction combiner
+  core.min: reduction combiner

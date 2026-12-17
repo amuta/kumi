@@ -1,24 +1,35 @@
 function interest:
-  %v7 = load_input [key=:amount]
+  %v7 = load_input [key=:amount] [] -> decimal
   %v8 = constant [value=1.05] [] -> float
   %v3 = kernel_call (:v7, :v8) [fn=:core.mul:numeric] [] -> decimal
-  %v9 = load_input [key=:rate]
+  %v9 = load_input [key=:rate] [] -> decimal
   %v6 = kernel_call (:v3, :v9) [fn=:core.mul:numeric] [] -> decimal
 function total_over_periods:
-  %v15 = load_input [key=:amount]
+  %v15 = load_input [key=:amount] [] -> decimal
   %v16 = constant [value=1.05] [] -> float
   %v11 = kernel_call (:v15, :v16) [fn=:core.mul:numeric] [] -> decimal
-  %v17 = load_input [key=:rate]
+  %v17 = load_input [key=:rate] [] -> decimal
   %v14 = kernel_call (:v11, :v17) [fn=:core.mul:numeric] [] -> decimal
-  %v18 = load_input [key=:periods]
+  %v18 = load_input [key=:periods] [] -> integer
   %v8 = kernel_call (:v14, :v18) [fn=:core.mul:numeric] [] -> decimal
 function doubled:
-  %v20 = load_input [key=:amount]
+  %v20 = load_input [key=:amount] [] -> decimal
   %v21 = constant [value=1.05] [] -> float
   %v14 = kernel_call (:v20, :v21) [fn=:core.mul:numeric] [] -> decimal
-  %v22 = load_input [key=:rate]
+  %v22 = load_input [key=:rate] [] -> decimal
   %v19 = kernel_call (:v14, :v22) [fn=:core.mul:numeric] [] -> decimal
-  %v23 = load_input [key=:periods]
+  %v23 = load_input [key=:periods] [] -> integer
   %v18 = kernel_call (:v19, :v23) [fn=:core.mul:numeric] [] -> decimal
   %v24 = constant [value=2] [] -> integer
   %v11 = kernel_call (:v18, :v24) [fn=:core.mul:numeric] [] -> decimal
+function __kumi_evaluate:
+  %v11 = load_input [key=:amount] [] -> decimal
+  %v12 = constant [value=1.05] [] -> float
+  %v3 = kernel_call (:v11, :v12) [fn=:core.mul:numeric] [] -> decimal
+  %v13 = load_input [key=:rate] [] -> decimal
+  %v10 = kernel_call (:v3, :v13) [fn=:core.mul:numeric] [] -> decimal
+  %v14 = load_input [key=:periods] [] -> integer
+  %v7 = kernel_call (:v10, :v14) [fn=:core.mul:numeric] [] -> decimal
+  %v15 = constant [value=2] [] -> integer
+  %v9 = kernel_call (:v7, :v15) [fn=:core.mul:numeric] [] -> decimal
+  %joint_result = make_object (:v10, :v7, :v9) [keys=[:interest, :total_over_periods, :doubled]] [] -> hash

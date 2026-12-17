@@ -32,7 +32,8 @@ functions:
   - id: core.hash_fetch
     kind: elementwise
     params:
-      - { name: key, dtype: hash }
+      - { name: collection, dtype: hash }
+      - { name: key }
     dtype:
       rule: scalar
       kind: any

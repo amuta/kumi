@@ -11,7 +11,7 @@ function high_performer:
         %v22 = load_field (:teams_el20) [field=:employees]
         %arr30 = array_init
         %employees_el23 = loop_start (:v22) [axis=:employees, index=:employees_i24]
-          %v25 = load_field (:employees_el23) [field=:rating]
+          %v25 = load_field (:employees_el23) [field=:rating] [] -> float
           %v26 = constant [value=4.5] [] -> float
           %v12 = kernel_call (:v25, :v26) [fn=:core.gte] [regions, offices, teams, employees] -> boolean
           array_push (:arr30, :v12)
@@ -35,7 +35,7 @@ function senior_level:
         %v34 = load_field (:teams_el32) [field=:employees]
         %arr42 = array_init
         %employees_el35 = loop_start (:v34) [axis=:employees, index=:employees_i36]
-          %v37 = load_field (:employees_el35) [field=:level]
+          %v37 = load_field (:employees_el35) [field=:level] [] -> string
           %v38 = constant [value="senior"] [] -> string
           %v24 = kernel_call (:v37, :v38) [fn=:core.eq] [regions, offices, teams, employees] -> boolean
           array_push (:arr42, :v24)
@@ -56,7 +56,7 @@ function top_team:
       %v41 = load_field (:offices_el39) [field=:teams]
       %arr48 = array_init
       %teams_el42 = loop_start (:v41) [axis=:teams, index=:teams_i43]
-        %v44 = load_field (:teams_el42) [field=:performance_score]
+        %v44 = load_field (:teams_el42) [field=:performance_score] [] -> float
         %v45 = constant [value=0.9] [] -> float
         %v34 = kernel_call (:v44, :v45) [fn=:core.gte] [regions, offices, teams] -> boolean
         array_push (:arr48, :v34)
@@ -83,18 +83,18 @@ function employee_bonus:
         %arr140 = array_init
         %arr145 = array_init
         %employees_el127 = loop_start (:v126) [axis=:employees, index=:employees_i128]
-          %v129 = load_field (:employees_el127) [field=:rating]
+          %v129 = load_field (:employees_el127) [field=:rating] [] -> float
           %v130 = constant [value=4.5] [] -> float
           %v94 = kernel_call (:v129, :v130) [fn=:core.gte] [regions, offices, teams, employees] -> boolean
           array_push (:arr145, :v94)
-          %v131 = load_field (:employees_el127) [field=:level]
+          %v131 = load_field (:employees_el127) [field=:level] [] -> string
           %v132 = constant [value="senior"] [] -> string
           %v106 = kernel_call (:v131, :v132) [fn=:core.eq] [regions, offices, teams, employees] -> boolean
           array_push (:arr140, :v106)
         loop_end [axis=:employees]
         array_push (:arr144, :arr145)
         array_push (:arr139, :arr140)
-        %v133 = load_field (:teams_el124) [field=:performance_score]
+        %v133 = load_field (:teams_el124) [field=:performance_score] [] -> float
         %v134 = constant [value=0.9] [] -> float
         %v116 = kernel_call (:v133, :v134) [fn=:core.gte] [regions, offices, teams] -> boolean
         %arr154 = array_init
@@ -103,7 +103,7 @@ function employee_bonus:
           %v39 = kernel_call (:v141, :v116) [fn=:core.and] [regions, offices, teams, employees] -> boolean
           %v146 = index_read (:arr145, :employees_i136)
           %v40 = kernel_call (:v146, :v39) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-          %v147 = load_field (:employees_el135) [field=:salary]
+          %v147 = load_field (:employees_el135) [field=:salary] [] -> float
           %v148 = constant [value=0.3] [] -> float
           %v52 = kernel_call (:v147, :v148) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
           %v56 = kernel_call (:v146, :v116) [fn=:core.and] [regions, offices, teams, employees] -> boolean
@@ -123,3 +123,62 @@ function employee_bonus:
     loop_end [axis=:offices]
     array_push (:arr151, :arr152)
   loop_end [axis=:regions]
+function __kumi_evaluate:
+  %v78 = load_input [key=:regions]
+  %arr112 = array_init
+  %regions_el79 = loop_start (:v78) [axis=:regions, index=:regions_i80]
+    %v81 = load_field (:regions_el79) [field=:offices]
+    %arr99 = array_init
+    %arr104 = array_init
+    %arr113 = array_init
+    %offices_el82 = loop_start (:v81) [axis=:offices, index=:offices_i83]
+      %v84 = load_field (:offices_el82) [field=:teams]
+      %arr100 = array_init
+      %arr105 = array_init
+      %arr114 = array_init
+      %teams_el85 = loop_start (:v84) [axis=:teams, index=:teams_i86]
+        %v87 = load_field (:teams_el85) [field=:employees]
+        %arr101 = array_init
+        %arr106 = array_init
+        %employees_el88 = loop_start (:v87) [axis=:employees, index=:employees_i89]
+          %v90 = load_field (:employees_el88) [field=:rating] [] -> float
+          %v91 = constant [value=4.5] [] -> float
+          %v12 = kernel_call (:v90, :v91) [fn=:core.gte] [regions, offices, teams, employees] -> boolean
+          array_push (:arr106, :v12)
+          %v92 = load_field (:employees_el88) [field=:level] [] -> string
+          %v93 = constant [value="senior"] [] -> string
+          %v24 = kernel_call (:v92, :v93) [fn=:core.eq] [regions, offices, teams, employees] -> boolean
+          array_push (:arr101, :v24)
+        loop_end [axis=:employees]
+        array_push (:arr105, :arr106)
+        array_push (:arr100, :arr101)
+        %v94 = load_field (:teams_el85) [field=:performance_score] [] -> float
+        %v95 = constant [value=0.9] [] -> float
+        %v34 = kernel_call (:v94, :v95) [fn=:core.gte] [regions, offices, teams] -> boolean
+        %arr115 = array_init
+        %employees_el96 = loop_start (:v87) [axis=:employees, index=:employees_i97]
+          %v102 = index_read (:arr101, :employees_i97)
+          %v36 = kernel_call (:v102, :v34) [fn=:core.and] [regions, offices, teams, employees] -> boolean
+          %v107 = index_read (:arr106, :employees_i97)
+          %v37 = kernel_call (:v107, :v36) [fn=:core.and] [regions, offices, teams, employees] -> boolean
+          %v108 = load_field (:employees_el96) [field=:salary] [] -> float
+          %v109 = constant [value=0.3] [] -> float
+          %v49 = kernel_call (:v108, :v109) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
+          %v51 = kernel_call (:v107, :v34) [fn=:core.and] [regions, offices, teams, employees] -> boolean
+          %v110 = constant [value=0.2] [] -> float
+          %v63 = kernel_call (:v108, :v110) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
+          %v111 = constant [value=0.05] [] -> float
+          %v75 = kernel_call (:v108, :v111) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
+          %v76 = select (:v51, :v63, :v75) [regions, offices, teams, employees] -> float
+          %v77 = select (:v37, :v49, :v76) [regions, offices, teams, employees] -> float
+          array_push (:arr115, :v77)
+        loop_end [axis=:employees]
+        array_push (:arr114, :arr115)
+      loop_end [axis=:teams]
+      array_push (:arr113, :arr114)
+      array_push (:arr104, :arr105)
+      array_push (:arr99, :arr100)
+    loop_end [axis=:offices]
+    array_push (:arr112, :arr113)
+  loop_end [axis=:regions]
+  %joint_result = make_object (:arr112) [keys=[:employee_bonus]] [] -> hash

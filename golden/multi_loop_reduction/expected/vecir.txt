@@ -23,3 +23,17 @@ function high_value_sum:
   %v18 = axis_broadcast (:v17) [from_axes=[], to_axes=[:items]] [items] -> integer
   %v19 = select (:v13, :v10, :v18) [items] -> integer
   %v20 = reduce (:v19) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:items, chain=[]] [items] -> integer
+  %v2 = load_field (:v1) [field=:item] [items] -> integer
+  %v3 = load_field (:v2) [field=:value] [items] -> integer
+  %v4 = reduce (:v3) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+  %v5 = constant [value=0.5] [] -> float
+  %v6 = map (:v4, :v5) [fn=:core.mul:numeric] [] -> float
+  %v10 = axis_broadcast (:v6) [from_axes=[], to_axes=[:items]] [items] -> float
+  %v11 = map (:v3, :v10) [fn=:core.gt] [items] -> boolean
+  %v15 = constant [value=0] [] -> integer
+  %v16 = axis_broadcast (:v15) [from_axes=[], to_axes=[:items]] [items] -> integer
+  %v17 = select (:v11, :v3, :v16) [items] -> integer
+  %v18 = reduce (:v17) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+  %joint_result = make_object (:v4, :v6, :v18) [keys=[:total_value, :half_total, :high_value_sum]] [] -> hash

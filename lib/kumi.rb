@@ -75,3 +75,5 @@ module Kumi
     end
   end
 end
+
+require_relative "kumi/railtie" if defined?(Rails::Railtie)

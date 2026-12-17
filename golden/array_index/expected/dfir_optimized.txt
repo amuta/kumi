@@ -25,3 +25,20 @@ function sum_ij:
   %v19 = axis_broadcast (:v18) [from_axes=[:x], to_axes=[:x, :y]] [x, y] -> integer
   %v20 = axis_index [axis=:y] [x, y] -> integer
   %v21 = map (:v19, :v20) [fn=:core.add] [x, y] -> integer
+function __kumi_evaluate:
+  %v1 = axis_index [axis=:x] [x] -> integer
+  %v2 = load_input [key=:x, chain=[], plan_ref="x"] [x] -> array<integer>
+  %v3 = load_field (:v2) [field=:y, plan_ref="x.y"] [x] -> array<integer>
+  %v4 = map (:v3) [fn=:core.array_size] [x] -> integer
+  %v5 = map (:v1, :v4) [fn=:core.mul:numeric] [x] -> integer
+  %v6 = axis_broadcast (:v5) [from_axes=[:x], to_axes=[:x, :y]] [x, y] -> integer
+  %v7 = axis_index [axis=:y] [x, y] -> integer
+  %v8 = map (:v6, :v7) [fn=:core.add] [x, y] -> integer
+  %v10 = load_input [key=:x, chain=[], plan_ref="x"] [] -> array<array<integer>>
+  %v11 = map (:v10) [fn=:core.array_size] [] -> integer
+  %v12 = axis_broadcast (:v11) [from_axes=[], to_axes=[:x, :y]] [x, y] -> integer
+  %v13 = map (:v7, :v12) [fn=:core.mul:numeric] [x, y] -> integer
+  %v15 = axis_broadcast (:v1) [from_axes=[:x], to_axes=[:x, :y]] [x, y] -> integer
+  %v16 = map (:v13, :v15) [fn=:core.add] [x, y] -> integer
+  %v20 = map (:v15, :v7) [fn=:core.add] [x, y] -> integer
+  %joint_result = make_object (:v8, :v16, :v20) [keys=[:box, :col_major, :sum_ij]] [] -> hash

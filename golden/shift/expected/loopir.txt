@@ -58,3 +58,34 @@ function shift_left_wrap:
     %v24 = shift_read (:v22, :cells_i21, :v23) [offset=-1, policy=:wrap] [] -> integer
     array_push (:arr25, :v24)
   loop_end [axis=:cells]
+function __kumi_evaluate:
+  %v19 = load_input [key=:cells]
+  %arr34 = array_init
+  %arr35 = array_init
+  %arr36 = array_init
+  %arr37 = array_init
+  %arr38 = array_init
+  %arr39 = array_init
+  %cells_el20 = loop_start (:v19) [axis=:cells, index=:cells_i21]
+    %v22 = load_input [key=:cells]
+    %v23 = array_len (:v22)
+    %v24 = shift_read (:v22, :cells_i21, :v23) [offset=1, policy=:clamp] [] -> integer
+    %v25 = shift_in_bounds (:cells_i21, :v23) [offset=1] [] -> :boolean
+    %v26 = constant [value=0] [] -> integer
+    %v3 = select (:v25, :v24, :v26) [cells] -> integer
+    array_push (:arr34, :v3)
+    %v27 = shift_read (:v22, :cells_i21, :v23) [offset=-1, policy=:clamp] [] -> integer
+    %v28 = shift_in_bounds (:cells_i21, :v23) [offset=-1] [] -> :boolean
+    %v29 = constant [value=0] [] -> integer
+    %v6 = select (:v28, :v27, :v29) [cells] -> integer
+    array_push (:arr35, :v6)
+    %v30 = shift_read (:v22, :cells_i21, :v23) [offset=1, policy=:clamp] [] -> integer
+    array_push (:arr36, :v30)
+    %v31 = shift_read (:v22, :cells_i21, :v23) [offset=-1, policy=:clamp] [] -> integer
+    array_push (:arr37, :v31)
+    %v32 = shift_read (:v22, :cells_i21, :v23) [offset=1, policy=:wrap] [] -> integer
+    array_push (:arr38, :v32)
+    %v33 = shift_read (:v22, :cells_i21, :v23) [offset=-1, policy=:wrap] [] -> integer
+    array_push (:arr39, :v33)
+  loop_end [axis=:cells]
+  %joint_result = make_object (:arr34, :arr35, :arr36, :arr37, :arr38, :arr39) [keys=[:shift_right_zero, :shift_left_zero, :shift_right_clamp, :shift_left_clamp, :shift_right_wrap, :shift_left_wrap]] [] -> hash

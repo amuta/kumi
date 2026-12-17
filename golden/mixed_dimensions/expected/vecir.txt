@@ -26,3 +26,20 @@ function mixed_array:
   %v18 = make_object (:vec_tmp1, :vec_tmp2, :v17) [keys=[:_0, :_1, :_2]] [matrix, row] -> tuple<integer, integer, float>
 function constant:
   %v19 = constant [value=42] [] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:numbers, chain=[]] [numbers] -> integer
+  %v2 = load_field (:v1) [field=:num] [numbers] -> integer
+  %v3 = load_field (:v2) [field=:value] [numbers] -> integer
+  %v4 = reduce (:v3) [fn=:agg.sum, over_axes=[:numbers]] [] -> integer
+  %v5 = load_input [key=:matrix, chain=[]] [matrix, row] -> float
+  %v6 = load_field (:v5) [field=:m] [matrix, row] -> float
+  %v7 = load_field (:v6) [field=:row] [matrix, row] -> float
+  %v8 = load_field (:v7) [field=:r] [matrix, row] -> float
+  %v9 = load_field (:v8) [field=:cell] [matrix, row] -> float
+  %v10 = reduce (:v9) [fn=:agg.sum, over_axes=[:row]] [matrix] -> float
+  %v11 = load_input [key=:scalar_val, chain=[]] [] -> integer
+  %vec_tmp3 = axis_broadcast (:v11) [from_axes=[], to_axes=[:matrix, :row]] [matrix, row] -> integer
+  %vec_tmp4 = axis_broadcast (:v4) [from_axes=[], to_axes=[:matrix, :row]] [matrix, row] -> integer
+  %v17 = make_object (:vec_tmp3, :vec_tmp4, :v9) [keys=[:_0, :_1, :_2]] [matrix, row] -> tuple<integer, integer, float>
+  %v18 = constant [value=42] [] -> integer
+  %joint_result = make_object (:v4, :v10, :v17, :v18) [keys=[:sum_numbers, :matrix_sums, :mixed_array, :constant]] [] -> hash

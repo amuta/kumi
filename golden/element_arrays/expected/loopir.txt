@@ -1,5 +1,5 @@
 function cube:
-  %v2 = load_input [key=:cube]
+  %v2 = load_input [key=:cube] [] -> array<array<array<integer>>>
 function layer:
   %v4 = load_input [key=:cube]
   %arr8 = array_init
@@ -58,7 +58,7 @@ function cell_sum:
         %v33 = kernel_call (:row_el39, :v41) [fn=:core.gt] [cube, layer, row] -> boolean
         %v42 = constant [value=0] [] -> integer
         %v25 = select (:v33, :row_el39, :v42) [cube, layer, row] -> integer
-        acc_step (:acc43, :v25) [fn=:agg.sum, nil_init=false]
+        acc_step (:acc43, :v25) [fn=:agg.sum, nil_init=false] [] -> integer
       loop_end [axis=:row]
       array_push (:arr45, :acc43)
     loop_end [axis=:layer]
@@ -77,9 +77,57 @@ function count_over_limit:
         %v51 = constant [value=1] [] -> integer
         %v52 = constant [value=0] [] -> integer
         %v32 = select (:v42, :v51, :v52) [cube, layer, row] -> integer
-        acc_step (:acc53, :v32) [fn=:agg.sum, nil_init=false]
+        acc_step (:acc53, :v32) [fn=:agg.sum, nil_init=false] [] -> integer
       loop_end [axis=:row]
-      acc_step (:acc54, :acc53) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc54, :acc53) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:layer]
-    acc_step (:acc55, :acc54) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc55, :acc54) [fn=:agg.sum, nil_init=false] [] -> integer
   loop_end [axis=:cube]
+function __kumi_evaluate:
+  %v34 = load_input [key=:cube]
+  %acc47 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+  %arr70 = array_init
+  %cube_el35 = loop_start (:v34) [axis=:cube, index=:cube_i36]
+    %acc46 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+    %arr71 = array_init
+    %layer_el37 = loop_start (:cube_el35) [axis=:layer, index=:layer_i38]
+      %acc43 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+      %acc45 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+      %row_el39 = loop_start (:layer_el37) [axis=:row, index=:row_i40]
+        %v41 = constant [value=100] [] -> integer
+        %v17 = kernel_call (:row_el39, :v41) [fn=:core.gt] [cube, layer, row] -> boolean
+        %v42 = constant [value=0] [] -> integer
+        %v24 = select (:v17, :row_el39, :v42) [cube, layer, row] -> integer
+        acc_step (:acc43, :v24) [fn=:agg.sum, nil_init=false] [] -> integer
+        %v44 = constant [value=1] [] -> integer
+        %v30 = select (:v17, :v44, :v42) [cube, layer, row] -> integer
+        acc_step (:acc45, :v30) [fn=:agg.sum, nil_init=false] [] -> integer
+      loop_end [axis=:row]
+      array_push (:arr71, :acc43)
+      acc_step (:acc46, :acc45) [fn=:agg.sum, nil_init=false] [] -> integer
+    loop_end [axis=:layer]
+    array_push (:arr70, :arr71)
+    acc_step (:acc47, :acc46) [fn=:agg.sum, nil_init=false] [] -> integer
+  loop_end [axis=:cube]
+  %v48 = load_input [key=:cube] [] -> array<array<array<integer>>>
+  %arr52 = array_init
+  %arr58 = array_init
+  %arr67 = array_init
+  %cube_el49 = loop_start (:v34) [axis=:cube, index=:cube_i50]
+    array_push (:arr52, :cube_el49)
+    %arr59 = array_init
+    %layer_el55 = loop_start (:cube_el49) [axis=:layer, index=:layer_i56]
+      array_push (:arr59, :layer_el55)
+    loop_end [axis=:layer]
+    array_push (:arr58, :arr59)
+    %arr68 = array_init
+    %layer_el62 = loop_start (:cube_el49) [axis=:layer, index=:layer_i63]
+      %arr69 = array_init
+      %row_el64 = loop_start (:layer_el62) [axis=:row, index=:row_i65]
+        array_push (:arr69, :row_el64)
+      loop_end [axis=:row]
+      array_push (:arr68, :arr69)
+    loop_end [axis=:layer]
+    array_push (:arr67, :arr68)
+  loop_end [axis=:cube]
+  %joint_result = make_object (:v48, :arr52, :arr58, :arr67, :arr70, :acc47) [keys=[:cube, :layer, :row, :cell, :cell_sum, :count_over_limit]] [] -> hash

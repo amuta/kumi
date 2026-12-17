@@ -1,0 +1,8 @@
+schema do
+  input do
+    integer :x, domain: 0..10
+  end
+
+  value :doubled, input.x * 2
+  trait :impossible, doubled > 30
+end

@@ -48,3 +48,28 @@ function count_over_limit:
   %v33 = reduce (:v32) [fn=:agg.sum, over_axes=[:row]] [cube, layer] -> integer
   %v34 = reduce (:v33) [fn=:agg.sum, over_axes=[:layer]] [cube] -> integer
   %v35 = reduce (:v34) [fn=:agg.sum, over_axes=[:cube]] [] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:cube, chain=[]] [] -> array<array<array<integer>>>
+  %v2 = load_input [key=:cube, chain=[]] [cube] -> array<array<integer>>
+  %v3 = load_field (:v2) [field=:layer] [cube] -> array<array<integer>>
+  %v4 = load_input [key=:cube, chain=[]] [cube, layer] -> array<integer>
+  %v5 = load_field (:v4) [field=:layer] [cube, layer] -> array<integer>
+  %v6 = load_field (:v5) [field=:row] [cube, layer] -> array<integer>
+  %v7 = load_input [key=:cube, chain=[]] [cube, layer, row] -> integer
+  %v8 = load_field (:v7) [field=:layer] [cube, layer, row] -> integer
+  %v9 = load_field (:v8) [field=:row] [cube, layer, row] -> integer
+  %v10 = load_field (:v9) [field=:cell] [cube, layer, row] -> integer
+  %v15 = constant [value=100] [] -> integer
+  %v16 = axis_broadcast (:v15) [from_axes=[], to_axes=[:cube, :layer, :row]] [cube, layer, row] -> integer
+  %v17 = map (:v10, :v16) [fn=:core.gt] [cube, layer, row] -> boolean
+  %v22 = constant [value=0] [] -> integer
+  %v23 = axis_broadcast (:v22) [from_axes=[], to_axes=[:cube, :layer, :row]] [cube, layer, row] -> integer
+  %v24 = select (:v17, :v10, :v23) [cube, layer, row] -> integer
+  %v25 = reduce (:v24) [fn=:agg.sum, over_axes=[:row]] [cube, layer] -> integer
+  %v26 = constant [value=1] [] -> integer
+  %v28 = axis_broadcast (:v26) [from_axes=[], to_axes=[:cube, :layer, :row]] [cube, layer, row] -> integer
+  %v30 = select (:v17, :v28, :v23) [cube, layer, row] -> integer
+  %v31 = reduce (:v30) [fn=:agg.sum, over_axes=[:row]] [cube, layer] -> integer
+  %v32 = reduce (:v31) [fn=:agg.sum, over_axes=[:layer]] [cube] -> integer
+  %v33 = reduce (:v32) [fn=:agg.sum, over_axes=[:cube]] [] -> integer
+  %joint_result = make_object (:v1, :v3, :v6, :v10, :v25, :v33) [keys=[:cube, :layer, :row, :cell, :cell_sum, :count_over_limit]] [] -> hash

@@ -18,3 +18,12 @@ function distance:
   %v19 = map (:v15, :v18) [fn=:core.add] [] -> integer
   %v11 = constant [value=0.5] [] -> float
   %v12 = map (:v19, :v11) [fn=:core.pow] [] -> float
+function __kumi_evaluate:
+  %v1 = load_input [key=:x, chain=[]] [] -> integer
+  %v3 = map (:v1, :v1) [fn=:core.mul:numeric] [] -> integer
+  %v4 = load_input [key=:y, chain=[]] [] -> integer
+  %v6 = map (:v4, :v4) [fn=:core.mul:numeric] [] -> integer
+  %v7 = map (:v3, :v6) [fn=:core.add] [] -> integer
+  %v8 = constant [value=0.5] [] -> float
+  %v9 = map (:v7, :v8) [fn=:core.pow] [] -> float
+  %joint_result = make_object (:v9) [keys=[:distance]] [] -> hash

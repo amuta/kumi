@@ -74,9 +74,11 @@ module Kumi
           @context.imported_names.merge(names)
         end
 
+        # Two independently optional hints each need presence and value checks.
+        # rubocop:disable Metrics/AbcSize
         def codegen(**kwargs)
           update_location
-          unknown = kwargs.keys - %i[streaming]
+          unknown = kwargs.keys - %i[streaming access]
           unless unknown.empty?
             raise_syntax_error(
               "unknown codegen option(s): #{unknown.map(&:inspect).join(', ')}",
@@ -88,8 +90,13 @@ module Kumi
             raise_syntax_error("codegen streaming: must be true or false", location: @context.current_location)
           end
 
+          if kwargs.key?(:access) && !%i[hash object].include?(kwargs[:access])
+            raise_syntax_error("codegen access: must be :hash or :object", location: @context.current_location)
+          end
+
           @context.merge_root_hint(:codegen, kwargs)
         end
+        # rubocop:enable Metrics/AbcSize
 
         def fn(fn_name, *args, **kwargs)
           update_location

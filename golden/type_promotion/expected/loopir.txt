@@ -1,57 +1,81 @@
 function price:
-  %v3 = load_input [key=:price_text]
+  %v3 = load_input [key=:price_text] [] -> string
   %v2 = kernel_call (:v3) [fn=:core.to_decimal] [] -> decimal
 function rate:
-  %v5 = load_input [key=:rate_text]
+  %v5 = load_input [key=:rate_text] [] -> string
   %v4 = kernel_call (:v5) [fn=:core.to_decimal] [] -> decimal
 function int_times_float:
-  %v8 = load_input [key=:count]
-  %v9 = load_input [key=:weight]
+  %v8 = load_input [key=:count] [] -> integer
+  %v9 = load_input [key=:weight] [] -> float
   %v7 = kernel_call (:v8, :v9) [fn=:core.mul:numeric] [] -> float
 function decimal_times_int:
-  %v13 = load_input [key=:price_text]
+  %v13 = load_input [key=:price_text] [] -> string
   %v12 = kernel_call (:v13) [fn=:core.to_decimal] [] -> decimal
-  %v14 = load_input [key=:count]
+  %v14 = load_input [key=:count] [] -> integer
   %v10 = kernel_call (:v12, :v14) [fn=:core.mul:numeric] [] -> decimal
 function decimal_plus_float:
-  %v16 = load_input [key=:price_text]
+  %v16 = load_input [key=:price_text] [] -> string
   %v15 = kernel_call (:v16) [fn=:core.to_decimal] [] -> decimal
-  %v17 = load_input [key=:weight]
+  %v17 = load_input [key=:weight] [] -> float
   %v13 = kernel_call (:v15, :v17) [fn=:core.add] [] -> decimal
 function float_plus_int:
-  %v17 = load_input [key=:weight]
-  %v18 = load_input [key=:count]
+  %v17 = load_input [key=:weight] [] -> float
+  %v18 = load_input [key=:count] [] -> integer
   %v16 = kernel_call (:v17, :v18) [fn=:core.add] [] -> float
 function amount_values:
   %v21 = load_input [key=:amounts]
   %arr25 = array_init
   %amounts_el22 = loop_start (:v21) [axis=:amounts, index=:amounts_i23]
-    %v24 = load_field (:amounts_el22) [field=:value]
+    %v24 = load_field (:amounts_el22) [field=:value] [] -> string
     %v20 = kernel_call (:v24) [fn=:core.to_decimal] [amounts] -> decimal
     array_push (:arr25, :v20)
   loop_end [axis=:amounts]
 function scaled_amounts:
   %v31 = load_input [key=:amounts]
-  %v35 = load_input [key=:rate_text]
+  %v35 = load_input [key=:rate_text] [] -> string
   %v30 = kernel_call (:v35) [fn=:core.to_decimal] [] -> decimal
   %arr40 = array_init
   %amounts_el32 = loop_start (:v31) [axis=:amounts, index=:amounts_i33]
-    %v34 = load_field (:amounts_el32) [field=:value]
+    %v34 = load_field (:amounts_el32) [field=:value] [] -> string
     %v28 = kernel_call (:v34) [fn=:core.to_decimal] [amounts] -> decimal
     %v24 = kernel_call (:v28, :v30) [fn=:core.mul:numeric] [amounts] -> decimal
     array_push (:arr40, :v24)
   loop_end [axis=:amounts]
 function total_scaled:
   %v35 = load_input [key=:amounts]
-  %v39 = load_input [key=:rate_text]
+  %v39 = load_input [key=:rate_text] [] -> string
   %v32 = kernel_call (:v39) [fn=:core.to_decimal] [] -> decimal
   %acc44 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> decimal
   %amounts_el36 = loop_start (:v35) [axis=:amounts, index=:amounts_i37]
-    %v38 = load_field (:amounts_el36) [field=:value]
+    %v38 = load_field (:amounts_el36) [field=:value] [] -> string
     %v30 = kernel_call (:v38) [fn=:core.to_decimal] [amounts] -> decimal
     %v34 = kernel_call (:v30, :v32) [fn=:core.mul:numeric] [amounts] -> decimal
-    acc_step (:acc44, :v34) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc44, :v34) [fn=:agg.sum, nil_init=false] [] -> decimal
   loop_end [axis=:amounts]
 function amount_count:
-  %v29 = load_input [key=:amounts]
+  %v29 = load_input [key=:amounts] [] -> array<hash>
   %v28 = kernel_call (:v29) [fn=:core.array_size] [] -> integer
+function __kumi_evaluate:
+  %v24 = load_input [key=:count] [] -> integer
+  %v25 = load_input [key=:weight] [] -> float
+  %v3 = kernel_call (:v24, :v25) [fn=:core.mul:numeric] [] -> float
+  %v26 = load_input [key=:price_text] [] -> string
+  %v5 = kernel_call (:v26) [fn=:core.to_decimal] [] -> decimal
+  %v7 = kernel_call (:v5, :v24) [fn=:core.mul:numeric] [] -> decimal
+  %v9 = kernel_call (:v5, :v25) [fn=:core.add] [] -> decimal
+  %v12 = kernel_call (:v25, :v24) [fn=:core.add] [] -> float
+  %v27 = load_input [key=:amounts]
+  %v31 = load_input [key=:rate_text] [] -> string
+  %v18 = kernel_call (:v31) [fn=:core.to_decimal] [] -> decimal
+  %acc36 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> decimal
+  %arr38 = array_init
+  %amounts_el28 = loop_start (:v27) [axis=:amounts, index=:amounts_i29]
+    %v30 = load_field (:amounts_el28) [field=:value] [] -> string
+    %v16 = kernel_call (:v30) [fn=:core.to_decimal] [amounts] -> decimal
+    %v20 = kernel_call (:v16, :v18) [fn=:core.mul:numeric] [amounts] -> decimal
+    array_push (:arr38, :v20)
+    acc_step (:acc36, :v20) [fn=:agg.sum, nil_init=false] [] -> decimal
+  loop_end [axis=:amounts]
+  %v37 = load_input [key=:amounts] [] -> array<hash>
+  %v23 = kernel_call (:v37) [fn=:core.array_size] [] -> integer
+  %joint_result = make_object (:v3, :v7, :v9, :v12, :arr38, :acc36, :v23) [keys=[:int_times_float, :decimal_times_int, :decimal_plus_float, :float_plus_int, :scaled_amounts, :total_scaled, :amount_count]] [] -> hash

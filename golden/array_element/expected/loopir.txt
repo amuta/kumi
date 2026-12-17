@@ -4,7 +4,18 @@ function v_sum_y:
   %x_el6 = loop_start (:v5) [axis=:x, index=:x_i7]
     %acc10 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
     %y_el8 = loop_start (:x_el6) [axis=:y, index=:y_i9]
-      acc_step (:acc10, :y_el8) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc10, :y_el8) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:y]
     array_push (:arr11, :acc10)
   loop_end [axis=:x]
+function __kumi_evaluate:
+  %v5 = load_input [key=:x]
+  %arr11 = array_init
+  %x_el6 = loop_start (:v5) [axis=:x, index=:x_i7]
+    %acc10 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+    %y_el8 = loop_start (:x_el6) [axis=:y, index=:y_i9]
+      acc_step (:acc10, :y_el8) [fn=:agg.sum, nil_init=false] [] -> integer
+    loop_end [axis=:y]
+    array_push (:arr11, :acc10)
+  loop_end [axis=:x]
+  %joint_result = make_object (:arr11) [keys=[:v_sum_y]] [] -> hash

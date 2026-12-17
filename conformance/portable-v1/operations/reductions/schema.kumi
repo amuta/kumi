@@ -1,0 +1,25 @@
+schema do
+  input do
+    array :items do
+      hash :item do
+        integer :number
+        boolean :enabled
+        string :label
+        string :kind
+      end
+    end
+  end
+
+  trait :positive, input.items.item.number > 0
+  value :sum, fn(:sum, input.items.item.number)
+  value :count, fn(:count, input.items.item.number)
+  value :minimum, fn(:min, input.items.item.number)
+  value :maximum, fn(:max, input.items.item.number)
+  value :mean, fn(:mean, input.items.item.number)
+  value :any_enabled, fn(:any, input.items.item.enabled)
+  value :all_enabled, fn(:all, input.items.item.enabled)
+  value :positive_sum, fn(:sum_if, input.items.item.number, positive)
+  value :manager_count, fn(:count_if, input.items.item.kind, "manager")
+  value :positive_mean, fn(:mean_if, input.items.item.number, positive)
+  value :joined, fn(:join, input.items.item.label)
+end

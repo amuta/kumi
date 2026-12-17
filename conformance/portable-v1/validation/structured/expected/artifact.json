@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "artifact_id": "<sha256>",
+  "semantic_profile": "portable-v1",
+  "source_digest": "<sha256>",
+  "registry_digest": "<sha256>",
+  "transitive_imports": {},
+  "inputs": {
+    "count": {"kind": "integer", "domain": {"type": "range", "min": 0, "max": 10, "exclusive_end": false}},
+    "portable_integer": {"kind": "integer"},
+    "amount": {"kind": "decimal"},
+    "active": {"kind": "boolean"},
+    "name": {"kind": "string"},
+    "items": {
+      "kind": "array",
+      "element": {
+        "kind": "hash",
+        "fields": {
+          "price": {"kind": "decimal"},
+          "quantity": {"kind": "integer", "domain": {"type": "range", "min": 1, "max": 5, "exclusive_end": false}}
+        }
+      }
+    }
+  },
+  "outputs": {"joint": ["summary"]},
+  "targets": {
+    "ruby": {"file": "schema.rb", "sha256": "<sha256>"},
+    "javascript": {"file": "schema.mjs", "sha256": "<sha256>"}
+  }
+}

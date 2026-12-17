@@ -39,3 +39,15 @@ function total_tax_collected:
 function total_discount_given:
   %v30 = decl_ref [name=:discount_per_order] [orders] -> decimal
   %v31 = reduce (:v30) [fn=:agg.sum, over_axes=[:orders]] [] -> decimal
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:order_subtotals] [orders] -> integer
+  %joint_value_1 = decl_ref [name=:order_with_shipping] [orders] -> decimal
+  %joint_value_2 = decl_ref [name=:order_discounted] [orders] -> decimal
+  %joint_value_3 = decl_ref [name=:order_tax] [orders] -> decimal
+  %joint_value_4 = decl_ref [name=:order_totals] [orders] -> decimal
+  %joint_value_5 = decl_ref [name=:discount_per_order] [orders] -> decimal
+  %joint_value_6 = decl_ref [name=:total_orders] [] -> integer
+  %joint_value_7 = decl_ref [name=:total_revenue] [] -> decimal
+  %joint_value_8 = decl_ref [name=:total_tax_collected] [] -> decimal
+  %joint_value_9 = decl_ref [name=:total_discount_given] [] -> decimal
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5, :joint_value_6, :joint_value_7, :joint_value_8, :joint_value_9) [keys=[:order_subtotals, :order_with_shipping, :order_discounted, :order_tax, :order_totals, :discount_per_order, :total_orders, :total_revenue, :total_tax_collected, :total_discount_given]] [] -> hash

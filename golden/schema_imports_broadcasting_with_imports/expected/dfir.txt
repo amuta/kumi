@@ -6,3 +6,7 @@ function item_taxes:
 function total_tax:
   %v5 = decl_ref [name=:item_taxes] [items] -> decimal
   %v6 = reduce (:v5) [fn=:agg.sum, over_axes=[:items]] [] -> decimal
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:item_taxes] [items] -> decimal
+  %joint_value_1 = decl_ref [name=:total_tax] [] -> decimal
+  %joint_result = make_object (:joint_value_0, :joint_value_1) [keys=[:item_taxes, :total_tax]] [] -> hash

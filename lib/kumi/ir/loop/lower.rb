@@ -133,9 +133,13 @@ module Kumi
                                 axes: instr.axes, dtype: instr.dtype)
               end
             when :make_object
-              emit_simple(instr) do |args|
-                Ops::MakeObject.new(result: instr.result, inputs: args, keys: instr.attributes[:keys],
-                                    axes: instr.axes, dtype: instr.dtype)
+              if instr.metadata[:joint_root]
+                lower_joint_root(instr)
+              else
+                emit_simple(instr) do |args|
+                  Ops::MakeObject.new(result: instr.result, inputs: args, keys: instr.attributes[:keys],
+                                      axes: instr.axes, dtype: instr.dtype)
+                end
               end
             when :axis_shift
               lower_shift(instr)
@@ -153,6 +157,20 @@ module Kumi
             align_nest(instr.axes)
             args = instr.uses.map { |r| read(r) }
             node = yield(args)
+            emit(node)
+            record_def(instr.result, node)
+          end
+
+          # The synthetic evaluator packages independently-shaped public values
+          # into one scalar object. Materialize each vector once, then assemble
+          # the object after all loops have closed; scalar values remain locals.
+          def lower_joint_root(instr)
+            values = instr.uses.map { |source| output_register(source) }
+            close_all
+            node = Ops::MakeObject.new(
+              result: instr.result, inputs: values, keys: instr.attributes[:keys], axes: [], dtype: instr.dtype,
+              metadata: instr.metadata
+            )
             emit(node)
             record_def(instr.result, node)
           end
@@ -183,7 +201,7 @@ module Kumi
             first_over = @stack[out_axes.size]
             first_over.node.pre << Ops::AccInit.new(result: acc, fn: fn, init: init, nil_init: nil_init,
                                                     dtype: instr.dtype)
-            emit(Ops::AccStep.new(acc: acc, value: value, fn: fn, nil_init: nil_init))
+            emit(Ops::AccStep.new(acc: acc, value: value, fn: fn, nil_init: nil_init, dtype: instr.dtype))
 
             @pending_accs << PendingAcc.new(vec_reg: instr.result, acc_reg: acc, instance: first_over,
                                             dtype: instr.dtype)
@@ -235,7 +253,7 @@ module Kumi
               dtype: instr.dtype
             }
 
-            src = resolve_alias(src)
+            define_broadcast(src)
             src_instr = @by_reg[src]
 
             if load_chain?(src_instr)
@@ -278,7 +296,7 @@ module Kumi
             new_axis = instr.attributes[:axis].to_sym
             source_axis = instr.attributes[:source_axis].to_sym
 
-            src = resolve_alias(src)
+            define_broadcast(src)
             src_instr = @by_reg[src]
 
             value =
@@ -366,7 +384,10 @@ module Kumi
 
           def emit_return
             last = @instrs.reverse.find(&:result) or raise ArgumentError, "LoopIR function has no result"
-            ret = resolve_alias(last.result)
+            output_register(last.result)
+          end
+
+          def output_register(ret)
             axes = axes_of(ret)
             resolve_pending_uses([ret])
 
@@ -378,7 +399,7 @@ module Kumi
             unless @def_sites.key?(ret)
               align_nest(axes)
               value = read(ret)
-              node = Ops::Ref.new(result: fresh(:v), value: value, axes: axes, dtype: last.dtype)
+              node = Ops::Ref.new(result: fresh(:v), value: value, axes: axes, dtype: @by_reg.fetch(ret).dtype)
               emit(node)
               record_def(node.result, node)
               ret = node.result
@@ -477,6 +498,17 @@ module Kumi
           # reads
           # ---------------------------------------------------------------
 
+          # Shift and cross need an independently indexable source. An optimized
+          # expression such as x * 0 may have left only a lazy broadcast here.
+          def define_broadcast(reg)
+            instr = @by_reg.fetch(reg)
+            return unless instr.opcode == :axis_broadcast && !@def_sites.key?(reg)
+
+            emit_simple(instr) do |args|
+              Ops::Ref.new(result: reg, value: args.first, axes: instr.axes, dtype: instr.dtype)
+            end
+          end
+
           def resolve_alias(reg)
             instr = @by_reg[reg]
             while instr && instr.opcode == :axis_broadcast
@@ -530,6 +562,8 @@ module Kumi
 
             ensure_materialized(reg)
             arrays = @materialized.fetch(reg)
+            return arrays.first if @stack.empty?
+
             k = shared_prefix_length(site.loop_chain)
             cur = arrays[k]
             (k...site.loop_chain.size).each do |j|
@@ -628,6 +662,7 @@ module Kumi
           # With `shift:`, the loop at `shift[:pos]` is read at a shifted index
           # instead of through its open element register.
           def chain_read(reg, shift: nil, cross: nil)
+            source_instr = @by_reg[resolve_alias(reg)] || @by_reg[reg]
             fqn = chain_segments(reg).join(".")
             plan = @plans[fqn] or raise ArgumentError, "LoopIR access contract missing input plan for #{fqn.inspect}"
 
@@ -674,18 +709,31 @@ module Kumi
               end
             end
 
-            resolve_chain_keys(cur, keys_after_loop, depth)
+            resolve_chain_keys(cur, keys_after_loop, depth, dtype: source_instr&.dtype)
           end
 
           # Resolves trailing property keys from `base` (nil means input root).
-          def resolve_chain_keys(base, keys, _depth)
+          def resolve_chain_keys(base, keys, _depth, dtype: nil)
+            # Bare array elements have no load_field instruction to perform
+            # decimal conversion. Make that conversion explicit before the
+            # element is compared, returned or used in arithmetic.
+            if base && keys.empty? && dtype.to_s == "decimal"
+              return memoized([:decimal_element, base]) do
+                node = Ops::KernelCall.new(result: fresh(:v), fn: :"core.to_decimal", args: [base], dtype:)
+                emit(node)
+                node.result
+              end
+            end
+
             if base.nil?
               raise ArgumentError, "LoopIR chain read expects a root key" if keys.empty?
 
-              base = emit_load_input(keys.first)
+              base = emit_load_input(keys.first, dtype: keys.length == 1 ? dtype : nil)
               keys = keys[1..]
             end
-            keys.reduce(base) { |obj, key| emit_load_field(obj, key) }
+            keys.each_with_index.reduce(base) do |obj, (key, index)|
+              emit_load_field(obj, key, dtype: index == keys.length - 1 ? dtype : nil)
+            end
           end
 
           def emit_nav_path(path)
@@ -708,17 +756,17 @@ module Kumi
           # memoized primitive emissions
           # ---------------------------------------------------------------
 
-          def emit_load_input(key)
-            memoized([:input, key.to_sym]) do
-              node = Ops::LoadInput.new(result: fresh(:v), key: key)
+          def emit_load_input(key, dtype: nil)
+            memoized([:input, key.to_sym, dtype&.to_s]) do
+              node = Ops::LoadInput.new(result: fresh(:v), key: key, dtype: dtype)
               emit(node)
               node.result
             end
           end
 
-          def emit_load_field(object, field)
-            memoized([:field, object, field.to_sym]) do
-              node = Ops::LoadField.new(result: fresh(:v), object: object, field: field)
+          def emit_load_field(object, field, dtype: nil)
+            memoized([:field, object, field.to_sym, dtype&.to_s]) do
+              node = Ops::LoadField.new(result: fresh(:v), object: object, field: field, dtype: dtype)
               emit(node)
               node.result
             end
@@ -750,7 +798,9 @@ module Kumi
           # ---------------------------------------------------------------
 
           def axes_of(reg)
-            instr = @by_reg[resolve_alias(reg)] || @by_reg[reg]
+            # A broadcast aliases its source for element reads only. Its own
+            # axes determine which loops to open for a reduction or output.
+            instr = @by_reg[reg]
             return Array(instr.axes) if instr
 
             raise ArgumentError, "unknown register #{reg.inspect}"

@@ -22,3 +22,14 @@ function doubled:
   %v18 = map (:v19, :v17) [fn=:core.mul:numeric] [] -> decimal
   %v10 = constant [value=2] [] -> integer
   %v11 = map (:v18, :v10) [fn=:core.mul:numeric] [] -> decimal
+function __kumi_evaluate:
+  %v1 = load_input [key=:amount, chain=[]] [] -> decimal
+  %v2 = constant [value=1.05] [] -> float
+  %v3 = map (:v1, :v2) [fn=:core.mul:numeric] [] -> decimal
+  %v4 = load_input [key=:rate, chain=[]] [] -> decimal
+  %v10 = map (:v3, :v4) [fn=:core.mul:numeric] [] -> decimal
+  %v6 = load_input [key=:periods, chain=[]] [] -> integer
+  %v7 = map (:v10, :v6) [fn=:core.mul:numeric] [] -> decimal
+  %v8 = constant [value=2] [] -> integer
+  %v9 = map (:v7, :v8) [fn=:core.mul:numeric] [] -> decimal
+  %joint_result = make_object (:v10, :v7, :v9) [keys=[:interest, :total_over_periods, :doubled]] [] -> hash

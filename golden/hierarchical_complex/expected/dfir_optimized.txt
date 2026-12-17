@@ -86,3 +86,55 @@ function employee_bonus:
   %v80 = map (:v49, :v79) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
   %v81 = select (:v56, :v68, :v80) [regions, offices, teams, employees] -> float
   %v82 = select (:v40, :v52, :v81) [regions, offices, teams, employees] -> float
+function __kumi_evaluate:
+  %v1 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, offices, teams, employees] -> float
+  %v2 = load_field (:v1) [field=:region, plan_ref="regions.region"] [regions, offices, teams, employees] -> float
+  %v3 = load_field (:v2) [field=:offices, plan_ref="regions.region.offices"] [regions, offices, teams, employees] -> float
+  %v4 = load_field (:v3) [field=:office, plan_ref="regions.region.offices.office"] [regions, offices, teams, employees] -> float
+  %v5 = load_field (:v4) [field=:teams, plan_ref="regions.region.offices.office.teams"] [regions, offices, teams, employees] -> float
+  %v6 = load_field (:v5) [field=:team, plan_ref="regions.region.offices.office.teams.team"] [regions, offices, teams, employees] -> float
+  %v7 = load_field (:v6) [field=:employees, plan_ref="regions.region.offices.office.teams.team.employees"] [regions, offices, teams, employees] -> float
+  %v8 = load_field (:v7) [field=:employee, plan_ref="regions.region.offices.office.teams.team.employees.employee"] [regions, offices, teams, employees] -> float
+  %v9 = load_field (:v8) [field=:rating, plan_ref="regions.region.offices.office.teams.team.employees.employee.rating"] [regions, offices, teams, employees] -> float
+  %v10 = constant [value=4.5] [] -> float
+  %v11 = axis_broadcast (:v10) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
+  %v12 = map (:v9, :v11) [fn=:core.gte] [regions, offices, teams, employees] -> boolean
+  %v13 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, offices, teams, employees] -> string
+  %v14 = load_field (:v13) [field=:region, plan_ref="regions.region"] [regions, offices, teams, employees] -> string
+  %v15 = load_field (:v14) [field=:offices, plan_ref="regions.region.offices"] [regions, offices, teams, employees] -> string
+  %v16 = load_field (:v15) [field=:office, plan_ref="regions.region.offices.office"] [regions, offices, teams, employees] -> string
+  %v17 = load_field (:v16) [field=:teams, plan_ref="regions.region.offices.office.teams"] [regions, offices, teams, employees] -> string
+  %v18 = load_field (:v17) [field=:team, plan_ref="regions.region.offices.office.teams.team"] [regions, offices, teams, employees] -> string
+  %v19 = load_field (:v18) [field=:employees, plan_ref="regions.region.offices.office.teams.team.employees"] [regions, offices, teams, employees] -> string
+  %v20 = load_field (:v19) [field=:employee, plan_ref="regions.region.offices.office.teams.team.employees.employee"] [regions, offices, teams, employees] -> string
+  %v21 = load_field (:v20) [field=:level, plan_ref="regions.region.offices.office.teams.team.employees.employee.level"] [regions, offices, teams, employees] -> string
+  %v22 = constant [value="senior"] [] -> string
+  %v23 = axis_broadcast (:v22) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> string
+  %v24 = map (:v21, :v23) [fn=:core.eq] [regions, offices, teams, employees] -> boolean
+  %v25 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, offices, teams] -> float
+  %v26 = load_field (:v25) [field=:region, plan_ref="regions.region"] [regions, offices, teams] -> float
+  %v27 = load_field (:v26) [field=:offices, plan_ref="regions.region.offices"] [regions, offices, teams] -> float
+  %v28 = load_field (:v27) [field=:office, plan_ref="regions.region.offices.office"] [regions, offices, teams] -> float
+  %v29 = load_field (:v28) [field=:teams, plan_ref="regions.region.offices.office.teams"] [regions, offices, teams] -> float
+  %v30 = load_field (:v29) [field=:team, plan_ref="regions.region.offices.office.teams.team"] [regions, offices, teams] -> float
+  %v31 = load_field (:v30) [field=:performance_score, plan_ref="regions.region.offices.office.teams.team.performance_score"] [regions, offices, teams] -> float
+  %v32 = constant [value=0.9] [] -> float
+  %v33 = axis_broadcast (:v32) [from_axes=[], to_axes=[:regions, :offices, :teams]] [regions, offices, teams] -> float
+  %v34 = map (:v31, :v33) [fn=:core.gte] [regions, offices, teams] -> boolean
+  %v35 = axis_broadcast (:v34) [from_axes=[:regions, :offices, :teams], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> boolean
+  %v36 = map (:v24, :v35) [fn=:core.and] [regions, offices, teams, employees] -> boolean
+  %v37 = map (:v12, :v36) [fn=:core.and] [regions, offices, teams, employees] -> boolean
+  %v46 = load_field (:v8) [field=:salary, plan_ref="regions.region.offices.office.teams.team.employees.employee.salary"] [regions, offices, teams, employees] -> float
+  %v47 = constant [value=0.3] [] -> float
+  %v48 = axis_broadcast (:v47) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
+  %v49 = map (:v46, :v48) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
+  %v51 = map (:v12, :v35) [fn=:core.and] [regions, offices, teams, employees] -> boolean
+  %v61 = constant [value=0.2] [] -> float
+  %v62 = axis_broadcast (:v61) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
+  %v63 = map (:v46, :v62) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
+  %v73 = constant [value=0.05] [] -> float
+  %v74 = axis_broadcast (:v73) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
+  %v75 = map (:v46, :v74) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
+  %v76 = select (:v51, :v63, :v75) [regions, offices, teams, employees] -> float
+  %v77 = select (:v37, :v49, :v76) [regions, offices, teams, employees] -> float
+  %joint_result = make_object (:v77) [keys=[:employee_bonus]] [] -> hash

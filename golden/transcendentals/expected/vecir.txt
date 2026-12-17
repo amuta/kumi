@@ -32,3 +32,19 @@ function sigmoid:
   %v24 = map (:v32) [fn=:core.exp] [xs] -> float
   %v25 = map (:v20, :v24) [fn=:core.add] [xs] -> float
   %v26 = map (:v20, :v25) [fn=:core.div] [xs] -> float
+function __kumi_evaluate:
+  %v1 = load_input [key=:xs, chain=[]] [xs] -> float
+  %v2 = load_field (:v1) [field=:i] [xs] -> float
+  %v3 = load_field (:v2) [field=:v] [xs] -> float
+  %v4 = map (:v3) [fn=:core.exp] [xs] -> float
+  %v8 = map (:v3) [fn=:core.log] [xs] -> float
+  %v12 = map (:v3) [fn=:core.tanh] [xs] -> float
+  %v13 = constant [value=1.0] [] -> float
+  %v14 = axis_broadcast (:v13) [from_axes=[], to_axes=[:xs]] [xs] -> float
+  %v17 = constant [value=0.0] [] -> float
+  %v18 = axis_broadcast (:v17) [from_axes=[], to_axes=[:xs]] [xs] -> float
+  %v22 = map (:v18, :v3) [fn=:core.sub] [xs] -> float
+  %v23 = map (:v22) [fn=:core.exp] [xs] -> float
+  %v24 = map (:v14, :v23) [fn=:core.add] [xs] -> float
+  %v25 = map (:v14, :v24) [fn=:core.div] [xs] -> float
+  %joint_result = make_object (:v4, :v8, :v12, :v25) [keys=[:e, :l, :t, :sigmoid]] [] -> hash

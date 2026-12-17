@@ -1,0 +1,57 @@
+schema do
+  input do
+    integer :a
+    integer :b
+    float :x
+    float :base
+    float :exponent
+    decimal :left
+    decimal :right
+    integer :divisor
+    string :numeric_text
+    boolean :p
+    boolean :q
+  end
+
+  value :absolute, fn(:abs, input.a)
+  value :square_root, fn(:sqrt, input.x)
+  value :sine, fn(:sin, input.x)
+  value :cosine, fn(:cos, input.x)
+  value :exponential, fn(:exp, input.x)
+  value :logarithm, fn(:log, input.x)
+  value :hyperbolic_tangent, fn(:tanh, input.x)
+
+  value :sum, input.a + input.b
+  value :difference, input.a - input.b
+  value :product, input.a * input.b
+  value :power, input.base ** input.exponent
+  value :quotient, input.a / input.b
+  value :remainder, input.a % input.b
+  value :clamped, fn(:clamp, input.a, 0, 10)
+
+  value :decimal_sum, input.left + input.right
+  value :decimal_product, input.left * input.b
+  value :decimal_quotient, fn(:decimal_div, input.left, input.divisor, 2, :half_even)
+  value :rounded_half_even, fn(:round_decimal, input.left, 1, :half_even)
+  value :rounded_half_up, fn(:round_decimal, input.left, 1, :half_up)
+  value :rounded_down, fn(:round_decimal, input.left, 1, :down)
+  value :rounded_up, fn(:round_decimal, input.left, 1, :up)
+  value :rounded_floor, fn(:round_decimal, input.left, 1, :floor)
+  value :rounded_ceiling, fn(:round_decimal, input.left, 1, :ceiling)
+
+  value :both, fn(:and, input.p, input.q)
+  value :either, fn(:or, input.p, input.q)
+  value :negated, fn(:not, input.p)
+  value :equal, input.a == input.b
+  value :not_equal, input.a != input.b
+  value :less, input.a < input.b
+  value :less_or_equal, input.a <= input.b
+  value :greater, input.a > input.b
+  value :greater_or_equal, input.a >= input.b
+  value :selected, select(input.p, input.a, input.b)
+
+  value :as_decimal, fn(:to_decimal, input.a)
+  value :as_integer, fn(:to_integer, input.numeric_text)
+  value :as_float, fn(:to_float, input.numeric_text)
+  value :float_text, fn(:to_string, input.x)
+end

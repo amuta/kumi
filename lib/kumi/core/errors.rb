@@ -124,6 +124,8 @@ module Kumi
       end
 
       class InputValidationError < Error
+        TYPE_CODES = %w[type unsafe_integer invalid_decimal missing].freeze
+
         attr_reader :violations
 
         def initialize(violations)
@@ -140,11 +142,11 @@ module Kumi
         end
 
         def type_violations
-          violations.select { |v| v[:type] == :type_violation }
+          violations.select { |v| TYPE_CODES.include?(violation_code(v)) }
         end
 
         def domain_violations
-          violations.select { |v| v[:type] == :domain_violation }
+          violations.select { |v| violation_code(v) == "domain" }
         end
 
         def type_violations?
@@ -156,6 +158,19 @@ module Kumi
         end
 
         private
+
+        # Accept the portable-v1 `code` shape while retaining compatibility
+        # with violations produced by the pre-0.2 validator API.
+        def violation_code(violation)
+          code = violation[:code]
+          return code.to_s if code
+
+          case violation[:type]&.to_sym
+          when :type_violation then "type"
+          when :domain_violation then "domain"
+          else violation[:type].to_s
+          end
+        end
 
         def format_message
           if single_violation?

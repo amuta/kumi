@@ -7,3 +7,8 @@ function first_score:
   %v5 = constant [value=100] [] -> integer
 function second_score:
   %v6 = constant [value=85] [] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:scores] [] -> tuple<integer, integer, integer>
+  %joint_value_1 = decl_ref [name=:first_score] [] -> integer
+  %joint_value_2 = decl_ref [name=:second_score] [] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:scores, :first_score, :second_score]] [] -> hash

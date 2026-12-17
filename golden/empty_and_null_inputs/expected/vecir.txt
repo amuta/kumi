@@ -23,3 +23,14 @@ function adjusted_total:
   %v18 = reduce (:v17) [fn=:agg.sum, over_axes=[:regions]] [] -> integer
   %v10 = load_input [key=:adjustment, chain=[]] [] -> integer
   %v11 = map (:v18, :v10) [fn=:core.add] [] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:regions, chain=[]] [regions, sales] -> integer
+  %v2 = load_field (:v1) [field=:region] [regions, sales] -> integer
+  %v3 = load_field (:v2) [field=:sales] [regions, sales] -> integer
+  %v4 = load_field (:v3) [field=:sale] [regions, sales] -> integer
+  %v5 = load_field (:v4) [field=:amount] [regions, sales] -> integer
+  %v6 = reduce (:v5) [fn=:agg.sum, over_axes=[:sales]] [regions] -> integer
+  %v7 = reduce (:v6) [fn=:agg.sum, over_axes=[:regions]] [] -> integer
+  %v8 = load_input [key=:adjustment, chain=[]] [] -> integer
+  %v9 = map (:v7, :v8) [fn=:core.add] [] -> integer
+  %joint_result = make_object (:v6, :v7, :v9) [keys=[:regional_sales, :total_sales, :adjusted_total]] [] -> hash

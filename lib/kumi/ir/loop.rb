@@ -13,6 +13,10 @@ module Kumi
       class Function < Base::Function
         attr_reader :return_reg
 
+        def joint_evaluator?
+          entry_block.terminal_instruction.metadata[:joint_root] == true
+        end
+
         def initialize(name:, return_reg:, **kwargs)
           super(name:, **kwargs)
           @return_reg = return_reg

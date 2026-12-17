@@ -65,5 +65,29 @@ function cart_total_effective:
   %v50 = constant [value=0.9] [] -> float
   %v51 = axis_broadcast (:v50) [from_axes=[], to_axes=[:items]] [items] -> float
   %v52 = map (:v49, :v51) [fn=:core.mul:numeric] [items] -> float
-  %v60 = select (:v42, :v52, :v49) [items] -> float
-  %v36 = reduce (:v60) [fn=:agg.sum, over_axes=[:items]] [] -> float
+  %v53 = select (:v42, :v52, :v49) [items] -> float
+  %v36 = reduce (:v53) [fn=:agg.sum, over_axes=[:items]] [] -> float
+function __kumi_evaluate:
+  %v1 = load_input [key=:items, chain=[]] [items] -> float
+  %v2 = load_field (:v1) [field=:item] [items] -> float
+  %v3 = load_field (:v2) [field=:price] [items] -> float
+  %v4 = load_input [key=:items, chain=[]] [items] -> integer
+  %v5 = load_field (:v4) [field=:item] [items] -> integer
+  %v6 = load_field (:v5) [field=:qty] [items] -> integer
+  %v7 = map (:v3, :v6) [fn=:core.mul:numeric] [items] -> float
+  %v11 = constant [value=1.0] [] -> float
+  %v12 = load_input [key=:discount, chain=[]] [] -> float
+  %v13 = map (:v11, :v12) [fn=:core.sub] [] -> float
+  %v14 = axis_broadcast (:v13) [from_axes=[], to_axes=[:items]] [items] -> float
+  %v15 = map (:v3, :v14) [fn=:core.mul:numeric] [items] -> float
+  %v19 = constant [value=100.0] [] -> float
+  %v20 = axis_broadcast (:v19) [from_axes=[], to_axes=[:items]] [items] -> float
+  %v21 = map (:v3, :v20) [fn=:core.gt] [items] -> boolean
+  %v22 = constant [value=0.9] [] -> float
+  %v23 = axis_broadcast (:v22) [from_axes=[], to_axes=[:items]] [items] -> float
+  %v24 = map (:v7, :v23) [fn=:core.mul:numeric] [items] -> float
+  %v25 = select (:v21, :v24, :v7) [items] -> float
+  %v29 = reduce (:v6) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+  %v30 = reduce (:v7) [fn=:agg.sum, over_axes=[:items]] [] -> float
+  %v31 = reduce (:v25) [fn=:agg.sum, over_axes=[:items]] [] -> float
+  %joint_result = make_object (:v7, :v15, :v21, :v25, :v29, :v30, :v31) [keys=[:items_subtotal, :items_discounted, :items_is_big, :items_effective, :total_qty, :cart_total, :cart_total_effective]] [] -> hash

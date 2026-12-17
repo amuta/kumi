@@ -1,6 +1,6 @@
 function app_name:
   %v3 = load_input [key=:config]
-  %v4 = load_field (:v3) [field=:app_name]
+  %v4 = load_field (:v3) [field=:app_name] [] -> string
 function all_flags:
   %v6 = load_input [key=:config]
   %v7 = load_field (:v6) [field=:feature_flags]
@@ -13,18 +13,40 @@ function server_hostnames:
   %v11 = load_field (:v10) [field=:servers]
   %arr16 = array_init
   %servers_el12 = loop_start (:v11) [axis=:servers, index=:servers_i13]
-    %v14 = load_field (:servers_el12) [field=:hostname]
+    %v14 = load_field (:servers_el12) [field=:hostname] [] -> string
     array_push (:arr16, :v14)
   loop_end [axis=:servers]
 function server_count:
   %v13 = load_input [key=:config]
-  %v14 = load_field (:v13) [field=:servers]
+  %v14 = load_field (:v13) [field=:servers] [] -> array<hash>
   %v12 = kernel_call (:v14) [fn=:core.array_size] [] -> integer
 function total_ports:
   %v18 = load_input [key=:config]
   %v19 = load_field (:v18) [field=:servers]
   %acc23 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
   %servers_el20 = loop_start (:v19) [axis=:servers, index=:servers_i21]
-    %v22 = load_field (:servers_el20) [field=:port]
-    acc_step (:acc23, :v22) [fn=:agg.sum, nil_init=false]
+    %v22 = load_field (:servers_el20) [field=:port] [] -> integer
+    acc_step (:acc23, :v22) [fn=:agg.sum, nil_init=false] [] -> integer
   loop_end [axis=:servers]
+function __kumi_evaluate:
+  %v18 = load_input [key=:config]
+  %v19 = load_field (:v18) [field=:servers] [] -> array<hash>
+  %v12 = kernel_call (:v19) [fn=:core.array_size] [] -> integer
+  %v20 = load_field (:v18) [field=:servers]
+  %acc24 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+  %servers_el21 = loop_start (:v20) [axis=:servers, index=:servers_i22]
+    %v23 = load_field (:servers_el21) [field=:port] [] -> integer
+    acc_step (:acc24, :v23) [fn=:agg.sum, nil_init=false] [] -> integer
+  loop_end [axis=:servers]
+  %v25 = load_field (:v18) [field=:app_name] [] -> string
+  %v26 = load_field (:v18) [field=:feature_flags]
+  %arr30 = array_init
+  %feature_flags_el27 = loop_start (:v26) [axis=:feature_flags, index=:feature_flags_i28]
+    array_push (:arr30, :feature_flags_el27)
+  loop_end [axis=:feature_flags]
+  %arr35 = array_init
+  %servers_el31 = loop_start (:v20) [axis=:servers, index=:servers_i32]
+    %v33 = load_field (:servers_el31) [field=:hostname] [] -> string
+    array_push (:arr35, :v33)
+  loop_end [axis=:servers]
+  %joint_result = make_object (:v25, :arr30, :arr35, :v12, :acc24) [keys=[:app_name, :all_flags, :server_hostnames, :server_count, :total_ports]] [] -> hash

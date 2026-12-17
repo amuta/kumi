@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "artifact_id": "<sha256>",
+  "semantic_profile": "portable-v1",
+  "source_digest": "<sha256>",
+  "registry_digest": "<sha256>",
+  "transitive_imports": {},
+  "outputs": {
+    "joint": [
+      "roll_right_wrap", "roll_left_wrap", "roll_right_clamp", "shift_right_zero",
+      "shift_left_zero", "shift_right_clamp", "shift_left_wrap", "positions"
+    ]
+  },
+  "targets": {
+    "ruby": {"file": "schema.rb", "sha256": "<sha256>"},
+    "javascript": {"file": "schema.mjs", "sha256": "<sha256>"}
+  }
+}

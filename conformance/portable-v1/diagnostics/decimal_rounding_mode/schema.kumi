@@ -1,0 +1,8 @@
+schema do
+  input do
+    decimal :amount
+    string :mode
+  end
+
+  value :rounded, fn(:round_decimal, input.amount, 2, input.mode)
+end

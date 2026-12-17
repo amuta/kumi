@@ -35,3 +35,15 @@ function grand_total:
   %v35 = select (:v28, :v25, :v34) [points] -> integer
   %acc0 = map (:v35, :v25) [fn=:core.max] [points] -> integer
   %v22 = reduce (:acc0) [fn=:agg.sum, over_axes=[:points]] [] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:points, chain=[]] [points] -> integer
+  %v2 = load_field (:v1) [field=:point] [points] -> integer
+  %v3 = load_field (:v2) [field=:x] [points] -> integer
+  %v4 = constant [value=100] [] -> integer
+  %v5 = axis_broadcast (:v4) [from_axes=[], to_axes=[:points]] [points] -> integer
+  %v6 = map (:v3, :v5) [fn=:core.gt] [points] -> boolean
+  %v12 = load_field (:v2) [field=:y] [points] -> integer
+  %v13 = select (:v6, :v3, :v12) [points] -> integer
+  %acc0 = map (:v13, :v3) [fn=:core.max] [points] -> integer
+  %v19 = reduce (:acc0) [fn=:agg.sum, over_axes=[:points]] [] -> integer
+  %joint_result = make_object (:v13, :acc0, :v19) [keys=[:selected_value, :final_value_per_point, :grand_total]] [] -> hash

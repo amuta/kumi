@@ -1,6 +1,8 @@
 kernels:
   - id: eq:ruby:v1
     fn: core.eq
+    # Ruby numeric equality, like JS Number equality, permits 1 == 1.0
+    # without coercing strings or booleans to numbers.
     inline: "= $0 == $1"
     impl: "(a, b)\n  a == b"
   

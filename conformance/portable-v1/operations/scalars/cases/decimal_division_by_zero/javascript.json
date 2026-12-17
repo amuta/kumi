@@ -1,0 +1,4 @@
+{
+  "$error": "KumiDecimalError",
+  "message": "decimal division by zero"
+}

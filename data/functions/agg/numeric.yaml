@@ -96,7 +96,11 @@ functions:
     expand:
       fn: div
       args:
-        - fn: sum_if
-          args: ["$1", "$2"] # Sum the values where the condition is true
-        - fn: count_if
-          args: ["$1", "$2"] # Count the values where the condition is true
+        - fn: sum
+          args:
+            - fn: __select__
+              args: ["$2", "$1", { const: 0 }] # Sum values under the mask
+        - fn: sum
+          args:
+            - fn: __select__
+              args: ["$2", { const: 1 }, { const: 0 }] # Count true mask entries

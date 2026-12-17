@@ -1,0 +1,17 @@
+{
+  "sum": 0,
+  "count": 0,
+  "minimum": null,
+  "maximum": null,
+  "mean": {
+    "$float": "NaN"
+  },
+  "any_enabled": false,
+  "all_enabled": true,
+  "positive_sum": 0,
+  "manager_count": 0,
+  "positive_mean": {
+    "$float": "NaN"
+  },
+  "joined": ""
+}

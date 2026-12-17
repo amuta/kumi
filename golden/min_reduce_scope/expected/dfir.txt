@@ -33,3 +33,8 @@ function dept_total_masked:
   %v29 = axis_broadcast (:v28) [from_axes=[], to_axes=[:depts, :teams]] [depts, teams] -> integer
   %v30 = select (:v22, :v27, :v29) [depts, teams] -> integer
   %v31 = reduce (:v30) [fn=:agg.sum, over_axes=[:teams]] [depts] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:dept_total] [depts] -> integer
+  %joint_value_1 = decl_ref [name=:company_total] [] -> integer
+  %joint_value_2 = decl_ref [name=:dept_total_masked] [depts] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:dept_total, :company_total, :dept_total_masked]] [] -> hash

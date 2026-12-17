@@ -28,7 +28,7 @@ schema do
 end
 ```
 
-### Constraint Propagation (Phase 2)
+### Derived intervals and inequalities
 Kumi propagates constraints through operations to detect derived impossibilities:
 
 ```ruby
@@ -37,33 +37,51 @@ schema do
 
   value :doubled, fn(:mul, input.x, 2)  # doubled ∈ [0, 20]
 
-  # ✓ Detected as UNSAT: doubled can never be 50
-  trait :impossible_doubled, doubled == 50
+  # ✓ Detected as UNSAT: doubled can never exceed 20
+  trait :impossible_doubled, doubled > 30
 end
 ```
 
-**Reverse propagation** derives input constraints from output constraints:
+Derived values can feed other derived values; Kumi retains those intermediate
+steps in the proof:
 
 ```ruby
 schema do
   input { integer :x, domain: 0..10 }
 
-  value :result, fn(:add, input.x, 100)  # result ∈ [100, 110]
+  value :doubled, input.x * 2
+  value :shifted, doubled + 1
 
-  # ✓ Detected as UNSAT: result == 50 would require x == -50 (outside domain)
-  trait :impossible_result, result == 50
+  # ✓ Detected as UNSAT: shifted ∈ [1, 21]
+  trait :impossible_shifted, shifted > 30
 end
 ```
 
 ## Error Messages
 
-Impossible constraints raise `Kumi::Core::Errors::SemanticError`:
+Impossible constraints raise `Kumi::Core::Errors::SemanticError` with the
+short derivation that proved the condition impossible:
 
 ```
-conjunction `impossible_doubled` is impossible
+conjunction `impossible_doubled` is impossible:
+  input.x ∈ [0, 10]
+  doubled = input.x * 2
+  therefore doubled ∈ [0, 20]
+  condition doubled > 30 is impossible
 ```
 
-This message appears at schema compilation time, catching bugs before execution.
+For contradictory conjunctions, the proof shows each narrowing in order:
+
+```
+conjunction `impossible` is impossible:
+  input.x ∈ [0, 100]
+  condition input.x < 20 narrows input.x to [0, 20)
+  condition input.x >= 20 is impossible
+```
+
+Unreachable cascade cases use the same vocabulary. Negations of earlier cases
+first narrow the environment, followed by the later condition that cannot hold.
+All messages appear at schema compilation time, catching bugs before execution.
 
 ## When UNSAT Detection Runs
 
@@ -75,10 +93,8 @@ right after SNAST is built), at which point:
 
 This ensures detection has access to complete operation semantics.
 
-## Future Enhancements
-
-- **Multi-level propagation**: Chain constraints through multiple operations
-- **Inequality constraints**: Handle `<`, `>`, `<=`, `>=` constraints
-- **Combined constraints**: Detect contradictions across multiple traits
-
-See `spec/integration/unsat_with_propagation_spec.rb` for examples and pending tests.
+Intervals propagate through add, subtract, multiply, min, max, and clamp. The
+analyzer handles `==`, `!=`, `<`, `<=`, `>`, and `>=`, conjunctions,
+disjunctions, negation, trait expansion, and prior cascade cases. It never
+reports UNSAT when a proof is incomplete; unsupported operations or constraints
+that require a non-interval representation remain unknown.

@@ -1,8 +1,8 @@
 kernels:
   - id: length:javascript:v1
     fn: core.length
-    inline: "= $0.length"
-    fold_inline: "= $0.length"
+    inline: "= Array.from($0).length"
+    fold_inline: "= Array.from($0).length"
 
   - id: array_size:javascript:v1
     fn: core.array_size
@@ -11,5 +11,8 @@ kernels:
 
   - id: at:javascript:v1
     fn: core.at
-    inline: "= $0[$1]"        # assumes non-negative integer index
+    inline: "= ((c, i) => { const a = typeof c === 'string' ? Array.from(c) : c; const j = i < 0 ? a.length + i : i; return j >= 0 && j < a.length ? a[j] : null; })($0, $1)"
 
+  - id: hash_fetch:javascript:v1
+    fn: core.hash_fetch
+    inline: "= Object.prototype.hasOwnProperty.call($0, $1) ? $0[$1] : null"

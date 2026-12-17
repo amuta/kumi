@@ -36,3 +36,12 @@ function total_scaled:
 function amount_count:
   %v27 = load_input [key=:amounts, chain=[], plan_ref="amounts"] [] -> array<hash>
   %v28 = map (:v27) [fn=:core.array_size] [] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:int_times_float] [] -> float
+  %joint_value_1 = decl_ref [name=:decimal_times_int] [] -> decimal
+  %joint_value_2 = decl_ref [name=:decimal_plus_float] [] -> decimal
+  %joint_value_3 = decl_ref [name=:float_plus_int] [] -> float
+  %joint_value_4 = decl_ref [name=:scaled_amounts] [amounts] -> decimal
+  %joint_value_5 = decl_ref [name=:total_scaled] [] -> decimal
+  %joint_value_6 = decl_ref [name=:amount_count] [] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5, :joint_value_6) [keys=[:int_times_float, :decimal_times_int, :decimal_plus_float, :float_plus_int, :scaled_amounts, :total_scaled, :amount_count]] [] -> hash

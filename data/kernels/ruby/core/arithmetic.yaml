@@ -67,8 +67,7 @@ kernels:
   # Contract documented in docs/CROSS_TARGET_SEMANTICS.md.
   - id: pow:ruby:v1
     fn: core.pow
-    inline: "= (($0) ** ($1)).then { |r| r.is_a?(Complex) ? Float::NAN : r }"
-    impl: "(a, b)\n  r = a ** b\n  r.is_a?(Complex) ? Float::NAN : r"
+    impl: "(a, b)\n  if a.is_a?(BigDecimal) && (!b.is_a?(Integer) || b.negative?)\n    raise Kumi::DecimalError, \"decimal power requires a nonnegative integer exponent; use decimal_div for negative powers\"\n  end\n  r = a ** b\n  r.is_a?(Complex) ? Float::NAN : r"
 
   - id: div:ruby:v1
     fn: core.div
@@ -79,3 +78,39 @@ kernels:
     fn: core.clamp
     inline: "= $0.clamp($1, $2)"
     impl: "(x, lo, hi)\n  x.clamp(lo, hi)"
+
+  - id: decimal_div:ruby:v1
+    fn: core.decimal_div
+    impl: |-
+      (value, divisor, scale, rounding_mode)
+        scale = Integer(scale)
+        raise Kumi::DecimalError, "decimal scale must be a nonnegative integer" if scale.negative?
+        mode = rounding_mode.to_s
+        modes = %w[half_even half_up down up floor ceiling]
+        raise Kumi::DecimalError, "invalid decimal rounding mode #{rounding_mode.inspect}" unless modes.include?(mode)
+        left = value.is_a?(BigDecimal) ? value : BigDecimal(value.to_s)
+        right = divisor.is_a?(BigDecimal) ? divisor : BigDecimal(divisor.to_s)
+        raise Kumi::DecimalError, "decimal division by zero" if right.zero?
+        rational = (left.to_r / right.to_r) * (10**scale)
+        negative = rational.negative?
+        numerator = rational.numerator.abs
+        denominator = rational.denominator
+        quotient, remainder = numerator.divmod(denominator)
+        increment = case mode
+                    when "down" then false
+                    when "up" then !remainder.zero?
+                    when "floor" then negative && !remainder.zero?
+                    when "ceiling" then !negative && !remainder.zero?
+                    when "half_up" then remainder * 2 >= denominator
+                    when "half_even"
+                      remainder * 2 > denominator || (remainder * 2 == denominator && quotient.odd?)
+                    end
+        quotient += 1 if increment
+        quotient = -quotient if negative
+        BigDecimal(quotient.to_s) / BigDecimal((10**scale).to_s)
+
+  - id: round_decimal:ruby:v1
+    fn: core.round_decimal
+    impl: |-
+      (value, scale, rounding_mode)
+        __core_decimal_div(value, 1, scale, rounding_mode)

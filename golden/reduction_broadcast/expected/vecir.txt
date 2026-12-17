@@ -42,3 +42,18 @@ function is_above_average_team:
   %v36 = map (:v29, :v35) [fn=:core.div] [departments] -> float
   %v22 = axis_broadcast (:v36) [from_axes=[:departments], to_axes=[:departments, :teams]] [departments, teams] -> float
   %v23 = map (:v20, :v22) [fn=:core.gt] [departments, teams] -> boolean
+function __kumi_evaluate:
+  %v1 = load_input [key=:departments, chain=[]] [departments, teams] -> integer
+  %v2 = load_field (:v1) [field=:dept] [departments, teams] -> integer
+  %v3 = load_field (:v2) [field=:teams] [departments, teams] -> integer
+  %v4 = load_field (:v3) [field=:team] [departments, teams] -> integer
+  %v5 = load_field (:v4) [field=:headcount] [departments, teams] -> integer
+  %v6 = reduce (:v5) [fn=:agg.sum, over_axes=[:teams]] [departments] -> integer
+  %v7 = load_input [key=:departments, chain=[]] [departments, teams] -> string
+  %v8 = load_field (:v7) [field=:dept] [departments, teams] -> string
+  %v9 = load_field (:v8) [field=:teams] [departments, teams] -> string
+  %v10 = load_field (:v9) [field=:team] [departments, teams] -> string
+  %v11 = load_field (:v10) [field=:team_name] [departments, teams] -> string
+  %v12 = reduce (:v11) [fn=:agg.count, over_axes=[:teams]] [departments] -> integer
+  %v13 = map (:v6, :v12) [fn=:core.div] [departments] -> float
+  %joint_result = make_object (:v6, :v12, :v13) [keys=[:dept_headcount, :teams_per_dept, :avg_headcount_per_dept]] [] -> hash

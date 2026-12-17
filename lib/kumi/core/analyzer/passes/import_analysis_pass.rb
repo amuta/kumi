@@ -50,7 +50,7 @@ module Kumi
               end
 
               begin
-                analyzed_state = Kumi::Analyzer.analyze!(syntax_tree).state
+                analyzed_state = Kumi::Analyzer.analyze!(syntax_tree, targets: []).state
               rescue StandardError => e
                 report_error(
                   errors,

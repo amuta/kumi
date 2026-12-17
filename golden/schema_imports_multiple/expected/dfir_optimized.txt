@@ -32,3 +32,14 @@ function final_price:
   %v21 = constant [value=1.0] [] -> float
   %v22 = map (:v21, :v17) [fn=:core.sub] [] -> decimal
   %v23 = map (:v16, :v22) [fn=:core.mul:numeric] [] -> decimal
+function __kumi_evaluate:
+  %v1 = load_input [key=:amount, chain=[], plan_ref="amount"] [] -> decimal
+  %v9 = constant [value=0.15] [] -> float
+  %v10 = map (:v1, :v9) [fn=:core.mul:numeric] [] -> decimal
+  %v4 = map (:v1, :v10) [fn=:core.add] [] -> decimal
+  %v5 = load_input [key=:discount_rate, chain=[], plan_ref="discount_rate"] [] -> decimal
+  %v11 = constant [value=1.0] [] -> float
+  %v12 = map (:v11, :v5) [fn=:core.sub] [] -> decimal
+  %v13 = map (:v4, :v12) [fn=:core.mul:numeric] [] -> decimal
+  %v14 = map (:v4, :v5) [fn=:core.mul:numeric] [] -> decimal
+  %joint_result = make_object (:v10, :v4, :v13, :v14, :v13) [keys=[:tax_amount, :price_after_tax, :discounted_price, :discount_amount, :final_price]] [] -> hash

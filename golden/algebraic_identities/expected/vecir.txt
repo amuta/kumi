@@ -45,3 +45,15 @@ function qty_check:
   %v42 = load_field (:v41) [field=:item] [items] -> integer
   %v43 = load_field (:v42) [field=:qty] [items] -> integer
   %v40 = reduce (:v43) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:items, chain=[]] [items] -> float
+  %v2 = load_field (:v1) [field=:item] [items] -> float
+  %v3 = load_field (:v2) [field=:price] [items] -> float
+  %v13 = map (:v3, :v3) [fn=:core.add] [items] -> float
+  %v20 = map (:v13, :v3) [fn=:core.sub] [items] -> float
+  %v21 = reduce (:v20) [fn=:agg.sum, over_axes=[:items]] [] -> float
+  %v22 = load_input [key=:items, chain=[]] [items] -> integer
+  %v23 = load_field (:v22) [field=:item] [items] -> integer
+  %v24 = load_field (:v23) [field=:qty] [items] -> integer
+  %v35 = reduce (:v24) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+  %joint_result = make_object (:v21, :v35) [keys=[:price_check, :qty_check]] [] -> hash

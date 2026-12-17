@@ -14,3 +14,6 @@ function distance:
   %v10 = decl_ref [name=:distance_sq] [] -> integer
   %v11 = constant [value=0.5] [] -> float
   %v12 = map (:v10, :v11) [fn=:core.pow] [] -> float
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:distance] [] -> float
+  %joint_result = make_object (:joint_value_0) [keys=[:distance]] [] -> hash

@@ -40,21 +40,50 @@ function department_summary:
   %v35 = load_field (:v34) [field=:emp] [departments, employees] -> integer
   %v36 = load_field (:v35) [field=:salary] [departments, employees] -> integer
   %v37 = reduce (:v36) [fn=:agg.sum, over_axes=[:employees]] [departments] -> integer
-  %v44 = constant [value=0.15] [] -> float
-  %v45 = axis_broadcast (:v44) [from_axes=[], to_axes=[:departments]] [departments] -> float
-  %v46 = map (:v37, :v45) [fn=:core.mul:numeric] [departments] -> float
-  %v47 = load_input [key=:departments, chain=[]] [departments, employees] -> string
-  %v48 = load_field (:v47) [field=:dept] [departments, employees] -> string
-  %v49 = load_field (:v48) [field=:employees] [departments, employees] -> string
-  %v50 = load_field (:v49) [field=:emp] [departments, employees] -> string
-  %v51 = load_field (:v50) [field=:role] [departments, employees] -> string
-  %v52 = constant [value="manager"] [] -> string
-  %v53 = axis_broadcast (:v52) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> string
-  %v54 = map (:v51, :v53) [fn=:core.eq] [departments, employees] -> boolean
-  %v55 = constant [value=1] [] -> integer
-  %v56 = constant [value=0] [] -> integer
-  %v57 = axis_broadcast (:v55) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> integer
-  %v58 = axis_broadcast (:v56) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> integer
-  %v59 = select (:v54, :v57, :v58) [departments, employees] -> integer
-  %v60 = reduce (:v59) [fn=:agg.sum, over_axes=[:employees]] [departments] -> integer
-  %v31 = make_object (:v27, :v37, :v46, :v60) [keys=[:name, :payroll, :tax, :managers]] [departments] -> hash
+  %v38 = constant [value=0.15] [] -> float
+  %v39 = axis_broadcast (:v38) [from_axes=[], to_axes=[:departments]] [departments] -> float
+  %v40 = map (:v37, :v39) [fn=:core.mul:numeric] [departments] -> float
+  %v41 = load_input [key=:departments, chain=[]] [departments, employees] -> string
+  %v42 = load_field (:v41) [field=:dept] [departments, employees] -> string
+  %v43 = load_field (:v42) [field=:employees] [departments, employees] -> string
+  %v44 = load_field (:v43) [field=:emp] [departments, employees] -> string
+  %v45 = load_field (:v44) [field=:role] [departments, employees] -> string
+  %v46 = constant [value="manager"] [] -> string
+  %v47 = axis_broadcast (:v46) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> string
+  %v48 = map (:v45, :v47) [fn=:core.eq] [departments, employees] -> boolean
+  %v49 = constant [value=1] [] -> integer
+  %v50 = constant [value=0] [] -> integer
+  %v51 = axis_broadcast (:v49) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> integer
+  %v52 = axis_broadcast (:v50) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> integer
+  %v53 = select (:v48, :v51, :v52) [departments, employees] -> integer
+  %v54 = reduce (:v53) [fn=:agg.sum, over_axes=[:employees]] [departments] -> integer
+  %v31 = make_object (:v27, :v37, :v40, :v54) [keys=[:name, :payroll, :tax, :managers]] [departments] -> hash
+function __kumi_evaluate:
+  %v1 = load_input [key=:departments, chain=[]] [departments, employees] -> integer
+  %v2 = load_field (:v1) [field=:dept] [departments, employees] -> integer
+  %v3 = load_field (:v2) [field=:employees] [departments, employees] -> integer
+  %v4 = load_field (:v3) [field=:emp] [departments, employees] -> integer
+  %v5 = load_field (:v4) [field=:salary] [departments, employees] -> integer
+  %v6 = reduce (:v5) [fn=:agg.sum, over_axes=[:employees]] [departments] -> integer
+  %v7 = constant [value=0.15] [] -> float
+  %v8 = axis_broadcast (:v7) [from_axes=[], to_axes=[:departments]] [departments] -> float
+  %v9 = map (:v6, :v8) [fn=:core.mul:numeric] [departments] -> float
+  %v10 = load_input [key=:departments, chain=[]] [departments, employees] -> string
+  %v11 = load_field (:v10) [field=:dept] [departments, employees] -> string
+  %v12 = load_field (:v11) [field=:employees] [departments, employees] -> string
+  %v13 = load_field (:v12) [field=:emp] [departments, employees] -> string
+  %v14 = load_field (:v13) [field=:role] [departments, employees] -> string
+  %v15 = constant [value="manager"] [] -> string
+  %v16 = axis_broadcast (:v15) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> string
+  %v17 = map (:v14, :v16) [fn=:core.eq] [departments, employees] -> boolean
+  %v18 = constant [value=1] [] -> integer
+  %v19 = constant [value=0] [] -> integer
+  %v20 = axis_broadcast (:v18) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> integer
+  %v21 = axis_broadcast (:v19) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> integer
+  %v22 = select (:v17, :v20, :v21) [departments, employees] -> integer
+  %v23 = reduce (:v22) [fn=:agg.sum, over_axes=[:employees]] [departments] -> integer
+  %v24 = load_input [key=:departments, chain=[]] [departments] -> string
+  %v25 = load_field (:v24) [field=:dept] [departments] -> string
+  %v26 = load_field (:v25) [field=:name] [departments] -> string
+  %v27 = make_object (:v26, :v6, :v9, :v23) [keys=[:name, :payroll, :tax, :managers]] [departments] -> hash
+  %joint_result = make_object (:v6, :v9, :v23, :v27) [keys=[:total_payroll, :payroll_tax, :manager_count, :department_summary]] [] -> hash

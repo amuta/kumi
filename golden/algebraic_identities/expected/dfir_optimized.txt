@@ -57,3 +57,27 @@ function qty_check:
   %v52 = map (:v43, :v45) [fn=:core.mul:numeric] [items] -> integer
   %v39 = map (:v46, :v52) [fn=:core.add] [items] -> integer
   %v40 = reduce (:v39) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> float
+  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] [items] -> float
+  %v3 = load_field (:v2) [field=:price, plan_ref="items.item.price"] [items] -> float
+  %v4 = constant [value=1.0] [] -> float
+  %v5 = axis_broadcast (:v4) [from_axes=[], to_axes=[:items]] [items] -> float
+  %v6 = map (:v3, :v5) [fn=:core.mul:numeric] [items] -> float
+  %v12 = map (:v3, :v5) [fn=:core.div] [items] -> float
+  %v13 = map (:v6, :v12) [fn=:core.add] [items] -> float
+  %v17 = constant [value=0.0] [] -> float
+  %v18 = axis_broadcast (:v17) [from_axes=[], to_axes=[:items]] [items] -> float
+  %v19 = map (:v3, :v18) [fn=:core.sub] [items] -> float
+  %v20 = map (:v13, :v19) [fn=:core.sub] [items] -> float
+  %v21 = reduce (:v20) [fn=:agg.sum, over_axes=[:items]] [] -> float
+  %v22 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> integer
+  %v23 = load_field (:v22) [field=:item, plan_ref="items.item"] [items] -> integer
+  %v24 = load_field (:v23) [field=:qty, plan_ref="items.item.qty"] [items] -> integer
+  %v25 = constant [value=0] [] -> integer
+  %v26 = axis_broadcast (:v25) [from_axes=[], to_axes=[:items]] [items] -> integer
+  %v27 = map (:v24, :v26) [fn=:core.add] [items] -> integer
+  %v33 = map (:v24, :v26) [fn=:core.mul:numeric] [items] -> integer
+  %v34 = map (:v27, :v33) [fn=:core.add] [items] -> integer
+  %v35 = reduce (:v34) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+  %joint_result = make_object (:v21, :v35) [keys=[:price_check, :qty_check]] [] -> hash

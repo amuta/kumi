@@ -1,0 +1,7 @@
+{
+  "items": [
+    {"number": -2, "enabled": true, "label": "A", "kind": "manager"},
+    {"number": 4, "enabled": false, "label": "B", "kind": "staff"},
+    {"number": 8, "enabled": true, "label": "C", "kind": "manager"}
+  ]
+}

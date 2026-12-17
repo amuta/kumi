@@ -1,21 +1,34 @@
 function sum:
-  %v4 = load_input [key=:x]
-  %v5 = load_input [key=:y]
+  %v4 = load_input [key=:x] [] -> integer
+  %v5 = load_input [key=:y] [] -> integer
   %v3 = kernel_call (:v4, :v5) [fn=:core.add] [] -> integer
 function product:
-  %v7 = load_input [key=:x]
-  %v8 = load_input [key=:y]
+  %v7 = load_input [key=:x] [] -> integer
+  %v8 = load_input [key=:y] [] -> integer
   %v6 = kernel_call (:v7, :v8) [fn=:core.mul:numeric] [] -> integer
 function difference:
-  %v10 = load_input [key=:x]
-  %v11 = load_input [key=:y]
+  %v10 = load_input [key=:x] [] -> integer
+  %v11 = load_input [key=:y] [] -> integer
   %v9 = kernel_call (:v10, :v11) [fn=:core.sub] [] -> integer
 function results_array:
-  %v18 = load_input [key=:x]
+  %v18 = load_input [key=:x] [] -> integer
   %v19 = constant [value=10] [] -> integer
   %v13 = kernel_call (:v18, :v19) [fn=:core.add] [] -> integer
-  %v20 = load_input [key=:y]
+  %v20 = load_input [key=:y] [] -> integer
   %v21 = constant [value=2] [] -> integer
   %v16 = kernel_call (:v20, :v21) [fn=:core.mul:numeric] [] -> integer
   %v22 = constant [value=1] [] -> integer
   %v17 = make_object (:v22, :v13, :v16) [keys=[:_0, :_1, :_2]] [] -> tuple<integer, integer, integer>
+function __kumi_evaluate:
+  %v18 = load_input [key=:x] [] -> integer
+  %v19 = load_input [key=:y] [] -> integer
+  %v3 = kernel_call (:v18, :v19) [fn=:core.add] [] -> integer
+  %v6 = kernel_call (:v18, :v19) [fn=:core.mul:numeric] [] -> integer
+  %v9 = kernel_call (:v18, :v19) [fn=:core.sub] [] -> integer
+  %v20 = constant [value=10] [] -> integer
+  %v13 = kernel_call (:v18, :v20) [fn=:core.add] [] -> integer
+  %v21 = constant [value=2] [] -> integer
+  %v16 = kernel_call (:v19, :v21) [fn=:core.mul:numeric] [] -> integer
+  %v22 = constant [value=1] [] -> integer
+  %v17 = make_object (:v22, :v13, :v16) [keys=[:_0, :_1, :_2]] [] -> tuple<integer, integer, integer>
+  %joint_result = make_object (:v3, :v6, :v9, :v17) [keys=[:sum, :product, :difference, :results_array]] [] -> hash

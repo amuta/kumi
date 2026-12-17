@@ -16,6 +16,8 @@ RSpec.describe "loading Kumi as an installed gem" do
   end
 
   def build_gem(repo_root, dir)
+    return File.expand_path(ENV.fetch("KUMI_TEST_GEM")) if ENV.key?("KUMI_TEST_GEM")
+
     gem_file = File.join(dir, "kumi-#{Kumi::VERSION}.gem")
     stdout, stderr, status = run_unbundled(
       {},
@@ -56,11 +58,18 @@ RSpec.describe "loading Kumi as an installed gem" do
 
   def assert_external_load(gem_env, dir)
     load_script = <<~RUBY
+      gem "kumi", "= #{Kumi::VERSION}"
       require "kumi"
       raise "top-level AUTOLOADER leaked" if Object.const_defined?(:AUTOLOADER, false)
       raise "missing Kumi::AUTOLOADER" unless Kumi.const_defined?(:AUTOLOADER, false)
       raise "wrong version: \#{Kumi::VERSION}" unless Kumi::VERSION == ENV.fetch("EXPECTED_KUMI_VERSION")
 
+      require_relative "price"
+      Kumi.configuration.cache_path = "jit"
+      raise "JIT evaluation failed" unless Price.evaluate({amount: "1.25"}, validate: true) == {"total" => "2.5"}
+      Kumi.configuration.compilation_mode = :aot
+      Kumi.configuration.cache_path = "aot"
+      raise "AOT evaluation failed" unless Price.evaluate({amount: "1.25"}, validate: true) == {"total" => "2.5"}
       puts Kumi::VERSION
     RUBY
 
@@ -73,13 +82,30 @@ RSpec.describe "loading Kumi as an installed gem" do
     expect(stdout).to include(Kumi::VERSION)
   end
 
-  it "does not require golden-test support files at runtime" do
+  def build_artifacts(gem_env, dir)
+    File.write(File.join(dir, "price.rb"), <<~RUBY)
+      module Price
+        extend Kumi::Schema
+        schema do
+          input { key :amount, type: :decimal }
+          value :total, input.amount * 2
+        end
+      end
+    RUBY
+    cli = File.join(gem_env.fetch("GEM_HOME"), "bin", "kumi")
+    stdout, stderr, status = run_unbundled(gem_env, RbConfig.ruby, cli, "_#{Kumi::VERSION}_", "build", "price.rb", "--out-dir", "aot", chdir: dir)
+    expect_success(status, stdout, stderr)
+    expect(Dir.glob(File.join(dir, "aot", "*", "schema.mjs")).size).to eq(1)
+  end
+
+  it "builds artifacts with the installed CLI and evaluates outside the checkout without golden fixtures" do
     repo_root = File.expand_path("../..", __dir__)
 
     Dir.mktmpdir("kumi-gem-load") do |dir|
       gem_env = install_gem(build_gem(repo_root, dir), dir)
       gem_root = installed_gem_root(gem_env, dir)
       FileUtils.rm_f(File.join(gem_root, "lib/kumi/dev/golden_schema_modules.rb"))
+      build_artifacts(gem_env, dir)
       assert_external_load(gem_env, dir)
     end
   end

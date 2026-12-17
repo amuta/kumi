@@ -1,0 +1,11 @@
+{
+  "count": 2,
+  "portable_integer": 9007199254740991,
+  "amount": "0.3",
+  "active": false,
+  "name": "Ada",
+  "items": [
+    {"price": "1.2", "quantity": 2, "future_field": true}
+  ],
+  "unknown_top_level": "ignored"
+}

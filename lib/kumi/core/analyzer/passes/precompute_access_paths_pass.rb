@@ -11,15 +11,18 @@ module Kumi
           def run(_errors)
             plans = get_state(:input_table, required: true)
             out   = {}
-            plans.each { |p| out[p.path_fqn.to_s] = build_for_plan(p).freeze }
+            plans.each { |p| out[p.path_fqn.to_s] = self.class.from_steps(p.navigation_steps).freeze }
             state.with(:precomputed_plan_by_fqn, out.freeze)
           end
 
-          private
-
-          def build_for_plan(plan)
-            # normalize to symbol keys & kinds
-            steps = Array(plan.navigation_steps).map { |h| h.to_h.transform_keys!(&:to_sym) }.freeze
+          # JSON artifacts preserve the steps, including axis names. Rebuild
+          # derived indexes here so that non-string hash keys survive loading.
+          def self.from_steps(navigation_steps)
+            steps = navigation_steps.map do |step|
+              normalized = step.to_h.transform_keys(&:to_sym)
+              normalized[:kind] = normalized.fetch(:kind).to_sym
+              normalized
+            end.freeze
 
             loop_ixs = steps.each_index.select { |i| steps[i][:kind].to_s == "array_loop" }.freeze
 
@@ -56,7 +59,7 @@ module Kumi
 
           # steps[0..li] → [[:input, k] or [:field, k], ...] to reach the array for loop li
           # NOTE: now :array_loop has NO :key; the key came from the prior property_access.
-          def compress_head_path(steps, li)
+          def self.compress_head_path(steps, li)
             acc = []
             steps[0..li].each do |s|
               case s[:kind]
@@ -72,7 +75,7 @@ module Kumi
           end
 
           # keys from element(li_from) → collection(li_to)
-          def compress_between(steps, li_from, li_to)
+          def self.compress_between(steps, li_from, li_to)
             unless li_from < li_to
               raise Kumi::Core::Errors::CompilerBug,
                     "compress_between expects li_from < li_to, got #{li_from} >= #{li_to}"

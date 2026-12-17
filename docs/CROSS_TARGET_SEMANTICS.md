@@ -1,99 +1,39 @@
 # Cross-Target Semantics
 
-Kumi compiles one schema to **both Ruby and JavaScript**, and the central promise
-is that the two targets compute **identical results**. Most operations are
-identical for free (arithmetic, comparisons, array iteration). A handful are not,
-because the two host languages disagree on edge-case behavior. This document is
-the single place that records those cases and where each is pinned.
+Kumi 0.2 promises **defined portable semantics**, not unconditional identity for every host-language operation. The selected profile is recorded in analyzer state, generated manifests, and artifact identity. Its machine-readable definition is [`data/semantic_profiles/portable-v1.json`](../data/semantic_profiles/portable-v1.json).
 
-## Where the contract lives
+## `portable-v1`
 
-Per-operation semantics live in **kernels**, one YAML entry per `(function,
-target)`:
+- Booleans, structures, safe integers, and supported string operations have exact Ruby/JavaScript parity.
+- Integers are portable from `-9007199254740991` through `9007199254740991`; execution that overflows that range is outside the contract.
+- Decimal inputs accept canonical strings, safe integers, finite floats, and Ruby `BigDecimal`. Decimal results are recursively serialized as canonical plain strings.
+- JavaScript non-decimal equality is strict (`===`/`!==`).
+- String length counts Unicode codepoints. Non-ASCII case conversion remains target-runtime-dependent.
+- Negative array indexes count from the end; out-of-range access yields `nil`/`null`.
+- Missing and null are distinct during validation. Unknown object keys are ignored.
+- Finite float arithmetic follows IEEE-754. Transcendental functions are compared with operation-specific tolerances rather than bit identity.
 
+## Exact decimals
+
+Generated JavaScript uses a dependency-free signed `BigInt` coefficient plus a nonnegative scale. Ruby uses `BigDecimal`. Both normalize public values to a string with no exponent, leading plus, or unnecessary zeroes; zero is `"0"`.
+
+Addition, subtraction, multiplication, remainder, comparisons, min/max/clamp, reductions, and nonnegative integer powers stay exact. Ordinary `/` deliberately returns a float. Use:
+
+```ruby
+value :unit, fn(:decimal_div, input.total, input.count, 2, :half_even)
+value :display, fn(:round_decimal, input.total, 2, :half_up)
 ```
-data/kernels/ruby/**/*.yaml         # Ruby implementation of each function
-data/kernels/javascript/**/*.yaml   # JavaScript implementation of each function
-```
 
-A kernel has an `inline` form (expanded at the call site) and/or an `impl` form
-(a named helper function emitted once per module). When Ruby and JS would
-otherwise diverge, the kernels are written so **both produce the agreed result**,
-and the YAML carries a comment pointing back here.
+Rounding modes are `half_even`, `half_up`, `down`, `up`, `floor`, and `ceiling`. Scale and mode must be literals. Decimal division by zero and invalid decimal conversions raise typed decimal errors on both generated targets.
 
-This is the configurable seam: changing a cross-target rule means editing the two
-kernels (and the golden snapshots), not the compiler. Nothing in the analyzer or
-emitters hard-codes these semantics.
+## Pinned host-language edges
 
-> The Ruby and JS Loop emitters both support `impl`-only kernels (a kernel with
-> no `inline` is emitted once as a module-level helper, `__<fn_id>(...)`), so a
-> non-trivial rule can be a clean named function on both targets instead of an
-> inline blob. See `codegen/loop/{ruby,js}/emitter.rb`.
+- Float `to_string` retains Ruby's `.0`, signed zero, and exponent formatting.
+- String `to_integer` and `to_float` follow Ruby parsing, including zero for nonnumeric text.
+- A negative float base raised to a fractional exponent produces `NaN`, not Ruby `Complex`.
+- Empty sum is zero; empty min/max are null-like. JSON serializes `NaN` and infinities differently, so the conformance harness transports those values explicitly.
 
-## The pinned cases
-
-### `to_string` of a float — keep the `.0`
-
-A whole-valued float must stringify the same way on both targets.
-
-| value     | Ruby `to_s` | JS `String()` | Kumi (both) |
-| --------- | ----------- | ------------- | ----------- |
-| `3.0`     | `"3.0"`     | `"3"`         | `"3.0"`     |
-| `100.0`   | `"100.0"`   | `"100"`       | `"100.0"`   |
-| `-0.0`    | `"-0.0"`    | `"0"`         | `"-0.0"`    |
-| `1e21`    | `"1.0e+21"` | `"1e+21"`     | `"1.0e+21"` |
-| `1e-7`    | `"1.0e-07"` | `"1e-7"`      | `"1.0e-07"` |
-
-The contract is **Ruby's `Float#to_s`** (the float dtype stays visible in the
-string). JS cannot distinguish `3` (integer) from `3.0` (float) at runtime, so
-this is a **dtype-dispatched overload**: `core.to_string:float` (param
-`dtype: float`) is selected for float arguments by overload resolution, and its
-JS kernel reproduces Ruby's formatting (mantissa `.0`, signed zero-padded
-exponent, `-0.0` sign). Non-float `to_string` keeps the plain `String($0)`.
-
-Kernels: `to_string_float:ruby:v1`, `to_string_float:javascript:v1`.
-
-### `to_integer` / `to_float` of a string — Ruby parsing, not JS parsing
-
-`String#to_i` / `String#to_f` and JS `parseInt` / `parseFloat` disagree:
-
-| input      | Ruby `to_i` | JS `parseInt` | Kumi (both) |
-| ---------- | ----------- | ------------- | ----------- |
-| `"abc"`    | `0`         | `NaN`         | `0`         |
-| `""`       | `0`         | `NaN`         | `0`         |
-| `"0x1f"`   | `0`         | `31` (hex)    | `0`         |
-| `"12abc"`  | `12`        | `12`          | `12`        |
-
-The contract is **Ruby's** behavior: a non-numeric string is the type's zero
-(`0` / `0.0`), parsing is base-10 (no `0x` hex), and a numeric value truncates
-toward zero with `Math.trunc` (JS `parseInt(1e-7)` is the wrong `1`). The JS
-kernels are written to match.
-
-Kernels: `to_integer:javascript:v1`, `to_float:javascript:v1`.
-
-### `pow` of a negative base with a fractional exponent — NaN, not Complex
-
-`(-8.0) ** (1.0/3)` is mathematically complex. Ruby returns a `Complex`; JS
-`Math.pow` returns `NaN`. A numeric DSL should not silently produce complex
-numbers, so the **contract is `NaN`** (matching JS). The Ruby kernel collapses a
-`Complex` result to `Float::NAN`.
-
-Kernel: `pow:ruby:v1`.
-
-## Not divergences (documented to prevent false alarms)
-
-- **`mean` / `sum` / `min` / `max` of an empty array.** `mean([])` is `NaN` on
-  *both* targets (`0.0 / 0`). When probing via JSON, note `JSON.stringify(NaN)`
-  is `"null"`, so a Ruby `NaN` looks like a JS `null` through a JSON round-trip —
-  that is a serialization artifact, not a semantic difference.
-
-## Adding or changing a rule
-
-1. Decide the agreed result for both targets.
-2. Edit the Ruby kernel and the JS kernel so each produces it (add a `# see
-   docs/CROSS_TARGET_SEMANTICS.md` comment and a row in this file).
-3. Regenerate the golden snapshots: `bin/kumi golden_v2 update`. The
-   `runtime.json` of any affected golden should change only where the old
-   behavior was actually wrong.
-4. Add a parity case (Ruby vs generated-JS over edge inputs) so the contract is
-   tested, not just documented.
+Every portable claim belongs in the Ruby-versus-real-Node conformance corpus at
+`conformance/portable-v1`. New target behavior must first be added to the
+machine-readable profile, then to both kernels and a suite with separate Ruby
+and JavaScript expectations. Run it with `bundle exec bin/kumi conformance verify`.

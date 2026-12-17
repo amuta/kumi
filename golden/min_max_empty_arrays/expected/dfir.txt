@@ -25,3 +25,10 @@ function best_region_sale:
 function worst_region_sale:
   %v21 = decl_ref [name=:region_min] [regions] -> integer
   %v22 = reduce (:v21) [fn=:agg.min, over_axes=[:regions]] [] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:region_max] [regions] -> integer
+  %joint_value_1 = decl_ref [name=:region_min] [regions] -> integer
+  %joint_value_2 = decl_ref [name=:region_labels] [regions] -> string
+  %joint_value_3 = decl_ref [name=:best_region_sale] [] -> integer
+  %joint_value_4 = decl_ref [name=:worst_region_sale] [] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4) [keys=[:region_max, :region_min, :region_labels, :best_region_sale, :worst_region_sale]] [] -> hash

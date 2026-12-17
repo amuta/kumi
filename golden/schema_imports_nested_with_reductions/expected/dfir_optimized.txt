@@ -33,12 +33,26 @@ function grand_total:
   %v12 = load_input [key=:orders, chain=[], plan_ref="orders"] [orders] -> array<hash>
   %v13 = load_field (:v12) [field=:order, plan_ref="orders.order"] [orders] -> array<hash>
   %v14 = load_field (:v13) [field=:items, plan_ref="orders.order.items"] [orders] -> array<hash>
-  %v23 = load_field (:v14) [field=:item, plan_ref="orders.order.items.item"] [orders, items] -> integer
-  %v24 = load_field (:v23) [field=:quantity, plan_ref="orders.order.items.item.quantity"] [orders, items] -> integer
-  %v25 = load_field (:v23) [field=:unit_price, plan_ref="orders.order.items.item.unit_price"] [orders, items] -> integer
-  %v26 = map (:v24, :v25) [fn=:core.mul:numeric] [orders, items] -> integer
-  %v27 = reduce (:v26) [fn=:agg.sum, over_axes=[:items]] [orders] -> integer
-  %v16 = reduce (:v27) [fn=:agg.sum, over_axes=[:orders]] [] -> integer
-  %v28 = constant [value=0.15] [] -> float
-  %v29 = map (:v16, :v28) [fn=:core.mul:numeric] [] -> decimal
-  %v11 = map (:v16, :v29) [fn=:core.add] [] -> decimal
+  %v18 = load_field (:v14) [field=:item, plan_ref="orders.order.items.item"] [orders, items] -> integer
+  %v19 = load_field (:v18) [field=:quantity, plan_ref="orders.order.items.item.quantity"] [orders, items] -> integer
+  %v20 = load_field (:v18) [field=:unit_price, plan_ref="orders.order.items.item.unit_price"] [orders, items] -> integer
+  %v21 = map (:v19, :v20) [fn=:core.mul:numeric] [orders, items] -> integer
+  %v22 = reduce (:v21) [fn=:agg.sum, over_axes=[:items]] [orders] -> integer
+  %v16 = reduce (:v22) [fn=:agg.sum, over_axes=[:orders]] [] -> integer
+  %v23 = constant [value=0.15] [] -> float
+  %v24 = map (:v16, :v23) [fn=:core.mul:numeric] [] -> decimal
+  %v11 = map (:v16, :v24) [fn=:core.add] [] -> decimal
+function __kumi_evaluate:
+  %v1 = load_input [key=:orders, chain=[], plan_ref="orders"] [orders] -> array<hash>
+  %v2 = load_field (:v1) [field=:order, plan_ref="orders.order"] [orders] -> array<hash>
+  %v3 = load_field (:v2) [field=:items, plan_ref="orders.order.items"] [orders] -> array<hash>
+  %v8 = load_field (:v3) [field=:item, plan_ref="orders.order.items.item"] [orders, items] -> integer
+  %v9 = load_field (:v8) [field=:quantity, plan_ref="orders.order.items.item.quantity"] [orders, items] -> integer
+  %v10 = load_field (:v8) [field=:unit_price, plan_ref="orders.order.items.item.unit_price"] [orders, items] -> integer
+  %v11 = map (:v9, :v10) [fn=:core.mul:numeric] [orders, items] -> integer
+  %v12 = reduce (:v11) [fn=:agg.sum, over_axes=[:items]] [orders] -> integer
+  %v5 = reduce (:v12) [fn=:agg.sum, over_axes=[:orders]] [] -> integer
+  %v13 = constant [value=0.15] [] -> float
+  %v14 = map (:v5, :v13) [fn=:core.mul:numeric] [] -> decimal
+  %v7 = map (:v5, :v14) [fn=:core.add] [] -> decimal
+  %joint_result = make_object (:v12, :v5, :v14, :v7) [keys=[:order_subtotals, :total_before_tax, :tax_for_all, :grand_total]] [] -> hash

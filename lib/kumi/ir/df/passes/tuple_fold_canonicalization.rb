@@ -81,7 +81,7 @@ module Kumi
 
             source = inputs.first
             array_info = array_defs[source]
-            return nil unless array_info && array_info[:exclusive]
+            return nil unless array_info
 
             elements = array_info[:elements]
             return nil if elements.empty?
@@ -90,7 +90,7 @@ module Kumi
             element_dtype = array_info[:element_dtype] || scalar_from_tuple(instr.dtype)
             return nil unless element_dtype
 
-            new_instructions[array_info[:emitted_index]] = nil
+            new_instructions[array_info[:emitted_index]] = nil if array_info[:exclusive]
             acc = elements.first
 
             elements.drop(1).each do |elem|
@@ -108,8 +108,10 @@ module Kumi
               acc = temp
             end
 
-            array_defs.delete(source)
-            value_info.delete(source)
+            if array_info[:exclusive]
+              array_defs.delete(source)
+              value_info.delete(source)
+            end
             acc
           end
 

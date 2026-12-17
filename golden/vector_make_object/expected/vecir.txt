@@ -5,3 +5,11 @@ function price_with_bonus:
   %v4 = constant [value=10] [] -> integer
   %vec_tmp1 = axis_broadcast (:v4) [from_axes=[], to_axes=[:items]] [items] -> integer
   %v5 = make_object (:v3, :vec_tmp1) [keys=[:_0, :_1]] [items] -> tuple<integer, integer>
+function __kumi_evaluate:
+  %v1 = load_input [key=:items, chain=[]] [items] -> integer
+  %v2 = load_field (:v1) [field=:item] [items] -> integer
+  %v3 = load_field (:v2) [field=:price] [items] -> integer
+  %v4 = constant [value=10] [] -> integer
+  %vec_tmp2 = axis_broadcast (:v4) [from_axes=[], to_axes=[:items]] [items] -> integer
+  %v5 = make_object (:v3, :vec_tmp2) [keys=[:_0, :_1]] [items] -> tuple<integer, integer>
+  %joint_result = make_object (:v5) [keys=[:price_with_bonus]] [] -> hash

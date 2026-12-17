@@ -16,3 +16,10 @@ function final_total:
   %v11 = decl_ref [name=:price_after_discount] [] -> decimal
   %v12 = decl_ref [name=:tax_on_discounted] [] -> decimal
   %v13 = map (:v11, :v12) [fn=:core.add] [] -> decimal
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:tax_amount] [] -> decimal
+  %joint_value_1 = decl_ref [name=:price_after_discount] [] -> decimal
+  %joint_value_2 = decl_ref [name=:discount_saved] [] -> decimal
+  %joint_value_3 = decl_ref [name=:tax_on_discounted] [] -> decimal
+  %joint_value_4 = decl_ref [name=:final_total] [] -> decimal
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4) [keys=[:tax_amount, :price_after_discount, :discount_saved, :tax_on_discounted, :final_total]] [] -> hash

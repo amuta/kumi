@@ -21,3 +21,15 @@ function out:
   %v23 = reduce (:v22) [fn=:agg.sum, over_axes=[:ys]] [] -> float
   %v26 = constant [value=12.0] [] -> float
   %v15 = make_object (:v19, :v23, :v26) [keys=[:x, :y, :t]] [] -> hash
+function __kumi_evaluate:
+  %v1 = load_input [key=:xs, chain=[]] [xs] -> float
+  %v2 = load_field (:v1) [field=:el] [xs] -> float
+  %v3 = load_field (:v2) [field=:v] [xs] -> float
+  %v4 = reduce (:v3) [fn=:agg.sum, over_axes=[:xs]] [] -> float
+  %v5 = load_input [key=:ys, chain=[]] [ys] -> float
+  %v6 = load_field (:v5) [field=:el] [ys] -> float
+  %v7 = load_field (:v6) [field=:v] [ys] -> float
+  %v8 = reduce (:v7) [fn=:agg.sum, over_axes=[:ys]] [] -> float
+  %v11 = constant [value=12.0] [] -> float
+  %v12 = make_object (:v4, :v8, :v11) [keys=[:x, :y, :t]] [] -> hash
+  %joint_result = make_object (:v4, :v8, :v11, :v12) [keys=[:sum_x, :sum_y, :tail, :out]] [] -> hash

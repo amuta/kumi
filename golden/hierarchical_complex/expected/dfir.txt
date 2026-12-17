@@ -84,3 +84,6 @@ function employee_bonus:
   %v80 = map (:v77, :v79) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
   %v81 = select (:v56, :v68, :v80) [regions, offices, teams, employees] -> float
   %v82 = select (:v40, :v52, :v81) [regions, offices, teams, employees] -> float
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:employee_bonus] [regions, offices, teams, employees] -> float
+  %joint_result = make_object (:joint_value_0) [keys=[:employee_bonus]] [] -> hash

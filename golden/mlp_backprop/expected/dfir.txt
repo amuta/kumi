@@ -97,3 +97,11 @@ function grad_w1:
   %v83 = load_field (:v82) [field=:i, plan_ref="hidden.j.win.i"] [hidden, win] -> float
   %v84 = load_field (:v83) [field=:x, plan_ref="hidden.j.win.i.x"] [hidden, win] -> float
   %v85 = map (:v79, :v84) [fn=:core.mul:numeric] [hidden, win] -> float
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:output] [] -> float
+  %joint_value_1 = decl_ref [name=:loss] [] -> float
+  %joint_value_2 = decl_ref [name=:grad_b_out] [] -> float
+  %joint_value_3 = decl_ref [name=:grad_w2] [hidden] -> float
+  %joint_value_4 = decl_ref [name=:grad_b1] [hidden] -> float
+  %joint_value_5 = decl_ref [name=:grad_w1] [hidden, win] -> float
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5) [keys=[:output, :loss, :grad_b_out, :grad_w2, :grad_b1, :grad_w1]] [] -> hash

@@ -22,3 +22,11 @@ function shift_left_wrap:
   %v17 = load_input [key=:cells, chain=[], plan_ref="cells"] [cells] -> integer
   %v18 = load_field (:v17) [field=:value, plan_ref="cells.value"] [cells] -> integer
   %v16 = axis_shift (:v18) [axis=:cells, offset=-1, policy=:wrap] [cells] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:shift_right_zero] [cells] -> integer
+  %joint_value_1 = decl_ref [name=:shift_left_zero] [cells] -> integer
+  %joint_value_2 = decl_ref [name=:shift_right_clamp] [cells] -> integer
+  %joint_value_3 = decl_ref [name=:shift_left_clamp] [cells] -> integer
+  %joint_value_4 = decl_ref [name=:shift_right_wrap] [cells] -> integer
+  %joint_value_5 = decl_ref [name=:shift_left_wrap] [cells] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5) [keys=[:shift_right_zero, :shift_left_zero, :shift_right_clamp, :shift_left_clamp, :shift_right_wrap, :shift_left_wrap]] [] -> hash

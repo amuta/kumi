@@ -23,17 +23,16 @@ module Kumi
     # Useful for debugging the compiler itself.
     attr_accessor :force_recompile
 
-    # Decimal coercion behavior for inputs declared as `decimal` type.
-    # :automatic (default): Automatically coerce inputs to BigDecimal in Ruby
-    # :explicit: User must explicitly call to_decimal() in the schema
-    attr_accessor :decimal_coercion_mode
+    # Maximum optimized DF instructions allowed in the synthetic joint root.
+    # Guards accidental dependency-inlining explosions.
+    attr_accessor :max_inlined_instructions
 
     def initialize
       # Set smart, environment-aware defaults.
       @cache_path = default_cache_path
       @compilation_mode = default_compilation_mode
       @force_recompile = false
-      @decimal_coercion_mode = :automatic
+      @max_inlined_instructions = Integer(ENV.fetch("KUMI_MAX_INLINED_INSTRUCTIONS", "50000"))
       @code_version = nil
     end
 
@@ -51,21 +50,20 @@ module Kumi
 
     private
 
-    # Hash the mtimes of the gem's Ruby sources. Cheap, requires no build step,
-    # and changes whenever any compiler file is edited. Falls back to the gem
-    # version string if the source tree can't be read (e.g. packaged gem).
+    # Fingerprint relative paths and contents. AOT builds must survive
+    # installation under a different prefix or with different file mtimes.
     def compute_code_version
       env = ENV.fetch("KUMI_CODE_VERSION", nil)
       return env if env && !env.strip.empty?
 
-      lib_dir = File.expand_path("..", __dir__) # .../lib/kumi -> .../lib
-      files = Dir.glob(File.join(lib_dir, "**", "*.rb"))
-      raise "no sources" if files.empty?
+      lib_dir = File.expand_path("..", __dir__)
+      digest = Digest::SHA256.new
+      Dir.glob("**/*.rb", base: lib_dir).sort.each do |relative|
+        next if relative.start_with?("kumi/dev", "kumi/test_shared_schemas/", "kumi/doc_generator")
 
-      stamp = files.sort.map { |f| "#{f}:#{File.mtime(f).to_i}" }.join("\n")
-      "#{Kumi::VERSION}-#{Digest::SHA256.hexdigest(stamp)[0, 12]}"
-    rescue StandardError
-      Kumi::VERSION
+        digest << relative << "\0" << Digest::SHA256.file(File.join(lib_dir, relative)).digest
+      end
+      "#{Kumi::VERSION}-#{digest.hexdigest}"
     end
 
     # Provides a sensible default cache path.

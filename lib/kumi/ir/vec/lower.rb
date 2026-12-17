@@ -108,6 +108,11 @@ module Kumi
 
         def lower_make_object(instr, axes, dtype, metadata, attrs, value_info)
           target_axes = Array(axes).map(&:to_sym)
+          if metadata[:joint_root]
+            return Ops::MakeObject.new(
+              result: instr.result, inputs: instr.uses, keys: attrs[:keys], axes: target_axes, dtype:, metadata:
+            )
+          end
           emitted = []
           converted_inputs = instr.uses.map do |input|
             info = value_info[input]

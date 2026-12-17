@@ -23,3 +23,8 @@ function sum_ij:
   %v19 = axis_broadcast (:v18) [from_axes=[:x], to_axes=[:x, :y]] [x, y] -> integer
   %v20 = axis_index [axis=:y] [x, y] -> integer
   %v21 = map (:v19, :v20) [fn=:core.add] [x, y] -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:box] [x, y] -> integer
+  %joint_value_1 = decl_ref [name=:col_major] [x, y] -> integer
+  %joint_value_2 = decl_ref [name=:sum_ij] [x, y] -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:box, :col_major, :sum_ij]] [] -> hash

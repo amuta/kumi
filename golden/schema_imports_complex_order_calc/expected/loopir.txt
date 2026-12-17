@@ -5,10 +5,10 @@ function order_subtotals:
     %v13 = load_field (:orders_el11) [field=:items]
     %acc18 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
     %items_el14 = loop_start (:v13) [axis=:items, index=:items_i15]
-      %v16 = load_field (:items_el14) [field=:quantity]
-      %v17 = load_field (:items_el14) [field=:unit_price]
+      %v16 = load_field (:items_el14) [field=:quantity] [] -> integer
+      %v17 = load_field (:items_el14) [field=:unit_price] [] -> integer
       %v8 = kernel_call (:v16, :v17) [fn=:core.mul:numeric] [orders, items] -> integer
-      acc_step (:acc18, :v8) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc18, :v8) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:items]
     array_push (:arr19, :acc18)
   loop_end [axis=:orders]
@@ -19,12 +19,12 @@ function order_with_shipping:
     %v22 = load_field (:orders_el20) [field=:items]
     %acc27 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
     %items_el23 = loop_start (:v22) [axis=:items, index=:items_i24]
-      %v25 = load_field (:items_el23) [field=:quantity]
-      %v26 = load_field (:items_el23) [field=:unit_price]
+      %v25 = load_field (:items_el23) [field=:quantity] [] -> integer
+      %v26 = load_field (:items_el23) [field=:unit_price] [] -> integer
       %v17 = kernel_call (:v25, :v26) [fn=:core.mul:numeric] [orders, items] -> integer
-      acc_step (:acc27, :v17) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc27, :v17) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:items]
-    %v28 = load_field (:orders_el20) [field=:shipping_cost]
+    %v28 = load_field (:orders_el20) [field=:shipping_cost] [] -> decimal
     %v9 = kernel_call (:acc27, :v28) [fn=:core.add] [orders] -> decimal
     array_push (:arr29, :v9)
   loop_end [axis=:orders]
@@ -35,15 +35,15 @@ function order_discounted:
     %v33 = load_field (:orders_el31) [field=:items]
     %acc38 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
     %items_el34 = loop_start (:v33) [axis=:items, index=:items_i35]
-      %v36 = load_field (:items_el34) [field=:quantity]
-      %v37 = load_field (:items_el34) [field=:unit_price]
+      %v36 = load_field (:items_el34) [field=:quantity] [] -> integer
+      %v37 = load_field (:items_el34) [field=:unit_price] [] -> integer
       %v25 = kernel_call (:v36, :v37) [fn=:core.mul:numeric] [orders, items] -> integer
-      acc_step (:acc38, :v25) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc38, :v25) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:items]
-    %v39 = load_field (:orders_el31) [field=:shipping_cost]
+    %v39 = load_field (:orders_el31) [field=:shipping_cost] [] -> decimal
     %v21 = kernel_call (:acc38, :v39) [fn=:core.add] [orders] -> decimal
     %v40 = constant [value=1.0] [] -> float
-    %v41 = load_input [key=:global_discount_rate]
+    %v41 = load_input [key=:global_discount_rate] [] -> decimal
     %v28 = kernel_call (:v40, :v41) [fn=:core.sub] [orders] -> decimal
     %v29 = kernel_call (:v21, :v28) [fn=:core.mul:numeric] [orders] -> decimal
     array_push (:arr42, :v29)
@@ -55,15 +55,15 @@ function order_tax:
     %v40 = load_field (:orders_el38) [field=:items]
     %acc45 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
     %items_el41 = loop_start (:v40) [axis=:items, index=:items_i42]
-      %v43 = load_field (:items_el41) [field=:quantity]
-      %v44 = load_field (:items_el41) [field=:unit_price]
+      %v43 = load_field (:items_el41) [field=:quantity] [] -> integer
+      %v44 = load_field (:items_el41) [field=:unit_price] [] -> integer
       %v30 = kernel_call (:v43, :v44) [fn=:core.mul:numeric] [orders, items] -> integer
-      acc_step (:acc45, :v30) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc45, :v30) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:items]
-    %v46 = load_field (:orders_el38) [field=:shipping_cost]
+    %v46 = load_field (:orders_el38) [field=:shipping_cost] [] -> decimal
     %v23 = kernel_call (:acc45, :v46) [fn=:core.add] [orders] -> decimal
     %v47 = constant [value=1.0] [] -> float
-    %v48 = load_input [key=:global_discount_rate]
+    %v48 = load_input [key=:global_discount_rate] [] -> decimal
     %v33 = kernel_call (:v47, :v48) [fn=:core.sub] [orders] -> decimal
     %v34 = kernel_call (:v23, :v33) [fn=:core.mul:numeric] [orders] -> decimal
     %v49 = constant [value=0.15] [] -> float
@@ -71,78 +71,78 @@ function order_tax:
     array_push (:arr50, :v36)
   loop_end [axis=:orders]
 function order_totals:
-  %v52 = load_input [key=:orders]
-  %arr65 = array_init
-  %orders_el53 = loop_start (:v52) [axis=:orders, index=:orders_i54]
-    %v55 = load_field (:orders_el53) [field=:items]
-    %acc60 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-    %items_el56 = loop_start (:v55) [axis=:items, index=:items_i57]
-      %v58 = load_field (:items_el56) [field=:quantity]
-      %v59 = load_field (:items_el56) [field=:unit_price]
-      %v45 = kernel_call (:v58, :v59) [fn=:core.mul:numeric] [orders, items] -> integer
-      acc_step (:acc60, :v45) [fn=:agg.sum, nil_init=false]
+  %v41 = load_input [key=:orders]
+  %arr54 = array_init
+  %orders_el42 = loop_start (:v41) [axis=:orders, index=:orders_i43]
+    %v44 = load_field (:orders_el42) [field=:items]
+    %acc49 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+    %items_el45 = loop_start (:v44) [axis=:items, index=:items_i46]
+      %v47 = load_field (:items_el45) [field=:quantity] [] -> integer
+      %v48 = load_field (:items_el45) [field=:unit_price] [] -> integer
+      %v34 = kernel_call (:v47, :v48) [fn=:core.mul:numeric] [orders, items] -> integer
+      acc_step (:acc49, :v34) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:items]
-    %v61 = load_field (:orders_el53) [field=:shipping_cost]
-    %v26 = kernel_call (:acc60, :v61) [fn=:core.add] [orders] -> decimal
-    %v62 = constant [value=1.0] [] -> float
-    %v63 = load_input [key=:global_discount_rate]
-    %v48 = kernel_call (:v62, :v63) [fn=:core.sub] [orders] -> decimal
-    %v49 = kernel_call (:v26, :v48) [fn=:core.mul:numeric] [orders] -> decimal
-    %v64 = constant [value=0.15] [] -> float
-    %v51 = kernel_call (:v49, :v64) [fn=:core.mul:numeric] [orders] -> decimal
-    %v18 = kernel_call (:v49, :v51) [fn=:core.add] [orders] -> decimal
-    array_push (:arr65, :v18)
+    %v50 = load_field (:orders_el42) [field=:shipping_cost] [] -> decimal
+    %v26 = kernel_call (:acc49, :v50) [fn=:core.add] [orders] -> decimal
+    %v51 = constant [value=1.0] [] -> float
+    %v52 = load_input [key=:global_discount_rate] [] -> decimal
+    %v37 = kernel_call (:v51, :v52) [fn=:core.sub] [orders] -> decimal
+    %v38 = kernel_call (:v26, :v37) [fn=:core.mul:numeric] [orders] -> decimal
+    %v53 = constant [value=0.15] [] -> float
+    %v40 = kernel_call (:v38, :v53) [fn=:core.mul:numeric] [orders] -> decimal
+    %v18 = kernel_call (:v38, :v40) [fn=:core.add] [orders] -> decimal
+    array_push (:arr54, :v18)
   loop_end [axis=:orders]
 function discount_per_order:
-  %v49 = load_input [key=:orders]
-  %arr61 = array_init
-  %orders_el50 = loop_start (:v49) [axis=:orders, index=:orders_i51]
-    %v52 = load_field (:orders_el50) [field=:items]
-    %acc57 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-    %items_el53 = loop_start (:v52) [axis=:items, index=:items_i54]
-      %v55 = load_field (:items_el53) [field=:quantity]
-      %v56 = load_field (:items_el53) [field=:unit_price]
-      %v44 = kernel_call (:v55, :v56) [fn=:core.mul:numeric] [orders, items] -> integer
-      acc_step (:acc57, :v44) [fn=:agg.sum, nil_init=false]
+  %v41 = load_input [key=:orders]
+  %arr53 = array_init
+  %orders_el42 = loop_start (:v41) [axis=:orders, index=:orders_i43]
+    %v44 = load_field (:orders_el42) [field=:items]
+    %acc49 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+    %items_el45 = loop_start (:v44) [axis=:items, index=:items_i46]
+      %v47 = load_field (:items_el45) [field=:quantity] [] -> integer
+      %v48 = load_field (:items_el45) [field=:unit_price] [] -> integer
+      %v36 = kernel_call (:v47, :v48) [fn=:core.mul:numeric] [orders, items] -> integer
+      acc_step (:acc49, :v36) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:items]
-    %v58 = load_field (:orders_el50) [field=:shipping_cost]
-    %v29 = kernel_call (:acc57, :v58) [fn=:core.add] [orders] -> decimal
-    %v59 = constant [value=1.0] [] -> float
-    %v60 = load_input [key=:global_discount_rate]
-    %v47 = kernel_call (:v59, :v60) [fn=:core.sub] [orders] -> decimal
-    %v48 = kernel_call (:v29, :v47) [fn=:core.mul:numeric] [orders] -> decimal
-    %v21 = kernel_call (:v29, :v48) [fn=:core.sub] [orders] -> decimal
-    array_push (:arr61, :v21)
+    %v50 = load_field (:orders_el42) [field=:shipping_cost] [] -> decimal
+    %v29 = kernel_call (:acc49, :v50) [fn=:core.add] [orders] -> decimal
+    %v51 = constant [value=1.0] [] -> float
+    %v52 = load_input [key=:global_discount_rate] [] -> decimal
+    %v39 = kernel_call (:v51, :v52) [fn=:core.sub] [orders] -> decimal
+    %v40 = kernel_call (:v29, :v39) [fn=:core.mul:numeric] [orders] -> decimal
+    %v21 = kernel_call (:v29, :v40) [fn=:core.sub] [orders] -> decimal
+    array_push (:arr53, :v21)
   loop_end [axis=:orders]
 function total_orders:
   %v26 = load_input [key=:orders]
   %acc30 = acc_init [fn=:agg.count, init=0, nil_init=false] [] -> integer
   %orders_el27 = loop_start (:v26) [axis=:orders, index=:orders_i28]
-    %v29 = load_field (:orders_el27) [field=:id]
-    acc_step (:acc30, :v29) [fn=:agg.count, nil_init=false]
+    %v29 = load_field (:orders_el27) [field=:id] [] -> string
+    acc_step (:acc30, :v29) [fn=:agg.count, nil_init=false] [] -> integer
   loop_end [axis=:orders]
 function total_revenue:
-  %v62 = load_input [key=:orders]
-  %acc75 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> decimal
-  %orders_el63 = loop_start (:v62) [axis=:orders, index=:orders_i64]
-    %v65 = load_field (:orders_el63) [field=:items]
-    %acc70 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-    %items_el66 = loop_start (:v65) [axis=:items, index=:items_i67]
-      %v68 = load_field (:items_el66) [field=:quantity]
-      %v69 = load_field (:items_el66) [field=:unit_price]
-      %v55 = kernel_call (:v68, :v69) [fn=:core.mul:numeric] [orders, items] -> integer
-      acc_step (:acc70, :v55) [fn=:agg.sum, nil_init=false]
+  %v51 = load_input [key=:orders]
+  %acc64 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> decimal
+  %orders_el52 = loop_start (:v51) [axis=:orders, index=:orders_i53]
+    %v54 = load_field (:orders_el52) [field=:items]
+    %acc59 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+    %items_el55 = loop_start (:v54) [axis=:items, index=:items_i56]
+      %v57 = load_field (:items_el55) [field=:quantity] [] -> integer
+      %v58 = load_field (:items_el55) [field=:unit_price] [] -> integer
+      %v44 = kernel_call (:v57, :v58) [fn=:core.mul:numeric] [orders, items] -> integer
+      acc_step (:acc59, :v44) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:items]
-    %v71 = load_field (:orders_el63) [field=:shipping_cost]
-    %v35 = kernel_call (:acc70, :v71) [fn=:core.add] [orders] -> decimal
-    %v72 = constant [value=1.0] [] -> float
-    %v73 = load_input [key=:global_discount_rate]
-    %v58 = kernel_call (:v72, :v73) [fn=:core.sub] [orders] -> decimal
-    %v59 = kernel_call (:v35, :v58) [fn=:core.mul:numeric] [orders] -> decimal
-    %v74 = constant [value=0.15] [] -> float
-    %v61 = kernel_call (:v59, :v74) [fn=:core.mul:numeric] [orders] -> decimal
-    %v51 = kernel_call (:v59, :v61) [fn=:core.add] [orders] -> decimal
-    acc_step (:acc75, :v51) [fn=:agg.sum, nil_init=false]
+    %v60 = load_field (:orders_el52) [field=:shipping_cost] [] -> decimal
+    %v35 = kernel_call (:acc59, :v60) [fn=:core.add] [orders] -> decimal
+    %v61 = constant [value=1.0] [] -> float
+    %v62 = load_input [key=:global_discount_rate] [] -> decimal
+    %v47 = kernel_call (:v61, :v62) [fn=:core.sub] [orders] -> decimal
+    %v48 = kernel_call (:v35, :v47) [fn=:core.mul:numeric] [orders] -> decimal
+    %v63 = constant [value=0.15] [] -> float
+    %v50 = kernel_call (:v48, :v63) [fn=:core.mul:numeric] [orders] -> decimal
+    %v40 = kernel_call (:v48, :v50) [fn=:core.add] [orders] -> decimal
+    acc_step (:acc64, :v40) [fn=:agg.sum, nil_init=false] [] -> decimal
   loop_end [axis=:orders]
 function total_tax_collected:
   %v52 = load_input [key=:orders]
@@ -151,39 +151,83 @@ function total_tax_collected:
     %v55 = load_field (:orders_el53) [field=:items]
     %acc60 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
     %items_el56 = loop_start (:v55) [axis=:items, index=:items_i57]
-      %v58 = load_field (:items_el56) [field=:quantity]
-      %v59 = load_field (:items_el56) [field=:unit_price]
+      %v58 = load_field (:items_el56) [field=:quantity] [] -> integer
+      %v59 = load_field (:items_el56) [field=:unit_price] [] -> integer
       %v45 = kernel_call (:v58, :v59) [fn=:core.mul:numeric] [orders, items] -> integer
-      acc_step (:acc60, :v45) [fn=:agg.sum, nil_init=false]
+      acc_step (:acc60, :v45) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:items]
-    %v61 = load_field (:orders_el53) [field=:shipping_cost]
+    %v61 = load_field (:orders_el53) [field=:shipping_cost] [] -> decimal
     %v37 = kernel_call (:acc60, :v61) [fn=:core.add] [orders] -> decimal
     %v62 = constant [value=1.0] [] -> float
-    %v63 = load_input [key=:global_discount_rate]
+    %v63 = load_input [key=:global_discount_rate] [] -> decimal
     %v48 = kernel_call (:v62, :v63) [fn=:core.sub] [orders] -> decimal
     %v49 = kernel_call (:v37, :v48) [fn=:core.mul:numeric] [orders] -> decimal
     %v64 = constant [value=0.15] [] -> float
     %v51 = kernel_call (:v49, :v64) [fn=:core.mul:numeric] [orders] -> decimal
-    acc_step (:acc65, :v51) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc65, :v51) [fn=:agg.sum, nil_init=false] [] -> decimal
   loop_end [axis=:orders]
 function total_discount_given:
-  %v60 = load_input [key=:orders]
-  %acc72 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> decimal
-  %orders_el61 = loop_start (:v60) [axis=:orders, index=:orders_i62]
-    %v63 = load_field (:orders_el61) [field=:items]
-    %acc68 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-    %items_el64 = loop_start (:v63) [axis=:items, index=:items_i65]
-      %v66 = load_field (:items_el64) [field=:quantity]
-      %v67 = load_field (:items_el64) [field=:unit_price]
-      %v55 = kernel_call (:v66, :v67) [fn=:core.mul:numeric] [orders, items] -> integer
-      acc_step (:acc68, :v55) [fn=:agg.sum, nil_init=false]
+  %v52 = load_input [key=:orders]
+  %acc64 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> decimal
+  %orders_el53 = loop_start (:v52) [axis=:orders, index=:orders_i54]
+    %v55 = load_field (:orders_el53) [field=:items]
+    %acc60 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+    %items_el56 = loop_start (:v55) [axis=:items, index=:items_i57]
+      %v58 = load_field (:items_el56) [field=:quantity] [] -> integer
+      %v59 = load_field (:items_el56) [field=:unit_price] [] -> integer
+      %v47 = kernel_call (:v58, :v59) [fn=:core.mul:numeric] [orders, items] -> integer
+      acc_step (:acc60, :v47) [fn=:agg.sum, nil_init=false] [] -> integer
     loop_end [axis=:items]
-    %v69 = load_field (:orders_el61) [field=:shipping_cost]
-    %v39 = kernel_call (:acc68, :v69) [fn=:core.add] [orders] -> decimal
-    %v70 = constant [value=1.0] [] -> float
-    %v71 = load_input [key=:global_discount_rate]
-    %v58 = kernel_call (:v70, :v71) [fn=:core.sub] [orders] -> decimal
-    %v59 = kernel_call (:v39, :v58) [fn=:core.mul:numeric] [orders] -> decimal
-    %v51 = kernel_call (:v39, :v59) [fn=:core.sub] [orders] -> decimal
-    acc_step (:acc72, :v51) [fn=:agg.sum, nil_init=false]
+    %v61 = load_field (:orders_el53) [field=:shipping_cost] [] -> decimal
+    %v39 = kernel_call (:acc60, :v61) [fn=:core.add] [orders] -> decimal
+    %v62 = constant [value=1.0] [] -> float
+    %v63 = load_input [key=:global_discount_rate] [] -> decimal
+    %v50 = kernel_call (:v62, :v63) [fn=:core.sub] [orders] -> decimal
+    %v51 = kernel_call (:v39, :v50) [fn=:core.mul:numeric] [orders] -> decimal
+    %v43 = kernel_call (:v39, :v51) [fn=:core.sub] [orders] -> decimal
+    acc_step (:acc64, :v43) [fn=:agg.sum, nil_init=false] [] -> decimal
   loop_end [axis=:orders]
+function __kumi_evaluate:
+  %v32 = load_input [key=:orders]
+  %acc46 = acc_init [fn=:agg.count, init=0, nil_init=false] [] -> integer
+  %acc47 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> decimal
+  %acc48 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> decimal
+  %acc49 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> decimal
+  %arr50 = array_init
+  %arr51 = array_init
+  %arr52 = array_init
+  %arr53 = array_init
+  %arr54 = array_init
+  %arr55 = array_init
+  %orders_el33 = loop_start (:v32) [axis=:orders, index=:orders_i34]
+    %v35 = load_field (:orders_el33) [field=:items]
+    %acc40 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+    %items_el36 = loop_start (:v35) [axis=:items, index=:items_i37]
+      %v38 = load_field (:items_el36) [field=:quantity] [] -> integer
+      %v39 = load_field (:items_el36) [field=:unit_price] [] -> integer
+      %v25 = kernel_call (:v38, :v39) [fn=:core.mul:numeric] [orders, items] -> integer
+      acc_step (:acc40, :v25) [fn=:agg.sum, nil_init=false] [] -> integer
+    loop_end [axis=:items]
+    array_push (:arr50, :acc40)
+    %v41 = load_field (:orders_el33) [field=:shipping_cost] [] -> decimal
+    %v8 = kernel_call (:acc40, :v41) [fn=:core.add] [orders] -> decimal
+    array_push (:arr51, :v8)
+    %v42 = constant [value=1.0] [] -> float
+    %v43 = load_input [key=:global_discount_rate] [] -> decimal
+    %v28 = kernel_call (:v42, :v43) [fn=:core.sub] [orders] -> decimal
+    %v29 = kernel_call (:v8, :v28) [fn=:core.mul:numeric] [orders] -> decimal
+    array_push (:arr52, :v29)
+    %v44 = constant [value=0.15] [] -> float
+    %v31 = kernel_call (:v29, :v44) [fn=:core.mul:numeric] [orders] -> decimal
+    array_push (:arr53, :v31)
+    %v13 = kernel_call (:v29, :v31) [fn=:core.add] [orders] -> decimal
+    array_push (:arr54, :v13)
+    %v14 = kernel_call (:v8, :v29) [fn=:core.sub] [orders] -> decimal
+    array_push (:arr55, :v14)
+    %v45 = load_field (:orders_el33) [field=:id] [] -> string
+    acc_step (:acc46, :v45) [fn=:agg.count, nil_init=false] [] -> integer
+    acc_step (:acc47, :v13) [fn=:agg.sum, nil_init=false] [] -> decimal
+    acc_step (:acc48, :v31) [fn=:agg.sum, nil_init=false] [] -> decimal
+    acc_step (:acc49, :v14) [fn=:agg.sum, nil_init=false] [] -> decimal
+  loop_end [axis=:orders]
+  %joint_result = make_object (:arr50, :arr51, :arr52, :arr53, :arr54, :arr55, :acc46, :acc47, :acc48, :acc49) [keys=[:order_subtotals, :order_with_shipping, :order_discounted, :order_tax, :order_totals, :discount_per_order, :total_orders, :total_revenue, :total_tax_collected, :total_discount_given]] [] -> hash

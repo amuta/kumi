@@ -43,7 +43,7 @@ module Kumi
         Representation.new(name: "schema_javascript", extension: "mjs", generator_method: :generate_schema_javascript),
         # Executes the generated Ruby + JS against input.json, snapshots the
         # outputs, and asserts Ruby == JS. No-ops (nil) for schemas without an
-        # input.json. This is the runtime + bit-identical-parity coverage.
+        # input.json. This is the runtime + portable-semantics parity coverage.
         Representation.new(name: "runtime", extension: "json", generator_method: :generate_runtime)
       ].freeze
 

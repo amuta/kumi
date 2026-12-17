@@ -23,9 +23,22 @@ function tax_on_discounted:
 function final_total:
   %v14 = load_input [key=:price, chain=[], plan_ref="price"] [] -> decimal
   %v15 = load_input [key=:discount_rate, chain=[], plan_ref="discount_rate"] [] -> decimal
-  %v21 = constant [value=1.0] [] -> float
-  %v22 = map (:v21, :v15) [fn=:core.sub] [] -> decimal
-  %v23 = map (:v14, :v22) [fn=:core.mul:numeric] [] -> decimal
-  %v24 = constant [value=0.15] [] -> float
-  %v25 = map (:v23, :v24) [fn=:core.mul:numeric] [] -> decimal
-  %v13 = map (:v23, :v25) [fn=:core.add] [] -> decimal
+  %v18 = constant [value=1.0] [] -> float
+  %v19 = map (:v18, :v15) [fn=:core.sub] [] -> decimal
+  %v20 = map (:v14, :v19) [fn=:core.mul:numeric] [] -> decimal
+  %v21 = constant [value=0.15] [] -> float
+  %v22 = map (:v20, :v21) [fn=:core.mul:numeric] [] -> decimal
+  %v13 = map (:v20, :v22) [fn=:core.add] [] -> decimal
+function __kumi_evaluate:
+  %v1 = load_input [key=:price, chain=[], plan_ref="price"] [] -> decimal
+  %v11 = constant [value=0.15] [] -> float
+  %v12 = map (:v1, :v11) [fn=:core.mul:numeric] [] -> decimal
+  %v4 = load_input [key=:discount_rate, chain=[], plan_ref="discount_rate"] [] -> decimal
+  %v13 = constant [value=1.0] [] -> float
+  %v14 = map (:v13, :v4) [fn=:core.sub] [] -> decimal
+  %v15 = map (:v1, :v14) [fn=:core.mul:numeric] [] -> decimal
+  %v16 = map (:v1, :v4) [fn=:core.mul:numeric] [] -> decimal
+  %v17 = constant [value=0.15] [] -> float
+  %v18 = map (:v15, :v17) [fn=:core.mul:numeric] [] -> decimal
+  %v10 = map (:v15, :v18) [fn=:core.add] [] -> decimal
+  %joint_result = make_object (:v12, :v15, :v16, :v18, :v10) [keys=[:tax_amount, :price_after_discount, :discount_saved, :tax_on_discounted, :final_total]] [] -> hash

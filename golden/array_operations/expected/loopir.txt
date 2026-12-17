@@ -2,8 +2,8 @@ function subtotals:
   %v8 = load_input [key=:items]
   %arr13 = array_init
   %items_el9 = loop_start (:v8) [axis=:items, index=:items_i10]
-    %v11 = load_field (:items_el9) [field=:price]
-    %v12 = load_field (:items_el9) [field=:quantity]
+    %v11 = load_field (:items_el9) [field=:price] [] -> float
+    %v12 = load_field (:items_el9) [field=:quantity] [] -> integer
     %v7 = kernel_call (:v11, :v12) [fn=:core.mul:numeric] [items] -> float
     array_push (:arr13, :v7)
   loop_end [axis=:items]
@@ -11,7 +11,7 @@ function discounted_price:
   %v14 = load_input [key=:items]
   %arr19 = array_init
   %items_el15 = loop_start (:v14) [axis=:items, index=:items_i16]
-    %v17 = load_field (:items_el15) [field=:price]
+    %v17 = load_field (:items_el15) [field=:price] [] -> float
     %v18 = constant [value=0.9] [] -> float
     %v13 = kernel_call (:v17, :v18) [fn=:core.mul:numeric] [items] -> float
     array_push (:arr19, :v13)
@@ -20,7 +20,7 @@ function is_valid_quantity:
   %v20 = load_input [key=:items]
   %arr25 = array_init
   %items_el21 = loop_start (:v20) [axis=:items, index=:items_i22]
-    %v23 = load_field (:items_el21) [field=:quantity]
+    %v23 = load_field (:items_el21) [field=:quantity] [] -> integer
     %v24 = constant [value=0] [] -> integer
     %v19 = kernel_call (:v23, :v24) [fn=:core.gt] [items] -> boolean
     array_push (:arr25, :v19)
@@ -29,7 +29,7 @@ function expensive_items:
   %v26 = load_input [key=:items]
   %arr31 = array_init
   %items_el27 = loop_start (:v26) [axis=:items, index=:items_i28]
-    %v29 = load_field (:items_el27) [field=:price]
+    %v29 = load_field (:items_el27) [field=:price] [] -> float
     %v30 = constant [value=100.0] [] -> float
     %v25 = kernel_call (:v29, :v30) [fn=:core.gt] [items] -> boolean
     array_push (:arr31, :v25)
@@ -38,8 +38,26 @@ function electronics:
   %v32 = load_input [key=:items]
   %arr37 = array_init
   %items_el33 = loop_start (:v32) [axis=:items, index=:items_i34]
-    %v35 = load_field (:items_el33) [field=:category]
+    %v35 = load_field (:items_el33) [field=:category] [] -> string
     %v36 = constant [value="electronics"] [] -> string
     %v31 = kernel_call (:v35, :v36) [fn=:core.eq] [items] -> boolean
     array_push (:arr37, :v31)
   loop_end [axis=:items]
+function __kumi_evaluate:
+  %v20 = load_input [key=:items]
+  %arr27 = array_init
+  %arr28 = array_init
+  %arr29 = array_init
+  %items_el21 = loop_start (:v20) [axis=:items, index=:items_i22]
+    %v23 = load_field (:items_el21) [field=:price] [] -> float
+    %v24 = load_field (:items_el21) [field=:quantity] [] -> integer
+    %v7 = kernel_call (:v23, :v24) [fn=:core.mul:numeric] [items] -> float
+    array_push (:arr27, :v7)
+    %v25 = constant [value=0.9] [] -> float
+    %v13 = kernel_call (:v23, :v25) [fn=:core.mul:numeric] [items] -> float
+    array_push (:arr28, :v13)
+    %v26 = constant [value=0] [] -> integer
+    %v19 = kernel_call (:v24, :v26) [fn=:core.gt] [items] -> boolean
+    array_push (:arr29, :v19)
+  loop_end [axis=:items]
+  %joint_result = make_object (:arr27, :arr28, :arr29) [keys=[:subtotals, :discounted_price, :is_valid_quantity]] [] -> hash

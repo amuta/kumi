@@ -1,0 +1,14 @@
+kind: executable
+summary: Numeric, boolean, conditional, and string reductions including their empty identities.
+covers:
+  - agg.all
+  - agg.any
+  - agg.count
+  - agg.count_if
+  - agg.join
+  - agg.max
+  - agg.mean
+  - agg.mean_if
+  - agg.min
+  - agg.sum
+  - agg.sum_if

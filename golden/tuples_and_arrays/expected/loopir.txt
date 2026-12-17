@@ -2,7 +2,7 @@ function x_is_large:
   %v7 = load_input [key=:points]
   %arr12 = array_init
   %points_el8 = loop_start (:v7) [axis=:points, index=:points_i9]
-    %v10 = load_field (:points_el8) [field=:x]
+    %v10 = load_field (:points_el8) [field=:x] [] -> integer
     %v11 = constant [value=100] [] -> integer
     %v6 = kernel_call (:v10, :v11) [fn=:core.gt] [points] -> boolean
     array_push (:arr12, :v6)
@@ -11,10 +11,10 @@ function selected_value:
   %v21 = load_input [key=:points]
   %arr27 = array_init
   %points_el22 = loop_start (:v21) [axis=:points, index=:points_i23]
-    %v24 = load_field (:points_el22) [field=:x]
+    %v24 = load_field (:points_el22) [field=:x] [] -> integer
     %v25 = constant [value=100] [] -> integer
     %v20 = kernel_call (:v24, :v25) [fn=:core.gt] [points] -> boolean
-    %v26 = load_field (:points_el22) [field=:y]
+    %v26 = load_field (:points_el22) [field=:y] [] -> integer
     %v14 = select (:v20, :v24, :v26) [points] -> integer
     array_push (:arr27, :v14)
   loop_end [axis=:points]
@@ -22,10 +22,10 @@ function final_value_per_point:
   %v34 = load_input [key=:points]
   %arr40 = array_init
   %points_el35 = loop_start (:v34) [axis=:points, index=:points_i36]
-    %v37 = load_field (:points_el35) [field=:x]
+    %v37 = load_field (:points_el35) [field=:x] [] -> integer
     %v38 = constant [value=100] [] -> integer
     %v26 = kernel_call (:v37, :v38) [fn=:core.gt] [points] -> boolean
-    %v39 = load_field (:points_el35) [field=:y]
+    %v39 = load_field (:points_el35) [field=:y] [] -> integer
     %v33 = select (:v26, :v37, :v39) [points] -> integer
     %acc0 = kernel_call (:v33, :v37) [fn=:core.max] [points] -> integer
     array_push (:arr40, :acc0)
@@ -34,11 +34,28 @@ function grand_total:
   %v36 = load_input [key=:points]
   %acc42 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
   %points_el37 = loop_start (:v36) [axis=:points, index=:points_i38]
-    %v39 = load_field (:points_el37) [field=:x]
+    %v39 = load_field (:points_el37) [field=:x] [] -> integer
     %v40 = constant [value=100] [] -> integer
     %v28 = kernel_call (:v39, :v40) [fn=:core.gt] [points] -> boolean
-    %v41 = load_field (:points_el37) [field=:y]
+    %v41 = load_field (:points_el37) [field=:y] [] -> integer
     %v35 = select (:v28, :v39, :v41) [points] -> integer
     %acc0 = kernel_call (:v35, :v39) [fn=:core.max] [points] -> integer
-    acc_step (:acc42, :acc0) [fn=:agg.sum, nil_init=false]
+    acc_step (:acc42, :acc0) [fn=:agg.sum, nil_init=false] [] -> integer
   loop_end [axis=:points]
+function __kumi_evaluate:
+  %v20 = load_input [key=:points]
+  %acc26 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
+  %arr27 = array_init
+  %arr28 = array_init
+  %points_el21 = loop_start (:v20) [axis=:points, index=:points_i22]
+    %v23 = load_field (:points_el21) [field=:x] [] -> integer
+    %v24 = constant [value=100] [] -> integer
+    %v6 = kernel_call (:v23, :v24) [fn=:core.gt] [points] -> boolean
+    %v25 = load_field (:points_el21) [field=:y] [] -> integer
+    %v13 = select (:v6, :v23, :v25) [points] -> integer
+    array_push (:arr27, :v13)
+    %acc0 = kernel_call (:v13, :v23) [fn=:core.max] [points] -> integer
+    array_push (:arr28, :acc0)
+    acc_step (:acc26, :acc0) [fn=:agg.sum, nil_init=false] [] -> integer
+  loop_end [axis=:points]
+  %joint_result = make_object (:arr27, :arr28, :acc26) [keys=[:selected_value, :final_value_per_point, :grand_total]] [] -> hash

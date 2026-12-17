@@ -1,0 +1,6 @@
+kind: executable
+summary: Axis indexes and shift/roll boundary policies in both directions.
+covers:
+  - index
+  - roll
+  - shift
