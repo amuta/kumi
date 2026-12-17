@@ -2,4 +2,3 @@
   "$error": "Kumi::DecimalError",
   "message": "decimal division by zero"
 }
-

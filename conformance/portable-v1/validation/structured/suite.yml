@@ -1,4 +1,3 @@
 kind: executable
 summary: Recursive opt-in validation, missing/null distinction, safe integers, domains, and decimal coercion.
 covers: []
-

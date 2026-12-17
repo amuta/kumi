@@ -55,4 +55,3 @@ schema do
   value :as_float, fn(:to_float, input.numeric_text)
   value :float_text, fn(:to_string, input.x)
 end
-

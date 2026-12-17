@@ -11,7 +11,7 @@ module Kumi
           case value
           when Hash then value.to_h { |key, child| [key.to_s, normalize(child)] }.sort.to_h
           when Array then value.map { normalize(_1) }
-          when BigDecimal then Kumi::Runtime.canonical_decimal(value)
+          when BigDecimal then Kumi::Runtime.serialize(value)
           when Float then normalize_float(value)
           else value
           end

@@ -6,4 +6,3 @@ schema do
   value :doubled, input.x * 2
   trait :impossible, doubled > 30
 end
-

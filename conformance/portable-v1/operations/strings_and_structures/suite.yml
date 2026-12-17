@@ -10,4 +10,3 @@ covers:
   - core.mul:string_repeat
   - core.to_string
   - core.upcase
-

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "date"
-
 module Kumi
   module Core
     module Types

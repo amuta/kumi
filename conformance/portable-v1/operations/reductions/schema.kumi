@@ -23,4 +23,3 @@ schema do
   value :positive_mean, fn(:mean_if, input.items.item.number, positive)
   value :joined, fn(:join, input.items.item.label)
 end
-

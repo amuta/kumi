@@ -73,20 +73,12 @@ module Kumi
     #
     # @return [Array<InputField>]
     def input_fields
-      @input_fields ||= if manifest_metadata
-                          Array(manifest_metadata["inputs"]).map do |field|
-                            InputField.new(
-                              path: Array(field["path"]).map(&:to_sym), type: field["type"].to_sym,
-                              domain: decode_domain(field["domain"]), axes: Array(field["axes"]).map(&:to_sym),
-                              element_path: Array(field["element_path"]).map(&:to_sym)
-                            )
-                          end
-                        else
-                          leaves = []
-                          walk_input_nodes(@state[:input_metadata] || {}, [], leaves)
-                          plans = @state[:precomputed_plan_by_fqn] || {}
-                          leaves.map { |leaf| build_input_field(leaf, plans) }
-                        end
+      @input_fields ||= begin
+        leaves = []
+        walk_input_nodes(@state[:input_metadata] || {}, [], leaves)
+        plans = @state[:precomputed_plan_by_fqn] || {}
+        leaves.map { |leaf| build_input_field(leaf, plans) }
+      end
     end
 
     # Look up one input leaf by path (array of symbols or dotted string).
@@ -218,9 +210,9 @@ module Kumi
     #
     # @return [Hash{Symbol => Hash}]
     def hints
-      return (manifest_metadata["hints"] || {}).transform_keys(&:to_sym) if manifest_metadata
+      return @state[:hints] || {} unless manifest_metadata
 
-      @state[:hints] || {}
+      manifest_metadata.fetch("hints").transform_keys(&:to_sym).transform_values { |hint| hint.transform_keys(&:to_sym) }
     end
 
     # Total, JSON-safe snapshot of the whole algebra. Safe to hand to a frontend,
@@ -285,13 +277,6 @@ module Kumi
 
     def manifest_metadata
       @state[:manifest_metadata]
-    end
-
-    def decode_domain(domain)
-      return unless domain
-      return domain["values"] if domain["type"] == "enum"
-
-      domain["exclusive_end"] ? (domain["min"]...domain["max"]) : (domain["min"]..domain["max"])
     end
 
     def build_input_field(leaf, plans)

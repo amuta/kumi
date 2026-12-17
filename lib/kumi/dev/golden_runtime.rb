@@ -68,8 +68,10 @@ module Kumi
         # eval defines the module if not already present; const_get either way.
         eval(code) unless Object.const_defined?(module_name) # rubocop:disable Security/Eval
         mod = Object.const_get(module_name)
-        instance = Kumi::CompiledSchemaWrapper.new(mod, input)
-        decls.to_h { |name| [name, instance[name.to_sym]] }
+        instance = Kumi::CompiledSchemaWrapper.new(mod, input, input_metadata: res.state.fetch(:input_metadata))
+        leaves = decls.to_h { |name| [name, instance[name.to_sym]] }
+        check_joint!(res, leaves, instance.to_h, "Ruby")
+        leaves
       end
 
       def run_js(res, input, decls, dir)
@@ -82,11 +84,27 @@ module Kumi
           in_path  = File.join(tmp, "input.json")
           File.write(mod_path, code)
           File.write(in_path, JSON.generate(input))
-          out, err, status = Open3.capture3("node", JS_RUNNER, mod_path, in_path, decls.join(","))
-          raise "JS runner failed for #{dir}:\n#{err}" unless status.success?
-
-          JSON.parse(out)
+          results = execute_js(mod_path, in_path, decls, dir)
+          leaves = results.fetch("leaves")
+          check_joint!(res, leaves, results.fetch("joint"), "JavaScript")
+          leaves
         end
+      end
+
+      def execute_js(mod_path, in_path, decls, dir)
+        out, err, status = Open3.capture3("node", JS_RUNNER, mod_path, in_path, decls.join(","))
+        raise "JS runner failed for #{dir}:\n#{err}" unless status.success?
+
+        JSON.parse(out)
+      end
+
+      # Leaf snapshots also include internal lets. Only public values belong in evaluate.
+      def check_joint!(res, leaves, joint, target)
+        public_names = res.state.fetch(:output_schema).filter_map { |name, field| name.to_s if field[:kind] == :value }
+        expected = public_names.to_h { |name| [name, leaves.fetch(name)] }
+        return if expected == joint
+
+        raise "#{target} evaluate differs from public leaves: expected #{expected.inspect}, got #{joint.inspect}"
       end
 
       def assert_parity!(ruby_out, js_out, schema_path)
@@ -107,7 +125,7 @@ module Kumi
         case value
         when Hash  then value.keys.sort_by(&:to_s).to_h { |k| [k.to_s, normalize(value[k])] }
         when Array then value.map { |v| normalize(v) }
-        when BigDecimal then Kumi::Runtime.canonical_decimal(value)
+        when BigDecimal then Kumi::Runtime.serialize(value)
         # Ruby distinguishes 0.0 (Float) from 0 (Integer); JS does not, so an
         # integer-valued result serializes as "0.0" in Ruby and "0" from the JS
         # runner. Render every number as a Float so the two compare equal and the

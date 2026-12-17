@@ -2,7 +2,6 @@
   "format_version": 1,
   "artifact_id": "<sha256>",
   "semantic_profile": "portable-v1",
-  "compiler_version": "0.2.0",
   "source_digest": "<sha256>",
   "registry_digest": "<sha256>",
   "transitive_imports": {},
@@ -21,4 +20,3 @@
     "javascript": {"file": "schema.mjs", "sha256": "<sha256>"}
   }
 }
-

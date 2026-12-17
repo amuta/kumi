@@ -12,4 +12,3 @@ covers:
   - agg.min
   - agg.sum
   - agg.sum_if
-

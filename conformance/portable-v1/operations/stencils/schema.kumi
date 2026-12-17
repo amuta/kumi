@@ -14,4 +14,3 @@ schema do
   value :shift_right_clamp, shift(input.cells.value, 1, policy: :clamp)
   value :shift_left_wrap, shift(input.cells.value, -1, policy: :wrap)
 end
-

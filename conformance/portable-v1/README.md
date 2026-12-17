@@ -45,4 +45,3 @@ Or select suites by their relative path:
 ```bash
 bundle exec bin/kumi conformance verify operations/scalars validation/structured
 ```
-

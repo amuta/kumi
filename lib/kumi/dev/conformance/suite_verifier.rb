@@ -64,6 +64,7 @@ module Kumi
 
         def compare_artifact(directory, manifest)
           expected = read_json(File.join(directory, "expected", "artifact.json"))
+          expected["compiler_version"] = Kumi::VERSION
           @matcher.compare(expected, manifest, "artifact", subset: true)
         end
 

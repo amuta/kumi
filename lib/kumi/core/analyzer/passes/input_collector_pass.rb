@@ -26,8 +26,7 @@ module Kumi
           end
 
           def run(errors)
-            meta = {}
-            schema.inputs.each { |decl| meta[decl.name] = build_node(decl) }
+            meta = self.class.metadata_for(schema.inputs)
 
             # validate shape first (nice error messages with full path)
             validate_arity!(meta, errors, path: [])
@@ -37,18 +36,18 @@ module Kumi
             state.with(:input_metadata, meta.freeze)
           end
 
-          private
-
-          def build_node(decl)
-            container = kind_from_type(decl.type)
-            kids = nil
-            if decl.children&.any?
-              kids = {}
-              decl.children.each { |ch| kids[ch.name] = build_node(ch) }
+          # Keep the Ruby declarations intact for both live and cached execution.
+          # Arrays and objects need no navigation annotations for validation.
+          def self.metadata_for(declarations)
+            declarations.to_h do |decl|
+              children = metadata_for(decl.children) if decl.children&.any?
+              node = Node.new(type: decl.type, domain: decl.domain, container: kind_from_type(decl.type),
+                              children:, child_steps: {}, define_index: decl.index)
+              [decl.name, node]
             end
-
-            Node.new(type: decl.type, domain: decl.domain, container: container, children: kids, child_steps: {}, define_index: decl.index)
           end
+
+          private
 
           def validate_arity!(meta, errors, path:)
             meta.each do |name, node|
@@ -129,28 +128,12 @@ module Kumi
             end
           end
 
-          def kind_from_type(t)
-            # Handle both symbols (legacy) and Type objects (new)
-            case t
-            when Kumi::Core::Types::ArrayType
-              :array
-            when Kumi::Core::Types::TupleType
-              :array # Tuples behave like arrays for input access
-            when :array, Kumi::Core::Types::ScalarType
-              # Check if it's a hash scalar or :hash symbol
-              if t.is_a?(Kumi::Core::Types::ScalarType) && t.kind == :hash
-                :hash
-              elsif t == :hash
-                :hash
-              elsif t == :array
-                :array
-              else
-                :scalar
-              end
-            when :hash
-              :hash
-            else
-              :scalar
+          private_class_method def self.kind_from_type(type)
+            case type
+            when :array, Kumi::Core::Types::ArrayType, Kumi::Core::Types::TupleType then :array
+            when :hash then :hash
+            when Kumi::Core::Types::ScalarType then type.kind == :hash ? :hash : :scalar
+            else :scalar
             end
           end
         end

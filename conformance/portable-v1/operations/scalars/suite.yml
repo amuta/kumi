@@ -31,4 +31,3 @@ covers:
   - core.to_float
   - core.to_integer
   - core.to_string:float
-
