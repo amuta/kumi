@@ -29,7 +29,8 @@ function __kumiViolation(path, code, expected, actual, message) {
 function __kumiDomainValid(value, domain) {
   if (!domain) return true;
   if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
-  return value >= domain.min && (domain.exclusive_end ? value < domain.max : value <= domain.max);
+  if (domain.min !== null && value < domain.min) return false;
+  return domain.max === null || (domain.exclusive_end ? value < domain.max : value <= domain.max);
 }
 function __kumiValidateNode(value, spec, path, out) {
   const address = __kumiPath(path);
@@ -220,10 +221,19 @@ function __kumiDecimalOp(fn, ...args) {
   if (fn === "core.mod") return new __KumiDecimal(((ac % bc) + bc) % bc, scale);
   throw new KumiDecimalError(`unsupported decimal operation ${fn}`);
 }
-function __kumiSerialize(value) {
+function __kumiSerialize(value, reuse = false) {
   if (value instanceof __KumiDecimal) return value.toString();
-  if (Array["isArray"](value)) return value.map(__kumiSerialize);
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, __kumiSerialize(v)]));
+  if (!value || typeof value !== "object") return value;
+  if (!reuse) {
+    if (Array["isArray"](value)) return value.map(item => __kumiSerialize(item));
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, __kumiSerialize(v)]));
+  }
+  // Preserve streaming buffers and record identities across calls.
+  for (const key of Object.keys(value)) {
+    const item = value[key];
+    const serialized = __kumiSerialize(item, true);
+    if (serialized !== item) value[key] = serialized;
+  }
   return value;
 }
 export function _order_subtotals(input) {
@@ -385,7 +395,7 @@ export function _total_orders(input) {
 
 export function _total_revenue(input) {
   let t51 = input["orders"];
-  let acc64 = 0;
+  let acc64 = __kumiDecimal(0);
   for (let orders_i53 = 0; orders_i53 < t51.length; orders_i53++) {
     let orders_el52 = t51[orders_i53];
     let t54 = orders_el52["items"];
@@ -413,7 +423,7 @@ export function _total_revenue(input) {
 
 export function _total_tax_collected(input) {
   let t52 = input["orders"];
-  let acc65 = 0;
+  let acc65 = __kumiDecimal(0);
   for (let orders_i54 = 0; orders_i54 < t52.length; orders_i54++) {
     let orders_el53 = t52[orders_i54];
     let t55 = orders_el53["items"];
@@ -440,7 +450,7 @@ export function _total_tax_collected(input) {
 
 export function _total_discount_given(input) {
   let t52 = input["orders"];
-  let acc64 = 0;
+  let acc64 = __kumiDecimal(0);
   for (let orders_i54 = 0; orders_i54 < t52.length; orders_i54++) {
     let orders_el53 = t52[orders_i54];
     let t55 = orders_el53["items"];
@@ -468,9 +478,9 @@ export function evaluate(input, { validate = false } = {}) {
   if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
   let t32 = input["orders"];
   let acc46 = 0;
-  let acc47 = 0;
-  let acc48 = 0;
-  let acc49 = 0;
+  let acc47 = __kumiDecimal(0);
+  let acc48 = __kumiDecimal(0);
+  let acc49 = __kumiDecimal(0);
   let arr50 = [];
   let arr51 = [];
   let arr52 = [];

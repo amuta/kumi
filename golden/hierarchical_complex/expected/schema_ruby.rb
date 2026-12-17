@@ -42,7 +42,7 @@ module Kumi::Compiled::KUMI_67993c93be7bb02ca27e3af8ea48ce5b1a4b5bfc128ae1768e56
           t34.each_with_index do |employees_el35, employees_i36|
             t37 = employees_el35.key?("level") ? employees_el35["level"] : employees_el35[:level]
             t38 = "senior"
-            t24 = t37.class == t38.class && t37 == t38
+            t24 = t37 == t38
             arr42 << t24
           end
           arr41 << arr42
@@ -100,7 +100,7 @@ module Kumi::Compiled::KUMI_67993c93be7bb02ca27e3af8ea48ce5b1a4b5bfc128ae1768e56
             arr145 << t94
             t131 = employees_el127.key?("level") ? employees_el127["level"] : employees_el127[:level]
             t132 = "senior"
-            t106 = t131.class == t132.class && t131 == t132
+            t106 = t131 == t132
             arr140 << t106
           end
           arr144 << arr145
@@ -161,7 +161,7 @@ module Kumi::Compiled::KUMI_67993c93be7bb02ca27e3af8ea48ce5b1a4b5bfc128ae1768e56
             arr106 << t12
             t92 = employees_el88.key?("level") ? employees_el88["level"] : employees_el88[:level]
             t93 = "senior"
-            t24 = t92.class == t93.class && t92 == t93
+            t24 = t92 == t93
             arr101 << t24
           end
           arr105 << arr106

@@ -29,7 +29,8 @@ function __kumiViolation(path, code, expected, actual, message) {
 function __kumiDomainValid(value, domain) {
   if (!domain) return true;
   if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
-  return value >= domain.min && (domain.exclusive_end ? value < domain.max : value <= domain.max);
+  if (domain.min !== null && value < domain.min) return false;
+  return domain.max === null || (domain.exclusive_end ? value < domain.max : value <= domain.max);
 }
 function __kumiValidateNode(value, spec, path, out) {
   const address = __kumiPath(path);
@@ -220,10 +221,19 @@ function __kumiDecimalOp(fn, ...args) {
   if (fn === "core.mod") return new __KumiDecimal(((ac % bc) + bc) % bc, scale);
   throw new KumiDecimalError(`unsupported decimal operation ${fn}`);
 }
-function __kumiSerialize(value) {
+function __kumiSerialize(value, reuse = false) {
   if (value instanceof __KumiDecimal) return value.toString();
-  if (Array["isArray"](value)) return value.map(__kumiSerialize);
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, __kumiSerialize(v)]));
+  if (!value || typeof value !== "object") return value;
+  if (!reuse) {
+    if (Array["isArray"](value)) return value.map(item => __kumiSerialize(item));
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, __kumiSerialize(v)]));
+  }
+  // Preserve streaming buffers and record identities across calls.
+  for (const key of Object.keys(value)) {
+    const item = value[key];
+    const serialized = __kumiSerialize(item, true);
+    if (serialized !== item) value[key] = serialized;
+  }
   return value;
 }
 export function _price(input) {
@@ -299,7 +309,7 @@ export function _total_scaled(input) {
   let t35 = input["amounts"];
   let t39 = input["rate_text"];
   let t32 = __kumiDecimalOp("core.to_decimal", t39);
-  let acc44 = 0;
+  let acc44 = __kumiDecimal(0);
   for (let amounts_i37 = 0; amounts_i37 < t35.length; amounts_i37++) {
     let amounts_el36 = t35[amounts_i37];
     let t38 = amounts_el36["value"];
@@ -329,7 +339,7 @@ export function evaluate(input, { validate = false } = {}) {
   let t27 = input["amounts"];
   let t31 = input["rate_text"];
   let t18 = __kumiDecimalOp("core.to_decimal", t31);
-  let acc36 = 0;
+  let acc36 = __kumiDecimal(0);
   let arr38 = [];
   for (let amounts_i29 = 0; amounts_i29 < t27.length; amounts_i29++) {
     let amounts_el28 = t27[amounts_i29];

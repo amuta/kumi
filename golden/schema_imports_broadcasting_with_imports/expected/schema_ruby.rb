@@ -15,7 +15,7 @@ module Kumi::Compiled::KUMI_04b3b1cac640abae54cace66c490b0eec32a3fa776475e58ee1a
 
   def self._total_tax(input)
     t13 = input.key?("items") ? input["items"] : input[:items]
-    acc18 = 0
+    acc18 = __kumi_decimal(0)
     t13.each_with_index do |items_el14, items_i15|
       t16 = __kumi_decimal(items_el14.key?("amount") ? items_el14["amount"] : items_el14[:amount])
       t17 = 0.15
@@ -27,7 +27,7 @@ module Kumi::Compiled::KUMI_04b3b1cac640abae54cace66c490b0eec32a3fa776475e58ee1a
 
   def self.evaluate(input)
     t8 = input.key?("items") ? input["items"] : input[:items]
-    acc13 = 0
+    acc13 = __kumi_decimal(0)
     arr14 = []
     t8.each_with_index do |items_el9, items_i10|
       t11 = __kumi_decimal(items_el9.key?("amount") ? items_el9["amount"] : items_el9[:amount])

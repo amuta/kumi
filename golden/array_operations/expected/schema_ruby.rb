@@ -54,7 +54,7 @@ module Kumi::Compiled::KUMI_7bedf38d62418f4ac9637c8f8575701791cd57b20e0c5b8542c2
     t32.each_with_index do |items_el33, items_i34|
       t35 = items_el33.key?("category") ? items_el33["category"] : items_el33[:category]
       t36 = "electronics"
-      t31 = t35.class == t36.class && t35 == t36
+      t31 = t35 == t36
       arr37 << t31
     end
     return arr37

@@ -24,7 +24,7 @@ module Kumi::Compiled::KUMI_cc28e903cfef7eb79fa2529c958059e05adc5c763dd645268b0d
       t24.each_with_index do |employees_el25, employees_i26|
         t27 = employees_el25.key?("role") ? employees_el25["role"] : employees_el25[:role]
         t28 = "manager"
-        t14 = t27.class == t28.class && t27 == t28
+        t14 = t27 == t28
         t29 = 1
         t30 = 0
         t19 = t14 ? t29 : t30
@@ -47,7 +47,7 @@ module Kumi::Compiled::KUMI_cc28e903cfef7eb79fa2529c958059e05adc5c763dd645268b0d
         acc54 += t53
         t55 = employees_el51.key?("role") ? employees_el51["role"] : employees_el51[:role]
         t56 = "manager"
-        t40 = t55.class == t56.class && t55 == t56
+        t40 = t55 == t56
         t57 = 1
         t58 = 0
         t45 = t40 ? t57 : t58
@@ -74,7 +74,7 @@ module Kumi::Compiled::KUMI_cc28e903cfef7eb79fa2529c958059e05adc5c763dd645268b0d
         acc32 += t31
         t33 = employees_el29.key?("role") ? employees_el29["role"] : employees_el29[:role]
         t34 = "manager"
-        t14 = t33.class == t34.class && t33 == t34
+        t14 = t33 == t34
         t35 = 1
         t36 = 0
         t19 = t14 ? t35 : t36

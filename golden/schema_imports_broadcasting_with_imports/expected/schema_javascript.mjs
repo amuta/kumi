@@ -29,7 +29,8 @@ function __kumiViolation(path, code, expected, actual, message) {
 function __kumiDomainValid(value, domain) {
   if (!domain) return true;
   if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
-  return value >= domain.min && (domain.exclusive_end ? value < domain.max : value <= domain.max);
+  if (domain.min !== null && value < domain.min) return false;
+  return domain.max === null || (domain.exclusive_end ? value < domain.max : value <= domain.max);
 }
 function __kumiValidateNode(value, spec, path, out) {
   const address = __kumiPath(path);
@@ -220,10 +221,19 @@ function __kumiDecimalOp(fn, ...args) {
   if (fn === "core.mod") return new __KumiDecimal(((ac % bc) + bc) % bc, scale);
   throw new KumiDecimalError(`unsupported decimal operation ${fn}`);
 }
-function __kumiSerialize(value) {
+function __kumiSerialize(value, reuse = false) {
   if (value instanceof __KumiDecimal) return value.toString();
-  if (Array["isArray"](value)) return value.map(__kumiSerialize);
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, __kumiSerialize(v)]));
+  if (!value || typeof value !== "object") return value;
+  if (!reuse) {
+    if (Array["isArray"](value)) return value.map(item => __kumiSerialize(item));
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, __kumiSerialize(v)]));
+  }
+  // Preserve streaming buffers and record identities across calls.
+  for (const key of Object.keys(value)) {
+    const item = value[key];
+    const serialized = __kumiSerialize(item, true);
+    if (serialized !== item) value[key] = serialized;
+  }
   return value;
 }
 export function _item_taxes(input) {
@@ -241,7 +251,7 @@ export function _item_taxes(input) {
 
 export function _total_tax(input) {
   let t13 = input["items"];
-  let acc18 = 0;
+  let acc18 = __kumiDecimal(0);
   for (let items_i15 = 0; items_i15 < t13.length; items_i15++) {
     let items_el14 = t13[items_i15];
     let t16 = __kumiDecimal(items_el14["amount"]);
@@ -255,7 +265,7 @@ export function _total_tax(input) {
 export function evaluate(input, { validate = false } = {}) {
   if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
   let t8 = input["items"];
-  let acc13 = 0;
+  let acc13 = __kumiDecimal(0);
   let arr14 = [];
   for (let items_i10 = 0; items_i10 < t8.length; items_i10++) {
     let items_el9 = t8[items_i10];

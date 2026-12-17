@@ -72,7 +72,7 @@ module Kumi::Compiled::KUMI_87e4b76869d3883430cfda4ebfd7fb1f84786d000f0e99af2b20
     t35 = input.key?("amounts") ? input["amounts"] : input[:amounts]
     t39 = input.key?("rate_text") ? input["rate_text"] : input[:rate_text]
     t32 = __kumi_decimal(t39)
-    acc44 = 0
+    acc44 = __kumi_decimal(0)
     t35.each_with_index do |amounts_el36, amounts_i37|
       t38 = amounts_el36.key?("value") ? amounts_el36["value"] : amounts_el36[:value]
       t30 = __kumi_decimal(t38)
@@ -100,7 +100,7 @@ module Kumi::Compiled::KUMI_87e4b76869d3883430cfda4ebfd7fb1f84786d000f0e99af2b20
     t27 = input.key?("amounts") ? input["amounts"] : input[:amounts]
     t31 = input.key?("rate_text") ? input["rate_text"] : input[:rate_text]
     t18 = __kumi_decimal(t31)
-    acc36 = 0
+    acc36 = __kumi_decimal(0)
     arr38 = []
     t27.each_with_index do |amounts_el28, amounts_i29|
       t30 = amounts_el28.key?("value") ? amounts_el28["value"] : amounts_el28[:value]
