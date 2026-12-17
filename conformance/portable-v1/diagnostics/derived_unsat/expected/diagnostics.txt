@@ -3,4 +3,3 @@ schema.kumi:7:3: conjunction `impossible` is impossible:
   doubled = input.x * 2
   therefore doubled ∈ [0, 20]
   condition doubled > 30 is impossible
-

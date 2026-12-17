@@ -1,26 +1,29 @@
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-17
+
 ### Added
 - Proof-oriented UNSAT diagnostics that show input domains, derived intervals,
   conjunction narrowing, and why later cascade cases are unreachable.
 - A golden-style `portable-v1` conformance corpus and `kumi conformance verify`
   runner covering every public operation, Ruby/JavaScript outputs, recursive
   violations, compiler diagnostics, and stable artifact metadata.
-
-### Fixed
-- `fetch` is now a real two-argument, false-preserving hash operation on both
-  targets; its registry entry previously had no backend kernels.
-- `mean_if` now lowers directly to masked numerator and denominator sums instead
-  of leaving a nested `sum_if` macro that SNAST could not lower.
-- Joint evaluation excludes internal `let` declarations from public results.
-
-## [0.2.0] – 2026-07-13
-### Added
 - Versioned `portable-v1` semantics, recursive structured validation, safe-integer enforcement, and matching generated JavaScript validation errors.
 - Exact dependency-free JavaScript decimals backed by `BigInt`, canonical recursive decimal serialization, explicit rounded division, and six rounding modes.
 - A jointly optimized all-value evaluator while retaining leaf functions.
 - Conservative interval-based inequality/domain UNSAT diagnostics and unreachable cascade detection.
 - Content-addressed, checksummed Ruby/JavaScript artifacts with verified JIT/AOT loading, `bin/kumi build`, and `rake kumi:compile`.
+
+### Fixed
+- Preserve array shapes when optimizations turn a vector into a broadcast constant.
+- Handle collection min/max in interval analysis, decimal reductions, standalone rounding and precise decimal comparisons.
+- Restore cold AOT validation, metadata, direct leaf calls and incremental multi-target builds.
+- Ship the CLI, build task, semantic profile and runtime files in the gem.
+- `fetch` is now a real two-argument, false-preserving hash operation on both
+  targets; its registry entry previously had no backend kernels.
+- `mean_if` now lowers directly to masked numerator and denominator sums instead
+  of leaving a nested `sum_if` macro that SNAST could not lower.
+- Joint evaluation excludes internal `let` declarations from public results.
 
 ### Changed
 - Ruby 3.1+ and JavaScript `BigInt` are required. `bigdecimal` is an explicit runtime dependency.

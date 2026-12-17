@@ -12,4 +12,3 @@ schema do
   value :self_differences, cross(left_value) - left_value
   value :pair_sums, left_value + outer(input.right.value)
 end
-
