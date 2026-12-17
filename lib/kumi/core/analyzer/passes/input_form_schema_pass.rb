@@ -12,17 +12,15 @@ module Kumi
             input_metadata = get_state(:input_metadata)
             return state unless input_metadata
 
-            form_schema = build_form_schema(input_metadata)
+            form_schema = self.class.build_form_schema(input_metadata)
             state.with(:input_form_schema, form_schema.freeze)
           end
 
-          private
-
-          def build_form_schema(metadata)
+          def self.build_form_schema(metadata)
             metadata.transform_values { |node| node_to_form_field(node) }
           end
 
-          def node_to_form_field(node)
+          def self.node_to_form_field(node)
             field = case node.container
                     when :scalar
                       { type: node.type }

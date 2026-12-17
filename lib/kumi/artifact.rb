@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "bigdecimal"
 require "digest"
 require "fileutils"
 require "json"
@@ -25,6 +26,7 @@ module Kumi
         imports:,
         registry_digest: registry.registry_ref,
         compiler_version: Kumi::VERSION,
+        code_version: Kumi.configuration.code_version,
         semantic_profile:,
         codegen_hints: syntax_tree.hints
       }
@@ -34,13 +36,21 @@ module Kumi
     def build(syntax_tree, output_dir:, targets: %i[ruby javascript], registry: Kumi::FunctionRegistry.load,
               force: false, semantic_profile: Kumi::SemanticProfile::DEFAULT)
       targets = normalize_targets(targets)
+      raise Kumi::Core::Errors::ConfigurationError, "at least one artifact target is required" if targets.empty?
+
       artifact_id = identity(syntax_tree, registry:, semantic_profile:)
       destination = File.join(output_dir, artifact_id)
       FileUtils.mkdir_p(output_dir)
 
-      File.open(File.join(output_dir, ".#{artifact_id.tr(':', '_')}.lock"), File::RDWR | File::CREAT, 0o644) do |lock|
+      File.open(lock_path(output_dir, artifact_id), File::RDWR | File::CREAT, 0o644) do |lock|
         lock.flock(File::LOCK_EX)
-        return load_manifest(destination, required_targets: targets) if !force && valid?(destination, required_targets: targets)
+        cached = cached_manifest(destination, required_targets: targets) unless force
+        return cached if cached
+
+        # The identity is shared across targets. Publishing an additional
+        # target must preserve all previously requested ones.
+        previous = cached_manifest(destination)
+        targets = TARGET_FILES.keys & (targets | normalize_targets(previous.fetch("targets").keys)) if previous
 
         result = Kumi::Analyzer.analyze!(syntax_tree, registry:, targets:, semantic_profile:)
         yield result if block_given?
@@ -54,10 +64,25 @@ module Kumi
                       semantic_profile: Kumi::SemanticProfile::DEFAULT)
       artifact_id = identity(syntax_tree, registry:, semantic_profile:)
       directory = File.join(output_dir, artifact_id)
-      manifest = load_manifest(directory, required_targets: [target])
-      raise Kumi::Core::Errors::ConfigurationError, "artifact identity mismatch for #{directory}" unless manifest.fetch("artifact_id") == artifact_id
+      with_read_lock(output_dir, artifact_id) do
+        manifest = load_manifest(directory, required_targets: [target])
+        block_given? ? yield(directory, manifest) : [directory, manifest]
+      end
+    end
 
-      [directory, manifest]
+    def lock_path(output_dir, artifact_id)
+      File.join(output_dir, ".#{artifact_id.tr(':', '_')}.lock")
+    end
+
+    def with_read_lock(output_dir, artifact_id)
+      # Deployed, read-only AOT directories need no writer lock file.
+      path = lock_path(output_dir, artifact_id)
+      return yield unless File.exist?(path)
+
+      File.open(path, "r") do |lock|
+        lock.flock(File::LOCK_SH)
+        yield
+      end
     end
 
     def syntax_trees_from_path(path)
@@ -92,10 +117,13 @@ module Kumi
     end
 
     def valid?(directory, required_targets: [])
+      !cached_manifest(directory, required_targets:).nil?
+    end
+
+    def cached_manifest(directory, required_targets: [])
       load_manifest(directory, required_targets:)
-      true
     rescue Kumi::Core::Errors::ConfigurationError
-      false
+      nil
     end
 
     def load_manifest(directory, required_targets: [])
@@ -103,34 +131,64 @@ module Kumi
       raise Kumi::Core::Errors::ConfigurationError, "missing Kumi artifact manifest #{path}" unless File.file?(path)
 
       manifest = JSON.parse(File.read(path))
-      raise Kumi::Core::Errors::ConfigurationError, "unsupported Kumi artifact format in #{path}" unless manifest["format_version"] == FORMAT_VERSION
-
-      normalize_targets(required_targets).each do |target|
-        spec = manifest.dig("targets", target.to_s)
-        raise Kumi::Core::Errors::ConfigurationError, "artifact #{manifest['artifact_id']} has no #{target} target" unless spec
-
-        file = File.join(directory, spec.fetch("file"))
-        raise Kumi::Core::Errors::ConfigurationError, "artifact target is missing: #{file}" unless File.file?(file)
-
-        actual = "sha256:#{Digest::SHA256.file(file).hexdigest}"
-        raise Kumi::Core::Errors::ConfigurationError, "artifact checksum mismatch for #{file}" unless secure_equal?(actual, spec.fetch("sha256"))
+      unless manifest.is_a?(Hash) && manifest["format_version"] == FORMAT_VERSION
+        raise Kumi::Core::Errors::ConfigurationError, "unsupported Kumi artifact format in #{path}"
       end
+      unless manifest["artifact_id"] == File.basename(directory)
+        raise Kumi::Core::Errors::ConfigurationError, "artifact identity mismatch for #{directory}"
+      end
+      unless manifest["manifest_sha256"] == manifest_digest(manifest)
+        raise Kumi::Core::Errors::ConfigurationError, "artifact manifest checksum mismatch for #{path}"
+      end
+
+      verify_targets(directory, manifest, required_targets)
       manifest
-    rescue JSON::ParserError => e
+    rescue JSON::ParserError, KeyError, TypeError, SystemCallError => e
       raise Kumi::Core::Errors::ConfigurationError, "invalid Kumi artifact manifest #{path}: #{e.message}"
     end
 
+    def verify_targets(directory, manifest, required_targets)
+      targets = manifest.fetch("targets")
+      raise TypeError, "invalid targets" unless targets.is_a?(Hash) && !targets.empty?
+
+      normalize_targets(targets.keys)
+      normalize_targets(required_targets).each do |target|
+        spec = targets[target.to_s]
+        raise Kumi::Core::Errors::ConfigurationError, "artifact #{manifest['artifact_id']} has no #{target} target" unless spec
+
+        filename = TARGET_FILES.fetch(target)
+        raise TypeError, "invalid filename for #{target}" unless spec.is_a?(Hash) && spec["file"] == filename
+
+        file = File.join(directory, filename)
+        raise Kumi::Core::Errors::ConfigurationError, "artifact target is missing: #{file}" unless File.file?(file)
+
+        actual = "sha256:#{Digest::SHA256.file(file).hexdigest}"
+        raise Kumi::Core::Errors::ConfigurationError, "artifact checksum mismatch for #{file}" unless actual == spec["sha256"]
+      end
+    end
+
+    def manifest_digest(manifest)
+      "sha256:#{Digest::SHA256.hexdigest(JSON.generate(manifest.except('manifest_sha256')))}"
+    end
+
     def state_from_manifest(manifest)
+      metadata = metadata_from_contract(manifest.fetch("inputs"))
       {
         semantic_profile: manifest.fetch("semantic_profile"),
-        input_metadata: metadata_from_contract(manifest.fetch("inputs")),
-        input_form_schema: manifest.fetch("inputs"),
-        output_schema: manifest.fetch("outputs").fetch("fields").transform_keys(&:to_sym).transform_values do |spec|
-          { kind: spec.fetch("kind").to_sym, type: spec.fetch("type"), axes: spec.fetch("axes").map(&:to_sym) }
+        input_metadata: metadata,
+        input_form_schema: Core::Analyzer::Passes::InputFormSchemaPass.build_form_schema(metadata),
+        precomputed_plan_by_fqn: manifest.fetch("navigation").transform_values do |steps|
+          Core::Analyzer::Passes::PrecomputeAccessPathsPass.from_steps(steps)
         end,
-        evaluation_order: manifest.fetch("outputs").fetch("leaf_functions").map(&:to_sym),
-        manifest_metadata: manifest["metadata"]
+        dependents: manifest.fetch("dependents").transform_keys(&:to_sym).transform_values { |names| names.map(&:to_sym) },
+        output_schema: manifest.fetch("outputs").fetch("fields").transform_keys(&:to_sym).transform_values do |spec|
+          { kind: spec.fetch("kind").to_sym, type: Core::Types.parse(spec.fetch("type")), axes: spec.fetch("axes").map(&:to_sym) }
+        end,
+        evaluation_order: manifest.fetch("metadata").fetch("evaluation_order").map(&:to_sym),
+        manifest_metadata: manifest.fetch("metadata")
       }
+    rescue ArgumentError, TypeError, KeyError, NoMethodError => e
+      raise Kumi::Core::Errors::ConfigurationError, "invalid Kumi artifact metadata: #{e.message}"
     end
 
     def transitive_imports(syntax_tree, seen = Set.new)
@@ -161,7 +219,9 @@ module Kumi
         "source_digest" => "sha256:#{Digest::SHA256.hexdigest(Kumi::Syntax::Root.stable_encode([syntax_tree, syntax_tree.hints]))}",
         "transitive_imports" => transitive_imports(syntax_tree),
         "registry_digest" => registry.registry_ref,
-        "inputs" => Kumi::Core::Input::Validator.contract(state[:input_metadata] || {}),
+        "inputs" => Kumi::Core::Input::Validator.contract(state[:input_metadata] || {}, include_names: true),
+        "navigation" => state.fetch(:precomputed_plan_by_fqn).transform_values { |plan| plan.fetch(:steps) },
+        "dependents" => state.fetch(:dependents),
         "outputs" => {
           "joint" => output_fields.select { |_name, spec| spec["kind"] == "value" }.keys,
           "leaf_functions" => output_fields.keys,
@@ -185,6 +245,7 @@ module Kumi
         File.write(path, source)
         manifest.fetch("targets").fetch(target.to_s)["sha256"] = "sha256:#{Digest::SHA256.file(path).hexdigest}"
       end
+      manifest["manifest_sha256"] = manifest_digest(manifest)
       File.write(File.join(temporary, "manifest.json"), "#{JSON.pretty_generate(manifest)}\n")
 
       backup = nil
@@ -205,12 +266,12 @@ module Kumi
 
     def metadata_node(spec)
       kind = spec.fetch("kind")
-      domain = domain_from_contract(spec["domain"])
+      domain = domain_from_contract(spec["domain"], decimal: kind == "decimal")
       case kind
       when "array"
         child = metadata_node(spec.fetch("element"))
         Kumi::Core::Analyzer::Passes::InputCollectorPass::Node.new(
-          type: :array, domain:, container: :array, children: { element: child }, child_steps: {}
+          type: :array, domain:, container: :array, children: { spec.fetch("element_name").to_sym => child }, child_steps: {}
         )
       when "object", "hash"
         Kumi::Core::Analyzer::Passes::InputCollectorPass::Node.new(
@@ -224,11 +285,13 @@ module Kumi
       end
     end
 
-    def domain_from_contract(domain)
+    def domain_from_contract(domain, decimal:)
       return unless domain
-      return domain.fetch("values") if domain.fetch("type") == "enum"
 
-      domain.fetch("exclusive_end") ? (domain.fetch("min")...domain.fetch("max")) : (domain.fetch("min")..domain.fetch("max"))
+      decode = ->(bound) { decimal && bound.is_a?(String) ? BigDecimal(bound) : bound }
+      return domain.fetch("values").map(&decode) if domain.fetch("type") == "enum"
+
+      Range.new(decode.call(domain.fetch("min")), decode.call(domain.fetch("max")), domain.fetch("exclusive_end"))
     end
 
     def normalize_targets(targets)
@@ -251,10 +314,6 @@ module Kumi
       when Array then value.map { canonicalize(_1) }
       else value
       end
-    end
-
-    def secure_equal?(left, right)
-      left.bytesize == right.bytesize && left.bytes.zip(right.bytes).reduce(0) { |memo, (a, b)| memo | (a ^ b) }.zero?
     end
   end
   # rubocop:enable Metrics/ModuleLength, Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity

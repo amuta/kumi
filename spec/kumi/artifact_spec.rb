@@ -23,7 +23,7 @@ RSpec.describe Kumi::Artifact do
       artifact_dir = File.join(dir, manifest.fetch("artifact_id"))
 
       expect(manifest.fetch("semantic_profile")).to eq("portable-v1")
-      expect(manifest.fetch("compiler_version")).to eq("0.2.0")
+      expect(manifest.fetch("compiler_version")).to eq(Kumi::VERSION)
       expect(File.exist?(File.join(artifact_dir, "schema.rb"))).to be(true)
       expect(File.exist?(File.join(artifact_dir, "schema.mjs"))).to be(false)
       expect(described_class.load_manifest(artifact_dir, required_targets: [:ruby]))
