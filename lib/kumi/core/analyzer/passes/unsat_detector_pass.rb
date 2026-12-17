@@ -260,6 +260,10 @@ module Kumi
               declaration_fact(expr, env, visiting)
             when CallExpression
               fn = canonical_fn(expr.fn_name)
+              # Only the two-argument min/max overloads are pointwise. A
+              # reduction can return null on empty input, outside Interval.
+              return nil if %i[min max].include?(fn) && expr.args.size != 2
+
               facts = expr.args.map { |arg| numeric_fact(arg, env, visiting.dup) }
               return nil if facts.any?(&:nil?)
 
