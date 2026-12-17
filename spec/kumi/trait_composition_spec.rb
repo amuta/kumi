@@ -4,7 +4,7 @@ require "spec_helper"
 
 # This needs to be define outside of the context block - because we intercept
 # operators and ruby does not allow to redefine operators outside a Module context
-schema_class = Class.new do
+composition_schema = Class.new do
   extend Kumi::Schema
 
   schema do
@@ -33,7 +33,7 @@ RSpec.describe "Trait Composition" do
   describe "bare identifier composition with & operator" do
     context "with rich ancient person" do
       let(:data) { { age: 70, account_balance: 150_000, verified: true } }
-      let(:runner) { schema_class.from(data) }
+      let(:runner) { composition_schema.from(data) }
 
       it "evaluates rich_ancient trait correctly" do
         expect(runner[:rich_ancient]).to be true
@@ -54,7 +54,7 @@ RSpec.describe "Trait Composition" do
 
     context "with young wealthy person" do
       let(:data) { { age: 25, account_balance: 150_000, verified: true } }
-      let(:runner) { schema_class.from(data) }
+      let(:runner) { composition_schema.from(data) }
 
       it "evaluates rich_ancient trait correctly (should be false)" do
         expect(runner[:rich_ancient]).to be false
@@ -75,7 +75,7 @@ RSpec.describe "Trait Composition" do
 
     context "with poor ancient person" do
       let(:data) { { age: 70, account_balance: 50_000, verified: false } }
-      let(:runner) { schema_class.from(data) }
+      let(:runner) { composition_schema.from(data) }
 
       it "evaluates rich_ancient trait correctly (should be false)" do
         expect(runner[:rich_ancient]).to be false
