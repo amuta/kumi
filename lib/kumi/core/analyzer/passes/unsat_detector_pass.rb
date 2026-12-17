@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "bigdecimal"
+
 module Kumi
   module Core
     module Analyzer
@@ -25,6 +27,13 @@ module Kumi
 
             def point? = !empty? && lower == upper && lower_inclusive && upper_inclusive
 
+            # Convert each operand before arithmetic, as the decimal kernels do.
+            # In particular, adding float bounds first can exclude an exact tie.
+            def decimal
+              self.class.new(lower: BigDecimal(lower.to_s), upper: BigDecimal(upper.to_s),
+                             lower_inclusive:, upper_inclusive:)
+            end
+
             def intersect(other)
               lo = [lower, other.lower].max
               hi = [upper, other.upper].min
@@ -42,6 +51,7 @@ module Kumi
             def bound(value)
               return "-∞" if value == -Float::INFINITY
               return "∞" if value == Float::INFINITY
+              return value.to_s("F") if value.is_a?(BigDecimal)
 
               value.to_s
             end
@@ -54,6 +64,7 @@ module Kumi
           def run(errors)
             @definitions = get_state(:declarations, required: true)
             @registry = get_state(:registry, required: true)
+            @decimal_inputs = Set.new
             @base_env = collect_domains(get_state(:input_metadata) || {})
 
             each_decl do |decl|
@@ -180,8 +191,7 @@ module Kumi
             right_fact = numeric_fact(right, env, visiting.dup)
             return unknown(env) unless left_fact && right_fact
 
-            left_interval = left_fact[:interval]
-            right_interval = right_fact[:interval]
+            left_interval, right_interval = operand_intervals([left_fact, right_fact])
             condition = "#{render(left)} #{op} #{render(right)}"
             trace = merge_trace(left_fact[:trace], right_fact[:trace])
 
@@ -230,6 +240,8 @@ module Kumi
             return nil unless key && value
             return nil if op == :!= # a hole cannot be represented by one interval
 
+            value = BigDecimal(value.to_s) if @decimal_inputs.include?(key)
+
             bound = case op
                     when :== then Interval.point(value)
                     when :< then Interval.new(lower: -Float::INFINITY, upper: value, lower_inclusive: false, upper_inclusive: false)
@@ -267,18 +279,24 @@ module Kumi
               facts = expr.args.map { |arg| numeric_fact(arg, env, visiting.dup) }
               return nil if facts.any?(&:nil?)
 
-              result = interval_operation(fn, facts.map { _1[:interval] })
+              result = interval_operation(fn, operand_intervals(facts))
               return nil unless result
 
               label = render(expr)
-              { interval: result, label:, trace: merge_trace(*facts.map { _1[:trace] }) + ["#{label} ∈ #{result}"] }
+              { interval: result, decimal: facts.any? { _1[:decimal] }, label:,
+                trace: merge_trace(*facts.map { _1[:trace] }) + ["#{label} ∈ #{result}"] }
             end
+          end
+
+          def operand_intervals(facts)
+            intervals = facts.map { _1[:interval] }
+            facts.any? { _1[:decimal] } ? intervals.map(&:decimal) : intervals
           end
 
           def numeric_literal_fact(expr)
             return unless expr.value.is_a?(Numeric)
 
-            { interval: Interval.point(expr.value), label: render(expr), trace: [] }
+            { interval: Interval.point(expr.value), decimal: expr.value.is_a?(BigDecimal), label: render(expr), trace: [] }
           end
 
           def input_fact(expr, env)
@@ -287,7 +305,7 @@ module Kumi
             declared = @base_env[key] || Interval.all
             label = render(expr)
             trace = ["#{label} ∈ #{declared}"]
-            { interval: current, label:, trace: }
+            { interval: current, decimal: @decimal_inputs.include?(key), label:, trace: }
           end
 
           def declaration_fact(expr, env, visiting)
@@ -306,7 +324,7 @@ module Kumi
             trace = source[:trace].dup
             trace.pop if trace.last == source_range
             trace.push(equation, "therefore #{key} ∈ #{source[:interval]}")
-            { interval: source[:interval], label: key.to_s, trace: }
+            source.merge(label: key.to_s, trace:)
           end
 
           def render_equation_expression(expression)
@@ -395,8 +413,15 @@ module Kumi
             nodes.each do |name, node|
               path = prefix + [name.to_sym]
               if node.container == :scalar
-                out[path.join(".")] = domain_interval(node.domain)
-                out[name.to_sym] = out[path.join(".")] if prefix.empty?
+                key = path.join(".")
+                bounds = domain_interval(node.domain)
+                if node.type.to_s == "decimal"
+                  @decimal_inputs << key
+                  @decimal_inputs << name.to_sym if prefix.empty?
+                  bounds = bounds.decimal
+                end
+                out[key] = bounds
+                out[name.to_sym] = bounds if prefix.empty?
               else
                 collect_domains(node.children || {}, path, out)
               end

@@ -1,8 +1,10 @@
 kernels:
   - id: eq:ruby:v1
     fn: core.eq
-    inline: "= $0.class == $1.class && $0 == $1"
-    impl: "(a, b)\n  a.class == b.class && a == b"
+    # Ruby numeric equality, like JS Number equality, permits 1 == 1.0
+    # without coercing strings or booleans to numbers.
+    inline: "= $0 == $1"
+    impl: "(a, b)\n  a == b"
   
   - id: gt:ruby:v1
     fn: core.gt
@@ -26,5 +28,5 @@ kernels:
 
   - id: neq:ruby:v1
     fn: core.neq
-    inline: "= $0.class != $1.class || $0 != $1"
-    impl: "(a, b)\n  a.class != b.class || a != b"
+    inline: "= $0 != $1"
+    impl: "(a, b)\n  a != b"

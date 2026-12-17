@@ -100,7 +100,9 @@ module Kumi
           next unless mod.respond_to?(:__kumi_syntax_tree__)
 
           tree = mod.__kumi_syntax_tree__
-          next unless tree && before[mod] != tree
+          # Loading an already booted application's schema creates a new
+          # tree even when its declarations are structurally identical.
+          next unless tree && !before[mod].equal?(tree)
 
           [mod, tree]
         rescue StandardError

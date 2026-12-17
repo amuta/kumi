@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "bigdecimal"
+
 module Kumi
   module Core
     module RubyParser
@@ -14,7 +16,7 @@ module Kumi
         COMPARISON_OPS = %i[< <= > >= == !=].freeze
 
         LITERAL_TYPES = [
-          Integer, String, Symbol, TrueClass, FalseClass, Float, Regexp, NilClass
+          Integer, String, Symbol, TrueClass, FalseClass, Float, BigDecimal, Regexp, NilClass
         ].freeze
 
         # Collection methods that can be applied to arrays/syntax nodes

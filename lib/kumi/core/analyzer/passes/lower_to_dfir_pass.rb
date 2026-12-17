@@ -20,7 +20,7 @@ module Kumi
               registry:,
               input_table:
             ).call
-            add_joint_evaluator(lowered, snast_module, get_state(:hints, required: false) || {})
+            joint_name = add_joint_evaluator(lowered, snast_module, get_state(:hints, required: false) || {})
 
             context = {
               registry:,
@@ -29,7 +29,7 @@ module Kumi
               input_plans: get_state(:precomputed_plan_by_fqn, required: false) || {}
             }
             optimized = Kumi::IR::DF::Pipeline.run(graph: lowered, context:)
-            guard_joint_size!(optimized)
+            guard_joint_size!(optimized.fetch_function(joint_name))
 
             state.with(:df_module_unoptimized, lowered.freeze)
                  .with(:df_module, optimized.freeze)
@@ -37,10 +37,7 @@ module Kumi
 
           private
 
-          def guard_joint_size!(graph)
-            function = graph.functions[:__kumi_evaluate]
-            return unless function
-
+          def guard_joint_size!(function)
             count = function.blocks.sum { |block| block.instructions.size }
             limit = Kumi.configuration.max_inlined_instructions
             return if count <= limit
@@ -54,10 +51,12 @@ module Kumi
             outputs = snast_module.decls.select do |name, decl|
               decl.kind == :value && !hints.fetch(name, {})[:inline]
             end
-            return if outputs.empty?
 
+            # The internal name must never replace a user declaration.
+            joint_name = :__kumi_evaluate
+            joint_name = :"_#{joint_name}" while graph.functions.key?(joint_name)
             block = Kumi::IR::Base::Block.new(name: :entry)
-            function = Kumi::IR::DF::Function.new(name: :__kumi_evaluate, blocks: [block])
+            function = Kumi::IR::DF::Function.new(name: joint_name, blocks: [block])
             builder = Kumi::IR::DF::Builder.new(ir_module: graph, function: function)
             refs = outputs.map.with_index do |(name, decl), index|
               stamp = decl.body.meta.fetch(:stamp)
@@ -70,6 +69,7 @@ module Kumi
               dtype: Kumi::Core::Types.scalar(:hash), metadata: { joint_root: true }
             )
             graph.add_function(function)
+            joint_name
           end
         end
       end

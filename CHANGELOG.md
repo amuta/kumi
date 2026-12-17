@@ -15,6 +15,9 @@
 - Content-addressed, checksummed Ruby/JavaScript artifacts with verified JIT/AOT loading, `bin/kumi build`, and `rake kumi:compile`.
 
 ### Fixed
+- Align mixed integer/float comparisons and one-sided range validation across Ruby and JavaScript.
+- Keep decimal literals and interval proofs exact, and serialize decimal zeros and streaming results consistently.
+- Discover preloaded Ruby schemas during artifact builds and keep joint outputs keyed even with no public values or tuple-like names.
 - Preserve array shapes when optimizations turn a vector into a broadcast constant.
 - Handle collection min/max in interval analysis, decimal reductions, standalone rounding and precise decimal comparisons.
 - Restore cold AOT validation, metadata, direct leaf calls and incremental multi-target builds.
