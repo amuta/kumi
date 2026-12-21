@@ -1,11 +1,11 @@
 {
   "absolute": 4,
-  "square_root": {"$approx": 1.0, "tolerance": 1e-15},
-  "sine": {"$approx": 0.8414709848078965, "tolerance": 1e-15},
-  "cosine": {"$approx": 0.5403023058681398, "tolerance": 1e-15},
-  "exponential": {"$approx": 2.718281828459045, "tolerance": 1e-15},
-  "logarithm": {"$approx": 0.0, "tolerance": 1e-15},
-  "hyperbolic_tangent": {"$approx": 0.7615941559557649, "tolerance": 1e-15},
+  "square_root": {"$approx": 67108864.0, "tolerance": 1e-8},
+  "sine": {"$approx": 0.06377812111975718, "tolerance": 1e-15},
+  "cosine": {"$approx": -0.9979641031953171, "tolerance": 1e-15},
+  "exponential": {"$float": "Infinity"},
+  "logarithm": {"$approx": 36.04365338911715, "tolerance": 1e-14},
+  "hyperbolic_tangent": {"$approx": 1.0, "tolerance": 1e-15},
   "sum": 6,
   "difference": 2,
   "product": 8,
@@ -35,5 +35,5 @@
   "as_decimal": "4",
   "as_integer": 3,
   "as_float": 3.14,
-  "float_text": "1.0"
+  "float_text": "4.503599627370497e+15"
 }

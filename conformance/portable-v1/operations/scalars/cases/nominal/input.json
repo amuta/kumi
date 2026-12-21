@@ -7,7 +7,7 @@
   "left": "1.25",
   "right": "0.05",
   "divisor": 8,
-  "numeric_text": "12abc",
+  "numeric_text": "1_2abc",
   "p": true,
   "q": false
 }

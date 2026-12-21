@@ -177,7 +177,7 @@ module Kumi
           def validate_scalar(value, node, path, violations)
             kind = scalar_kind(node_attr(node, :type))
             if value.nil?
-              return if %i[null any].include?(kind)
+              return validate_domain(value, node, path, violations) if %i[null any].include?(kind)
 
               violations << type_violation(path, kind, value)
               return
@@ -231,6 +231,9 @@ module Kumi
           end
 
           def domain_valid?(value, domain, decimal:)
+            if domain.is_a?(Range) && !decimal && (domain.begin.is_a?(Numeric) || domain.end.is_a?(Numeric))
+              return value.is_a?(Numeric) && value.finite? && domain.cover?(value)
+            end
             return domain.respond_to?(:include?) && domain.include?(value) unless decimal
 
             value = decimal_value(value)
@@ -324,6 +327,7 @@ module Kumi
 
           def actual_value(value)
             case value
+            when nil then "null"
             when BigDecimal then canonical_decimal(value)
             when String, Array, Hash then value.to_json
             else value.inspect

@@ -11,6 +11,8 @@ schema do
         integer :quantity, domain: 1..5
       end
     end
+    any :status, domain: ["paid", "held"]
+    any :ratio, domain: 0..1
   end
 
   value :summary, {
