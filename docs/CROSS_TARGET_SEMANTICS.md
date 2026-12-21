@@ -1,6 +1,6 @@
 # Cross-Target Semantics
 
-Kumi 0.2 promises **defined portable semantics**, not unconditional identity for every host-language operation. The selected profile is recorded in analyzer state, generated manifests, and artifact identity. Its machine-readable definition is [`data/semantic_profiles/portable-v1.json`](../data/semantic_profiles/portable-v1.json).
+Kumi defines portable semantics through a versioned profile. The selected profile is recorded in analyzer state, generated manifests, and artifact identity. Its machine-readable definition is [`data/semantic_profiles/portable-v1.json`](../data/semantic_profiles/portable-v1.json).
 
 ## `portable-v1`
 
