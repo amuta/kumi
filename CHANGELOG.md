@@ -1,5 +1,20 @@
 ## [Unreleased]
 
+## [0.3.0] – 2026-12-21
+
+### Fixed
+- Preserve exact integer remainders and downstream decisions in generated
+  JavaScript near the safe-integer limit. Keep the sign of floating-point zero.
+- Match Ruby's float formatting and numeric string parsing in JavaScript,
+  including exponent notation, digit separators and leading whitespace.
+- Check null against the declared domain of an `any` field. Require finite
+  numbers for numeric ranges on both targets, rejecting coercible strings
+  and booleans during validation.
+
+### Upgrading
+- Regenerate JavaScript modules to use the corrected runtime helpers. If
+  an enum should accept null, include it explicitly in the allowed values.
+
 ## [0.2.0] – 2026-12-17
 
 ### Added

@@ -384,7 +384,7 @@ module Kumi
                 # float formatting) is emitted once as a module-level helper and
                 # called by name — mirroring the Ruby emitter so both targets can
                 # share the same kernel shape for non-trivial semantics.
-                def kernel_expr(fn_id, args, instr: nil)
+                def kernel_expr(fn_id, args, instr:)
                   if @decimal_used && decimal_operation?(fn_id, instr)
                     quoted = fn_id.to_s.inspect
                     return "__kumiDecimalOp(#{quoted}, #{args.join(', ')})"
@@ -399,6 +399,8 @@ module Kumi
                   end
 
                   @helper_kernels << kernel
+                  # JS numbers alone cannot tell integer zero from a signed float result.
+                  args = [*args, dtype_kind(instr.dtype) == :integer] if fn_id.to_s == "core.mod"
                   "#{kernel_method_name(kernel.fn_id)}(#{args.join(', ')})"
                 end
 
@@ -452,9 +454,9 @@ module Kumi
                   end
                 end
 
-                def decimal_dtype?(dtype)
-                  dtype.respond_to?(:kind) ? dtype.kind == :decimal : dtype == :decimal
-                end
+                def dtype_kind(dtype) = dtype.respond_to?(:kind) ? dtype.kind : dtype
+
+                def decimal_dtype?(dtype) = dtype_kind(dtype) == :decimal
 
                 def decimal_operation?(fn_id, instr)
                   always_decimal = %w[
@@ -515,6 +517,7 @@ module Kumi
                     function __kumiDomainValid(value, domain) {
                       if (!domain) return true;
                       if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
+                      if ((typeof domain.min === "number" || typeof domain.max === "number") && !Number.isFinite(value)) return false;
                       if (domain.min !== null && value < domain.min) return false;
                       return domain.max === null || (domain.exclusive_end ? value < domain.max : value <= domain.max);
                     }

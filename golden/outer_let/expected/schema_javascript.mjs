@@ -29,6 +29,7 @@ function __kumiViolation(path, code, expected, actual, message) {
 function __kumiDomainValid(value, domain) {
   if (!domain) return true;
   if (domain.type === "enum") return domain.values.some((candidate) => candidate === value);
+  if ((typeof domain.min === "number" || typeof domain.max === "number") && !Number.isFinite(value)) return false;
   if (domain.min !== null && value < domain.min) return false;
   return domain.max === null || (domain.exclusive_end ? value < domain.max : value <= domain.max);
 }
@@ -339,6 +340,37 @@ export function evaluate(input, { validate = false } = {}) {
 
 function __core_to_float(value) {
   if (typeof value === 'number') return value;
-  const f = parseFloat(value);
-  return Number.isNaN(f) ? 0.0 : f;
+  const text = String(value).replace(/^[\t-\r ]+/, '');
+  // String#to_f accepts hex floats only with an explicit sign.
+  if (/^[+-]0x/i.test(text)) {
+    const sign = text[0] === '-' ? -1 : 1;
+    const raw = text.slice(3).split('\0', 1)[0];
+    // For a zero mantissa without a point, Ruby requires a complete
+    // exponent or end of input to preserve the sign of zero.
+    if (/^0+(?:$|[^\da-f.])/i.test(raw)) {
+      return /^0+(?:p[+-]?\d+)?$/i.test(raw) ? sign * 0 : 0;
+    }
+    const hex = raw.replace(/([\da-f])_(?=[\da-f])/gi, '$1');
+    const [prefix, whole, fraction = ''] = hex.match(/^([\da-f]*)(?:\.([\da-f]*))?/i);
+    if (!prefix) return 0;
+    const rest = hex.slice(prefix.length);
+    const exponent = rest.match(/^p([+-]?\d+)/i);
+    if (!exponent && /^p/i.test(rest)) return 0;
+    const digits = (whole + fraction).replace(/^0+/, '');
+    if (!digits) return sign * 0;
+    // Retain more than 53 bits and a nonzero tail for rounding, so
+    // long significands cannot overflow before applying the exponent.
+    const head = digits.slice(0, 15);
+    const tail = /[1-9a-f]/i.test(digits.slice(15)) ? '1' : '0';
+    const coefficient = sign * Number('0x' + head + tail);
+    const power = exponent ? Number(exponent[1]) : 0;
+    const shift = power + 4 * (digits.length - head.length - 1 - fraction.length);
+    // Apply the final scale last to avoid premature underflow.
+    if (shift < -1022) return coefficient * (2 ** (shift + 1022)) * (2 ** -1022);
+    return coefficient * (2 ** shift);
+  }
+  // Guard the prefix before parseFloat can skip Unicode whitespace
+  // or accept Infinity. Keep separators outside digit pairs intact.
+  if (!/^[+-]?(?:\d|\.\d)/.test(text)) return 0;
+  return parseFloat(text.replace(/(\d)_(?=\d)/g, '$1'));
 }

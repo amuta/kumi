@@ -42,7 +42,9 @@ RSpec.describe "cross-target semantics (Ruby == JS)" do
     end
   end
 
-  describe "to_string of a float keeps the .0" do
+  describe "to_string of a float" do
+    include GeneratedJavascript
+
     let(:schema) do
       Class.new do
         extend Kumi::Schema
@@ -65,6 +67,27 @@ RSpec.describe "cross-target semantics (Ruby == JS)" do
       it "to_string(#{value}) == #{str.inspect} on both targets" do
         expect_parity(schema, :s, { x: value }, str)
       end
+    end
+
+    it "uses Ruby's notation boundaries without rounding away significant digits" do
+      cases = {
+        1e-4.prev_float => "9.999999999999999e-05",
+        1e-4 => "0.0001",
+        -1.25e-5 => "-1.25e-05",
+        1e-6 => "1.0e-06",
+        1e15.prev_float => "999999999999999.9",
+        1e15 => "1.0e+15",
+        1e15.next_float => "1000000000000000.1",
+        -1_234_567_890_123_456.5 => "-1234567890123456.5",
+        4_503_599_627_370_497.0 => "4.503599627370497e+15",
+        -9_007_199_254_740_991.0 => "-9.007199254740991e+15",
+        1e20 => "1.0e+20",
+        0.0.next_float => "5.0e-324",
+        Float::MAX => "1.7976931348623157e+308"
+      }
+      inputs = cases.keys.map { |x| { x: } }
+      expect(inputs.map { |row| schema.evaluate(row, validate: true).fetch("s") }).to eq(cases.values)
+      expect(js(schema, inputs, "input.map(row => m.evaluate(row, {validate: true}).s)")).to eq(cases.values)
     end
   end
 

@@ -29,7 +29,13 @@ kernels:
 
   - id: mod:javascript:v1
     fn: core.mod
-    inline: "= (($0 % $1) + $1) % $1"
+    impl: |
+      (x, y, integer) {
+        const r = x % y;
+        if (r === 0) return integer ? 0 : r;
+        // Adding a same-sign divisor can round even safe integer operands.
+        return (r < 0) !== (y < 0) ? r + y : r;
+      }
 
   - id: max:javascript:v1
     fn: core.max

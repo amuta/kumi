@@ -11,6 +11,8 @@
     "amount": {"kind": "decimal"},
     "active": {"kind": "boolean"},
     "name": {"kind": "string"},
+    "status": {"kind": "any", "domain": {"type": "enum", "values": ["paid", "held"]}},
+    "ratio": {"kind": "any", "domain": {"type": "range", "min": 0, "max": 1, "exclusive_end": false}},
     "items": {
       "kind": "array",
       "element": {

@@ -4,6 +4,8 @@
   "amount": "0.3",
   "active": false,
   "name": "Ada",
+  "status": "paid",
+  "ratio": 0.5,
   "items": [
     {"price": "1.2", "quantity": 2, "future_field": true}
   ],

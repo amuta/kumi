@@ -3,6 +3,8 @@
   "portable_integer": 9007199254740992,
   "amount": "not-a-decimal",
   "name": null,
+  "status": null,
+  "ratio": false,
   "items": [
     {"quantity": 0}
   ]

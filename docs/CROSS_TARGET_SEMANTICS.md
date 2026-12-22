@@ -1,6 +1,6 @@
 # Cross-Target Semantics
 
-Kumi 0.2 promises **defined portable semantics**, not unconditional identity for every host-language operation. The selected profile is recorded in analyzer state, generated manifests, and artifact identity. Its machine-readable definition is [`data/semantic_profiles/portable-v1.json`](../data/semantic_profiles/portable-v1.json).
+Kumi defines portable semantics through a versioned profile. The selected profile is recorded in analyzer state, generated manifests, and artifact identity. Its machine-readable definition is [`data/semantic_profiles/portable-v1.json`](../data/semantic_profiles/portable-v1.json).
 
 ## `portable-v1`
 
@@ -11,6 +11,7 @@ Kumi 0.2 promises **defined portable semantics**, not unconditional identity for
 - String length counts Unicode codepoints. Non-ASCII case conversion remains target-runtime-dependent.
 - Negative array indexes count from the end; out-of-range access yields `nil`/`null`.
 - Missing and null are distinct during validation. Unknown object keys are ignored.
+- An `any` field accepts null only when its domain allows it. A numeric range requires a finite number, including fractional values within the bounds. Validation does not coerce strings or booleans into numbers.
 - Finite float arithmetic follows IEEE-754. Transcendental functions are compared with operation-specific tolerances rather than bit identity.
 
 ## Exact decimals
@@ -28,8 +29,8 @@ Rounding modes are `half_even`, `half_up`, `down`, `up`, `floor`, and `ceiling`.
 
 ## Pinned host-language edges
 
-- Float `to_string` retains Ruby's `.0`, signed zero, and exponent formatting.
-- String `to_integer` and `to_float` follow Ruby parsing, including zero for nonnumeric text.
+- Float `to_string` follows Ruby's `Float#to_s`, including signed zero. Nonzero magnitudes below `1e-4` and whole floats of magnitude at least `1e15` use scientific notation, as in `1.0e-05` and `4.503599627370497e+15`. A fractional value such as `1000000000000000.1` stays in fixed notation.
+- String `to_integer` and `to_float` read a numeric prefix after ASCII whitespace and return zero for nonnumeric text. Single underscores between digits are allowed, so `1_0` yields 10 and `1__0` stops at 1. Integers use base ten. Floats follow Ruby 3.4 prefix rules across supported runtimes, including decimal exponents (`1.e2` yields `100.0`) and explicitly signed hexadecimal fractions (`-0x.8p+1` yields `-1.0`).
 - A negative float base raised to a fractional exponent produces `NaN`, not Ruby `Complex`.
 - Empty sum is zero; empty min/max are null-like. JSON serializes `NaN` and infinities differently, so the conformance harness transports those values explicitly.
 
