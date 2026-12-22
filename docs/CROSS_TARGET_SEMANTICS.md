@@ -30,7 +30,7 @@ Rounding modes are `half_even`, `half_up`, `down`, `up`, `floor`, and `ceiling`.
 ## Pinned host-language edges
 
 - Float `to_string` follows Ruby's `Float#to_s`, including signed zero. Nonzero magnitudes below `1e-4` and whole floats of magnitude at least `1e15` use scientific notation, as in `1.0e-05` and `4.503599627370497e+15`. A fractional value such as `1000000000000000.1` stays in fixed notation.
-- String `to_integer` and `to_float` read a numeric prefix after ASCII whitespace and return zero for nonnumeric text. Single underscores between digits are allowed, so `1_0` yields 10 and `1__0` stops at 1. Integers use base ten. Floats accept decimal exponents and Ruby's explicitly signed hexadecimal form.
+- String `to_integer` and `to_float` read a numeric prefix after ASCII whitespace and return zero for nonnumeric text. Single underscores between digits are allowed, so `1_0` yields 10 and `1__0` stops at 1. Integers use base ten. Floats follow Ruby 3.4 prefix rules across supported runtimes, including decimal exponents (`1.e2` yields `100.0`) and explicitly signed hexadecimal fractions (`-0x.8p+1` yields `-1.0`).
 - A negative float base raised to a fractional exponent produces `NaN`, not Ruby `Complex`.
 - Empty sum is zero; empty min/max are null-like. JSON serializes `NaN` and infinities differently, so the conformance harness transports those values explicitly.
 

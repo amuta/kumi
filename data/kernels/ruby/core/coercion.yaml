@@ -11,8 +11,30 @@ kernels:
 
   - id: to_float:ruby:v1
     fn: core.to_float
-    inline: "= $0.to_f"
-    impl: "(value)\n  value.to_f"
+    impl: |
+      (value)
+          return value.to_f unless value.is_a?(String)
+
+          # Earlier Rubies stop at the point in "1.e2" and require a
+          # complete hexadecimal fraction and exponent. Supply missing digits.
+          hex = /\A[\t-\r ]*([+-])0x([^\0]*)/i.match(value)
+          unless hex
+            return value.to_f unless value.match?(/\.[eE]/)
+
+            return value.sub(/\A[\t-\r ]*[+-]?\d(?:_?\d)*\.(?=[eE][+-]?\d)/) { |prefix| prefix + "0" }.to_f
+          end
+
+          sign, raw = hex.captures
+          # A bare zero preserves its sign only with a complete exponent or end of input.
+          return 0.0 if raw.match?(/\A0+[^0-9a-f.]/i) && !raw.match?(/\A0+p[+-]?\d+\z/i)
+
+          digits = raw.gsub(/(?<=[0-9a-f])_(?=[0-9a-f])/i, "")
+          parts = /\A([0-9a-f]*)(?:\.([0-9a-f]*))?(p[+-]?\d*)?/i.match(digits)
+          whole, fraction, exponent = parts.captures
+          return 0.0 if parts[0].empty? || (exponent && !exponent.match?(/\d/))
+
+          # Convert once so the exponent is applied before rounding or overflow.
+          "#{sign}0x0#{whole}.#{fraction}0#{exponent || 'p0'}".to_f
 
   - id: to_string:ruby:v1
     fn: core.to_string
