@@ -101,7 +101,7 @@ module Kumi
                 args: [acc, elem],
                 axes: axes,
                 dtype: element_dtype,
-                metadata: { dtype: element_dtype, axes: axes }
+                metadata: instr.metadata.slice(:origins).merge(dtype: element_dtype, axes: axes)
               )
               new_instructions << new_instr
               value_info[temp] = { dtype: element_dtype, axes: axes }

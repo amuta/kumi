@@ -119,7 +119,7 @@ module Kumi
             result:,
             inputs:,
             attributes:,
-            metadata:,
+            metadata: metadata.except(:origins),
             effects: @effects.to_a
           }
         end

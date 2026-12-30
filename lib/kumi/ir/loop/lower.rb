@@ -127,7 +127,7 @@ module Kumi
             when :map
               emit_simple(instr) do |args|
                 Ops::KernelCall.new(result: instr.result, fn: instr.attributes[:fn], args: args,
-                                    axes: instr.axes, dtype: instr.dtype)
+                                    axes: instr.axes, dtype: instr.dtype, metadata: instr.metadata.slice(:origins))
               end
             when :select
               emit_simple(instr) do |args|
@@ -140,7 +140,7 @@ module Kumi
               else
                 emit_simple(instr) do |args|
                   Ops::MakeObject.new(result: instr.result, inputs: args, keys: instr.attributes[:keys],
-                                      axes: instr.axes, dtype: instr.dtype)
+                                      axes: instr.axes, dtype: instr.dtype, metadata: instr.metadata.slice(:origins))
                 end
               end
             when :axis_shift
@@ -203,7 +203,8 @@ module Kumi
             first_over = @stack[out_axes.size]
             first_over.node.pre << Ops::AccInit.new(result: acc, fn: fn, init: init, nil_init: nil_init,
                                                     dtype: instr.dtype)
-            emit(Ops::AccStep.new(acc: acc, value: value, fn: fn, nil_init: nil_init, dtype: instr.dtype))
+            emit(Ops::AccStep.new(acc: acc, value: value, fn: fn, nil_init: nil_init, dtype: instr.dtype,
+                                  metadata: instr.metadata.slice(:origins)))
 
             @pending_accs << PendingAcc.new(vec_reg: instr.result, acc_reg: acc, instance: first_over,
                                             dtype: instr.dtype)
@@ -687,17 +688,18 @@ module Kumi
               end
             end
 
-            resolve_chain_keys(cur, keys_after_loop, depth, dtype: source_instr&.dtype)
+            resolve_chain_keys(cur, keys_after_loop, depth, dtype: source_instr&.dtype,
+                               metadata: source_instr&.metadata&.slice(:origins) || {})
           end
 
           # Resolves trailing property keys from `base` (nil means input root).
-          def resolve_chain_keys(base, keys, _depth, dtype: nil)
+          def resolve_chain_keys(base, keys, _depth, dtype: nil, metadata: {})
             # Bare array elements have no load_field instruction to perform
             # decimal conversion. Make that conversion explicit before the
             # element is compared, returned or used in arithmetic.
             if base && keys.empty? && dtype.to_s == "decimal"
               return memoized([:decimal_element, base]) do
-                node = Ops::KernelCall.new(result: fresh(:v), fn: :"core.to_decimal", args: [base], dtype:)
+                node = Ops::KernelCall.new(result: fresh(:v), fn: :"core.to_decimal", args: [base], dtype:, metadata:)
                 emit(node)
                 node.result
               end

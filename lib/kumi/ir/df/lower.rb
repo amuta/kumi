@@ -29,6 +29,7 @@ module Kumi
           function = Function.new(name:, blocks: [Base::Block.new(name: :entry)])
           @graph.add_function(function)
           builder = Builder.new(ir_module: @graph, function: function)
+          @declaration_location = decl.loc
           @memo = {}
           lower_expr(decl.body, builder)
         end
@@ -67,9 +68,14 @@ module Kumi
           @memo[node.object_id] = result
         end
 
+        def origin(node)
+          location = node.loc || @declaration_location
+          location ? { origins: [location].freeze } : {}
+        end
+
         def emit_constant(node, builder)
           result = next_reg
-          builder.constant(result:, value: node.value, axes: axes_of(node), dtype: dtype_of(node), metadata: {})
+          builder.constant(result:, value: node.value, axes: axes_of(node), dtype: dtype_of(node), metadata: origin(node))
         end
 
         def emit_input(node, builder)
@@ -87,7 +93,7 @@ module Kumi
             chain: @access_contract.load_input_chain_for(node),
             axes: axes,
             dtype: dtype,
-            metadata: {},
+            metadata: origin(node),
             plan_ref: @access_contract.plan_ref_for!(path_prefix)
           )
 
@@ -99,7 +105,7 @@ module Kumi
               field: field,
               axes: axes,
               dtype: dtype,
-              metadata: {},
+              metadata: origin(node),
               plan_ref: @access_contract.plan_ref_for!(path_prefix)
             )
           end
@@ -120,7 +126,7 @@ module Kumi
           end
           fn_id = node.fn
           result = next_reg
-          builder.map(result:, fn: fn_id, args:, axes: axes_of(node), dtype: dtype_of(node), metadata: {})
+          builder.map(result:, fn: fn_id, args:, axes: axes_of(node), dtype: dtype_of(node), metadata: origin(node))
         end
 
         def emit_select(node, builder)
@@ -139,7 +145,7 @@ module Kumi
             on_false:,
             axes: axes_of(node),
             dtype: dtype_of(node),
-            metadata: {}
+            metadata: origin(node)
           )
         end
 
@@ -154,7 +160,7 @@ module Kumi
             axes: axes_of(node),
             over_axes: node.over,
             dtype: dtype_of(node),
-            metadata: {}
+            metadata: origin(node)
           )
         end
 
@@ -170,7 +176,7 @@ module Kumi
             arg:,
             axes: axes_of(node),
             dtype: out_dtype,
-            metadata: {}
+            metadata: origin(node)
           )
         end
 
@@ -181,7 +187,7 @@ module Kumi
             name: node.name,
             axes: axes_of(node),
             dtype: dtype_of(node),
-            metadata: {}
+            metadata: origin(node)
           )
         end
 
@@ -193,7 +199,7 @@ module Kumi
             elements: elems,
             axes: axes_of(node),
             dtype: dtype_of(node),
-            metadata: {}
+            metadata: origin(node)
           )
         end
 
@@ -211,7 +217,7 @@ module Kumi
             keys: keys,
             axes: axes_of(node),
             dtype: dtype_of(node),
-            metadata: {}
+            metadata: origin(node)
           )
         end
 
@@ -229,7 +235,7 @@ module Kumi
             mapping_keys: node.input_mapping_keys,
             axes: axes_of(node),
             dtype: dtype_of(node),
-            metadata: {}
+            metadata: origin(node)
           )
         end
 
@@ -267,7 +273,7 @@ module Kumi
             policy: opts[:policy],
             axes: axes_of(node),
             dtype: dtype_of(node),
-            metadata: {}
+            metadata: origin(node)
           )
         end
 
@@ -287,7 +293,7 @@ module Kumi
             source_axis: source_axis,
             axes: node_axes,
             dtype: dtype_of(node),
-            metadata: {}
+            metadata: origin(node)
           )
         end
 
@@ -310,7 +316,7 @@ module Kumi
             source_axis: source_axis,
             axes: node_axes,
             dtype: dtype_of(node),
-            metadata: {}
+            metadata: origin(node)
           )
         end
 

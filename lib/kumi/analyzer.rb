@@ -81,6 +81,10 @@ module Kumi
 
       selection.check!
       wanted_targets = selection.backends.map(&:id)
+      unless selection.backends.empty?
+        binder = Compiler::Binder.new(state[:loop_module], context.registry)
+        selection.backends.each { |backend| binder.bind(backend) }
+      end
       unless (wanted_targets - Compiler::Catalog::PORTABLE).empty?
         raise Core::Errors::UnsupportedFeature, "external emission requires backend binding"
       end

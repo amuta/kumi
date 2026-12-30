@@ -38,13 +38,20 @@ module Kumi
               signature = instr.value_signature(inputs: new_inputs, include_axes: true, include_dtype: true)
 
               if signature && memo.key?(signature) && !instr.equal?(terminal)
-                replacements[instr.result] = memo[signature]
+                index = memo[signature]
+                original = new_instructions[index]
+                replacements[instr.result] = original.result
+                origins = Array(original.metadata[:origins]) | Array(instr.metadata[:origins])
+                unless origins.empty?
+                  metadata = original.metadata.merge(origins: origins.freeze)
+                  new_instructions[index] = Support::InstructionCloner.clone(original, original.inputs, metadata:)
+                end
                 next
               end
 
               cloned = Support::InstructionCloner.clone(instr, new_inputs)
+              memo[signature] = new_instructions.size if signature && cloned.result
               new_instructions << cloned
-              memo[signature] = cloned.result if signature && cloned.result
             end
 
             Kumi::IR::Base::Block.new(name: block.name, instructions: new_instructions)
