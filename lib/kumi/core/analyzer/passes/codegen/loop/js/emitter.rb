@@ -358,23 +358,19 @@ module Kumi
                 def emit_acc_step(instr)
                   acc = reg(instr.inputs[0])
                   value = reg(instr.inputs[1])
-                  if @program.binding_for(instr).decimal
-                    expression = "__kumiDecimalOp(#{instr.attributes[:fn].to_s.inspect}, #{acc}, #{value})"
-                    if instr.attributes[:nil_init]
-                      write "if (#{value} !== null) #{acc} = #{acc} === null ? #{value} : #{expression};"
-                    else
-                      write "#{acc} = #{expression};"
-                    end
-                    return
-                  end
-                  kernel = @program.binding_for(instr).kernels.fetch(0)
-                  template = kernel.inline
-                  if template.nil? || template.strip.empty?
-                    raise Kumi::Core::Errors::UnsupportedFeature, "no JS inline template for #{instr.attributes[:fn].inspect}"
-                  end
+                  binding = @program.binding_for(instr)
+                  step = if binding.kind == :inline
+                           "#{acc} #{KernelTemplate.render(binding.kernels.first.inline, [acc, value])};"
+                         else
+                           "#{acc} = #{kernel_expr(binding.use.fn, [acc, value], instr:)};"
+                         end
+                  return write(step) unless instr.attributes[:nil_init]
 
-                  step = KernelTemplate.render(template, [acc, value])
-                  write "#{acc} #{step};"
+                  write "if (#{acc} === null) {"
+                  indented { write "#{acc} = #{value};" }
+                  write "} else if (#{value} !== null) {"
+                  indented { write step }
+                  write "}"
                 end
 
                 # An inline kernel expands in place; a kernel that only provides

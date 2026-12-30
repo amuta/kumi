@@ -99,10 +99,6 @@ module Kumi
         end
 
         Template.check_helper!(record)
-        if use.opcode == :acc_step && Catalog::PORTABLE.include?(record.target)
-          raise Core::Errors::UnsupportedFeature, "missing reduction step template for #{record.fn_id}"
-        end
-
         :helper
       end
 

@@ -4,9 +4,7 @@ module Kumi
   module IR
     module Loop
       # An identity starts an empty group and every input reaches the step.
-      # Only min/max have null-skipping, idempotent first-element kernels.
-      # They return null for an empty group. Join historically declares
-      # first_element but both runtimes start it at the empty string.
+      # Without an identity the first non-null item seeds the accumulator.
       class Reduction
         def initialize(registry, requirements)
           @registry = registry
@@ -16,14 +14,16 @@ module Kumi
         def initialization(name, dtype)
           return [nil, true] unless @registry
 
-          function = @registry.function(name)
-          strategy = function.id == "agg.join" ? :identity : function.reduction_strategy
+          strategy = @registry.function(name).effective_reduction_strategy
           if strategy == :first_element
-            raise Core::Errors::UnsupportedFeature, "unsupported first-element reduction #{name}" unless %w[agg.min agg.max].include?(function.id)
+            @requirements.each do |target|
+              next unless @registry.kernel_for(name, target:).identity
 
+              raise Core::Errors::CompilerBug, "unexpected identity for first-element reduction #{name} on #{target}"
+            end
             return [nil, true]
           end
-          raise Core::Errors::UnsupportedFeature, "unsupported reduction strategy #{strategy} for #{name}" if strategy && strategy != :identity
+          raise Core::Errors::UnsupportedFeature, "unsupported reduction strategy #{strategy} for #{name}" unless strategy == :identity
 
           seeds = @requirements.map do |target|
             seed = @registry.kernel_identity_for(name, dtype:, target:)

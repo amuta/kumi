@@ -145,25 +145,19 @@ module Kumi
                 def emit_acc_step(instr)
                   acc = reg(instr.inputs[0])
                   value = reg(instr.inputs[1])
-                  if @program.binding_for(instr).decimal
-                    expression = decimal_kernel_expr(instr, [acc, value])
-                    if instr.attributes[:nil_init]
-                      # Nested min/max reductions may pass an empty group's nil.
-                      @buffer.write "#{acc} = (#{acc}.nil? ? #{value} : #{expression}) unless #{value}.nil?"
-                    else
-                      @buffer.write "#{acc} = #{expression}"
-                    end
-                    return
-                  end
-                  kernel = @program.binding_for(instr).kernels.fetch(0)
-                  template = kernel.inline
-                  if template.nil? || template.strip.empty?
-                    raise Kumi::Core::Errors::UnsupportedFeature, "no Ruby inline template for #{instr.attributes[:fn].inspect}"
-                  end
+                  binding = @program.binding_for(instr)
+                  step = if binding.kind == :inline
+                           "#{acc} #{KernelTemplate.render(binding.kernels.first.inline, [acc, value])}"
+                         else
+                           "#{acc} = #{kernel_expr([acc, value], instr:)}"
+                         end
+                  return @buffer.write(step) unless instr.attributes[:nil_init]
 
-                  @buffer.write "#{acc} ||= #{value}" if instr.attributes[:nil_init]
-                  step = KernelTemplate.render(template, [acc, value])
-                  @buffer.write "#{acc} #{step}"
+                  @buffer.write "if #{acc}.nil?"
+                  @buffer.indented { @buffer.write "#{acc} = #{value}" }
+                  @buffer.write "elsif !#{value}.nil?"
+                  @buffer.indented { @buffer.write step }
+                  @buffer.write "end"
                 end
 
                 def kernel_expr(args, instr:)

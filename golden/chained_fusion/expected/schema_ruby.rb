@@ -63,8 +63,11 @@ module Kumi::Compiled::KUMI_23ecd7fcf593acec143deeebea43b172c6dcf7ba797f5fc8118f
       acc48 = nil
       t44.each_with_index do |employees_el45, employees_i46|
         t47 = employees_el45.key?("salary") ? employees_el45["salary"] : employees_el45[:salary]
-        acc48 ||= t47
-        acc48 = t47 if !t47.nil? && t47 > acc48
+        if acc48.nil?
+          acc48 = t47
+        elsif !t47.nil?
+          acc48 = t47 if !t47.nil? && t47 > acc48
+        end
       end
       arr49 << acc48
     end
@@ -94,8 +97,11 @@ module Kumi::Compiled::KUMI_23ecd7fcf593acec143deeebea43b172c6dcf7ba797f5fc8118f
         t76 = t97 == t102
         t81 = t76 ? t99 : t100
         acc103 += t81
-        acc104 ||= t95
-        acc104 = t95 if !t95.nil? && t95 > acc104
+        if acc104.nil?
+          acc104 = t95
+        elsif !t95.nil?
+          acc104 = t95 if !t95.nil? && t95 > acc104
+        end
       end
       t105 = departments_el90.key?("name") ? departments_el90["name"] : departments_el90[:name]
       t48 = { "name" => t105, "total_payroll" => acc96, "manager_count" => acc101, "senior_count" => acc103, "top_salary" => acc104 }
@@ -131,8 +137,11 @@ module Kumi::Compiled::KUMI_23ecd7fcf593acec143deeebea43b172c6dcf7ba797f5fc8118f
         t28 = t53 == t58
         t33 = t28 ? t55 : t56
         acc59 += t33
-        acc60 ||= t51
-        acc60 = t51 if !t51.nil? && t51 > acc60
+        if acc60.nil?
+          acc60 = t51
+        elsif !t51.nil?
+          acc60 = t51 if !t51.nil? && t51 > acc60
+        end
       end
       arr62 << acc52
       arr63 << acc57

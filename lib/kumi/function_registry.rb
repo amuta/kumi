@@ -34,6 +34,12 @@ module Kumi
       def select? = id == SELECT_ID
       def elementwise? = kind == :elementwise
 
+      # Legacy join acquired a string identity after its declaration.
+      # Keep the serialized definition and registry fingerprint stable.
+      def effective_reduction_strategy
+        id == "agg.join" ? :identity : (reduction_strategy || :identity)
+      end
+
       def param_names
         params.map { |p| p["name"].to_sym }
       end

@@ -149,7 +149,11 @@ export function _max_salary(input) {
     for (let employees_i46 = 0; employees_i46 < t44.length; employees_i46++) {
       let employees_el45 = t44[employees_i46];
       let t47 = employees_el45["salary"];
-      acc48 = (t47 !== null && (acc48 === null || t47 > acc48)) ? t47 : acc48;
+      if (acc48 === null) {
+        acc48 = t47;
+      } else if (t47 !== null) {
+        acc48 = (t47 !== null && (acc48 === null || t47 > acc48)) ? t47 : acc48;
+      }
     }
     arr49.push(acc48);
   }
@@ -181,7 +185,11 @@ export function _department_summary(input) {
       let t76 = t97 === t102;
       let t81 = t76 ? t99 : t100;
       acc103 += t81;
-      acc104 = (t95 !== null && (acc104 === null || t95 > acc104)) ? t95 : acc104;
+      if (acc104 === null) {
+        acc104 = t95;
+      } else if (t95 !== null) {
+        acc104 = (t95 !== null && (acc104 === null || t95 > acc104)) ? t95 : acc104;
+      }
     }
     let t105 = departments_el90["name"];
     let t48 = { "name": t105, "total_payroll": acc96, "manager_count": acc101, "senior_count": acc103, "top_salary": acc104 };
@@ -220,7 +228,11 @@ export function evaluate(input, { validate = false } = {}) {
       let t28 = t53 === t58;
       let t33 = t28 ? t55 : t56;
       acc59 += t33;
-      acc60 = (t51 !== null && (acc60 === null || t51 > acc60)) ? t51 : acc60;
+      if (acc60 === null) {
+        acc60 = t51;
+      } else if (t51 !== null) {
+        acc60 = (t51 !== null && (acc60 === null || t51 > acc60)) ? t51 : acc60;
+      }
     }
     arr62.push(acc52);
     arr63.push(acc57);

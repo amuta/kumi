@@ -47,7 +47,17 @@ Execution structure:
   `zero` shift policy as `select(in_bounds, value, fill)`
 - `acc_init(fn, init, nil_init)` / `acc_step(acc, value, fn, nil_init)` /
   `acc_load(acc)` — reduction execution structure; `nil_init` marks reducers
-  without an identity (min/max), which seed from the first element
+  without an identity. The first non-null item becomes the accumulator.
+  Only subsequent non-null items reach the step. Empty and all-null groups
+  yield null. With an identity, initialize from the checked typed seed and
+  apply the step to every item, including the first.
+
+An accumulator kernel implements one step. Its optional `inline` is an
+assignment suffix with `$0` for the accumulator and `$1` for the item.
+In its absence call `impl(accumulator, item)` and assign the return value.
+Each target can choose independently. `fold_inline` describes a whole
+collection. Tuple rewrites in DFIR use the explicit `tuple_fold_combiner`
+and can bypass the accumulator entirely.
 
 ## Lowering Contract
 

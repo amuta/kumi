@@ -88,7 +88,11 @@ export function _region_max(input) {
     for (let sales_i12 = 0; sales_i12 < t10.length; sales_i12++) {
       let sales_el11 = t10[sales_i12];
       let t13 = sales_el11["amount"];
-      acc14 = (t13 !== null && (acc14 === null || t13 > acc14)) ? t13 : acc14;
+      if (acc14 === null) {
+        acc14 = t13;
+      } else if (t13 !== null) {
+        acc14 = (t13 !== null && (acc14 === null || t13 > acc14)) ? t13 : acc14;
+      }
     }
     arr15.push(acc14);
   }
@@ -105,7 +109,11 @@ export function _region_min(input) {
     for (let sales_i18 = 0; sales_i18 < t16.length; sales_i18++) {
       let sales_el17 = t16[sales_i18];
       let t19 = sales_el17["amount"];
-      acc20 = (t19 !== null && (acc20 === null || t19 < acc20)) ? t19 : acc20;
+      if (acc20 === null) {
+        acc20 = t19;
+      } else if (t19 !== null) {
+        acc20 = (t19 !== null && (acc20 === null || t19 < acc20)) ? t19 : acc20;
+      }
     }
     arr21.push(acc20);
   }
@@ -139,9 +147,17 @@ export function _best_region_sale(input) {
     for (let sales_i32 = 0; sales_i32 < t30.length; sales_i32++) {
       let sales_el31 = t30[sales_i32];
       let t33 = sales_el31["amount"];
-      acc34 = (t33 !== null && (acc34 === null || t33 > acc34)) ? t33 : acc34;
+      if (acc34 === null) {
+        acc34 = t33;
+      } else if (t33 !== null) {
+        acc34 = (t33 !== null && (acc34 === null || t33 > acc34)) ? t33 : acc34;
+      }
     }
-    acc35 = (acc34 !== null && (acc35 === null || acc34 > acc35)) ? acc34 : acc35;
+    if (acc35 === null) {
+      acc35 = acc34;
+    } else if (acc34 !== null) {
+      acc35 = (acc34 !== null && (acc35 === null || acc34 > acc35)) ? acc34 : acc35;
+    }
   }
   return acc35;
 }
@@ -156,9 +172,17 @@ export function _worst_region_sale(input) {
     for (let sales_i34 = 0; sales_i34 < t32.length; sales_i34++) {
       let sales_el33 = t32[sales_i34];
       let t35 = sales_el33["amount"];
-      acc36 = (t35 !== null && (acc36 === null || t35 < acc36)) ? t35 : acc36;
+      if (acc36 === null) {
+        acc36 = t35;
+      } else if (t35 !== null) {
+        acc36 = (t35 !== null && (acc36 === null || t35 < acc36)) ? t35 : acc36;
+      }
     }
-    acc37 = (acc36 !== null && (acc37 === null || acc36 < acc37)) ? acc36 : acc37;
+    if (acc37 === null) {
+      acc37 = acc36;
+    } else if (acc36 !== null) {
+      acc37 = (acc36 !== null && (acc37 === null || acc36 < acc37)) ? acc36 : acc37;
+    }
   }
   return acc37;
 }
@@ -179,8 +203,16 @@ export function evaluate(input, { validate = false } = {}) {
     for (let sales_i26 = 0; sales_i26 < t24.length; sales_i26++) {
       let sales_el25 = t24[sales_i26];
       let t27 = sales_el25["amount"];
-      acc28 = (t27 !== null && (acc28 === null || t27 > acc28)) ? t27 : acc28;
-      acc29 = (t27 !== null && (acc29 === null || t27 < acc29)) ? t27 : acc29;
+      if (acc28 === null) {
+        acc28 = t27;
+      } else if (t27 !== null) {
+        acc28 = (t27 !== null && (acc28 === null || t27 > acc28)) ? t27 : acc28;
+      }
+      if (acc29 === null) {
+        acc29 = t27;
+      } else if (t27 !== null) {
+        acc29 = (t27 !== null && (acc29 === null || t27 < acc29)) ? t27 : acc29;
+      }
     }
     arr37.push(acc28);
     arr38.push(acc29);
@@ -192,8 +224,16 @@ export function evaluate(input, { validate = false } = {}) {
       acc34 += t33;
     }
     arr39.push(acc34);
-    acc35 = (acc28 !== null && (acc35 === null || acc28 > acc35)) ? acc28 : acc35;
-    acc36 = (acc29 !== null && (acc36 === null || acc29 < acc36)) ? acc29 : acc36;
+    if (acc35 === null) {
+      acc35 = acc28;
+    } else if (acc28 !== null) {
+      acc35 = (acc28 !== null && (acc35 === null || acc28 > acc35)) ? acc28 : acc35;
+    }
+    if (acc36 === null) {
+      acc36 = acc29;
+    } else if (acc29 !== null) {
+      acc36 = (acc29 !== null && (acc36 === null || acc29 < acc36)) ? acc29 : acc36;
+    }
   }
   let joint_result = { "region_max": arr37, "region_min": arr38, "region_labels": arr39, "best_region_sale": acc35, "worst_region_sale": acc36 };
   return joint_result;
