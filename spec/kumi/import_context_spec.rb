@@ -39,6 +39,17 @@ RSpec.describe "import dependencies" do
     end
   end
 
+  it "inherits the registry from checkpoints predating the explicit context" do
+    root = parent(source)
+    first = Kumi::Analyzer::Passes::NameIndexerPass
+    initial = Kumi::Core::Analyzer::AnalysisState.new(registry:)
+    indexed = first.new(root, initial).run([])
+    errors = []
+    imported = Kumi::Analyzer::Passes::ImportAnalysisPass.new(root, indexed).run(errors)
+    expect(errors).to be_empty
+    expect(imported[:imported_schemas][:mapped][:analyzed_state][:registry]).to equal(registry)
+  end
+
   it "round-trips the context after type resolution" do
     state = Kumi::Analyzer.analyze!(source, registry:, targets: []).state
     serde = Kumi::Core::Analyzer::StateSerde

@@ -6,7 +6,7 @@ module Kumi
       module Passes
         class ImportAnalysisPass < PassBase
           reads :imported_declarations
-          optional_reads :analysis_context
+          optional_reads :analysis_context, :registry, :semantic_profile
           writes :imported_schemas
 
           def run(errors)
@@ -51,7 +51,7 @@ module Kumi
               end
 
               begin
-                analyzed_state = analysis_context.analyze_import(syntax_tree).state
+                analyzed_state = analyze_child(syntax_tree).state
               rescue StandardError => e
                 report_error(
                   errors,
@@ -75,6 +75,13 @@ module Kumi
           end
 
           private
+
+          def analyze_child(syntax_tree)
+            return analysis_context.analyze_import(syntax_tree) if analysis_context
+
+            # Legacy snapshots predate per-backend validation requirements.
+            Kumi::Analyzer.analyze!(syntax_tree, registry:, semantic_profile: semantic_profile || SemanticProfile::DEFAULT, targets: [])
+          end
 
           def resolve_source_module(source_module_ref)
             if source_module_ref.is_a?(String)
