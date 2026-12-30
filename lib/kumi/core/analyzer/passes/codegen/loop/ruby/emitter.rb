@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../kernel_template"
+
 module Kumi
   module Core
     module Analyzer
@@ -19,10 +21,13 @@ module Kumi
                   @access = access
                   @buffer = OutputBuffer.new
                   @helper_kernels = []
+                  @helper_names = HelperNames.new
                 end
 
                 def emit(loop_module, schema_digest:)
                   @buffer.reset!
+                  @helper_kernels.clear
+                  @helper_names = HelperNames.new
                   @decimal_used = loop_module.functions.values.any? do |fn|
                     fn.blocks.any? { |block| block.instructions.any? { |instr| decimal_dtype?(instr.dtype) } }
                   end
@@ -165,7 +170,7 @@ module Kumi
                   end
 
                   @buffer.write "#{acc} ||= #{value}" if instr.attributes[:nil_init]
-                  step = template.strip.gsub("$0", acc).gsub("$1", value)
+                  step = KernelTemplate.render(template, [acc, value])
                   @buffer.write "#{acc} #{step}"
                 end
 
@@ -176,6 +181,7 @@ module Kumi
                   inline = kernel.inline
                   return apply_inline(inline, args) if inline && !inline.strip.empty?
 
+                  KernelTemplate.check_helper!(kernel)
                   @helper_kernels << kernel
                   "#{kernel_method_name(kernel.fn_id)}(#{args.join(', ')})"
                 end
@@ -231,10 +237,7 @@ module Kumi
                 end
 
                 def apply_inline(template, args)
-                  expr = template.strip
-                  expr = expr.sub(/^=\s*/, "")
-                  args.each_with_index { |arg, idx| expr = expr.gsub("$#{idx}", arg) }
-                  expr
+                  KernelTemplate.render(template, args).sub(/^=\s*/, "")
                 end
 
                 def emit_helpers
@@ -270,7 +273,7 @@ module Kumi
                 end
 
                 def kernel_method_name(fn_id)
-                  "__#{fn_id.tr('.', '_')}"
+                  @helper_names.fetch(fn_id)
                 end
 
                 def reg(sym)

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../kernel_template"
+
 module Kumi
   module Core
     module Analyzer
@@ -15,6 +17,7 @@ module Kumi
                   @out = []
                   @indent = 0
                   @helper_kernels = []
+                  @helper_names = HelperNames.new
                 end
 
                 def emit(loop_module, schema_digest: nil, streaming: false, input_contract: {})
@@ -162,6 +165,7 @@ module Kumi
                   @out.clear
                   @indent = 0
                   @helper_kernels = []
+                  @helper_names = HelperNames.new
                 end
 
                 def to_s = @out.join
@@ -375,7 +379,7 @@ module Kumi
                     raise Kumi::Core::Errors::UnsupportedFeature, "no JS inline template for #{instr.attributes[:fn].inspect}"
                   end
 
-                  step = template.strip.gsub("$0", acc).gsub("$1", value)
+                  step = KernelTemplate.render(template, [acc, value])
                   write "#{acc} #{step};"
                 end
 
@@ -405,10 +409,7 @@ module Kumi
                 end
 
                 def apply_inline(template, args)
-                  expr = template.strip
-                  expr = expr.sub(/^=\s*/, "")
-                  args.each_with_index { |arg, idx| expr = expr.gsub("$#{idx}", arg) }
-                  expr
+                  KernelTemplate.render(template, args).sub(/^=\s*/, "")
                 end
 
                 # Emit each used impl-only kernel once as a module-level function.
@@ -423,7 +424,7 @@ module Kumi
                 end
 
                 def kernel_method_name(fn_id)
-                  "__#{fn_id.to_s.tr('.:', '_')}"
+                  @helper_names.fetch(fn_id)
                 end
 
                 def write(line)

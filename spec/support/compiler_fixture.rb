@@ -46,3 +46,20 @@ module CompilerFixture
 
   def both(inline) = { ruby: { inline: }, javascript: { inline: } }
 end
+
+module CompilerFixture
+  def evaluate_both(root, registry, input)
+    state = Kumi::Analyzer.analyze!(root, registry:).state
+    ruby = state.dig(:ruby_codegen_files, "codegen.rb")
+    js = state.dig(:javascript_codegen_files, "codegen.mjs")
+    payload = JSON.generate(input)
+    ruby += "\nputs JSON.generate(Kumi::Compiled::#{root.digest}.evaluate(JSON.parse(STDIN.read)))"
+    js += "\nconsole.log(JSON.stringify(evaluate(#{payload})))"
+    [[RbConfig.ruby, "-Ilib", "-rkumi", "-rjson", "-e", ruby], ["node", "--input-type=module", "-e", js]].map do |cmd|
+      out, err, status = Open3.capture3(*cmd, stdin_data: payload)
+      raise err unless status.success?
+
+      JSON.parse(out)
+    end
+  end
+end
