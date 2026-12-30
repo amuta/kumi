@@ -58,7 +58,7 @@ RSpec.describe Kumi::Compiler do
     compiler = described_class.new(registry: library(false), backends: [backend])
     state = compiler.compile(root, targets: [:tape]).state
     bytes = Kumi::Core::Analyzer::StateSerde.dump_marshal(state)
-    script = <<~'RUBY'
+    script = <<~RUBY
       state = Kumi::Core::Analyzer::StateSerde.load_marshal(STDIN.binmode.read)
       program = state[:bound_programs].fetch(:tape)
       block = program.functions.first.entry_block

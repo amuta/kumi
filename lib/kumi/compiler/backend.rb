@@ -2,6 +2,11 @@
 
 module Kumi
   class Compiler
+    # The factory creates an emitter responding to emit(Program) with
+    # GeneratedFiles. Requirements name kernel targets. An optional supports
+    # predicate receives each OperationUse before any emitter is constructed.
+    # Use :joint only when the backend intentionally omits leaf entrypoints.
+    # The full input contract includes declared fields absent from the loops.
     class Backend
       attr_reader :id, :requirements, :entrypoints, :factory, :supports
 

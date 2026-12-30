@@ -163,6 +163,10 @@ module Kumi
     module_function
 
     # Providers expose functions and kernels as collections of records.
+    # Extensions must be pure and deterministic. Express semantic parameters
+    # as positional arguments, since equal calls can be folded or shared.
+    # Kernel placeholders start at $0 and expansion placeholders at $1.
+    # Set builtin_kernels: false to supply only an external implementation.
     # Retain built-in signatures for lowering even for external-only libraries.
     def compose(*providers, functions: [], kernels: [], builtin_kernels: true)
       definitions = functions.to_a + providers.flat_map { |provider| provider.functions.to_a }

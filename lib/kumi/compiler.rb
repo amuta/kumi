@@ -1,6 +1,17 @@
 # frozen_string_literal: true
 
 module Kumi
+  # Reuse a catalog and registry across analyses. Each compile returns an
+  # Analyzer::Result and creates fresh checked programs and emitters.
+  #
+  #   registry = Kumi::FunctionRegistry.compose(library)
+  #   backend = Kumi::Compiler::Backend.new(id: :example) { MyEmitter.new }
+  #   compiler = Kumi::Compiler.new(registry:, backends: [backend])
+  #   result = compiler.compile(tree, targets: [:example])
+  #   result.state.fetch(:generated_files).fetch(:example)
+  #
+  # Built-in targets always validate both portable kernel sets. An empty
+  # target list keeps these checks and suppresses emission.
   class Compiler
     def initialize(registry: FunctionRegistry.load, backends: [], semantic_profile: SemanticProfile::DEFAULT)
       @registry = registry
