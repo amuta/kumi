@@ -1,0 +1,38 @@
+# frozen_string_literal: true
+
+module CompilerFixture
+  S = Kumi::Syntax
+  R = Kumi::FunctionRegistry
+
+  def at(line = 1) = S::Location.new(file: "fixture.kumi", line:, column: 4)
+  def field(name, type, *children) = S::InputDeclaration.new(name, nil, type, children, nil, loc: at)
+  def ref(*path) = S::InputElementReference.new(path, loc: at)
+  def lit(value) = S::Literal.new(value, loc: at)
+  def tuple(*args) = S::ArrayExpression.new(args, loc: at)
+  def call(name, *args, **options) = S::CallExpression.new(name, args, options, loc: at(7))
+
+  def tree(inputs, imports: [], **values)
+    decls = values.map { |name, expr| S::ValueDeclaration.new(name, expr, loc: at) }
+    S::Root.new(inputs, decls, [], imports, loc: at)
+  end
+
+  def registry_for(*rows)
+    functions = R::Loader.load_functions(R::DEFAULT_FUNCTIONS_DIR, R::Function)
+    kernels = R::Loader.load_kernels(R::DEFAULT_KERNELS_DIR, R::Kernel)
+    rows.each do |fn, targets|
+      functions[fn.id] = fn
+      targets.each do |target, attrs|
+        kernels[[fn.id, target]] = R::Kernel.new(id: "#{fn.id}:#{target}", fn_id: fn.id, target:, **attrs)
+      end
+    end
+    R::Instance.new(functions, kernels)
+  end
+
+  def importing(source, name, input, from:, as:)
+    mod = Module.new
+    mod.define_singleton_method(:__kumi_syntax_tree__) { source }
+    decl = S::ImportDeclaration.new([name], mod, loc: at(3))
+    expr = S::ImportCall.new(name, { from => ref(input.name) }, loc: at(5))
+    tree([input], imports: [decl], as => expr)
+  end
+end

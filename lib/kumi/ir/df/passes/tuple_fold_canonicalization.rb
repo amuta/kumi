@@ -6,16 +6,16 @@ module Kumi
       module Passes
         class TupleFoldCanonicalization < Kumi::IR::Passes::Base
           def run(graph:, context: {})
-            @registry = context[:registry]
-            functions = graph.functions.values.map { rewrite_function(_1) }
+            registry = context[:registry]
+            functions = graph.functions.values.map { rewrite_function(_1, registry) }
             Kumi::IR::DF::Graph.new(name: graph.name, functions:)
           end
 
           private
 
-          def rewrite_function(function)
+          def rewrite_function(function, registry)
             reg_gen = RegGenerator.new(function)
-            new_blocks = function.blocks.map { rewrite_block(_1, reg_gen) }
+            new_blocks = function.blocks.map { rewrite_block(_1, reg_gen, registry) }
             Kumi::IR::DF::Function.new(
               name: function.name,
               parameters: function.parameters,
@@ -23,7 +23,7 @@ module Kumi
             )
           end
 
-          def rewrite_block(block, reg_gen)
+          def rewrite_block(block, reg_gen, registry)
             usage = usage_counts(block)
             replacements = {}
             array_defs = {}
@@ -49,7 +49,7 @@ module Kumi
                   exclusive: usage.fetch(cloned.defs.first, 0) == 1
                 }
               when :fold
-                if (rewritten = rewrite_fold(instr, new_inputs, array_defs, value_info, new_instructions, reg_gen))
+                if (rewritten = rewrite_fold(instr, new_inputs, array_defs, value_info, new_instructions, reg_gen, registry))
                   replacements[instr.defs.first] = rewritten
                   next
                 end
@@ -74,9 +74,9 @@ module Kumi
             Kumi::IR::Base::Block.new(name: block.name, instructions: filtered)
           end
 
-          def rewrite_fold(instr, inputs, array_defs, value_info, new_instructions, reg_gen)
+          def rewrite_fold(instr, inputs, array_defs, value_info, new_instructions, reg_gen, registry)
             fn = instr.attributes[:fn]&.to_sym
-            combiner = tuple_fold_combiner_for(fn)
+            combiner = tuple_fold_combiner_for(fn, registry)
             return nil unless combiner
 
             source = inputs.first
@@ -139,11 +139,11 @@ module Kumi
             counts
           end
 
-          def tuple_fold_combiner_for(fn)
-            return nil unless fn && @registry
+          def tuple_fold_combiner_for(fn, registry)
+            return nil unless fn && registry
 
             function = begin
-              @registry.function(fn.to_s)
+              registry.function(fn.to_s)
             rescue StandardError
               nil
             end

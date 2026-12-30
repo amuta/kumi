@@ -15,8 +15,8 @@ module Kumi
             loader = @loader || build_loader(context)
             return graph unless loader
 
-            @plans = context[:input_plans] || {}
-            functions = graph.functions.values.map { |fn| rewrite_function(fn, loader) }
+            plans = context[:input_plans] || {}
+            functions = graph.functions.values.map { |fn| rewrite_function(fn, loader, plans) }
             Kumi::IR::DF::Graph.new(name: graph.name, functions: functions)
           end
 
@@ -31,10 +31,10 @@ module Kumi
             Kumi::IR::DF::ImportLoader.new(imported)
           end
 
-          def rewrite_function(fn, loader)
+          def rewrite_function(fn, loader, plans)
             reg_gen = Kumi::IR::Passes::RegisterGenerator.new(fn)
             defs = {}
-            new_blocks = fn.blocks.map { |block| rewrite_block(block, loader, reg_gen, defs) }
+            new_blocks = fn.blocks.map { |block| rewrite_block(block, loader, reg_gen, defs, plans) }
             Kumi::IR::DF::Function.new(
               name: fn.name,
               parameters: fn.parameters,
@@ -42,7 +42,7 @@ module Kumi
             )
           end
 
-          def rewrite_block(block, loader, reg_gen, defs)
+          def rewrite_block(block, loader, reg_gen, defs, plans)
             replacements = {}
             new_instructions = []
 
@@ -56,7 +56,7 @@ module Kumi
               new_inputs = instr.uses.map { |reg| replacements.fetch(reg, reg) }
 
               if instr.opcode == :import_call
-                inlined, result_reg = inline_import(instr, new_inputs, loader, reg_gen, defs)
+                inlined, result_reg = inline_import(instr, new_inputs, loader, reg_gen, defs, plans)
                 if inlined
                   inlined.each(&record)
                   if (result = instr.defs.first)
@@ -72,7 +72,7 @@ module Kumi
             Kumi::IR::Base::Block.new(name: block.name, instructions: new_instructions)
           end
 
-          def inline_import(instr, resolved_inputs, loader, reg_gen, caller_defs)
+          def inline_import(instr, resolved_inputs, loader, reg_gen, caller_defs, plans)
             attrs = instr.attributes || {}
             fn_name = attrs[:fn_name]&.to_sym
             return skip(nil, "import_call has no fn_name") unless fn_name
@@ -91,7 +91,7 @@ module Kumi
             call_axes = Array(instr.axes).map(&:to_sym)
             arg_map = mapping_keys.zip(resolved_inputs).to_h
 
-            chain_axes_map, caller_fqns = derive_chain_mappings(callee, arg_map, caller_defs)
+            chain_axes_map, caller_fqns = derive_chain_mappings(callee, arg_map, caller_defs, plans)
             axes_map = build_axis_map(function_output_axes(callee), call_axes).merge(chain_axes_map)
             extra_axes = call_axes.reject { |ax| axes_map.value?(ax) }
 
@@ -168,7 +168,7 @@ module Kumi
           # axis that is reachable through an argument's load chain is mapped
           # to the axis name the caller's input plan mints for the same
           # carrier, so downstream IRs never see callee-named axes.
-          def derive_chain_mappings(callee, arg_map, caller_defs)
+          def derive_chain_mappings(callee, arg_map, caller_defs, plans)
             callee_defs = {}
             callee.blocks.each do |block|
               block.each { |i| callee_defs[i.defs.first] = i if i.defs.first }
@@ -192,7 +192,7 @@ module Kumi
               fqn = (root[:segments] + segments[1..]).join(".")
               fqns[instr.defs.first] = fqn
 
-              plan = @plans[fqn]
+              plan = plans[fqn]
               next unless plan
 
               caller_axes = Array(plan[:loop_axes]).map(&:to_sym).drop(root[:axes].size)
