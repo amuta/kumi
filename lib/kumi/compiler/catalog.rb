@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+module Kumi
+  class Compiler
+    class Catalog
+      PORTABLE = IR::DF::Validator::DEFAULT_TARGETS
+      BUILTINS = PORTABLE.map { |id| Backend.new(id:, requirements: PORTABLE) }.freeze
+
+      Selection = Struct.new(:backends, :requirements, :unknown, keyword_init: true) do
+        # Preserve diagnostic precedence. A malformed schema fails first.
+        def check!
+          return if unknown.empty?
+
+          raise Core::Errors::ConfigurationError, "unknown code generation target(s): #{unknown.join(', ')}"
+        end
+      end
+
+      def initialize(extensions)
+        @backends = (BUILTINS + extensions).freeze
+        @ids = @backends.map(&:id).freeze
+        raise ArgumentError, "duplicate backend id" unless @ids.uniq == @ids
+      end
+
+      def resolve(targets)
+        wanted = Array(targets).map(&:to_sym)
+        selected = @backends.select { |backend| wanted.include?(backend.id) }
+        required = selected.empty? ? PORTABLE : selected.flat_map(&:requirements).uniq
+        Selection.new(backends: selected.freeze, requirements: required.freeze, unknown: (wanted - @ids).freeze).freeze
+      end
+    end
+  end
+end

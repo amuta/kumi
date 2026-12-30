@@ -7,7 +7,7 @@ module Kumi
   module Analyzer
     Context = Struct.new(:registry, :profile, :requirements, keyword_init: true) do
       def analyze_import(schema)
-        Analyzer.run_with_context(schema, self, targets: [], passes: DEFAULT_PASSES)
+        Analyzer.run_with_context(schema, self, selection: nil, passes: DEFAULT_PASSES)
       end
     end
 
@@ -54,13 +54,10 @@ module Kumi
     # rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
     def self.analyze!(schema, passes: DEFAULT_PASSES, registry: nil, targets: %i[ruby javascript],
                       semantic_profile: Kumi::SemanticProfile::DEFAULT, **opts)
-      context = Context.new(registry: registry || Kumi::FunctionRegistry.load,
-                            profile: Kumi::SemanticProfile.fetch(semantic_profile),
-                            requirements: IR::DF::Validator::DEFAULT_TARGETS).freeze
-      run_with_context(schema, context, targets:, passes:, **opts)
+      Compiler.new(registry: registry || Kumi::FunctionRegistry.load, semantic_profile:).compile(schema, targets:, passes:, **opts)
     end
 
-    def self.run_with_context(schema, context, targets:, passes:, **opts)
+    def self.run_with_context(schema, context, selection:, passes:, **opts)
       errors = []
       schema_digest = schema.digest
       profile = context.profile
@@ -80,10 +77,13 @@ module Kumi
 
       handle_analysis_errors(errors) unless errors.empty?
 
-      wanted_targets = Array(targets).map(&:to_sym)
-      unknown_targets = wanted_targets - %i[ruby javascript]
-      raise Kumi::Core::Errors::ConfigurationError, "unknown code generation target(s): #{unknown_targets.join(', ')}" unless unknown_targets.empty?
+      return create_analysis_result(state) unless selection
 
+      selection.check!
+      wanted_targets = selection.backends.map(&:id)
+      unless (wanted_targets - Compiler::Catalog::PORTABLE).empty?
+        raise Core::Errors::UnsupportedFeature, "external emission requires backend binding"
+      end
       target_passes = TARGET_PASSES.select do |pass|
         (pass == Passes::Codegen::LoopRubyPass && wanted_targets.include?(:ruby)) ||
           (pass == Passes::Codegen::LoopJsPass && wanted_targets.include?(:javascript))
