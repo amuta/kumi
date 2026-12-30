@@ -21,18 +21,27 @@ module Kumi
 
           return nil if arg_values.any?(&:nil?)
 
-          func = @registry.function(@node.fn)
+          types = arg_values.map { |value| constant_type(value) }
+          func = @registry.function(@registry.resolve(@node.fn, types))
 
           return nil unless func.respond_to?(:folding_class_method) && func.folding_class_method
 
           method_name = func.folding_class_method.to_sym
 
-          ConstantFoldingHelpers.send(method_name, *arg_values)
+          return nil unless ConstantFoldingHelpers.singleton_methods(false).include?(method_name)
+
+          ConstantFoldingHelpers.public_send(method_name, *arg_values)
         rescue StandardError
           nil
         end
 
         private
+
+        def constant_type(value)
+          return Types.tuple(value.map { |v| constant_type(v) }) if value.is_a?(Array)
+
+          Types.normalize(value.class)
+        end
 
         def resolve_constant_value(node)
           case node

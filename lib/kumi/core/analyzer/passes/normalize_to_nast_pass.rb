@@ -7,7 +7,7 @@ module Kumi
         class NormalizeToNASTPass < PassBase
           reads :declarations, :evaluation_order, :index_table, :registry
           optional_reads :imported_schemas
-          writes :nast_module
+          writes :nast_module, :macro_calls
 
           NAST = Kumi::Core::NAST
           SELECT_ID = Kumi::FunctionRegistry::SELECT_ID
@@ -18,16 +18,19 @@ module Kumi
             @index_table = get_state(:index_table)
             @registry = get_state(:registry)
 
+            calls = {}
             nast_decls = {}
             order.each do |name|
               ast = decls[name] or next
+              @macro_calls = []
               body = normalize_expr(ast.expression, errors)
+              calls[name] = @macro_calls unless @macro_calls.empty?
               nast_decls[name] = NAST::Declaration.new(name: name, body: body, loc: ast.loc, meta: { kind: ast.kind })
             end
 
             nast = NAST::Module.new(decls: nast_decls)
             debug "NAST decl keys: #{nast.decls.keys.inspect}"
-            state.with(:nast_module, nast)
+            state.with(:nast_module, nast).with(:macro_calls, calls)
           end
 
           private
@@ -81,35 +84,23 @@ module Kumi
           end
 
           def normalize_call_expression(node, errors)
-            begin
-              fn_alias = FnAliases::MAP[node.fn_name] || node.fn_name
-
-              # Try to get the function to check if it's expandable
-              # For expandable functions, we need to resolve now
-              # For regular functions, we defer resolution to NASTDimensionalAnalyzerPass
-              func = begin
-                @registry.function(fn_alias)
-              rescue StandardError
-                nil
-              end
-            rescue StandardError
-              # puts "MISSING_FUNCTION: #{node.fn_name.inspect}"
-              raise
+            name = FnAliases::MAP[node.fn_name] || node.fn_name
+            func = @registry.function(name) if @registry.function?(name)
+            if node.opts && !node.opts.empty? && func && !Kumi::FunctionRegistry.builtin_ids.include?(func.id)
+              halt_pass!(errors, "#{name} does not support call options; use explicit arguments", node:, type: :type)
             end
 
-            if func && func.expand
-              # 1. Normalize the arguments FIRST.
-              normalized_args = node.args.map { |arg| normalize_expr(arg, errors) }
+            args = node.args.map { |arg| normalize_expr(arg, errors) }
+            return NAST::Call.new(fn: name.to_sym, args:, opts: node.opts, loc: node.loc) unless func&.expand
 
-              # 2. Pass the normalized NAST arguments to the expander.
-              # The expander will return a fully formed NAST node.
-              MacroExpander.expand(func, normalized_args, node.loc, errors)
-            else
-              # Regular, non-expandable function call.
-              # Keep the alias, don't resolve yet - let NASTDimensionalAnalyzerPass handle overload resolution
-              args = node.args.map { |a| normalize_expr(a, errors) }
-              NAST::Call.new(fn: fn_alias.to_sym, args: args, opts: node.opts, loc: node.loc)
+            if args.size != func.params.size
+              halt_pass!(errors, "#{name} expects #{func.params.size} argument(s), got #{args.size}", node:, type: :type)
             end
+            # Retain constrained arguments even if expansion drops or folds them.
+            if func.params.any? { |param| param["dtype"] }
+              @macro_calls << NAST::Call.new(fn: name.to_sym, args:, loc: node.loc)
+            end
+            MacroExpander.expand(func, args, node.loc, errors)
           end
 
           def normalize_cascade(cas, errors)

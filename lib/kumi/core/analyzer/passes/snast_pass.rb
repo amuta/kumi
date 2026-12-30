@@ -83,7 +83,8 @@ module Kumi
           end
 
           def visit_call(n)
-            if @registry.select?(n.fn)
+            resolved = meta_for(n).fetch(:function)
+            if @registry.select?(resolved)
               c = n.args[0].accept(self)
               t = n.args[1].accept(self)
               f = n.args[2].accept(self)
@@ -99,7 +100,7 @@ module Kumi
               return stamp!(out, target_axes, dtype_of(t))
             end
 
-            if @registry.reduce?(n.fn)
+            if @registry.reduce?(resolved)
               # Reduce arity is fixed upstream; >1 arg here means the IR is malformed.
               raise Kumi::Core::Errors::CompilerBug, "reduce #{n.fn} has #{n.args.size} args, expected 1" if n.args.size != 1
 

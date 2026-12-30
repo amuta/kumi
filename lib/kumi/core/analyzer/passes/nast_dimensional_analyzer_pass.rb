@@ -6,7 +6,7 @@ module Kumi
       module Passes
         class NASTDimensionalAnalyzerPass < PassBase
           reads :nast_module, :input_table, :registry
-          optional_reads :imported_schemas
+          optional_reads :imported_schemas, :macro_calls
           writes :metadata_table, :declaration_table, :cross_axes, :outer_axes
           def run(errors)
             nast_module  = get_state(:nast_module, required: true)
@@ -39,6 +39,12 @@ module Kumi
             # their own; keep the enclosing declaration's loc as a fallback so
             # axis/scope errors still point somewhere real instead of nowhere.
             @current_decl_loc = decl.loc
+            Array(macro_calls && macro_calls[name]).each do |call|
+              types = call.args.map { |arg| analyze_expression(arg, errors).fetch(:type) }
+              @registry.resolve(call.fn, types)
+            rescue Core::Functions::OverloadResolver::ResolutionError => e
+              halt_pass!(errors, e.message, location: loc_of(call), type: :type)
+            end
             result_metadata = analyze_expression(decl.body, errors)
 
             decl_metadata = {

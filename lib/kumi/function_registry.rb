@@ -3,6 +3,7 @@
 require "json"
 require "digest"
 require_relative "function_registry/loader"
+require_relative "function_registry/definition_checks"
 
 module Kumi
   # The function registry: the single source of truth for the functions a schema
@@ -47,6 +48,7 @@ module Kumi
     # A loaded, queryable registry. Construct via FunctionRegistry.load.
     class Instance
       def initialize(functions_by_id, kernels_by_key)
+        DefinitionChecks.validate!(functions_by_id)
         @functions = functions_by_id                         # "core.mul" => Function<...>
         @alias     = build_alias(@functions)                 # "count" => "agg.count"
         @overload_resolver = Core::Functions::OverloadResolver.new(@functions)
@@ -153,6 +155,10 @@ module Kumi
     end
 
     module_function
+
+    def builtin_ids
+      @builtin_ids ||= Loader.load_functions(DEFAULT_FUNCTIONS_DIR, Function).keys.freeze
+    end
 
     def load(functions_dir: DEFAULT_FUNCTIONS_DIR, kernels_root: DEFAULT_KERNELS_DIR)
       fn_map = Loader.load_functions(functions_dir, Function)
