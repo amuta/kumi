@@ -23,6 +23,7 @@ module Kumi
                 unless result.is_a?(Kumi::Compiler::GeneratedFiles)
                   raise Errors::ConfigurationError, "#{backend.id} emitter must return GeneratedFiles"
                 end
+
                 files[backend.id] = result.files
               end
               state.with(:generated_files, files.freeze)

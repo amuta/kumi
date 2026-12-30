@@ -18,8 +18,9 @@ RSpec.describe "import dependencies" do
 
   it "inlines a validated transitive predicate with remapped axes and emits only the parent" do
     Kumi::Analyzer.analyze!(source, registry:, targets: [])
-    Kumi::Analyzer::TARGET_PASSES.each { |pass| expect(pass).to receive(:new).once.and_call_original }
+    Kumi::Analyzer::TARGET_PASSES.each { |pass| allow(pass).to receive(:new).and_call_original }
     state = Kumi::Analyzer.analyze!(parent(source), registry:).state
+    expect(Kumi::Analyzer::TARGET_PASSES).to all(have_received(:new).once)
     instructions = state[:df_module].fetch_function(:result).entry_block.instructions
     expect(instructions.map(&:opcode)).not_to include(:import_call)
     expect(instructions.last.attributes[:fn].to_s).to eq("demo.positive")

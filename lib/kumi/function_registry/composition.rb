@@ -7,19 +7,15 @@ module Kumi
         @functions = Loader.load_functions(DEFAULT_FUNCTIONS_DIR, Function)
         @kernels = builtin_kernels ? Loader.load_kernels(DEFAULT_KERNELS_DIR, Kernel) : {}
         @reserved = @functions.keys + @functions.values.flat_map(&:aliases) + ["core.select"]
-        @pairs = @kernels.keys.map { |fn, target| [canonical(fn), target] }.to_set
-        @ids = @kernels.values.map(&:id).to_set
+        @pairs = @kernels.keys.to_set { |fn, target| [canonical(fn), target] }
+        @ids = @kernels.values.to_set(&:id)
       end
 
       def build(functions, kernels)
         functions = functions.sort_by { |fn| fn.is_a?(Function) ? fn.id.to_s : "" }
-        functions.each do |fn|
-          raise ArgumentError, "expected a Function record" unless fn.is_a?(Function) && fn.id.is_a?(String) && !fn.id.empty?
-          raise ArgumentError, "duplicate or reserved function #{fn.id}" if @reserved.include?(fn.id) || @functions.key?(fn.id)
-
-          @functions[fn.id] = fn
-        end
-        functions.each { |fn| check_function(fn) }
+        functions.each { |function| add_function(function) }
+        # Resolve references after all providers have registered their names.
+        check_references(functions)
         kernels.each { |kernel| add_kernel(kernel) }
         Instance.new(owned(@functions), owned(@kernels)).freeze
       end
@@ -30,26 +26,51 @@ module Kumi
         name == "core.select" ? SELECT_ID : name
       end
 
-      def check_function(fn)
-        raise ArgumentError, "invalid function kind for #{fn.id}" unless %i[elementwise reduce].include?(fn.kind)
-        raise ArgumentError, "invalid aliases for #{fn.id}" unless fn.aliases.is_a?(Array) && fn.aliases.all?(String)
-        raise ArgumentError, "invalid parameters for #{fn.id}" unless fn.params.is_a?(Array) && fn.params.all?(Hash)
-        raise ArgumentError, "duplicate parameters for #{fn.id}" unless fn.param_names.uniq == fn.param_names
+      def add_function(function)
+        raise ArgumentError, "expected a Function record" unless function.is_a?(Function) && function.id.is_a?(String) && !function.id.empty?
 
-        fn.aliases.each do |name|
-          if @reserved.include?(name) || (@functions.key?(name) && name != fn.id)
-            raise ArgumentError, "reserved alias #{name}"
-          end
-        end
-        fn.dtype_rule.call(fn.param_names.to_h { |name| [name, Core::Types.scalar(:integer)] })
-        check_expansion(fn.expand) if fn.expand
-        combiner = (fn.options || {}).transform_keys(&:to_sym)[:tuple_fold_combiner]
+        id = function.id
+        raise ArgumentError, "duplicate or reserved function #{id}" if @reserved.include?(id) || @functions.key?(id)
+
+        @functions[id] = function
+      end
+
+      def check_references(functions)
+        functions.each { |function| check_function(function) }
+      end
+
+      def check_function(function)
+        check_signature(function)
+        check_aliases(function)
+        check_expansion(function.expand) if function.expand
+        combiner = (function.options || {}).transform_keys(&:to_sym)[:tuple_fold_combiner]
         return unless combiner
 
         op = @functions[combiner.to_s]
         raise ArgumentError, "invalid tuple combiner #{combiner}" unless op&.elementwise? && op.params.size == 2
       rescue KeyError, NoMethodError, Core::Errors::CompilerBug => e
-        raise ArgumentError, "invalid definition #{fn.id}: #{e.message}"
+        raise ArgumentError, "invalid definition #{function.id}: #{e.message}"
+      end
+
+      def check_signature(function)
+        raise ArgumentError, "invalid function kind for #{function.id}" unless %i[elementwise reduce].include?(function.kind)
+
+        params = function.params
+        raise ArgumentError, "invalid parameters for #{function.id}" unless params.is_a?(Array) && params.all?(Hash)
+
+        names = function.param_names
+        raise ArgumentError, "duplicate parameters for #{function.id}" unless names.uniq == names
+
+        function.dtype_rule.call(names.to_h { |name| [name, Core::Types.scalar(:integer)] })
+      end
+
+      def check_aliases(function)
+        aliases = function.aliases
+        raise ArgumentError, "invalid aliases for #{function.id}" unless aliases.is_a?(Array) && aliases.all?(String)
+
+        aliases.each do |name|
+          raise ArgumentError, "reserved alias #{name}" if @reserved.include?(name) || (@functions.key?(name) && name != function.id)
+        end
       end
 
       def check_expansion(part)
@@ -57,18 +78,26 @@ module Kumi
 
         name = part.fetch("fn").to_s
         args = part.fetch("args", [])
-        candidates = @functions.values.select { |fn| fn.id == name || fn.aliases.include?(name) }
+        candidates = definitions_for(name)
         unless candidates.any? { |fn| !fn.expand && fn.params.size == args.size }
           raise ArgumentError, "invalid expansion reference #{name}/#{args.size}"
         end
+
         args.each { |arg| check_expansion(arg) }
       end
 
-      def add_kernel(kernel)
-        unless kernel.is_a?(Kernel) && kernel.id.is_a?(String) && !kernel.id.empty? && kernel.target.is_a?(Symbol)
-          raise ArgumentError, "invalid Kernel record"
-        end
+      def definitions_for(name)
+        @functions.values.select { |fn| fn.id == name || Array(fn.aliases).include?(name) }
+      end
 
+      def check_kernel(kernel)
+        return if kernel.is_a?(Kernel) && kernel.id.is_a?(String) && !kernel.id.empty? && kernel.target.is_a?(Symbol)
+
+        raise ArgumentError, "invalid Kernel record"
+      end
+
+      def add_kernel(kernel)
+        check_kernel(kernel)
         fn = canonical(kernel.fn_id)
         pair = [fn, kernel.target]
         raise ArgumentError, "unknown kernel function #{fn}" unless @functions.key?(fn)

@@ -49,7 +49,11 @@ module Kumi
                   exclusive: usage.fetch(cloned.defs.first, 0) == 1
                 }
               when :fold
-                if (rewritten = rewrite_fold(instr, new_inputs, array_defs, value_info, new_instructions, reg_gen, registry))
+                combiner = tuple_fold_combiner_for(instr.attributes[:fn]&.to_sym, registry)
+                rewritten = rewrite_fold(instr, combiner, new_inputs, array_defs, value_info, new_instructions) do
+                  reg_gen.next(prefix: :acc)
+                end
+                if rewritten
                   replacements[instr.defs.first] = rewritten
                   next
                 end
@@ -74,9 +78,7 @@ module Kumi
             Kumi::IR::Base::Block.new(name: block.name, instructions: filtered)
           end
 
-          def rewrite_fold(instr, inputs, array_defs, value_info, new_instructions, reg_gen, registry)
-            fn = instr.attributes[:fn]&.to_sym
-            combiner = tuple_fold_combiner_for(fn, registry)
+          def rewrite_fold(instr, combiner, inputs, array_defs, value_info, new_instructions)
             return nil unless combiner
 
             source = inputs.first
@@ -94,7 +96,7 @@ module Kumi
             acc = elements.first
 
             elements.drop(1).each do |elem|
-              temp = reg_gen.next(prefix: :acc)
+              temp = yield
               new_instr = Kumi::IR::DF::Ops::Map.new(
                 result: temp,
                 fn: combiner,

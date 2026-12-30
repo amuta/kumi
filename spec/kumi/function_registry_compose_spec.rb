@@ -3,8 +3,8 @@
 RSpec.describe Kumi::FunctionRegistry, ".compose" do
   include CompilerFixture
 
-  def kernel(fn = "demo.positive", id: "positive:v1")
-    Kumi::FunctionRegistry::Kernel.new(id:, fn_id: fn, target: :test, inline: "= $0 > 0")
+  def kernel(name = "demo.positive", id: "positive:v1")
+    Kumi::FunctionRegistry::Kernel.new(id:, fn_id: name, target: :test, inline: "= $0 > 0")
   end
 
   it "owns provider records and preserves lazy type queries and Marshal" do
@@ -23,7 +23,8 @@ RSpec.describe Kumi::FunctionRegistry, ".compose" do
     baseline = described_class.compose
     expect(baseline.registry_ref).to eq("sha256:ca9617c9ea33c788a4cc7ec149497e7fcd1a95dfb93cd9fcc96a4e7db12fb418")
     expect(baseline.kernel_for(:select, target: :ruby).id).to eq("select:ruby:v1")
-    a, b = [operation, operation("demo.other")]
+    a = operation
+    b = operation("demo.other")
     refs = [a, b].permutation.map { |pair| described_class.compose(functions: pair).registry_ref }
     expect(refs.uniq.size).to eq(1)
     expect(refs).not_to include(baseline.registry_ref)

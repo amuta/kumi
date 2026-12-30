@@ -49,8 +49,9 @@ RSpec.describe "LoopIR binding" do
     child = tree([field(:x, :integer)], answer: call(:test, ref(:x)))
     root = importing(child, :answer, field(:n, :integer), from: :x, as: :result)
     backend = Kumi::Compiler::Backend.new(id: :demo, supports: ->(use) { use.fn != :"demo.positive" }) { raise "emitted" }
-    expect(Kumi::Analyzer::TARGET_PASSES.first).not_to receive(:new)
+    allow(Kumi::Analyzer::TARGET_PASSES.first).to receive(:new).and_call_original
     expect { Kumi::Compiler.new(registry:, backends: [backend]).compile(root, targets: %i[ruby demo]) }
       .to raise_error(Kumi::Errors::UnsupportedFeature, /fixture.kumi:7:4.*demo.positive/)
+    expect(Kumi::Analyzer::TARGET_PASSES.first).not_to have_received(:new)
   end
 end

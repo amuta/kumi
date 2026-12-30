@@ -11,17 +11,18 @@ RSpec.describe "reduction contracts" do
 
   it "preserves false, true, typed zero, empty string and any fallback" do
     r = Kumi::FunctionRegistry.load
+    seeds = { any: [:boolean, false], all: [:boolean, true], sum: [:integer, 0], join: [:string, ""], count: [:integer, 0] }
     %i[ruby javascript].each do |target|
-      { any: [:boolean, false], all: [:boolean, true], sum: [:integer, 0], join: [:string, ""], count: [:integer, 0] }
-        .each do |id, (dtype, expected)|
-          expect(r.kernel_identity_for(id, dtype:, target:)).to eql(expected)
-        end
+      seeds.each do |id, (dtype, expected)|
+        expect(r.kernel_identity_for(id, dtype:, target:)).to eql(expected)
+      end
     end
   end
 
   it "rejects a first-element subtraction without a supported first-step policy before emission" do
-    Kumi::Analyzer::TARGET_PASSES.each { |pass| expect(pass).not_to receive(:new) }
+    Kumi::Analyzer::TARGET_PASSES.each { |pass| allow(pass).to receive(:new).and_call_original }
     expect { compile_reduction(:first_element, both("-= $1")) }.to raise_error(/first.element/)
+    expect(Kumi::Analyzer::TARGET_PASSES).to all(have_received(:new).exactly(0).times)
   end
 
   it "requires an effective, type-correct identity on every required backend" do

@@ -68,7 +68,7 @@ module Kumi
                     @buffer.write "#{reg(instr.result)} = #{expr}"
                   when :kernel_call
                     args = instr.inputs.map { reg(_1) }
-                    @buffer.write "#{reg(instr.result)} = #{kernel_expr(instr.attributes[:fn], args, instr: instr)}"
+                    @buffer.write "#{reg(instr.result)} = #{kernel_expr(args, instr: instr)}"
                   when :select
                     cond, on_true, on_false = instr.inputs.map { reg(_1) }
                     result = reg(instr.result)
@@ -146,7 +146,7 @@ module Kumi
                   acc = reg(instr.inputs[0])
                   value = reg(instr.inputs[1])
                   if @program.binding_for(instr).decimal
-                    expression = decimal_kernel_expr(instr.attributes[:fn], [acc, value])
+                    expression = decimal_kernel_expr(instr, [acc, value])
                     if instr.attributes[:nil_init]
                       # Nested min/max reductions may pass an empty group's nil.
                       @buffer.write "#{acc} = (#{acc}.nil? ? #{value} : #{expression}) unless #{value}.nil?"
@@ -155,7 +155,7 @@ module Kumi
                     end
                     return
                   end
-                  kernel = @program.kernel_for(instr.attributes[:fn], target: :ruby)
+                  kernel = @program.binding_for(instr).kernels.fetch(0)
                   template = kernel.inline
                   if template.nil? || template.strip.empty?
                     raise Kumi::Core::Errors::UnsupportedFeature, "no Ruby inline template for #{instr.attributes[:fn].inspect}"
@@ -166,10 +166,10 @@ module Kumi
                   @buffer.write "#{acc} #{step}"
                 end
 
-                def kernel_expr(fn_id, args, instr: nil)
-                  return decimal_kernel_expr(fn_id, args) if @program.binding_for(instr).decimal
+                def kernel_expr(args, instr:)
+                  return decimal_kernel_expr(instr, args) if @program.binding_for(instr).decimal
 
-                  kernel = @program.kernel_for(fn_id, target: :ruby)
+                  kernel = @program.binding_for(instr).kernels.fetch(0)
                   inline = kernel.inline
                   return apply_inline(inline, args) if inline && !inline.strip.empty?
 
@@ -178,8 +178,8 @@ module Kumi
                   "#{kernel_method_name(kernel.fn_id)}(#{args.join(', ')})"
                 end
 
-                def decimal_kernel_expr(fn_id, args)
-                  id = fn_id.to_s
+                def decimal_kernel_expr(instr, args)
+                  id = instr.attributes[:fn].to_s
                   decimal = ->(arg) { decimal_coercion(arg) }
                   case id
                   when "core.to_decimal" then decimal.call(args[0])
@@ -194,14 +194,14 @@ module Kumi
                   when "core.min", "agg.min" then "[#{decimal.call(args[0])}, #{decimal.call(args[1])}].min"
                   when "core.clamp" then "#{decimal.call(args[0])}.clamp(#{decimal.call(args[1])}, #{decimal.call(args[2])})"
                   when "core.pow"
-                    kernel = @program.kernel_for(fn_id, target: :ruby)
+                    kernel = @program.binding_for(instr).kernels.fetch(0)
                     @helper_kernels << kernel
                     "#{kernel_method_name(kernel.fn_id)}(#{decimal.call(args[0])}, #{args[1]})"
                   when "core.decimal_div", "core.round_decimal"
                     # The Ruby round kernel delegates to the same exact quotient
                     # helper, even when decimal_div isn't called by the schema.
-                    @helper_kernels << @program.kernel_for("core.decimal_div", target: :ruby) if id == "core.round_decimal"
-                    kernel = @program.kernel_for(fn_id, target: :ruby)
+                    @helper_kernels.concat(@program.binding_for(instr).dependencies)
+                    kernel = @program.binding_for(instr).kernels.fetch(0)
                     @helper_kernels << kernel
                     "#{kernel_method_name(kernel.fn_id)}(#{args.join(', ')})"
                   when "core.eq" then "#{decimal.call(args[0])} == #{decimal.call(args[1])}"
@@ -211,7 +211,7 @@ module Kumi
                   when "core.lt" then "#{decimal.call(args[0])} < #{decimal.call(args[1])}"
                   when "core.lte" then "#{decimal.call(args[0])} <= #{decimal.call(args[1])}"
                   else
-                    raise Kumi::Core::Errors::UnsupportedFeature, "unsupported Ruby decimal operation #{fn_id.inspect}"
+                    raise Kumi::Core::Errors::UnsupportedFeature, "unsupported Ruby decimal operation #{id.inspect}"
                   end
                 end
 

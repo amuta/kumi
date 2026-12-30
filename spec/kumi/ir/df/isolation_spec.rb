@@ -33,7 +33,7 @@ RSpec.describe "DFIR compilation isolation" do
 
   def reduction(combiner)
     sum = Kumi::FunctionRegistry.load.function(:sum)
-    fn = Kumi::FunctionRegistry::Function.new(**sum.to_h.merge(id: "demo.combine", aliases: ["combine"], options: { tuple_fold_combiner: combiner }))
+    fn = Kumi::FunctionRegistry::Function.new(**sum.to_h, id: "demo.combine", aliases: ["combine"], options: { tuple_fold_combiner: combiner })
     kernel = { inline: "+= $1", identity: { "integer" => 0 } }
     kernels = %i[ruby javascript].map do |target|
       Kumi::FunctionRegistry::Kernel.new(id: "#{fn.id}:#{target}", fn_id: fn.id, target:, **kernel)

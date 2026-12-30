@@ -3,12 +3,12 @@
 RSpec.describe "extension calls" do
   include CompilerFixture
 
-  def analyze(fn, *args, **opts)
+  def analyze(function, *args, **opts)
     root = tree([field(:x, :integer)], result: call(:positive, *args, **opts))
-    Kumi::Analyzer.analyze!(root, registry: registry_for([fn, both("= $0 > 0")]), targets: [])
+    Kumi::Analyzer.analyze!(root, registry: registry_for([function, both("= $0 > 0")]), targets: [])
   end
 
-  def located(pattern, &block)
+  def expect_located(pattern, &block)
     expect(&block).to raise_error(Kumi::Errors::TypeError) do |e|
       expect(e.message.scan("fixture.kumi:7:4").length).to eq(1)
       expect(e.message).to match(pattern)
@@ -37,9 +37,9 @@ RSpec.describe "extension calls" do
 
   it "checks macro arity, constraints and one-based placeholders" do
     fn = operation(expand: { "fn" => "to_string", "args" => ["$1"] })
-    located(/expects 1/) { analyze(fn) }
-    located(/expects 1/) { analyze(fn, lit(1), lit(2)) }
-    located(/expected integer/) { analyze(fn, lit("abc")) }
+    expect_located(/expects 1/) { analyze(fn) }
+    expect_located(/expects 1/) { analyze(fn, lit(1), lit(2)) }
+    expect_located(/expected integer/) { analyze(fn, lit("abc")) }
     %w[$0 $2 $1x].each do |bad|
       fn.expand = { "fn" => "to_string", "args" => [bad] }
       expect { analyze(fn, lit(1)) }.to raise_error(/placeholder/)
@@ -48,10 +48,10 @@ RSpec.describe "extension calls" do
 
   it "does not fold an invalid tuple argument" do
     fn = operation(constraint: "string", folding_class_method: "length")
-    located(/expected string/) { analyze(fn, tuple(lit(1), lit(2))) }
+    expect_located(/expected string/) { analyze(fn, tuple(lit(1), lit(2))) }
   end
 
   it "requires explicit arguments for semantic parameters" do
-    located(/options/) { analyze(operation, ref(:x), flag: true) }
+    expect_located(/options/) { analyze(operation, ref(:x), flag: true) }
   end
 end

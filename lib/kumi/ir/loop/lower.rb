@@ -689,7 +689,7 @@ module Kumi
             end
 
             resolve_chain_keys(cur, keys_after_loop, depth, dtype: source_instr&.dtype,
-                               metadata: source_instr&.metadata&.slice(:origins) || {})
+                                                            metadata: source_instr&.metadata&.slice(:origins) || {})
           end
 
           # Resolves trailing property keys from `base` (nil means input root).

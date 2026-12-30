@@ -35,9 +35,7 @@ module CompilerFixture
     expr = S::ImportCall.new(name, { from => ref(input.name) }, loc: at(5))
     tree([input], imports: [decl], as => expr)
   end
-end
 
-module CompilerFixture
   def operation(id = "demo.positive", name: id.split(".").last, constraint: "integer", result: "boolean", **attrs)
     R::Function.new(id:, aliases: [name], kind: :elementwise, options: {},
                     params: [{ "name" => "x", "dtype" => constraint }],
@@ -45,9 +43,7 @@ module CompilerFixture
   end
 
   def both(inline) = { ruby: { inline: }, javascript: { inline: } }
-end
 
-module CompilerFixture
   def evaluate_both(root, registry, input)
     state = Kumi::Analyzer.analyze!(root, registry:).state
     run_sources(root, state, input)

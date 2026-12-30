@@ -367,7 +367,7 @@ module Kumi
                     end
                     return
                   end
-                  kernel = @program.kernel_for(instr.attributes[:fn], target: :javascript)
+                  kernel = @program.binding_for(instr).kernels.fetch(0)
                   template = kernel.inline
                   if template.nil? || template.strip.empty?
                     raise Kumi::Core::Errors::UnsupportedFeature, "no JS inline template for #{instr.attributes[:fn].inspect}"
@@ -387,7 +387,7 @@ module Kumi
                     quoted = fn_id.to_s.inspect
                     return "__kumiDecimalOp(#{quoted}, #{args.join(', ')})"
                   end
-                  kernel = @program.kernel_for(fn_id, target: :javascript)
+                  kernel = @program.binding_for(instr).kernels.fetch(0)
                   inline = kernel.inline
                   return apply_inline(inline, args) if inline && !inline.strip.empty?
 

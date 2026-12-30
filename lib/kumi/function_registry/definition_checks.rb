@@ -13,6 +13,10 @@ module Kumi
           fn.aliases.each { |name| aliases[name] << fn }
         end
 
+        check_overloads(aliases)
+      end
+
+      def check_overloads(aliases)
         aliases.each do |name, candidates|
           candidates.sort_by(&:id).combination(2) do |a, b|
             next unless a.expand || b.expand || tied?(a.params, b.params)
@@ -41,14 +45,14 @@ module Kumi
         [name.to_sym]
       end
 
-      def validate_template(fn, part)
+      def validate_template(function, part)
         if part.is_a?(Hash)
           return if part.key?("const")
-          return part.fetch("args", []).each { |arg| validate_template(fn, arg) } if part.key?("fn")
-        elsif part.is_a?(String) && part.match?(/\A\$[1-9]\d*\z/) && part[1..].to_i <= fn.params.size
+          return part.fetch("args", []).each { |arg| validate_template(function, arg) } if part.key?("fn")
+        elsif part.is_a?(String) && part.match?(/\A\$[1-9]\d*\z/) && part[1..].to_i <= function.params.size
           return
         end
-        raise ArgumentError, "invalid macro placeholder or expression #{part.inspect} for #{fn.id}"
+        raise ArgumentError, "invalid macro placeholder or expression #{part.inspect} for #{function.id}"
       end
     end
   end

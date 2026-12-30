@@ -13,30 +13,26 @@ module Kumi
           @requirements = requirements
         end
 
-        def initialization(fn, dtype)
+        def initialization(name, dtype)
           return [nil, true] unless @registry
 
-          function = @registry.function(fn)
+          function = @registry.function(name)
           strategy = function.id == "agg.join" ? :identity : function.reduction_strategy
           if strategy == :first_element
-            unless %w[agg.min agg.max].include?(function.id)
-              raise Core::Errors::UnsupportedFeature, "unsupported first-element reduction #{fn}"
-            end
+            raise Core::Errors::UnsupportedFeature, "unsupported first-element reduction #{name}" unless %w[agg.min agg.max].include?(function.id)
+
             return [nil, true]
           end
-          if strategy && strategy != :identity
-            raise Core::Errors::UnsupportedFeature, "unsupported reduction strategy #{strategy} for #{fn}"
-          end
+          raise Core::Errors::UnsupportedFeature, "unsupported reduction strategy #{strategy} for #{name}" if strategy && strategy != :identity
 
           seeds = @requirements.map do |target|
-            seed = @registry.kernel_identity_for(fn, dtype:, target:)
-            unless valid_seed?(dtype.to_s, seed)
-              raise Core::Errors::CompilerBug, "invalid identity for #{fn} on #{target} for dtype #{dtype}"
-            end
+            seed = @registry.kernel_identity_for(name, dtype:, target:)
+            raise Core::Errors::CompilerBug, "invalid identity for #{name} on #{target} for dtype #{dtype}" unless valid_seed?(dtype.to_s, seed)
+
             seed
           end
-          unless seeds.any? { |v| !v.nil? } && seeds.all? { |value| value == seeds.first }
-            raise Core::Errors::CompilerBug, "inconsistent identity for #{fn} across #{@requirements.join(', ')}"
+          if seeds.empty? || !seeds.all?(seeds.first)
+            raise Core::Errors::CompilerBug, "inconsistent identity for #{name} across #{@requirements.join(', ')}"
           end
 
           [seeds.first, false]
@@ -48,7 +44,7 @@ module Kumi
           case kind
           when "integer" then value.is_a?(Integer)
           when "float", "decimal" then value.is_a?(Numeric) && value.finite?
-          when "boolean" then value == true || value == false
+          when "boolean" then [true, false].include?(value)
           when "string" then value.is_a?(String)
           else !value.nil?
           end

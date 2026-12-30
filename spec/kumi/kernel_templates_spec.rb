@@ -13,9 +13,9 @@ RSpec.describe "generated kernel calls" do
   end
 
   it "parses complete zero-based placeholders and bounds checks them" do
-    params = 11.times.map { |n| { "name" => "arg#{n}" } }
+    params = Array.new(11) { |n| { "name" => "arg#{n}" } }
     fn = operation(params:, result: "integer")
-    root = tree([], result: call(:positive, *11.times.map { |n| lit(n) }))
+    root = tree([], result: call(:positive, *Array.new(11) { |n| lit(n) }))
     expect(evaluate_both(root, registry_for([fn, both("= $10")]), {})).to eq([{ "result" => 10 }] * 2)
     expect { Kumi::Analyzer.analyze!(root, registry: registry_for([fn, both("= $11")])) }.to raise_error(/placeholder/)
   end

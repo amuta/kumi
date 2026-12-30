@@ -16,10 +16,12 @@ module Kumi
 
             def run(_errors)
               hints = schema.hints[:codegen] || {}
-              binder = Kumi::Compiler::Binder.new(loop_module, registry, schema_digest:,
-                                            input_contract: Input::Validator.contract(input_metadata),
-                                            access: hints[:access] == :object ? :object : :hash,
-                                            streaming: hints[:streaming] == true)
+              binder = Kumi::Compiler::Binder.new(
+                loop_module, registry, schema_digest:,
+                                       input_contract: Input::Validator.contract(input_metadata),
+                                       access: hints[:access] == :object ? :object : :hash,
+                                       streaming: hints[:streaming] == true
+              )
               programs = @backends.to_h { |backend| [backend.id, binder.bind(backend)] }
               state.with(:bound_programs, programs.freeze)
             end

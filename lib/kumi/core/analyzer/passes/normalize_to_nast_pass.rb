@@ -97,9 +97,7 @@ module Kumi
               halt_pass!(errors, "#{name} expects #{func.params.size} argument(s), got #{args.size}", node:, type: :type)
             end
             # Retain constrained arguments even if expansion drops or folds them.
-            if func.params.any? { |param| param["dtype"] }
-              @macro_calls << NAST::Call.new(fn: name.to_sym, args:, loc: node.loc)
-            end
+            @macro_calls << NAST::Call.new(fn: name.to_sym, args:, loc: node.loc) if func.params.any? { |param| param["dtype"] }
             MacroExpander.expand(func, args, node.loc, errors)
           end
 

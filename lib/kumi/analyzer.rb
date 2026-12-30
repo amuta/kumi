@@ -51,7 +51,7 @@ module Kumi
       Passes::Codegen::LoopJsPass
     ].freeze
 
-    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
+    # rubocop:disable Metrics/MethodLength
     def self.analyze!(schema, passes: DEFAULT_PASSES, registry: nil, targets: %i[ruby javascript],
                       semantic_profile: Kumi::SemanticProfile::DEFAULT, **opts)
       Compiler.new(registry: registry || Kumi::FunctionRegistry.load, semantic_profile:).compile(schema, targets:, passes:, **opts)
@@ -91,7 +91,7 @@ module Kumi
       handle_analysis_errors(errors) unless errors.empty?
       create_analysis_result(state)
     end
-    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
+    # rubocop:enable Metrics/MethodLength
 
     def self.emission_pass(id)
       case id

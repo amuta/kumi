@@ -40,15 +40,7 @@ module Kumi
                   next
                 end
 
-                cloned = Support::InstructionCloner.clone(
-                  instr,
-                  inputs,
-                  attributes: instr.attributes,
-                  metadata: instr.metadata,
-                  result: instr.result,
-                  axes: instr.axes,
-                  dtype: instr.dtype
-                )
+                cloned = Support::InstructionCloner.clone(instr, inputs)
                 table[signature] = new_instrs.size if signature
                 new_instrs << cloned
               end
