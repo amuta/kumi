@@ -7,18 +7,16 @@ RSpec.describe Kumi::Compiler do
     odd = operation("demo.odd", constraint: "boolean", kind: :reduce, reduction_strategy: :identity)
     macro = operation("demo.found", constraint: "boolean",
                                     expand: { "fn" => "any", "args" => [{ "fn" => "odd", "args" => ["$1"] }] })
-    kernels = []
-    { "demo.positive" => ["positive", "= $0 > 0"], "demo.odd" => ["xor", "= $0 != $1"],
-      "agg.any" => ["or"] }.each do |fn, (step, template)|
-      targets = { tape: step }
-      if mixed && template
-        targets[:ruby] = template
-        targets[:javascript] = template
-      end
-      targets.each do |target, inline|
-        identity = { "boolean" => false } unless fn == "demo.positive"
-        kernels << Kumi::FunctionRegistry::Kernel.new(id: "#{fn}:#{target}", fn_id: fn, target:, inline:, identity:)
-      end
+    identity = { "boolean" => false }
+    kernels = [
+      target_kernel("demo.positive", :tape, inline: "positive"),
+      target_kernel("demo.odd", :tape, impl: "xor", identity:),
+      target_kernel("agg.any", :tape, inline: "or", identity:)
+    ]
+    if mixed
+      kernels << target_kernel("demo.odd", :ruby, impl: "(a, b)\n  a != b", identity:)
+      kernels << target_kernel("demo.odd", :javascript, impl: "(a, b) { return a !== b; }", identity:)
+      %i[ruby javascript].each { |target| kernels << target_kernel("demo.positive", target, inline: "= $0 > 0") }
     end
     Kumi::FunctionRegistry.compose(functions: [operation, odd, macro], kernels:, builtin_kernels: mixed)
   end

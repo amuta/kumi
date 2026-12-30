@@ -13,7 +13,9 @@ module CompilerFixture
 
       tape = program.bindings.map do |binding|
         i = binding.use.instruction
-        [i.opcode, i.result, i.inputs, i.attributes, binding.kernels.first&.inline]
+        kernel = binding.kernels.first
+        step = binding.kind == :helper ? kernel.impl : kernel&.inline
+        [i.opcode, i.result, i.inputs, i.attributes, step]
       end
       Kumi::Compiler::GeneratedFiles.new("program.json" => JSON.generate(tape))
     end
@@ -33,10 +35,11 @@ module CompilerFixture
             regs[dest] = element
             run(body.each, regs, input)
           end
-        when "acc_step" then regs[args.first] = reduce(step, left, right)
+        when "acc_step" then regs[args.first] = accumulate(step, left, right, attrs.fetch("nil_init"))
+        when "kernel_call" then regs[dest] = apply(step, left, right)
         when "array_push" then left << right
         when "make_object" then return attrs["keys"].zip(regs.values_at(*args)).to_h
-        else regs[dest] = evaluate(op, input, left, attrs, step)
+        else regs[dest] = evaluate(op, input, left, attrs)
         end
       end
     end
@@ -56,25 +59,32 @@ module CompilerFixture
       end
     end
 
-    def evaluate(opcode, input, value, attrs, step)
+    def evaluate(opcode, input, value, attrs)
       case opcode
       when "load_input" then input.fetch(attrs["key"])
       when "load_field" then value.fetch(attrs["field"])
       when "acc_init" then attrs.fetch("init")
       when "array_init" then []
-      when "kernel_call"
-        raise step unless step == "positive"
-
-        value > 0
       else raise opcode
       end
     end
 
-    def reduce(step, left, right)
+    def accumulate(step, left, right, first_element)
+      return left if first_element && right.nil?
+      return right if first_element && left.nil?
+
+      apply(step, left, right)
+    end
+
+    def apply(step, left, right)
       case step
+      when "positive" then left > 0
+      when "add" then left + right
+      when "subtract" then left - right
+      when "min" then [left, right].min
       when "xor" then left ^ right
       when "or" then left || right
-      else raise step
+      else raise "unknown tape kernel #{step.inspect}"
       end
     end
   end

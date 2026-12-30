@@ -40,6 +40,18 @@ RSpec.describe "reduction contracts" do
     end
   end
 
+  it "can omit Ruby min/max inline while keeping the shipped JavaScript templates" do
+    builtins = Kumi::FunctionRegistry.load
+    records = %i[min max].map do |name|
+      [builtins.function(name), { ruby: { impl: builtins.kernel_for(name, target: :ruby).impl } }]
+    end
+    rows = field(:rows, :array, field(:row, :hash, field(:xs, :array, field(:x, :integer))))
+    xs = ref(:rows, :row, :xs, :x)
+    root = tree([rows], low: call(:min, call(:min, xs)), high: call(:max, call(:max, xs)))
+    input = [[], [-8, -3], [], [-4], []].map { |values| { xs: values } }
+    expect(evaluate_both(root, registry_for(*records), rows: input)).to eq([{ "low" => -8, "high" => -3 }] * 2)
+  end
+
   it "passes every item to an identity helper, including the first" do
     kernels = helpers.transform_values { |body| body.merge(identity: { "integer" => 0 }) }
     expected = { "values" => [0, -8, 0, -11, -12, 0], "total" => 31 }

@@ -42,6 +42,10 @@ module CompilerFixture
                     dtype: { "rule" => "scalar", "kind" => result }, **attrs)
   end
 
+  def target_kernel(fn_id, target, **attrs)
+    R::Kernel.new(id: "#{fn_id}:#{target}", fn_id:, target:, **attrs)
+  end
+
   def both(inline) = { ruby: { inline: }, javascript: { inline: } }
 
   def evaluate_both(root, registry, input)
