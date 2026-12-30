@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "reduction"
+
 module Kumi
   module IR
     module Loop
@@ -26,13 +28,13 @@ module Kumi
 
         def call
           plans = @context[:input_plans] || {}
-          registry = @context[:registry]
+          reductions = Reduction.new(@context[:registry], @context[:requirements] || DF::Validator::DEFAULT_TARGETS)
           cross_axes = @context[:cross_axes] || {}
           outer_axes = @context[:outer_axes] || {}
 
           loop_module = Loop::Module.new(name: @vec_module.name)
           @vec_module.each_function do |vec_function|
-            lowering = FunctionLowering.new(vec_function, plans: plans, registry: registry, cross_axes: cross_axes,
+            lowering = FunctionLowering.new(vec_function, plans: plans, reductions:, cross_axes: cross_axes,
                                                           outer_axes: outer_axes)
             loop_module.add_function(lowering.call)
           end
@@ -81,10 +83,10 @@ module Kumi
         class FunctionLowering
           ZERO_FILLS = { "integer" => 0, "float" => 0.0, "boolean" => false, "string" => "" }.freeze
 
-          def initialize(vec_function, plans:, registry:, cross_axes: {}, outer_axes: {})
+          def initialize(vec_function, plans:, reductions:, cross_axes: {}, outer_axes: {})
             @fn = vec_function
             @plans = plans
-            @registry = registry
+            @reductions = reductions
             @cross_axes = cross_axes || {}
             @outer_axes = outer_axes || {}
 
@@ -195,7 +197,7 @@ module Kumi
             value = read(arg)
 
             fn = instr.attributes[:fn]
-            init, nil_init = reduction_init(fn, instr.dtype)
+            init, nil_init = @reductions.initialization(fn, instr.dtype)
             acc = fresh(:acc)
 
             first_over = @stack[out_axes.size]
@@ -205,30 +207,6 @@ module Kumi
 
             @pending_accs << PendingAcc.new(vec_reg: instr.result, acc_reg: acc, instance: first_over,
                                             dtype: instr.dtype)
-          end
-
-          # A reduction either has a true identity (seed the accumulator with it)
-          # or none at all (seed from the first element via nil_init — e.g. min/max).
-          #
-          # A kernel that DECLARES an identity map but is missing an entry for the
-          # reduction's dtype is a registry gap, not a license to fall back to
-          # nil_init: that path silently double-counts the first element. Fail
-          # loudly instead so a missing identity is a build bug, never a wrong
-          # number.
-          def reduction_init(fn, dtype)
-            kernel = @registry&.kernel_for(fn, target: :ruby)
-            identity = kernel&.identity
-            return [nil, true] if identity.nil?
-
-            key = dtype.to_s
-            value = identity.fetch(key) { identity["any"] }
-            if value.nil?
-              raise Kumi::Core::Errors::CompilerBug,
-                    "reduce #{fn} has an identity map but no identity for dtype #{dtype} " \
-                    "(known: #{identity.keys.join(', ')})"
-            end
-
-            [value, false]
           end
 
           # ---------------------------------------------------------------

@@ -110,8 +110,11 @@ module Kumi
         kernel = kernel_for(id, target: target)
         map = kernel.identity or raise Kumi::Core::Errors::CompilerBug, "no identity for #{kernel.fn_id} on #{target}"
 
-        map[dtype.to_s] || map["any"] or
-          raise Kumi::Core::Errors::CompilerBug, "no identity for dtype #{dtype} on #{kernel.fn_id}"
+        map.fetch(dtype.to_s) do
+          map.fetch("any") do
+            raise Kumi::Core::Errors::CompilerBug, "no identity for dtype #{dtype} on #{kernel.fn_id}"
+          end
+        end
       end
 
       def impl_for(kernel_id)
