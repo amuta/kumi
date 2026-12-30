@@ -35,7 +35,10 @@ RSpec.describe "DFIR compilation isolation" do
     sum = Kumi::FunctionRegistry.load.function(:sum)
     fn = Kumi::FunctionRegistry::Function.new(**sum.to_h.merge(id: "demo.combine", aliases: ["combine"], options: { tuple_fold_combiner: combiner }))
     kernel = { inline: "+= $1", identity: { "integer" => 0 } }
-    registry = registry_for([fn, { ruby: kernel, javascript: kernel }])
+    kernels = %i[ruby javascript].map do |target|
+      Kumi::FunctionRegistry::Kernel.new(id: "#{fn.id}:#{target}", fn_id: fn.id, target:, **kernel)
+    end
+    registry = Kumi::FunctionRegistry.compose(functions: [fn], kernels:)
     root = tree([field(:a, :integer), field(:b, :integer)], total: call(:combine, tuple(ref(:a), ref(:b))))
     lambda do
       state = Kumi::Analyzer.analyze!(root, registry:, targets: []).state

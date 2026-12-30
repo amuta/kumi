@@ -54,6 +54,7 @@ module Kumi
         @overload_resolver = Core::Functions::OverloadResolver.new(@functions)
         @kernels   = kernels_by_key                          # [fn_id, target_sym] => Kernel
         @by_id     = @kernels.values.to_h { |k| [k.id, k] }
+        raise ArgumentError, "duplicate kernel id" unless @by_id.size == @kernels.size
       end
 
       # ---- functions ----------------------------------------------------------
@@ -99,7 +100,9 @@ module Kumi
 
       def kernel_for(id, target:)
         fid = resolve_id(id)
-        @kernels[[fid, target.to_sym]] or raise Kumi::Core::Errors::CompilerBug, "no kernel for #{fid} on #{target}"
+        key = [fid, target.to_sym]
+        key = ["core.select", target.to_sym] if fid == SELECT_ID && !@kernels.key?(key)
+        @kernels[key] or raise Kumi::Core::Errors::CompilerBug, "no kernel for #{fid} on #{target}"
       end
 
       def kernel_id_for(id, target:)
@@ -158,6 +161,14 @@ module Kumi
     end
 
     module_function
+
+    # Providers expose functions and kernels as collections of records.
+    # Retain built-in signatures for lowering even for external-only libraries.
+    def compose(*providers, functions: [], kernels: [], builtin_kernels: true)
+      definitions = functions.to_a + providers.flat_map { |provider| provider.functions.to_a }
+      implementations = kernels.to_a + providers.flat_map { |provider| provider.kernels.to_a }
+      Composition.new(builtin_kernels:).build(definitions, implementations)
+    end
 
     def builtin_ids
       @builtin_ids ||= Loader.load_functions(DEFAULT_FUNCTIONS_DIR, Function).keys.freeze
