@@ -16,7 +16,13 @@ module Kumi
 
         def load_marshal(bytes)
           payload = Marshal.load(bytes)
-          ::Kumi::Core::Analyzer::AnalysisState.new(payload[:data])
+          data = payload.fetch(:data)
+          # Marshal normally thaws all objects. Keep the checked programs
+          # read-only without freezing mutable state needed by earlier passes.
+          if (programs = data[:bound_programs])
+            data[:bound_programs] = Marshal.load(Marshal.dump(programs), freeze: true)
+          end
+          ::Kumi::Core::Analyzer::AnalysisState.new(data)
         end
 
         # Human-readable snapshot (best-effort; not guaranteed resumable)

@@ -53,6 +53,22 @@ RSpec.describe Kumi::Compiler do
     end
   end
 
+  it "restores checked programs in a fresh process without serializing the backend factory" do
+    backend = described_class::Backend.new(id: :tape, entrypoints: :joint) { CompilerFixture::TapeEmitter.new }
+    compiler = described_class.new(registry: library(false), backends: [backend])
+    state = compiler.compile(root, targets: [:tape]).state
+    bytes = Kumi::Core::Analyzer::StateSerde.dump_marshal(state)
+    script = <<~'RUBY'
+      state = Kumi::Core::Analyzer::StateSerde.load_marshal(STDIN.binmode.read)
+      program = state[:bound_programs].fetch(:tape)
+      block = program.functions.first.entry_block
+      abort "mutable instructions" unless block.instructions.frozen?
+      abort "missing binding" unless program.binding_for(block.instructions.first).frozen?
+    RUBY
+    _, err, status = Open3.capture3(RbConfig.ruby, "-Ilib", "-rkumi", "-e", script, stdin_data: bytes)
+    expect(status).to be_success, err
+  end
+
   it "rejects malformed backend results and paths" do
     emitter = instance_double(CompilerFixture::TapeEmitter, emit: { "bad" => 123 })
     backend = described_class::Backend.new(id: :demo) { emitter }

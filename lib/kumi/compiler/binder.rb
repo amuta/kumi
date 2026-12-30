@@ -2,17 +2,6 @@
 
 module Kumi
   class Compiler
-    OperationUse = Struct.new(:entrypoint, :instruction, :argument_types, keyword_init: true) do
-      def fn = instruction.attributes[:fn]
-      def opcode = instruction.opcode
-      def attributes = instruction.attributes
-      def result_type = instruction.dtype
-      def origins = instruction.metadata.fetch(:origins, [])
-      def location = origins.first
-    end
-
-    Binding = Struct.new(:use, :kind, :decimal, :kernels, :dependencies, keyword_init: true)
-
     # Share a read-only copy across consumers. Never freeze the caller's AST,
     # registry or the mutable IR exposed by the legacy analysis result.
     class Binder
