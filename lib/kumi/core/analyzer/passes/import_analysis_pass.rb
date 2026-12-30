@@ -6,6 +6,7 @@ module Kumi
       module Passes
         class ImportAnalysisPass < PassBase
           reads :imported_declarations
+          optional_reads :analysis_context
           writes :imported_schemas
 
           def run(errors)
@@ -50,11 +51,12 @@ module Kumi
               end
 
               begin
-                analyzed_state = Kumi::Analyzer.analyze!(syntax_tree, targets: []).state
+                analyzed_state = analysis_context.analyze_import(syntax_tree).state
               rescue StandardError => e
                 report_error(
                   errors,
                   "failed to analyze imported schema from #{qualified_ref(source_module_ref, source_module)}: #{e.class}: #{e.message}",
+                  context: { cause: e },
                   location: meta[:loc]
                 )
                 next

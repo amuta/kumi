@@ -36,3 +36,13 @@ module CompilerFixture
     tree([input], imports: [decl], as => expr)
   end
 end
+
+module CompilerFixture
+  def operation(id = "demo.positive", name: id.split(".").last, constraint: "integer", result: "boolean", **attrs)
+    R::Function.new(id:, aliases: [name], kind: :elementwise, options: {},
+                    params: [{ "name" => "x", "dtype" => constraint }],
+                    dtype: { "rule" => "scalar", "kind" => result }, **attrs)
+  end
+
+  def both(inline) = { ruby: { inline: }, javascript: { inline: } }
+end

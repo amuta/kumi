@@ -5,6 +5,12 @@ module Kumi
   # checkpoint/error handling together.
   # rubocop:disable Metrics/ModuleLength
   module Analyzer
+    Context = Struct.new(:registry, :profile, :requirements, keyword_init: true) do
+      def analyze_import(schema)
+        Analyzer.run_with_context(schema, self, targets: [], passes: DEFAULT_PASSES)
+      end
+    end
+
     Result = Struct.new(:definitions, :dependency_graph, :leaf_map, :topo_order, :decl_types, :state, keyword_init: true)
     Passes = Core::Analyzer::Passes
     ERROR_THRESHOLD_PASS = Passes::NormalizeToNASTPass
@@ -48,14 +54,19 @@ module Kumi
     # rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
     def self.analyze!(schema, passes: DEFAULT_PASSES, registry: nil, targets: %i[ruby javascript],
                       semantic_profile: Kumi::SemanticProfile::DEFAULT, **opts)
+      context = Context.new(registry: registry || Kumi::FunctionRegistry.load,
+                            profile: Kumi::SemanticProfile.fetch(semantic_profile),
+                            requirements: IR::DF::Validator::DEFAULT_TARGETS).freeze
+      run_with_context(schema, context, targets:, passes:, **opts)
+    end
+
+    def self.run_with_context(schema, context, targets:, passes:, **opts)
       errors = []
       schema_digest = schema.digest
-      Core::Analyzer::Checkpoint.stop_after
-
-      registry ||= Kumi::FunctionRegistry.load
-      profile = Kumi::SemanticProfile.fetch(semantic_profile)
+      profile = context.profile
       state = Core::Analyzer::AnalysisState.new(opts)
-                                           .with(:registry, registry)
+                                           .with(:registry, context.registry)
+                                           .with(:analysis_context, context)
                                            .with(:schema_digest, schema_digest)
                                            .with(:semantic_profile, profile.fetch("id"))
                                            .with(:semantic_profile_contract, profile)
@@ -134,7 +145,9 @@ module Kumi
 
       raise Errors::TypeError.new(format_errors(errors), first_error_location) if type_errors.any?
 
-      raise Errors::SemanticError.new(format_errors(errors), first_error_location)
+      error = Errors::SemanticError.new(format_errors(errors), first_error_location)
+      cause = errors.first.context[:cause] if errors.first.respond_to?(:context)
+      raise error, cause: cause
     end
 
     def self.create_analysis_result(state)

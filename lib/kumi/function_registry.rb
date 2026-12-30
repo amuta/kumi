@@ -34,11 +34,11 @@ module Kumi
       def elementwise? = kind == :elementwise
 
       def param_names
-        @param_names ||= params.map { |p| p["name"].to_sym }
+        params.map { |p| p["name"].to_sym }
       end
 
       def dtype_rule
-        @dtype_rule ||= Loader.build_dtype_rule_from_yaml(dtype)
+        Loader.build_dtype_rule_from_yaml(dtype)
       end
     end
 
