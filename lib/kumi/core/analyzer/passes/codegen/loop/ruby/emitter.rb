@@ -161,11 +161,11 @@ module Kumi
                 end
 
                 def kernel_expr(args, instr:)
-                  return decimal_kernel_expr(instr, args) if @program.binding_for(instr).decimal
+                  binding = @program.binding_for(instr)
+                  return decimal_kernel_expr(instr, args) if binding.decimal
 
-                  kernel = @program.binding_for(instr).kernels.fetch(0)
-                  inline = kernel.inline
-                  return apply_inline(inline, args) if inline && !inline.strip.empty?
+                  kernel = binding.kernels.fetch(0)
+                  return apply_inline(kernel.inline, args) if binding.kind == :inline
 
                   KernelTemplate.check_helper!(kernel)
                   @helper_kernels << kernel

@@ -10,6 +10,11 @@ module Kumi
     class Backend
       attr_reader :id, :requirements, :entrypoints, :factory, :supports
 
+      # An ordinary backend binds the declared kernels, including decimal
+      # operations. Built-ins also have specialized decimal implementations.
+      def kernel_targets = requirements
+      def decimal_implementation(_use) = nil
+
       def initialize(id:, requirements: [id], entrypoints: :all, supports: nil, &factory)
         @id = id.to_sym
         @requirements = requirements.map(&:to_sym).uniq.freeze

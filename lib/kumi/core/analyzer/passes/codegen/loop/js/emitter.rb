@@ -379,13 +379,13 @@ module Kumi
                 # called by name — mirroring the Ruby emitter so both targets can
                 # share the same kernel shape for non-trivial semantics.
                 def kernel_expr(fn_id, args, instr:)
-                  if @program.binding_for(instr).decimal
+                  binding = @program.binding_for(instr)
+                  if binding.decimal
                     quoted = fn_id.to_s.inspect
                     return "__kumiDecimalOp(#{quoted}, #{args.join(', ')})"
                   end
-                  kernel = @program.binding_for(instr).kernels.fetch(0)
-                  inline = kernel.inline
-                  return apply_inline(inline, args) if inline && !inline.strip.empty?
+                  kernel = binding.kernels.fetch(0)
+                  return apply_inline(kernel.inline, args) if binding.kind == :inline
 
                   unless kernel.impl && !kernel.impl.strip.empty?
                     raise Kumi::Core::Errors::UnsupportedFeature,

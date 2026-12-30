@@ -26,6 +26,25 @@ RSpec.describe "LoopIR binding" do
     expect(binding.dependencies.map(&:fn_id)).to eq(["core.decimal_div"])
   end
 
+  it "validates a required helper body before emission even when an inline exists" do
+    root = tree([field(:x, :decimal)], value: call(:round_decimal, ref(:x), lit(2), lit("half_even")))
+    division = Kumi::FunctionRegistry.load.function(:decimal_div)
+    registry = registry_for([division, { ruby: { inline: "= $0" } }])
+    Kumi::Analyzer::TARGET_PASSES.each { |pass| allow(pass).to receive(:new).and_call_original }
+    expect { Kumi::Analyzer.analyze!(root, registry:) }.to raise_error(/fixture.kumi:7:4.*missing ruby implementation for core.decimal_div/)
+    expect(Kumi::Analyzer::TARGET_PASSES).to all(have_received(:new).exactly(0).times)
+  end
+
+  it "selects the backend's own implementation for a decimal conversion" do
+    root = tree([field(:xs, :array, field(:x, :decimal))], result: ref(:xs, :x))
+    conversion = Kumi::FunctionRegistry.load.function(:to_decimal)
+    registry = registry_for([conversion, { demo: { impl: "convert" } }])
+    backend = Kumi::Compiler::Backend.new(id: :demo) { raise "unexpected emission" }
+    binding = bind(root, backend, registry).bindings.find { |b| b.use.fn == :"core.to_decimal" }
+    expect(binding.kind).to eq(:helper)
+    expect(binding.kernels.map(&:impl)).to eq(["convert"])
+  end
+
   it "preserves the origin of an optimized tuple fold" do
     root = tree([field(:a, :integer), field(:b, :integer)], total: call(:sum, tuple(ref(:a), ref(:b))))
     program = bind(root, ruby)

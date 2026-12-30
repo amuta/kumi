@@ -7,10 +7,6 @@ module Kumi
     class Binder
       Context = Struct.new(:input_contract, :schema_digest, :access, :streaming, keyword_init: true)
       Template = Core::Analyzer::Passes::Codegen::Loop::KernelTemplate
-      DECIMAL_MATH = %w[core.abs core.add core.sub core.mul:numeric core.mod core.max core.min core.pow core.clamp].freeze
-      DECIMAL_INPUTS = %w[core.div core.eq core.neq core.gt core.gte core.lt core.lte].freeze
-      RUBY_HELPERS = %w[core.pow core.round_decimal core.decimal_div].freeze
-      CONVERSIONS = %w[core.to_decimal core.round_decimal core.decimal_div].freeze
 
       def initialize(loop_module, registry, input_contract: {}, schema_digest: nil, access: :hash, streaming: false)
         @registry = registry
@@ -53,43 +49,22 @@ module Kumi
       end
 
       def bind_call(backend, use)
-        portable = Catalog::PORTABLE.include?(backend.id)
-        return decimal_binding(backend.id, use) if portable && decimal_native?(backend.id, use)
+        decimal = backend.decimal_implementation(use) if @decimal
+        return bind_decimal(backend.id, use, decimal) if decimal
 
-        targets = portable ? [backend.id] : backend.requirements
-        kernels = targets.map { |target| kernel(use.fn, target) }
+        kernels = backend.kernel_targets.map { |target| kernel(use.fn, target) }
         kinds = kernels.map { |record| implementation(record, use) }.uniq
         binding_for(use, kinds.one? ? kinds.first : :mixed, kernels:)
       end
 
+      def bind_decimal(target, use, decimal)
+        dependencies = decimal.dependencies.map { |name| helper(name, target) }
+        kernels = decimal.kind == :helper ? [helper(use.fn, target)] : []
+        binding_for(use, decimal.kind, decimal: true, kernels:, dependencies:)
+      end
+
       def binding_for(use, kind, decimal: false, kernels: [], dependencies: [])
         Binding.new(use:, kind:, decimal:, kernels: kernels.freeze, dependencies: dependencies.freeze).freeze
-      end
-
-      def decimal_binding(target, use)
-        if use.opcode == :acc_step && !%w[agg.sum agg.min agg.max].include?(use.fn.to_s)
-          raise Core::Errors::UnsupportedFeature, "unsupported decimal reduction #{use.fn}"
-        end
-        return binding_for(use, :native, decimal: true) unless target == :ruby && RUBY_HELPERS.include?(use.fn.to_s)
-
-        dependencies = use.fn.to_s == "core.round_decimal" ? [helper("core.decimal_div", :ruby)] : []
-        binding_for(use, :helper, decimal: true, kernels: [helper(use.fn, :ruby)], dependencies:)
-      end
-
-      def decimal_native?(target, use)
-        return false unless @decimal
-
-        id = use.fn.to_s
-        return use.result_type.to_s == "decimal" if use.opcode == :acc_step
-        return true if CONVERSIONS.include?(id)
-        return target == :javascript || decimal_input?(use) if DECIMAL_INPUTS.include?(id)
-        return decimal_input?(use) if target == :ruby && id == "core.to_string"
-
-        use.result_type.to_s == "decimal" && DECIMAL_MATH.include?(id)
-      end
-
-      def decimal_input?(use)
-        use.argument_types.any? { |type| type.to_s == "decimal" }
       end
 
       def implementation(record, use)

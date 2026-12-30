@@ -5,8 +5,8 @@ module Kumi
     class Catalog
       PORTABLE = IR::DF::Validator::DEFAULT_TARGETS
       BUILTINS = [
-        Backend.new(id: :ruby, requirements: PORTABLE) { Core::Analyzer::Passes::Codegen::Loop::Ruby::Emitter.new },
-        Backend.new(id: :javascript, requirements: PORTABLE) { Core::Analyzer::Passes::Codegen::Loop::Js::Emitter.new }
+        PortableBackend.new(id: :ruby, requirements: PORTABLE) { Core::Analyzer::Passes::Codegen::Loop::Ruby::Emitter.new },
+        PortableBackend.new(id: :javascript, requirements: PORTABLE) { Core::Analyzer::Passes::Codegen::Loop::Js::Emitter.new }
       ].freeze
 
       Selection = Struct.new(:backends, :requirements, :unknown, keyword_init: true) do
