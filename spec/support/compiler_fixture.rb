@@ -50,6 +50,10 @@ end
 module CompilerFixture
   def evaluate_both(root, registry, input)
     state = Kumi::Analyzer.analyze!(root, registry:).state
+    run_sources(root, state, input)
+  end
+
+  def run_sources(root, state, input)
     ruby = state.dig(:ruby_codegen_files, "codegen.rb")
     js = state.dig(:javascript_codegen_files, "codegen.mjs")
     payload = JSON.generate(input)

@@ -4,7 +4,10 @@ module Kumi
   class Compiler
     class Catalog
       PORTABLE = IR::DF::Validator::DEFAULT_TARGETS
-      BUILTINS = PORTABLE.map { |id| Backend.new(id:, requirements: PORTABLE) }.freeze
+      BUILTINS = [
+        Backend.new(id: :ruby, requirements: PORTABLE) { Core::Analyzer::Passes::Codegen::Loop::Ruby::Emitter.new },
+        Backend.new(id: :javascript, requirements: PORTABLE) { Core::Analyzer::Passes::Codegen::Loop::Js::Emitter.new }
+      ].freeze
 
       Selection = Struct.new(:backends, :requirements, :unknown, keyword_init: true) do
         # Preserve diagnostic precedence. A malformed schema fails first.

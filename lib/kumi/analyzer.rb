@@ -80,26 +80,28 @@ module Kumi
       return create_analysis_result(state) unless selection
 
       selection.check!
-      wanted_targets = selection.backends.map(&:id)
       unless selection.backends.empty?
-        binder = Compiler::Binder.new(state[:loop_module], context.registry)
-        selection.backends.each { |backend| binder.bind(backend) }
+        arguments = { Passes::Codegen::BindPass => { backends: selection.backends } }
+        selection.backends.group_by { |backend| emission_pass(backend.id) }.each do |pass, backends|
+          arguments[pass] = { backends: }
+        end
+        state, = run_analysis_passes(schema, arguments.keys, state, errors, pass_arguments: arguments)
       end
-      unless (wanted_targets - Compiler::Catalog::PORTABLE).empty?
-        raise Core::Errors::UnsupportedFeature, "external emission requires backend binding"
-      end
-      target_passes = TARGET_PASSES.select do |pass|
-        (pass == Passes::Codegen::LoopRubyPass && wanted_targets.include?(:ruby)) ||
-          (pass == Passes::Codegen::LoopJsPass && wanted_targets.include?(:javascript))
-      end
-      state, = run_analysis_passes(schema, target_passes, state, errors)
 
       handle_analysis_errors(errors) unless errors.empty?
       create_analysis_result(state)
     end
     # rubocop:enable Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
 
-    def self.run_analysis_passes(schema, passes, state, errors)
+    def self.emission_pass(id)
+      case id
+      when :ruby then Passes::Codegen::LoopRubyPass
+      when :javascript then Passes::Codegen::LoopJsPass
+      else Passes::Codegen::EmitPass
+      end
+    end
+
+    def self.run_analysis_passes(schema, passes, state, errors, pass_arguments: {})
       # Resume from a saved state if configured
       state = Core::Analyzer::Checkpoint.load_initial_state(state)
 
@@ -124,6 +126,7 @@ module Kumi
       # Use PassManager for orchestration
       manager = Core::Analyzer::PassManager.new(filtered_passes)
       options = {
+        pass_arguments:,
         checkpoint_enabled: true,
         debug_enabled: debug_on,
         profiling_enabled: true,

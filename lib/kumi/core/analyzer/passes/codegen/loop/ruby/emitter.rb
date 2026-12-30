@@ -16,39 +16,31 @@ module Kumi
                 # with key-presence checks; :object reads via method calls
                 # (input.x, obj.field) so a kernel can run directly over an object
                 # graph (e.g. an ActiveRecord record and its associations).
-                def initialize(registry, access: :hash)
-                  @registry = registry
-                  @access = access
+                def emit(program)
+                  @program = program
+                  schema_digest = program.schema_digest
+                  @access = program.access
                   @buffer = OutputBuffer.new
                   @helper_kernels = []
                   @helper_names = HelperNames.new
-                end
-
-                def emit(loop_module, schema_digest:)
-                  @buffer.reset!
-                  @helper_kernels.clear
-                  @helper_names = HelperNames.new
-                  @decimal_used = loop_module.functions.values.any? do |fn|
+                  @decimal_used = program.functions.any? do |fn|
                     fn.blocks.any? { |block| block.instructions.any? { |instr| decimal_dtype?(instr.dtype) } }
                   end
                   @buffer.emit_header(schema_digest, require_bigdecimal: @decimal_used)
 
-                  loop_module.each_function do |fn|
+                  program.functions.each do |fn|
                     emit_function(fn)
                   end
 
                   emit_helpers
                   @buffer.emit_footer
-                  @buffer.to_s
+                  Kumi::Compiler::GeneratedFiles.new("codegen.rb" => @buffer.to_s)
                 end
 
                 private
 
                 def emit_function(fn)
                   method_name = fn.joint_evaluator? ? "evaluate" : "_#{fn.name}"
-                  @register_dtypes = fn.entry_block.instructions.each_with_object({}) do |instr, dtypes|
-                    dtypes[instr.result] = instr.dtype if instr.result
-                  end
                   @buffer.write "def self.#{method_name}(input)"
                   @buffer.indented do
                     fn.entry_block.instructions.each do |instr|
@@ -153,7 +145,7 @@ module Kumi
                 def emit_acc_step(instr)
                   acc = reg(instr.inputs[0])
                   value = reg(instr.inputs[1])
-                  if @decimal_used && decimal_dtype?(instr.dtype)
+                  if @program.binding_for(instr).decimal
                     expression = decimal_kernel_expr(instr.attributes[:fn], [acc, value])
                     if instr.attributes[:nil_init]
                       # Nested min/max reductions may pass an empty group's nil.
@@ -163,7 +155,7 @@ module Kumi
                     end
                     return
                   end
-                  kernel = @registry.kernel_for(instr.attributes[:fn], target: :ruby)
+                  kernel = @program.kernel_for(instr.attributes[:fn], target: :ruby)
                   template = kernel.inline
                   if template.nil? || template.strip.empty?
                     raise Kumi::Core::Errors::UnsupportedFeature, "no Ruby inline template for #{instr.attributes[:fn].inspect}"
@@ -175,28 +167,15 @@ module Kumi
                 end
 
                 def kernel_expr(fn_id, args, instr: nil)
-                  return decimal_kernel_expr(fn_id, args) if @decimal_used && decimal_operation?(fn_id, instr)
+                  return decimal_kernel_expr(fn_id, args) if @program.binding_for(instr).decimal
 
-                  kernel = @registry.kernel_for(fn_id, target: :ruby)
+                  kernel = @program.kernel_for(fn_id, target: :ruby)
                   inline = kernel.inline
                   return apply_inline(inline, args) if inline && !inline.strip.empty?
 
                   KernelTemplate.check_helper!(kernel)
                   @helper_kernels << kernel
                   "#{kernel_method_name(kernel.fn_id)}(#{args.join(', ')})"
-                end
-
-                def decimal_operation?(fn_id, instr)
-                  id = fn_id.to_s
-                  return true if %w[core.to_decimal core.decimal_div core.round_decimal].include?(id)
-                  return decimal_inputs?(instr) if %w[core.eq core.neq core.gt core.gte core.lt core.lte core.div core.to_string].include?(id)
-                  return false unless instr && decimal_dtype?(instr.dtype)
-
-                  %w[core.abs core.add core.sub core.mul:numeric core.mod core.max core.min core.pow core.clamp].include?(id)
-                end
-
-                def decimal_inputs?(instr)
-                  instr&.inputs&.any? { |input| decimal_dtype?(@register_dtypes[input]) }
                 end
 
                 def decimal_kernel_expr(fn_id, args)
@@ -215,14 +194,14 @@ module Kumi
                   when "core.min", "agg.min" then "[#{decimal.call(args[0])}, #{decimal.call(args[1])}].min"
                   when "core.clamp" then "#{decimal.call(args[0])}.clamp(#{decimal.call(args[1])}, #{decimal.call(args[2])})"
                   when "core.pow"
-                    kernel = @registry.kernel_for(fn_id, target: :ruby)
+                    kernel = @program.kernel_for(fn_id, target: :ruby)
                     @helper_kernels << kernel
                     "#{kernel_method_name(kernel.fn_id)}(#{decimal.call(args[0])}, #{args[1]})"
                   when "core.decimal_div", "core.round_decimal"
                     # The Ruby round kernel delegates to the same exact quotient
                     # helper, even when decimal_div isn't called by the schema.
-                    @helper_kernels << @registry.kernel_for("core.decimal_div", target: :ruby) if id == "core.round_decimal"
-                    kernel = @registry.kernel_for(fn_id, target: :ruby)
+                    @helper_kernels << @program.kernel_for("core.decimal_div", target: :ruby) if id == "core.round_decimal"
+                    kernel = @program.kernel_for(fn_id, target: :ruby)
                     @helper_kernels << kernel
                     "#{kernel_method_name(kernel.fn_id)}(#{args.join(', ')})"
                   when "core.eq" then "#{decimal.call(args[0])} == #{decimal.call(args[1])}"

@@ -11,7 +11,7 @@ module Kumi
       def location = origins.first
     end
 
-    Binding = Struct.new(:use, :kind, :kernels, :dependencies, keyword_init: true)
+    Binding = Struct.new(:use, :kind, :decimal, :kernels, :dependencies, keyword_init: true)
 
     class Program
       attr_reader :target, :functions, :bindings, :input_contract, :schema_digest, :access, :streaming
@@ -24,6 +24,7 @@ module Kumi
         @schema_digest = schema_digest
         @access = access
         @streaming = streaming
+        @by_instruction = bindings.to_h { |b| [b.use.instruction, b] }.freeze
         @kernels = {}
         bindings.each do |binding|
           (binding.kernels + binding.dependencies).each { |k| @kernels[[k.fn_id, k.target]] = k }
@@ -31,6 +32,8 @@ module Kumi
         @kernels.freeze
         freeze
       end
+
+      def binding_for(instruction) = @by_instruction.fetch(instruction)
 
       def kernel_for(fn, target:)
         @kernels.fetch([fn.to_s, target])
@@ -82,8 +85,10 @@ module Kumi
         kernels = []
         dependencies = []
         kind = :native
+        decimal = false
         if %i[kernel_call acc_step].include?(use.opcode)
           if Catalog::PORTABLE.include?(backend.id) && decimal_native?(backend.id, use)
+            decimal = true
             if backend.id == :ruby && %w[core.pow core.round_decimal core.decimal_div].include?(use.fn.to_s)
               kind = :helper
               kernels << helper(use.fn, :ruby)
@@ -96,7 +101,7 @@ module Kumi
             kind = kinds.uniq.one? ? kinds.first : :mixed
           end
         end
-        Binding.new(use:, kind:, kernels: kernels.freeze, dependencies: dependencies.freeze).freeze
+        Binding.new(use:, kind:, decimal:, kernels: kernels.freeze, dependencies: dependencies.freeze).freeze
       rescue Core::Errors::UnsupportedFeature => e
         prefix = use.location ? "#{use.location}: " : ""
         raise Core::Errors::UnsupportedFeature, "#{prefix}#{backend.id} in #{use.entrypoint}: #{e.message}"

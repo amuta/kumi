@@ -99,7 +99,8 @@ module Kumi
         end
 
         def execute_pass(pass_class, pass_name, syntax_tree, state, errors, options)
-          pass_instance = pass_class.new(syntax_tree, state)
+          dependencies = options.fetch(:pass_arguments, {}).fetch(pass_class, {})
+          pass_instance = pass_class.new(syntax_tree, state, **dependencies)
 
           with_budget(pass_name, syntax_tree, options) do
             # A pass that calls halt_pass! has already recorded a located error

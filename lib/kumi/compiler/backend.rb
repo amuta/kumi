@@ -13,6 +13,8 @@ module Kumi
 
         @entrypoints = entrypoints
         @supports = supports
+        raise ArgumentError, "missing emitter factory" unless factory
+
         @factory = factory
         freeze
       end
