@@ -19,6 +19,8 @@ module Kumi
       end
 
       def initialize(extensions)
+        raise ArgumentError, "expected Backend descriptors" unless extensions.all?(Backend)
+
         @backends = (BUILTINS + extensions).freeze
         @ids = @backends.map(&:id).freeze
         raise ArgumentError, "duplicate backend id" unless @ids.uniq == @ids

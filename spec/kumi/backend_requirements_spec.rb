@@ -17,6 +17,12 @@ RSpec.describe "backend requirements" do
     Kumi::Compiler.new(registry: library, backends: [backend]).compile(schema, targets:)
   end
 
+  it "refuses descriptors that bypass the required target set" do
+    unchecked = Struct.new(:id, :requirements).new(:unchecked, [])
+    expect { Kumi::Compiler.new(backends: [unchecked]) }.to raise_error(ArgumentError, /Backend/)
+    expect { Kumi::Compiler::Backend.new(id: :unchecked, requirements: []) { nil } }.to raise_error(ArgumentError, /requirements/)
+  end
+
   it "always checks both portable targets for legacy requests" do
     library = registry_for([operation, { ruby: { inline: "= $0" } }])
     [nil, [], [:ruby], [:javascript]].each do |targets|
