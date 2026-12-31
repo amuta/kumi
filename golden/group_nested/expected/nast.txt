@@ -1,0 +1,20 @@
+(NAST
+  (VALUE names
+    (InputRef [:groups, :group, :members, :member, :name])
+  )
+  (VALUE members_by_name
+    (Call :distinct
+    (Ref names)
+  )
+  )
+  (VALUE sizes
+    (Call :count
+    (Ref names)
+  )
+  )
+  (VALUE totals
+    (Call :sum
+    (Ref sizes)
+  )
+  )
+)

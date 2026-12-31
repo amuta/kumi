@@ -81,12 +81,12 @@ end
 
 The caller's input names don't have to match the source schema's — the
 `items:` keyword maps the caller's `order_items` onto the source's `items`
-parameter, and the compiler renames the source schema's axes to the caller's
-at the inlining boundary.
+parameter. The compiler substitutes the caller's full input paths in the
+source row sets and link paths.
 
 ## Broadcasting
 
-Imports participate in axis broadcasting like any other expression. Passing a
+Imports participate in row alignment like any other expression. Passing a
 vectorized argument applies the imported logic per element:
 
 ```kumi
@@ -119,9 +119,8 @@ compose: passing a nested array applies the reduction per outer element (see
    `ImportCall` nodes flow through NAST/SNAST with dimensional stamps.
 3. **DFIR inlining** — the `ImportInlining` pass splices the callee's
    dataflow body into the caller, substituting arguments for the callee's
-   input loads. Axis names and plan references are canonicalized to the
-   caller's input plans at this boundary, so later layers never see
-   callee-named axes.
+   input loads. Row sets, projection paths, predicate and group key operands
+   use the caller's bindings. Self-pair projections keep their direction.
 4. **Codegen** — the result is ordinary fully-inlined DFIR; generated Ruby/JS
    contains the imported computation directly, with no call to the source
    module.

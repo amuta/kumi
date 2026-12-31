@@ -2,24 +2,28 @@
   (VALUE users
     (Hash
       (Pair name
-        (InputRef users.user.name key_chain=[]) :: [users] -> string
-      ) :: [users] -> pair
+        (InputRef users.user.name key_chain=[]) :: users -> string
+      ) :: users -> pair
       (Pair state
-        (InputRef users.user.state key_chain=[]) :: [users] -> string
-      ) :: [users] -> pair
-    ) :: [users] -> hash
-  ) :: [users] -> hash
+        (InputRef users.user.state key_chain=[]) :: users -> string
+      ) :: users -> pair
+    ) :: users -> hash
+  ) :: users -> hash
   (VALUE is_john
     (Call :core.eq
-      (InputRef users.user.name key_chain=[]) :: [users] -> string
-      (Const "John") :: [] -> string
-    ) :: [users] -> boolean
-  ) :: [users] -> boolean
+      (InputRef users.user.name key_chain=[]) :: users -> string
+      (Pull link=users.parent
+        (Const "John") :: One -> string
+      ) :: users -> string
+    ) :: users -> boolean
+  ) :: users -> boolean
   (VALUE john_user
     (Select
-      (Ref is_john) :: [users] -> boolean
-      (Ref users) :: [users] -> hash
-      (Const "NOT_JOHN") :: [] -> string
-    ) :: [users] -> hash
-  ) :: [users] -> hash
+      (Ref is_john) :: users -> boolean
+      (Ref users) :: users -> hash
+      (Pull link=users.parent
+        (Const "NOT_JOHN") :: One -> string
+      ) :: users -> string
+    ) :: users -> hash
+  ) :: users -> hash
 )

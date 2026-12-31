@@ -30,19 +30,19 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
   def build_two_pass_function
     xs = builder.load_input(result: :xs, key: :xs)
     scratch = builder.array_init(result: :scratch)
-    el1 = builder.loop_start(result: :el1, source: xs, axis: :xs, index: :i1)
+    el1 = builder.loop_start(result: :el1, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i1)
     v1 = builder.load_field(result: :v1, object: el1, field: :v)
     builder.array_push(array: scratch, value: v1)
-    builder.loop_end(axis: :xs)
+    builder.loop_end(rows: Kumi::RowSet.input([:xs]))
 
     k = builder.load_input(result: :k, key: :k)
 
     out = builder.array_init(result: :out)
-    builder.loop_start(result: :el2, source: xs, axis: :xs, index: :i2)
+    builder.loop_start(result: :el2, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i2)
     r = builder.index_read(result: :r, array: scratch, index: :i2)
     sum = builder.kernel_call(result: :sum, fn: :"core.add", args: [r, k])
     builder.array_push(array: out, value: sum)
-    builder.loop_end(axis: :xs)
+    builder.loop_end(rows: Kumi::RowSet.input([:xs]))
     out
   end
 
@@ -72,13 +72,13 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
       xs = builder.load_input(result: :xs, key: :xs)
       ys = builder.load_input(result: :ys, key: :ys)
       a = builder.array_init(result: :a)
-      el1 = builder.loop_start(result: :el1, source: xs, axis: :xs, index: :i1)
+      el1 = builder.loop_start(result: :el1, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i1)
       builder.array_push(array: a, value: el1)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
       out = builder.array_init(result: :out)
-      el2 = builder.loop_start(result: :el2, source: ys, axis: :ys, index: :i2)
+      el2 = builder.loop_start(result: :el2, source: ys, rows: Kumi::RowSet.input([:ys]), index: :i2)
       builder.array_push(array: out, value: el2)
-      builder.loop_end(axis: :ys)
+      builder.loop_end(rows: Kumi::RowSet.input([:ys]))
 
       fn = run_pass(described_class.new)
       expect(opcodes(fn).count(:loop_start)).to eq(2)
@@ -87,17 +87,17 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
     it "does not fuse when the barrier depends on the first loop's accumulator" do
       xs = builder.load_input(result: :xs, key: :xs)
       acc = builder.acc_init(result: :acc, fn: :"agg.sum", init: 0, nil_init: false)
-      el1 = builder.loop_start(result: :el1, source: xs, axis: :xs, index: :i1)
+      el1 = builder.loop_start(result: :el1, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i1)
       builder.acc_step(acc: acc, value: el1, fn: :"agg.sum", nil_init: false)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
 
       total = builder.acc_load(result: :total, acc: acc)
 
       out = builder.array_init(result: :out)
-      el2 = builder.loop_start(result: :el2, source: xs, axis: :xs, index: :i2)
+      el2 = builder.loop_start(result: :el2, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i2)
       scaled = builder.kernel_call(result: :scaled, fn: :"core.mul", args: [el2, total])
       builder.array_push(array: out, value: scaled)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
 
       fn = run_pass(described_class.new)
       expect(opcodes(fn).count(:loop_start)).to eq(2)
@@ -106,19 +106,19 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
     it "does not fuse when the second loop shift-reads the first loop's array" do
       xs = builder.load_input(result: :xs, key: :xs)
       scratch = builder.array_init(result: :scratch)
-      el1 = builder.loop_start(result: :el1, source: xs, axis: :xs, index: :i1)
+      el1 = builder.loop_start(result: :el1, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i1)
       builder.array_push(array: scratch, value: el1)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
 
       len = builder.array_len(result: :len, array: xs)
 
       out = builder.array_init(result: :out)
-      builder.loop_start(result: :el2, source: xs, axis: :xs, index: :i2)
+      builder.loop_start(result: :el2, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i2)
       function.entry_block.append(
         Kumi::IR::Loop::Ops::ShiftRead.new(result: :shifted, array: scratch, index: :i2, length: len, offset: 1, policy: :wrap)
       )
       builder.array_push(array: out, value: :shifted)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
 
       fn = run_pass(described_class.new)
       expect(opcodes(fn).count(:loop_start)).to eq(2)
@@ -130,13 +130,13 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
       xs = builder.load_input(result: :xs, key: :xs)
       scratch = builder.array_init(result: :scratch)
       out = builder.array_init(result: :out)
-      el = builder.loop_start(result: :el, source: xs, axis: :xs, index: :i)
+      el = builder.loop_start(result: :el, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i)
       v = builder.load_field(result: :v, object: el, field: :v)
       builder.array_push(array: scratch, value: v)
       r = builder.index_read(result: :r, array: scratch, index: :i)
       doubled = builder.kernel_call(result: :doubled, fn: :"core.add", args: [r, r])
       builder.array_push(array: out, value: doubled)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
 
       fn = run_pass(described_class.new)
 
@@ -152,13 +152,13 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
       len = builder.array_len(result: :len, array: xs)
       scratch = builder.array_init(result: :scratch)
       out = builder.array_init(result: :out)
-      builder.loop_start(result: :el, source: xs, axis: :xs, index: :i)
+      builder.loop_start(result: :el, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i)
       builder.array_push(array: scratch, value: :el)
       function.entry_block.append(
         Kumi::IR::Loop::Ops::ShiftRead.new(result: :shifted, array: scratch, index: :i, length: len, offset: -1, policy: :clamp)
       )
       builder.array_push(array: out, value: :shifted)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
 
       fn = run_pass(described_class.new)
       expect(opcodes(fn).count(:array_init)).to eq(2)
@@ -168,9 +168,9 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
     it "keeps the function's returned array" do
       xs = builder.load_input(result: :xs, key: :xs)
       out = builder.array_init(result: :out)
-      builder.loop_start(result: :el, source: xs, axis: :xs, index: :i)
+      builder.loop_start(result: :el, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i)
       builder.array_push(array: out, value: :el)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
 
       fn = run_pass(described_class.new)
       expect(opcodes(fn)).to include(:array_init, :array_push)
@@ -189,12 +189,12 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
     it "propagates a ref copy into its consumer and drops the copy" do
       xs = builder.load_input(result: :xs, key: :xs)
       out = builder.array_init(result: :out)
-      el = builder.loop_start(result: :el, source: xs, axis: :xs, index: :i)
+      el = builder.loop_start(result: :el, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i)
       v = builder.load_field(result: :v, object: el, field: :v)
       aliased = builder.ref(result: :aliased, value: v)
       doubled = builder.kernel_call(result: :doubled, fn: :"core.add", args: [aliased, aliased])
       builder.array_push(array: out, value: doubled)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
 
       fn = run_pass(described_class.new)
 
@@ -206,9 +206,9 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
     it "folds an acc_load copy so the consumer reads the accumulator" do
       xs = builder.load_input(result: :xs, key: :xs)
       acc = builder.acc_init(result: :acc, fn: :"agg.sum", init: 0, nil_init: false)
-      el = builder.loop_start(result: :el, source: xs, axis: :xs, index: :i)
+      el = builder.loop_start(result: :el, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i)
       builder.acc_step(acc: acc, value: el, fn: :"agg.sum", nil_init: false)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
       total = builder.acc_load(result: :total, acc: acc)
       builder.kernel_call(result: :out, fn: :"core.add", args: [total, total])
 
@@ -222,9 +222,9 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
     it "returns through a copy directly" do
       xs = builder.load_input(result: :xs, key: :xs)
       acc = builder.acc_init(result: :acc, fn: :"agg.sum", init: 0, nil_init: false)
-      el = builder.loop_start(result: :el, source: xs, axis: :xs, index: :i)
+      el = builder.loop_start(result: :el, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i)
       builder.acc_step(acc: acc, value: el, fn: :"agg.sum", nil_init: false)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
       builder.acc_load(result: :out, acc: acc)
 
       fn = run_pass(described_class.new)
@@ -237,9 +237,9 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
       xs = builder.load_input(result: :xs, key: :xs)
       builder.load_input(result: :unused, key: :ignored) # dead: nobody reads :unused
       out = builder.array_init(result: :out)
-      el = builder.loop_start(result: :el, source: xs, axis: :xs, index: :i)
+      el = builder.loop_start(result: :el, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i)
       builder.array_push(array: out, value: el)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
 
       fn = run_pass(described_class.new)
 
@@ -250,9 +250,9 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
     it "keeps effectful ops (push, acc_step, loops) even with no read of a result" do
       xs = builder.load_input(result: :xs, key: :xs)
       out = builder.array_init(result: :out)
-      el = builder.loop_start(result: :el, source: xs, axis: :xs, index: :i)
+      el = builder.loop_start(result: :el, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i)
       builder.array_push(array: out, value: el)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
 
       fn = run_pass(described_class.new)
       expect(opcodes(fn)).to include(:array_init, :array_push, :loop_start, :loop_end)
@@ -261,11 +261,11 @@ RSpec.describe "Kumi::IR::Loop::Passes" do
     it "produces IR that still validates" do
       xs = builder.load_input(result: :xs, key: :xs)
       out = builder.array_init(result: :out)
-      el = builder.loop_start(result: :el, source: xs, axis: :xs, index: :i)
+      el = builder.loop_start(result: :el, source: xs, rows: Kumi::RowSet.input([:xs]), index: :i)
       v = builder.load_field(result: :v, object: el, field: :v)
       aliased = builder.ref(result: :aliased, value: v)
       builder.array_push(array: out, value: aliased)
-      builder.loop_end(axis: :xs)
+      builder.loop_end(rows: Kumi::RowSet.input([:xs]))
 
       optimized = described_class.new.run(graph: loop_module, context: {})
       expect { Kumi::IR::Loop::Validator.validate!(optimized) }.not_to raise_error

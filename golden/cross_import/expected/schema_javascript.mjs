@@ -85,9 +85,9 @@ export function _result(input) {
     let vals_el10 = t9[vals_i11];
     let t12 = input["vals"];
     let acc17 = 0.0;
-    for (let vals__x_i14 = 0; vals__x_i14 < t12.length; vals__x_i14++) {
-      let vals__x_el13 = t12[vals__x_i14];
-      let t15 = vals__x_el13["a"];
+    for (let vals_pair_i14 = 0; vals_pair_i14 < t12.length; vals_pair_i14++) {
+      let vals_pair_el13 = t12[vals_pair_i14];
+      let t15 = vals_pair_el13["a"];
       let t16 = vals_el10["a"];
       let t7 = t15 - t16;
       acc17 += t7;
@@ -105,9 +105,9 @@ export function evaluate(input, { validate = false } = {}) {
     let vals_el10 = t9[vals_i11];
     let t12 = input["vals"];
     let acc17 = 0.0;
-    for (let vals__x_i14 = 0; vals__x_i14 < t12.length; vals__x_i14++) {
-      let vals__x_el13 = t12[vals__x_i14];
-      let t15 = vals__x_el13["a"];
+    for (let vals_pair_i14 = 0; vals_pair_i14 < t12.length; vals_pair_i14++) {
+      let vals_pair_el13 = t12[vals_pair_i14];
+      let t15 = vals_pair_el13["a"];
       let t16 = vals_el10["a"];
       let t7 = t15 - t16;
       acc17 += t7;

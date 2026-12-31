@@ -1,0 +1,31 @@
+function total:
+  %v7 = load_input [key=:groups] One -> "unknown"
+  %acc14 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+  %groups_el8 = loop_start (:v7) [index=:groups_i9] groups -> "unknown"
+    %v10 = load_field (:groups_el8) [field=:members] One -> "unknown"
+    %members_el11 = loop_start (:v10) [index=:members_i12] groups.group.members -> "unknown"
+      %v13 = load_field (:members_el11) [field=:name] One -> string
+      acc_step (:acc14, :v13) [fn=:agg.count, nil_init=false] One -> integer
+    loop_end groups.group.members -> "unknown"
+  loop_end groups -> "unknown"
+function explicit:
+  %v13 = load_input [key=:groups] One -> "unknown"
+  %acc20 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+  %groups_el14 = loop_start (:v13) [index=:groups_i15] groups -> "unknown"
+    %v16 = load_field (:groups_el14) [field=:members] One -> "unknown"
+    %members_el17 = loop_start (:v16) [index=:members_i18] groups.group.members -> "unknown"
+      %v19 = load_field (:members_el17) [field=:name] One -> string
+      acc_step (:acc20, :v19) [fn=:agg.count, nil_init=false] One -> integer
+    loop_end groups.group.members -> "unknown"
+  loop_end groups -> "unknown"
+function __kumi_evaluate:
+  %v7 = load_input [key=:groups] One -> "unknown"
+  %acc14 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+  %groups_el8 = loop_start (:v7) [index=:groups_i9] groups -> "unknown"
+    %v10 = load_field (:groups_el8) [field=:members] One -> "unknown"
+    %members_el11 = loop_start (:v10) [index=:members_i12] groups.group.members -> "unknown"
+      %v13 = load_field (:members_el11) [field=:name] One -> string
+      acc_step (:acc14, :v13) [fn=:agg.count, nil_init=false] One -> integer
+    loop_end groups.group.members -> "unknown"
+  loop_end groups -> "unknown"
+  %joint_result = make_object (:acc14, :acc14) [keys=[:total, :explicit]] One -> hash

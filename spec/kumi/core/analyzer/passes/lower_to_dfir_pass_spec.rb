@@ -8,7 +8,7 @@ RSpec.describe Kumi::Core::Analyzer::Passes::LowerToDFIRPass do
   it "stores DF modules in analysis state" do
     snast = snast_factory.build do |b|
       const = snast_factory.const(1, dtype: int_type)
-      b.declaration(:one, axes: [], dtype: int_type) { const }
+      b.declaration(:one, rows: Kumi::RowSet.one, dtype: int_type) { const }
     end
 
     state = Kumi::Core::Analyzer::AnalysisState.new(

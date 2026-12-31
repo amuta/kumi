@@ -18,40 +18,40 @@ module Kumi
       end
 
       class Builder < Base::Builder
-        def constant(result:, value:, axes:, dtype:, metadata: {})
-          append Ops::Constant.new(result:, value:, axes:, dtype:, metadata:)
+        def constant(result:, value:, rows:, dtype:, metadata: {})
+          append Ops::Constant.new(result:, value:, rows:, dtype:, metadata:)
         end
 
-        def load_input(result:, key:, axes:, dtype:, chain: [], metadata: {})
-          append Ops::LoadInput.new(result:, key:, axes:, dtype:, chain:, metadata:)
+        def load_input(result:, key:, rows:, dtype:, chain: [], plan_ref: nil, metadata: {})
+          append Ops::LoadInput.new(result:, key:, rows:, dtype:, chain:, plan_ref:, metadata:)
         end
 
-        def load_field(result:, object:, field:, axes:, dtype:, metadata: {})
-          append Ops::LoadField.new(result:, object:, field:, axes:, dtype:, metadata:)
+        def load_field(result:, object:, field:, rows:, dtype:, plan_ref: nil, metadata: {})
+          append Ops::LoadField.new(result:, object:, field:, rows:, dtype:, plan_ref:, metadata:)
         end
 
-        def map(result:, fn:, args:, axes:, dtype:, metadata: {})
-          append Ops::Map.new(result:, fn:, args:, axes:, dtype:, metadata:)
+        def map(result:, fn:, args:, rows:, dtype:, metadata: {})
+          append Ops::Map.new(result:, fn:, args:, rows:, dtype:, metadata:)
         end
 
-        def select(result:, cond:, on_true:, on_false:, axes:, dtype:, metadata: {})
-          append Ops::Select.new(result:, cond:, on_true:, on_false:, axes:, dtype:, metadata:)
+        def select(result:, cond:, on_true:, on_false:, rows:, dtype:, metadata: {})
+          append Ops::Select.new(result:, cond:, on_true:, on_false:, rows:, dtype:, metadata:)
         end
 
-        def axis_broadcast(result:, value:, from_axes:, to_axes:, dtype:, metadata: {})
-          append Ops::AxisBroadcast.new(result:, value:, from_axes:, to_axes:, dtype:, metadata:)
+        def pull(result:, value:, link:, rows:, dtype:, given: [], metadata: {})
+          append Ops::Pull.new(result:, value:, link:, rows:, dtype:, given:, metadata:)
         end
 
-        def axis_shift(result:, source:, axis:, offset:, policy:, axes:, dtype:, metadata: {})
-          append Ops::AxisShift.new(result:, source:, axis:, offset:, policy:, axes:, dtype:, metadata:)
+        def shift(result:, source:, target:, offset:, policy:, rows:, dtype:, metadata: {})
+          append Ops::Shift.new(result:, source:, target:, offset:, policy:, rows:, dtype:, metadata:)
         end
 
-        def axis_index(result:, axis:, axes:, dtype:, metadata: {})
-          append Ops::AxisIndex.new(result:, axis:, axes:, dtype:, metadata:)
+        def index(result:, rows:, dtype:, metadata: {})
+          append Ops::Index.new(result:, rows:, dtype:, metadata:)
         end
 
-        def reduce(result:, fn:, arg:, axes:, over_axes:, dtype:, metadata: {})
-          append Ops::Reduce.new(result:, fn:, arg:, axes:, over_axes:, dtype:, metadata:)
+        def reduce(result:, fn:, arg:, rows:, link:, dtype:, given: [], metadata: {})
+          append Ops::Reduce.new(result:, fn:, arg:, rows:, link:, dtype:, given:, metadata:)
         end
 
         private

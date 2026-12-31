@@ -1,0 +1,28 @@
+(SNAST
+  (VALUE uid
+    (InputRef users.user.uid key_chain=[]) :: users -> integer
+  ) :: users -> integer
+  (VALUE kept
+    (Reduce :agg.sum link=Where(users, core.gt(users.user.uid, 1000)).source.parent
+      (Pull link=Where(users, core.gt(users.user.uid, 1000)).source
+        (Ref uid) :: users -> integer
+        (Call :core.gt
+          (Ref uid) :: users -> integer
+          (Pull link=users.parent
+            (Const 1000) :: One -> integer
+          ) :: users -> integer
+        ) :: users -> boolean
+      ) :: Where(users, core.gt(users.user.uid, 1000)) -> integer
+    ) :: One -> integer
+  ) :: One -> integer
+  (VALUE all_users
+    (Reduce :agg.sum link=users.parent
+      (Call :core.add
+        (Ref uid) :: users -> integer
+        (Pull link=users.parent
+          (Const 1) :: One -> integer
+        ) :: users -> integer
+      ) :: users -> integer
+    ) :: One -> integer
+  ) :: One -> integer
+)

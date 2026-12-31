@@ -1,0 +1,18 @@
+(NAST
+  (VALUE matches
+    (Call :"core.eq"
+    (InputRef [:users, :user, :gid])
+    (Call :outer
+      (InputRef [:groups, :group, :gid])
+    )
+  )
+  )
+  (VALUE names
+    (Call :where
+    (Call :outer
+      (InputRef [:groups, :group, :name])
+    )
+    (Ref matches)
+  )
+  )
+)

@@ -1,30 +1,30 @@
 function item_taxes:
-  %v7 = load_input [key=:items]
-  %arr12 = array_init
-  %items_el8 = loop_start (:v7) [axis=:items, index=:items_i9]
-    %v10 = load_field (:items_el8) [field=:amount] [] -> decimal
-    %v11 = constant [value=0.15] [] -> float
-    %v6 = kernel_call (:v10, :v11) [fn=:core.mul:numeric] [items] -> decimal
-    array_push (:arr12, :v6)
-  loop_end [axis=:items]
+  %v8 = load_input [key=:items] One -> "unknown"
+  %arr13 = array_init One -> "unknown"
+  %items_el9 = loop_start (:v8) [index=:items_i10] items -> "unknown"
+    %v11 = load_field (:items_el9) [field=:amount] One -> decimal
+    %v12 = constant [value=0.15] One -> float
+    %v7 = kernel_call (:v11, :v12) [fn=:core.mul:numeric] items -> decimal
+    array_push (:arr13, :v7) One -> "unknown"
+  loop_end items -> "unknown"
 function total_tax:
-  %v13 = load_input [key=:items]
-  %acc18 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> decimal
-  %items_el14 = loop_start (:v13) [axis=:items, index=:items_i15]
-    %v16 = load_field (:items_el14) [field=:amount] [] -> decimal
-    %v17 = constant [value=0.15] [] -> float
-    %v12 = kernel_call (:v16, :v17) [fn=:core.mul:numeric] [items] -> decimal
-    acc_step (:acc18, :v12) [fn=:agg.sum, nil_init=false] [] -> decimal
-  loop_end [axis=:items]
+  %v14 = load_input [key=:items] One -> "unknown"
+  %acc19 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> decimal
+  %items_el15 = loop_start (:v14) [index=:items_i16] items -> "unknown"
+    %v17 = load_field (:items_el15) [field=:amount] One -> decimal
+    %v18 = constant [value=0.15] One -> float
+    %v13 = kernel_call (:v17, :v18) [fn=:core.mul:numeric] items -> decimal
+    acc_step (:acc19, :v13) [fn=:agg.sum, nil_init=false] One -> decimal
+  loop_end items -> "unknown"
 function __kumi_evaluate:
-  %v8 = load_input [key=:items]
-  %acc13 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> decimal
-  %arr14 = array_init
-  %items_el9 = loop_start (:v8) [axis=:items, index=:items_i10]
-    %v11 = load_field (:items_el9) [field=:amount] [] -> decimal
-    %v12 = constant [value=0.15] [] -> float
-    %v7 = kernel_call (:v11, :v12) [fn=:core.mul:numeric] [items] -> decimal
-    array_push (:arr14, :v7)
-    acc_step (:acc13, :v7) [fn=:agg.sum, nil_init=false] [] -> decimal
-  loop_end [axis=:items]
-  %joint_result = make_object (:arr14, :acc13) [keys=[:item_taxes, :total_tax]] [] -> hash
+  %v9 = load_input [key=:items] One -> "unknown"
+  %acc14 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> decimal
+  %arr15 = array_init One -> "unknown"
+  %items_el10 = loop_start (:v9) [index=:items_i11] items -> "unknown"
+    %v12 = load_field (:items_el10) [field=:amount] One -> decimal
+    %v13 = constant [value=0.15] One -> float
+    %v8 = kernel_call (:v12, :v13) [fn=:core.mul:numeric] items -> decimal
+    array_push (:arr15, :v8) One -> "unknown"
+    acc_step (:acc14, :v8) [fn=:agg.sum, nil_init=false] One -> decimal
+  loop_end items -> "unknown"
+  %joint_result = make_object (:arr15, :acc14) [keys=[:item_taxes, :total_tax]] One -> hash

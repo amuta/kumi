@@ -1,0 +1,74 @@
+function members:
+  %v6 = load_input [key=:groups] One -> "unknown"
+  %arr14 = array_init One -> "unknown"
+  %groups_el7 = loop_start (:v6) [index=:groups_i8] groups -> "unknown"
+    %v9 = load_field (:groups_el7) [field=:members] One -> "unknown"
+    %arr15 = array_init One -> "unknown"
+    %members_el10 = loop_start (:v9) [index=:members_i11] groups.group.members -> "unknown"
+      %v12 = load_field (:members_el10) [field=:name] One -> string
+      array_push (:arr15, :v12) One -> "unknown"
+    loop_end groups.group.members -> "unknown"
+    array_push (:arr14, :arr15) One -> "unknown"
+  loop_end groups -> "unknown"
+function big_groups:
+  %v20 = load_input [key=:groups] One -> "unknown"
+  %arr31 = array_init One -> "unknown"
+  %groups_el21 = loop_start (:v20) [index=:groups_i22] groups -> "unknown"
+    %v23 = load_field (:groups_el21) [field=:members] One -> "unknown"
+    %acc27 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+    %members_el24 = loop_start (:v23) [index=:members_i25] groups.group.members -> "unknown"
+      %v26 = load_field (:members_el24) [field=:name] One -> string
+      acc_step (:acc27, :v26) [fn=:agg.count, nil_init=false] One -> integer
+    loop_end groups.group.members -> "unknown"
+    %v28 = constant [value=0] One -> integer
+    %v13 = kernel_call (:acc27, :v28) [fn=:core.gt] groups -> boolean
+    guard_start (:v13) Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> "unknown"
+      %v29 = load_field (:groups_el21) [field=:gid] One -> integer
+      array_push (:arr31, :v29) One -> "unknown"
+    guard_end Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> "unknown"
+  loop_end groups -> "unknown"
+function sizes:
+  %v28 = load_input [key=:groups] One -> "unknown"
+  %arr42 = array_init One -> "unknown"
+  %groups_el29 = loop_start (:v28) [index=:groups_i30] groups -> "unknown"
+    %v31 = load_field (:groups_el29) [field=:members] One -> "unknown"
+    %acc35 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+    %members_el32 = loop_start (:v31) [index=:members_i33] groups.group.members -> "unknown"
+      %v34 = load_field (:members_el32) [field=:name] One -> string
+      acc_step (:acc35, :v34) [fn=:agg.count, nil_init=false] One -> integer
+    loop_end groups.group.members -> "unknown"
+    %v36 = constant [value=0] One -> integer
+    %v20 = kernel_call (:acc35, :v36) [fn=:core.gt] groups -> boolean
+    guard_start (:v20) Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> "unknown"
+      %v37 = load_field (:groups_el29) [field=:members] One -> "unknown"
+      %acc41 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+      %members_pair_el38 = loop_start (:v37) [index=:members_pair_i39] Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups) -> "unknown"
+        %v40 = load_field (:members_pair_el38) [field=:name] One -> string
+        acc_step (:acc41, :v40) [fn=:agg.count, nil_init=false] One -> integer
+      loop_end Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups) -> "unknown"
+      array_push (:arr42, :acc41) One -> "unknown"
+    guard_end Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> "unknown"
+  loop_end groups -> "unknown"
+function __kumi_evaluate:
+  %v12 = load_input [key=:groups] One -> "unknown"
+  %arr26 = array_init One -> "unknown"
+  %groups_el13 = loop_start (:v12) [index=:groups_i14] groups -> "unknown"
+    %v15 = load_field (:groups_el13) [field=:members] One -> "unknown"
+    %acc19 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+    %members_el16 = loop_start (:v15) [index=:members_i17] groups.group.members -> "unknown"
+      %v18 = load_field (:members_el16) [field=:name] One -> string
+      acc_step (:acc19, :v18) [fn=:agg.count, nil_init=false] One -> integer
+    loop_end groups.group.members -> "unknown"
+    %v20 = constant [value=0] One -> integer
+    %v9 = kernel_call (:acc19, :v20) [fn=:core.gt] groups -> boolean
+    guard_start (:v9) Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> "unknown"
+      %v21 = load_field (:groups_el13) [field=:members] One -> "unknown"
+      %acc25 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+      %members_pair_el22 = loop_start (:v21) [index=:members_pair_i23] Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups) -> "unknown"
+        %v24 = load_field (:members_pair_el22) [field=:name] One -> string
+        acc_step (:acc25, :v24) [fn=:agg.count, nil_init=false] One -> integer
+      loop_end Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups) -> "unknown"
+      array_push (:arr26, :acc25) One -> "unknown"
+    guard_end Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> "unknown"
+  loop_end groups -> "unknown"
+  %joint_result = make_object (:arr26) [keys=[:sizes]] One -> hash

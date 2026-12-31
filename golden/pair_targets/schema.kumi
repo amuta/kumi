@@ -1,0 +1,16 @@
+schema do
+  input do
+    array :users do
+      hash :user do
+        string :name
+        integer :uid
+        integer :gid
+      end
+    end
+  end
+
+  let :uid, input.users.user.uid
+  let :grid, 2 * uid + cross(uid) + 1
+  value :horizontal, fn(:sum, grid, to: :left)
+  value :vertical, fn(:sum, grid, to: :right)
+end

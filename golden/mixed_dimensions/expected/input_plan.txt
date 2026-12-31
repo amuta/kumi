@@ -7,7 +7,7 @@ scalar_val: integer
 matrix: array (array) access_mode=element
   └─> m: element_access
   m: hash (hash)
-    └─> row: property_access → array_loop
+    └─> row: property_access
     row: array (array) access_mode=element
       └─> r: element_access
       r: hash (hash)

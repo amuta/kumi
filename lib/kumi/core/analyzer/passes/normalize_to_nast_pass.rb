@@ -7,7 +7,7 @@ module Kumi
         class NormalizeToNASTPass < PassBase
           reads :declarations, :evaluation_order, :index_table, :registry
           optional_reads :imported_schemas
-          writes :nast_module, :macro_calls
+          writes :nast_module, :unfolded_nast_module, :macro_calls
 
           NAST = Kumi::Core::NAST
           SELECT_ID = Kumi::FunctionRegistry::SELECT_ID
@@ -29,11 +29,22 @@ module Kumi
             end
 
             nast = NAST::Module.new(decls: nast_decls)
+            builder = ExpressionKey::Builder.new(nast_decls, imported_schemas, @registry)
+            nast_decls.each_value { |decl| capture_keys(decl.body, builder) }
             debug "NAST decl keys: #{nast.decls.keys.inspect}"
-            state.with(:nast_module, nast).with(:macro_calls, calls)
+            state.with(:nast_module, nast).with(:unfolded_nast_module, nast).with(:macro_calls, calls)
           end
 
           private
+
+          def capture_keys(node, builder)
+            if node.is_a?(NAST::Call) && %i[where distinct].include?(node.fn) && node.args.any?
+              node.meta[:key] = builder.key(node.args.last)
+            elsif node.is_a?(NAST::ImportCall)
+              node.meta[:arguments] = builder.arguments(node)
+            end
+            node.children.each { |arg| capture_keys(arg, builder) }
+          end
 
           def normalize_expr(node, errors)
             case node
@@ -90,15 +101,31 @@ module Kumi
               halt_pass!(errors, "#{name} does not support call options; use explicit arguments", node:, type: :type)
             end
 
+            options = node.opts || {}
+            if func&.reduce?
+              unknown = options.keys - (name == :distinct ? [] : [:to])
+              halt_pass!(errors, "unknown reduction option #{unknown.first.inspect}", node:) if unknown.any?
+              if options.key?(:to)
+                target = options[:to]
+                target = target.value if target.is_a?(Kumi::Syntax::Literal)
+                unless target.is_a?(String) || target.is_a?(Symbol)
+                  halt_pass!(errors, "reduction target must be a named grouping or link path", node:)
+                end
+                options = { to: target }
+              end
+            elsif options.key?(:to)
+              halt_pass!(errors, "only a row reduction can name a target", node:)
+            end
+
             args = node.args.map { |arg| normalize_expr(arg, errors) }
-            return NAST::Call.new(fn: name.to_sym, args:, opts: node.opts, loc: node.loc) unless func&.expand
+            return NAST::Call.new(fn: name.to_sym, args:, opts: options, loc: node.loc) unless func&.expand
 
             if args.size != func.params.size
               halt_pass!(errors, "#{name} expects #{func.params.size} argument(s), got #{args.size}", node:, type: :type)
             end
             # Retain constrained arguments even if expansion drops or folds them.
             @macro_calls << NAST::Call.new(fn: name.to_sym, args:, loc: node.loc) if func.params.any? { |param| param["dtype"] }
-            MacroExpander.expand(func, args, node.loc, errors)
+            MacroExpander.expand(func, args, node.loc, errors, target: options[:to], registry: @registry)
           end
 
           def normalize_cascade(cas, errors)

@@ -1,0 +1,15 @@
+import :other_uid, from: Kumi::TestSharedSchemas::RowProjection
+
+schema do
+  input do
+    array :users do
+      hash :user do
+        integer :uid
+        integer :gid
+      end
+    end
+  end
+
+  let :uid, input.users.user.uid
+  value :totals, fn(:sum, other_uid(records: input.users) + cross(uid))
+end

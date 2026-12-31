@@ -1,0 +1,31 @@
+(NAST
+  (VALUE uid
+    (InputRef [:users, :user, :uid])
+  )
+  (VALUE left_weighted
+    (Call :sum
+    (Call :add
+      (Call :multiply
+        (Const 10)
+        (Ref uid)
+      )
+      (Call :cross
+        (Ref uid)
+      )
+    )
+  )
+  )
+  (VALUE right_weighted
+    (Call :sum
+    (Call :add
+      (Call :multiply
+        (Const 10)
+        (Call :cross
+          (Ref uid)
+        )
+      )
+      (Ref uid)
+    )
+  )
+  )
+)

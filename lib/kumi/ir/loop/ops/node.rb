@@ -14,9 +14,8 @@ module Kumi
             end
           end
 
-          def initialize(result: nil, axes: [], dtype: nil, inputs: [], attributes: {}, metadata: {}, effects: Base::Effects::NONE)
-            axes = Array(axes || []).map(&:to_sym).freeze
-            merged_meta = metadata.merge(axes: axes)
+          def initialize(result: nil, rows: RowSet.one, dtype: nil, inputs: [], attributes: {}, metadata: {}, effects: Base::Effects::NONE)
+            merged_meta = metadata.merge(rows: rows)
             merged_meta = merged_meta.merge(dtype: dtype) if dtype
             super(
               opcode: self.class.opcode_symbol || infer_opcode,
@@ -29,7 +28,7 @@ module Kumi
           end
 
           def to_h
-            super.merge(axes: axes, dtype: dtype)
+            super.merge(rows: rows, dtype: dtype)
           end
 
           private

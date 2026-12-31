@@ -1,718 +1,718 @@
 function a:
-  %v4 = load_input [key=:rows]
-  %arr10 = array_init
-  %rows_el5 = loop_start (:v4) [axis=:rows, index=:rows_i6]
-    %arr11 = array_init
-    %col_el7 = loop_start (:rows_el5) [axis=:col, index=:col_i8]
-      array_push (:arr11, :col_el7)
-    loop_end [axis=:col]
-    array_push (:arr10, :arr11)
-  loop_end [axis=:rows]
+  %v4 = load_input [key=:rows] One -> "unknown"
+  %arr10 = array_init One -> "unknown"
+  %rows_el5 = loop_start (:v4) [index=:rows_i6] rows -> "unknown"
+    %arr11 = array_init One -> "unknown"
+    %col_el7 = loop_start (:rows_el5) [index=:col_i8] rows.col -> "unknown"
+      array_push (:arr11, :col_el7) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr10, :arr11) One -> "unknown"
+  loop_end rows -> "unknown"
 function n:
-  %v9 = load_input [key=:rows]
-  %arr20 = array_init
-  %rows_el10 = loop_start (:v9) [axis=:rows, index=:rows_i11]
-    %arr21 = array_init
-    %col_el12 = loop_start (:rows_el10) [axis=:col, index=:col_i13]
-      %v14 = load_input [key=:rows]
-      %v15 = array_len (:v14)
-      %v16 = shift_read (:v14, :rows_i11, :v15) [offset=-1, policy=:clamp] [] -> integer
-      %v17 = index_read (:v16, :col_i13)
-      %v18 = shift_in_bounds (:rows_i11, :v15) [offset=-1] [] -> :boolean
-      %v19 = constant [value=0] [] -> integer
-      %v4 = select (:v18, :v17, :v19) [rows, col] -> integer
-      array_push (:arr21, :v4)
-    loop_end [axis=:col]
-    array_push (:arr20, :arr21)
-  loop_end [axis=:rows]
+  %v9 = load_input [key=:rows] One -> "unknown"
+  %arr20 = array_init One -> "unknown"
+  %rows_el10 = loop_start (:v9) [index=:rows_i11] rows -> "unknown"
+    %arr21 = array_init One -> "unknown"
+    %col_el12 = loop_start (:rows_el10) [index=:col_i13] rows.col -> "unknown"
+      %v14 = load_input [key=:rows] One -> "unknown"
+      %v15 = array_len (:v14) One -> "unknown"
+      %v16 = shift_read (:v14, :rows_i11, :v15) [offset=-1, policy=:clamp] One -> integer
+      %v17 = index_read (:v16, :col_i13) One -> "unknown"
+      %v18 = shift_in_bounds (:rows_i11, :v15) [offset=-1] One -> :boolean
+      %v19 = constant [value=0] One -> integer
+      %v5 = select (:v18, :v17, :v19) rows.col -> integer
+      array_push (:arr21, :v5) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr20, :arr21) One -> "unknown"
+  loop_end rows -> "unknown"
 function s:
-  %v11 = load_input [key=:rows]
-  %arr22 = array_init
-  %rows_el12 = loop_start (:v11) [axis=:rows, index=:rows_i13]
-    %arr23 = array_init
-    %col_el14 = loop_start (:rows_el12) [axis=:col, index=:col_i15]
-      %v16 = load_input [key=:rows]
-      %v17 = array_len (:v16)
-      %v18 = shift_read (:v16, :rows_i13, :v17) [offset=1, policy=:clamp] [] -> integer
-      %v19 = index_read (:v18, :col_i15)
-      %v20 = shift_in_bounds (:rows_i13, :v17) [offset=1] [] -> :boolean
-      %v21 = constant [value=0] [] -> integer
-      %v6 = select (:v20, :v19, :v21) [rows, col] -> integer
-      array_push (:arr23, :v6)
-    loop_end [axis=:col]
-    array_push (:arr22, :arr23)
-  loop_end [axis=:rows]
+  %v11 = load_input [key=:rows] One -> "unknown"
+  %arr22 = array_init One -> "unknown"
+  %rows_el12 = loop_start (:v11) [index=:rows_i13] rows -> "unknown"
+    %arr23 = array_init One -> "unknown"
+    %col_el14 = loop_start (:rows_el12) [index=:col_i15] rows.col -> "unknown"
+      %v16 = load_input [key=:rows] One -> "unknown"
+      %v17 = array_len (:v16) One -> "unknown"
+      %v18 = shift_read (:v16, :rows_i13, :v17) [offset=1, policy=:clamp] One -> integer
+      %v19 = index_read (:v18, :col_i15) One -> "unknown"
+      %v20 = shift_in_bounds (:rows_i13, :v17) [offset=1] One -> :boolean
+      %v21 = constant [value=0] One -> integer
+      %v7 = select (:v20, :v19, :v21) rows.col -> integer
+      array_push (:arr23, :v7) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr22, :arr23) One -> "unknown"
+  loop_end rows -> "unknown"
 function w:
-  %v13 = load_input [key=:rows]
-  %arr22 = array_init
-  %rows_el14 = loop_start (:v13) [axis=:rows, index=:rows_i15]
-    %arr23 = array_init
-    %col_el16 = loop_start (:rows_el14) [axis=:col, index=:col_i17]
-      %v18 = array_len (:rows_el14)
-      %v19 = shift_read (:rows_el14, :col_i17, :v18) [offset=-1, policy=:clamp] [] -> integer
-      %v20 = shift_in_bounds (:col_i17, :v18) [offset=-1] [] -> :boolean
-      %v21 = constant [value=0] [] -> integer
-      %v8 = select (:v20, :v19, :v21) [rows, col] -> integer
-      array_push (:arr23, :v8)
-    loop_end [axis=:col]
-    array_push (:arr22, :arr23)
-  loop_end [axis=:rows]
+  %v13 = load_input [key=:rows] One -> "unknown"
+  %arr22 = array_init One -> "unknown"
+  %rows_el14 = loop_start (:v13) [index=:rows_i15] rows -> "unknown"
+    %arr23 = array_init One -> "unknown"
+    %col_el16 = loop_start (:rows_el14) [index=:col_i17] rows.col -> "unknown"
+      %v18 = array_len (:rows_el14) One -> "unknown"
+      %v19 = shift_read (:rows_el14, :col_i17, :v18) [offset=-1, policy=:clamp] One -> integer
+      %v20 = shift_in_bounds (:col_i17, :v18) [offset=-1] One -> :boolean
+      %v21 = constant [value=0] One -> integer
+      %v9 = select (:v20, :v19, :v21) rows.col -> integer
+      array_push (:arr23, :v9) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr22, :arr23) One -> "unknown"
+  loop_end rows -> "unknown"
 function e:
-  %v15 = load_input [key=:rows]
-  %arr24 = array_init
-  %rows_el16 = loop_start (:v15) [axis=:rows, index=:rows_i17]
-    %arr25 = array_init
-    %col_el18 = loop_start (:rows_el16) [axis=:col, index=:col_i19]
-      %v20 = array_len (:rows_el16)
-      %v21 = shift_read (:rows_el16, :col_i19, :v20) [offset=1, policy=:clamp] [] -> integer
-      %v22 = shift_in_bounds (:col_i19, :v20) [offset=1] [] -> :boolean
-      %v23 = constant [value=0] [] -> integer
-      %v10 = select (:v22, :v21, :v23) [rows, col] -> integer
-      array_push (:arr25, :v10)
-    loop_end [axis=:col]
-    array_push (:arr24, :arr25)
-  loop_end [axis=:rows]
+  %v15 = load_input [key=:rows] One -> "unknown"
+  %arr24 = array_init One -> "unknown"
+  %rows_el16 = loop_start (:v15) [index=:rows_i17] rows -> "unknown"
+    %arr25 = array_init One -> "unknown"
+    %col_el18 = loop_start (:rows_el16) [index=:col_i19] rows.col -> "unknown"
+      %v20 = array_len (:rows_el16) One -> "unknown"
+      %v21 = shift_read (:rows_el16, :col_i19, :v20) [offset=1, policy=:clamp] One -> integer
+      %v22 = shift_in_bounds (:col_i19, :v20) [offset=1] One -> :boolean
+      %v23 = constant [value=0] One -> integer
+      %v11 = select (:v22, :v21, :v23) rows.col -> integer
+      array_push (:arr25, :v11) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr24, :arr25) One -> "unknown"
+  loop_end rows -> "unknown"
 function nw:
-  %v18 = load_input [key=:rows]
-  %arr37 = array_init
-  %rows_el19 = loop_start (:v18) [axis=:rows, index=:rows_i20]
-    %arr30 = array_init
-    %col_el21 = loop_start (:rows_el19) [axis=:col, index=:col_i22]
-      %v23 = load_input [key=:rows]
-      %v24 = array_len (:v23)
-      %v25 = shift_read (:v23, :rows_i20, :v24) [offset=-1, policy=:clamp] [] -> integer
-      %v26 = index_read (:v25, :col_i22)
-      %v27 = shift_in_bounds (:rows_i20, :v24) [offset=-1] [] -> :boolean
-      %v28 = constant [value=0] [] -> integer
-      %v17 = select (:v27, :v26, :v28) [rows, col] -> integer
-      array_push (:arr30, :v17)
-    loop_end [axis=:col]
-    %arr38 = array_init
-    %col_el31 = loop_start (:rows_el19) [axis=:col, index=:col_i32]
-      %v33 = array_len (:arr30)
-      %v34 = shift_read (:arr30, :col_i32, :v33) [offset=-1, policy=:clamp] [] -> integer
-      %v35 = shift_in_bounds (:col_i32, :v33) [offset=-1] [] -> :boolean
-      %v36 = constant [value=0] [] -> integer
-      %v12 = select (:v35, :v34, :v36) [rows, col] -> integer
-      array_push (:arr38, :v12)
-    loop_end [axis=:col]
-    array_push (:arr37, :arr38)
-  loop_end [axis=:rows]
+  %v18 = load_input [key=:rows] One -> "unknown"
+  %arr37 = array_init One -> "unknown"
+  %rows_el19 = loop_start (:v18) [index=:rows_i20] rows -> "unknown"
+    %arr30 = array_init One -> "unknown"
+    %col_el21 = loop_start (:rows_el19) [index=:col_i22] rows.col -> "unknown"
+      %v23 = load_input [key=:rows] One -> "unknown"
+      %v24 = array_len (:v23) One -> "unknown"
+      %v25 = shift_read (:v23, :rows_i20, :v24) [offset=-1, policy=:clamp] One -> integer
+      %v26 = index_read (:v25, :col_i22) One -> "unknown"
+      %v27 = shift_in_bounds (:rows_i20, :v24) [offset=-1] One -> :boolean
+      %v28 = constant [value=0] One -> integer
+      %v17 = select (:v27, :v26, :v28) rows.col -> integer
+      array_push (:arr30, :v17) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    %arr38 = array_init One -> "unknown"
+    %col_el31 = loop_start (:rows_el19) [index=:col_i32] rows.col -> "unknown"
+      %v33 = array_len (:arr30) One -> "unknown"
+      %v34 = shift_read (:arr30, :col_i32, :v33) [offset=-1, policy=:clamp] One -> integer
+      %v35 = shift_in_bounds (:col_i32, :v33) [offset=-1] One -> :boolean
+      %v36 = constant [value=0] One -> integer
+      %v13 = select (:v35, :v34, :v36) rows.col -> integer
+      array_push (:arr38, :v13) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr37, :arr38) One -> "unknown"
+  loop_end rows -> "unknown"
 function ne:
-  %v20 = load_input [key=:rows]
-  %arr39 = array_init
-  %rows_el21 = loop_start (:v20) [axis=:rows, index=:rows_i22]
-    %arr32 = array_init
-    %col_el23 = loop_start (:rows_el21) [axis=:col, index=:col_i24]
-      %v25 = load_input [key=:rows]
-      %v26 = array_len (:v25)
-      %v27 = shift_read (:v25, :rows_i22, :v26) [offset=-1, policy=:clamp] [] -> integer
-      %v28 = index_read (:v27, :col_i24)
-      %v29 = shift_in_bounds (:rows_i22, :v26) [offset=-1] [] -> :boolean
-      %v30 = constant [value=0] [] -> integer
-      %v19 = select (:v29, :v28, :v30) [rows, col] -> integer
-      array_push (:arr32, :v19)
-    loop_end [axis=:col]
-    %arr40 = array_init
-    %col_el33 = loop_start (:rows_el21) [axis=:col, index=:col_i34]
-      %v35 = array_len (:arr32)
-      %v36 = shift_read (:arr32, :col_i34, :v35) [offset=1, policy=:clamp] [] -> integer
-      %v37 = shift_in_bounds (:col_i34, :v35) [offset=1] [] -> :boolean
-      %v38 = constant [value=0] [] -> integer
-      %v14 = select (:v37, :v36, :v38) [rows, col] -> integer
-      array_push (:arr40, :v14)
-    loop_end [axis=:col]
-    array_push (:arr39, :arr40)
-  loop_end [axis=:rows]
+  %v20 = load_input [key=:rows] One -> "unknown"
+  %arr39 = array_init One -> "unknown"
+  %rows_el21 = loop_start (:v20) [index=:rows_i22] rows -> "unknown"
+    %arr32 = array_init One -> "unknown"
+    %col_el23 = loop_start (:rows_el21) [index=:col_i24] rows.col -> "unknown"
+      %v25 = load_input [key=:rows] One -> "unknown"
+      %v26 = array_len (:v25) One -> "unknown"
+      %v27 = shift_read (:v25, :rows_i22, :v26) [offset=-1, policy=:clamp] One -> integer
+      %v28 = index_read (:v27, :col_i24) One -> "unknown"
+      %v29 = shift_in_bounds (:rows_i22, :v26) [offset=-1] One -> :boolean
+      %v30 = constant [value=0] One -> integer
+      %v19 = select (:v29, :v28, :v30) rows.col -> integer
+      array_push (:arr32, :v19) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    %arr40 = array_init One -> "unknown"
+    %col_el33 = loop_start (:rows_el21) [index=:col_i34] rows.col -> "unknown"
+      %v35 = array_len (:arr32) One -> "unknown"
+      %v36 = shift_read (:arr32, :col_i34, :v35) [offset=1, policy=:clamp] One -> integer
+      %v37 = shift_in_bounds (:col_i34, :v35) [offset=1] One -> :boolean
+      %v38 = constant [value=0] One -> integer
+      %v15 = select (:v37, :v36, :v38) rows.col -> integer
+      array_push (:arr40, :v15) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr39, :arr40) One -> "unknown"
+  loop_end rows -> "unknown"
 function sw:
-  %v22 = load_input [key=:rows]
-  %arr41 = array_init
-  %rows_el23 = loop_start (:v22) [axis=:rows, index=:rows_i24]
-    %arr34 = array_init
-    %col_el25 = loop_start (:rows_el23) [axis=:col, index=:col_i26]
-      %v27 = load_input [key=:rows]
-      %v28 = array_len (:v27)
-      %v29 = shift_read (:v27, :rows_i24, :v28) [offset=1, policy=:clamp] [] -> integer
-      %v30 = index_read (:v29, :col_i26)
-      %v31 = shift_in_bounds (:rows_i24, :v28) [offset=1] [] -> :boolean
-      %v32 = constant [value=0] [] -> integer
-      %v21 = select (:v31, :v30, :v32) [rows, col] -> integer
-      array_push (:arr34, :v21)
-    loop_end [axis=:col]
-    %arr42 = array_init
-    %col_el35 = loop_start (:rows_el23) [axis=:col, index=:col_i36]
-      %v37 = array_len (:arr34)
-      %v38 = shift_read (:arr34, :col_i36, :v37) [offset=-1, policy=:clamp] [] -> integer
-      %v39 = shift_in_bounds (:col_i36, :v37) [offset=-1] [] -> :boolean
-      %v40 = constant [value=0] [] -> integer
-      %v16 = select (:v39, :v38, :v40) [rows, col] -> integer
-      array_push (:arr42, :v16)
-    loop_end [axis=:col]
-    array_push (:arr41, :arr42)
-  loop_end [axis=:rows]
+  %v22 = load_input [key=:rows] One -> "unknown"
+  %arr41 = array_init One -> "unknown"
+  %rows_el23 = loop_start (:v22) [index=:rows_i24] rows -> "unknown"
+    %arr34 = array_init One -> "unknown"
+    %col_el25 = loop_start (:rows_el23) [index=:col_i26] rows.col -> "unknown"
+      %v27 = load_input [key=:rows] One -> "unknown"
+      %v28 = array_len (:v27) One -> "unknown"
+      %v29 = shift_read (:v27, :rows_i24, :v28) [offset=1, policy=:clamp] One -> integer
+      %v30 = index_read (:v29, :col_i26) One -> "unknown"
+      %v31 = shift_in_bounds (:rows_i24, :v28) [offset=1] One -> :boolean
+      %v32 = constant [value=0] One -> integer
+      %v21 = select (:v31, :v30, :v32) rows.col -> integer
+      array_push (:arr34, :v21) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    %arr42 = array_init One -> "unknown"
+    %col_el35 = loop_start (:rows_el23) [index=:col_i36] rows.col -> "unknown"
+      %v37 = array_len (:arr34) One -> "unknown"
+      %v38 = shift_read (:arr34, :col_i36, :v37) [offset=-1, policy=:clamp] One -> integer
+      %v39 = shift_in_bounds (:col_i36, :v37) [offset=-1] One -> :boolean
+      %v40 = constant [value=0] One -> integer
+      %v17 = select (:v39, :v38, :v40) rows.col -> integer
+      array_push (:arr42, :v17) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr41, :arr42) One -> "unknown"
+  loop_end rows -> "unknown"
 function se:
-  %v24 = load_input [key=:rows]
-  %arr43 = array_init
-  %rows_el25 = loop_start (:v24) [axis=:rows, index=:rows_i26]
-    %arr36 = array_init
-    %col_el27 = loop_start (:rows_el25) [axis=:col, index=:col_i28]
-      %v29 = load_input [key=:rows]
-      %v30 = array_len (:v29)
-      %v31 = shift_read (:v29, :rows_i26, :v30) [offset=1, policy=:clamp] [] -> integer
-      %v32 = index_read (:v31, :col_i28)
-      %v33 = shift_in_bounds (:rows_i26, :v30) [offset=1] [] -> :boolean
-      %v34 = constant [value=0] [] -> integer
-      %v23 = select (:v33, :v32, :v34) [rows, col] -> integer
-      array_push (:arr36, :v23)
-    loop_end [axis=:col]
-    %arr44 = array_init
-    %col_el37 = loop_start (:rows_el25) [axis=:col, index=:col_i38]
-      %v39 = array_len (:arr36)
-      %v40 = shift_read (:arr36, :col_i38, :v39) [offset=1, policy=:clamp] [] -> integer
-      %v41 = shift_in_bounds (:col_i38, :v39) [offset=1] [] -> :boolean
-      %v42 = constant [value=0] [] -> integer
-      %v18 = select (:v41, :v40, :v42) [rows, col] -> integer
-      array_push (:arr44, :v18)
-    loop_end [axis=:col]
-    array_push (:arr43, :arr44)
-  loop_end [axis=:rows]
+  %v24 = load_input [key=:rows] One -> "unknown"
+  %arr43 = array_init One -> "unknown"
+  %rows_el25 = loop_start (:v24) [index=:rows_i26] rows -> "unknown"
+    %arr36 = array_init One -> "unknown"
+    %col_el27 = loop_start (:rows_el25) [index=:col_i28] rows.col -> "unknown"
+      %v29 = load_input [key=:rows] One -> "unknown"
+      %v30 = array_len (:v29) One -> "unknown"
+      %v31 = shift_read (:v29, :rows_i26, :v30) [offset=1, policy=:clamp] One -> integer
+      %v32 = index_read (:v31, :col_i28) One -> "unknown"
+      %v33 = shift_in_bounds (:rows_i26, :v30) [offset=1] One -> :boolean
+      %v34 = constant [value=0] One -> integer
+      %v23 = select (:v33, :v32, :v34) rows.col -> integer
+      array_push (:arr36, :v23) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    %arr44 = array_init One -> "unknown"
+    %col_el37 = loop_start (:rows_el25) [index=:col_i38] rows.col -> "unknown"
+      %v39 = array_len (:arr36) One -> "unknown"
+      %v40 = shift_read (:arr36, :col_i38, :v39) [offset=1, policy=:clamp] One -> integer
+      %v41 = shift_in_bounds (:col_i38, :v39) [offset=1] One -> :boolean
+      %v42 = constant [value=0] One -> integer
+      %v19 = select (:v41, :v40, :v42) rows.col -> integer
+      array_push (:arr44, :v19) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr43, :arr44) One -> "unknown"
+  loop_end rows -> "unknown"
 function neighbors:
-  %v41 = load_input [key=:rows]
-  %arr91 = array_init
-  %rows_el42 = loop_start (:v41) [axis=:rows, index=:rows_i43]
-    %arr64 = array_init
-    %arr75 = array_init
-    %arr86 = array_init
-    %arr89 = array_init
-    %col_el44 = loop_start (:rows_el42) [axis=:col, index=:col_i45]
-      %v46 = load_input [key=:rows]
-      %v47 = array_len (:v46)
-      %v48 = shift_read (:v46, :rows_i43, :v47) [offset=-1, policy=:clamp] [] -> integer
-      %v49 = index_read (:v48, :col_i45)
-      %v50 = shift_in_bounds (:rows_i43, :v47) [offset=-1] [] -> :boolean
-      %v51 = constant [value=0] [] -> integer
-      %v33 = select (:v50, :v49, :v51) [rows, col] -> integer
-      array_push (:arr64, :v33)
-      %v52 = shift_read (:v46, :rows_i43, :v47) [offset=1, policy=:clamp] [] -> integer
-      %v53 = index_read (:v52, :col_i45)
-      %v54 = shift_in_bounds (:rows_i43, :v47) [offset=1] [] -> :boolean
-      %v55 = constant [value=0] [] -> integer
-      %v34 = select (:v54, :v53, :v55) [rows, col] -> integer
-      array_push (:arr75, :v34)
-      %v56 = array_len (:rows_el42)
-      %v57 = shift_read (:rows_el42, :col_i45, :v56) [offset=-1, policy=:clamp] [] -> integer
-      %v58 = shift_in_bounds (:col_i45, :v56) [offset=-1] [] -> :boolean
-      %v59 = constant [value=0] [] -> integer
-      %v35 = select (:v58, :v57, :v59) [rows, col] -> integer
-      array_push (:arr86, :v35)
-      %v60 = shift_read (:rows_el42, :col_i45, :v56) [offset=1, policy=:clamp] [] -> integer
-      %v61 = shift_in_bounds (:col_i45, :v56) [offset=1] [] -> :boolean
-      %v62 = constant [value=0] [] -> integer
-      %v36 = select (:v61, :v60, :v62) [rows, col] -> integer
-      array_push (:arr89, :v36)
-    loop_end [axis=:col]
-    %arr92 = array_init
-    %col_el65 = loop_start (:rows_el42) [axis=:col, index=:col_i66]
-      %v67 = array_len (:arr64)
-      %v68 = shift_read (:arr64, :col_i66, :v67) [offset=-1, policy=:clamp] [] -> integer
-      %v69 = shift_in_bounds (:col_i66, :v67) [offset=-1] [] -> :boolean
-      %v70 = constant [value=0] [] -> integer
-      %v37 = select (:v69, :v68, :v70) [rows, col] -> integer
-      %v71 = shift_read (:arr64, :col_i66, :v67) [offset=1, policy=:clamp] [] -> integer
-      %v72 = shift_in_bounds (:col_i66, :v67) [offset=1] [] -> :boolean
-      %v73 = constant [value=0] [] -> integer
-      %v38 = select (:v72, :v71, :v73) [rows, col] -> integer
-      %v76 = array_len (:arr75)
-      %v77 = shift_read (:arr75, :col_i66, :v76) [offset=-1, policy=:clamp] [] -> integer
-      %v78 = shift_in_bounds (:col_i66, :v76) [offset=-1] [] -> :boolean
-      %v79 = constant [value=0] [] -> integer
-      %v39 = select (:v78, :v77, :v79) [rows, col] -> integer
-      %v80 = shift_read (:arr75, :col_i66, :v76) [offset=1, policy=:clamp] [] -> integer
-      %v81 = shift_in_bounds (:col_i66, :v76) [offset=1] [] -> :boolean
-      %v82 = constant [value=0] [] -> integer
-      %v40 = select (:v81, :v80, :v82) [rows, col] -> integer
-      %v83 = index_read (:arr64, :col_i66)
-      %v84 = index_read (:arr75, :col_i66)
-      %acc0 = kernel_call (:v83, :v84) [fn=:core.add] [rows, col] -> integer
-      %v87 = index_read (:arr86, :col_i66)
-      %acc1 = kernel_call (:acc0, :v87) [fn=:core.add] [rows, col] -> integer
-      %v90 = index_read (:arr89, :col_i66)
-      %acc2 = kernel_call (:acc1, :v90) [fn=:core.add] [rows, col] -> integer
-      %acc3 = kernel_call (:acc2, :v37) [fn=:core.add] [rows, col] -> integer
-      %acc4 = kernel_call (:acc3, :v38) [fn=:core.add] [rows, col] -> integer
-      %acc5 = kernel_call (:acc4, :v39) [fn=:core.add] [rows, col] -> integer
-      %acc6 = kernel_call (:acc5, :v40) [fn=:core.add] [rows, col] -> integer
-      array_push (:arr92, :acc6)
-    loop_end [axis=:col]
-    array_push (:arr91, :arr92)
-  loop_end [axis=:rows]
+  %v41 = load_input [key=:rows] One -> "unknown"
+  %arr91 = array_init One -> "unknown"
+  %rows_el42 = loop_start (:v41) [index=:rows_i43] rows -> "unknown"
+    %arr64 = array_init One -> "unknown"
+    %arr75 = array_init One -> "unknown"
+    %arr86 = array_init One -> "unknown"
+    %arr89 = array_init One -> "unknown"
+    %col_el44 = loop_start (:rows_el42) [index=:col_i45] rows.col -> "unknown"
+      %v46 = load_input [key=:rows] One -> "unknown"
+      %v47 = array_len (:v46) One -> "unknown"
+      %v48 = shift_read (:v46, :rows_i43, :v47) [offset=-1, policy=:clamp] One -> integer
+      %v49 = index_read (:v48, :col_i45) One -> "unknown"
+      %v50 = shift_in_bounds (:rows_i43, :v47) [offset=-1] One -> :boolean
+      %v51 = constant [value=0] One -> integer
+      %v33 = select (:v50, :v49, :v51) rows.col -> integer
+      array_push (:arr64, :v33) One -> "unknown"
+      %v52 = shift_read (:v46, :rows_i43, :v47) [offset=1, policy=:clamp] One -> integer
+      %v53 = index_read (:v52, :col_i45) One -> "unknown"
+      %v54 = shift_in_bounds (:rows_i43, :v47) [offset=1] One -> :boolean
+      %v55 = constant [value=0] One -> integer
+      %v34 = select (:v54, :v53, :v55) rows.col -> integer
+      array_push (:arr75, :v34) One -> "unknown"
+      %v56 = array_len (:rows_el42) One -> "unknown"
+      %v57 = shift_read (:rows_el42, :col_i45, :v56) [offset=-1, policy=:clamp] One -> integer
+      %v58 = shift_in_bounds (:col_i45, :v56) [offset=-1] One -> :boolean
+      %v59 = constant [value=0] One -> integer
+      %v35 = select (:v58, :v57, :v59) rows.col -> integer
+      array_push (:arr86, :v35) One -> "unknown"
+      %v60 = shift_read (:rows_el42, :col_i45, :v56) [offset=1, policy=:clamp] One -> integer
+      %v61 = shift_in_bounds (:col_i45, :v56) [offset=1] One -> :boolean
+      %v62 = constant [value=0] One -> integer
+      %v36 = select (:v61, :v60, :v62) rows.col -> integer
+      array_push (:arr89, :v36) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    %arr92 = array_init One -> "unknown"
+    %col_el65 = loop_start (:rows_el42) [index=:col_i66] rows.col -> "unknown"
+      %v67 = array_len (:arr64) One -> "unknown"
+      %v68 = shift_read (:arr64, :col_i66, :v67) [offset=-1, policy=:clamp] One -> integer
+      %v69 = shift_in_bounds (:col_i66, :v67) [offset=-1] One -> :boolean
+      %v70 = constant [value=0] One -> integer
+      %v37 = select (:v69, :v68, :v70) rows.col -> integer
+      %v71 = shift_read (:arr64, :col_i66, :v67) [offset=1, policy=:clamp] One -> integer
+      %v72 = shift_in_bounds (:col_i66, :v67) [offset=1] One -> :boolean
+      %v73 = constant [value=0] One -> integer
+      %v38 = select (:v72, :v71, :v73) rows.col -> integer
+      %v76 = array_len (:arr75) One -> "unknown"
+      %v77 = shift_read (:arr75, :col_i66, :v76) [offset=-1, policy=:clamp] One -> integer
+      %v78 = shift_in_bounds (:col_i66, :v76) [offset=-1] One -> :boolean
+      %v79 = constant [value=0] One -> integer
+      %v39 = select (:v78, :v77, :v79) rows.col -> integer
+      %v80 = shift_read (:arr75, :col_i66, :v76) [offset=1, policy=:clamp] One -> integer
+      %v81 = shift_in_bounds (:col_i66, :v76) [offset=1] One -> :boolean
+      %v82 = constant [value=0] One -> integer
+      %v40 = select (:v81, :v80, :v82) rows.col -> integer
+      %v83 = index_read (:arr64, :col_i66) One -> "unknown"
+      %v84 = index_read (:arr75, :col_i66) One -> "unknown"
+      %acc0 = kernel_call (:v83, :v84) [fn=:core.add] rows.col -> integer
+      %v87 = index_read (:arr86, :col_i66) One -> "unknown"
+      %acc1 = kernel_call (:acc0, :v87) [fn=:core.add] rows.col -> integer
+      %v90 = index_read (:arr89, :col_i66) One -> "unknown"
+      %acc2 = kernel_call (:acc1, :v90) [fn=:core.add] rows.col -> integer
+      %acc3 = kernel_call (:acc2, :v37) [fn=:core.add] rows.col -> integer
+      %acc4 = kernel_call (:acc3, :v38) [fn=:core.add] rows.col -> integer
+      %acc5 = kernel_call (:acc4, :v39) [fn=:core.add] rows.col -> integer
+      %acc6 = kernel_call (:acc5, :v40) [fn=:core.add] rows.col -> integer
+      array_push (:arr92, :acc6) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr91, :arr92) One -> "unknown"
+  loop_end rows -> "unknown"
 function alive:
-  %v37 = load_input [key=:rows]
-  %arr43 = array_init
-  %rows_el38 = loop_start (:v37) [axis=:rows, index=:rows_i39]
-    %arr44 = array_init
-    %col_el40 = loop_start (:rows_el38) [axis=:col, index=:col_i41]
-      %v42 = constant [value=0] [] -> integer
-      %v33 = kernel_call (:col_el40, :v42) [fn=:core.gt] [rows, col] -> boolean
-      array_push (:arr44, :v33)
-    loop_end [axis=:col]
-    array_push (:arr43, :arr44)
-  loop_end [axis=:rows]
+  %v37 = load_input [key=:rows] One -> "unknown"
+  %arr43 = array_init One -> "unknown"
+  %rows_el38 = loop_start (:v37) [index=:rows_i39] rows -> "unknown"
+    %arr44 = array_init One -> "unknown"
+    %col_el40 = loop_start (:rows_el38) [index=:col_i41] rows.col -> "unknown"
+      %v42 = constant [value=0] One -> integer
+      %v33 = kernel_call (:col_el40, :v42) [fn=:core.gt] rows.col -> boolean
+      array_push (:arr44, :v33) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr43, :arr44) One -> "unknown"
+  loop_end rows -> "unknown"
 function n3_alive:
-  %v49 = load_input [key=:rows]
-  %arr100 = array_init
-  %rows_el50 = loop_start (:v49) [axis=:rows, index=:rows_i51]
-    %arr72 = array_init
-    %arr83 = array_init
-    %arr94 = array_init
-    %arr97 = array_init
-    %col_el52 = loop_start (:rows_el50) [axis=:col, index=:col_i53]
-      %v54 = load_input [key=:rows]
-      %v55 = array_len (:v54)
-      %v56 = shift_read (:v54, :rows_i51, :v55) [offset=-1, policy=:clamp] [] -> integer
-      %v57 = index_read (:v56, :col_i53)
-      %v58 = shift_in_bounds (:rows_i51, :v55) [offset=-1] [] -> :boolean
-      %v59 = constant [value=0] [] -> integer
-      %v41 = select (:v58, :v57, :v59) [rows, col] -> integer
-      array_push (:arr72, :v41)
-      %v60 = shift_read (:v54, :rows_i51, :v55) [offset=1, policy=:clamp] [] -> integer
-      %v61 = index_read (:v60, :col_i53)
-      %v62 = shift_in_bounds (:rows_i51, :v55) [offset=1] [] -> :boolean
-      %v63 = constant [value=0] [] -> integer
-      %v42 = select (:v62, :v61, :v63) [rows, col] -> integer
-      array_push (:arr83, :v42)
-      %v64 = array_len (:rows_el50)
-      %v65 = shift_read (:rows_el50, :col_i53, :v64) [offset=-1, policy=:clamp] [] -> integer
-      %v66 = shift_in_bounds (:col_i53, :v64) [offset=-1] [] -> :boolean
-      %v67 = constant [value=0] [] -> integer
-      %v43 = select (:v66, :v65, :v67) [rows, col] -> integer
-      array_push (:arr94, :v43)
-      %v68 = shift_read (:rows_el50, :col_i53, :v64) [offset=1, policy=:clamp] [] -> integer
-      %v69 = shift_in_bounds (:col_i53, :v64) [offset=1] [] -> :boolean
-      %v70 = constant [value=0] [] -> integer
-      %v44 = select (:v69, :v68, :v70) [rows, col] -> integer
-      array_push (:arr97, :v44)
-    loop_end [axis=:col]
-    %arr101 = array_init
-    %col_el73 = loop_start (:rows_el50) [axis=:col, index=:col_i74]
-      %v75 = array_len (:arr72)
-      %v76 = shift_read (:arr72, :col_i74, :v75) [offset=-1, policy=:clamp] [] -> integer
-      %v77 = shift_in_bounds (:col_i74, :v75) [offset=-1] [] -> :boolean
-      %v78 = constant [value=0] [] -> integer
-      %v45 = select (:v77, :v76, :v78) [rows, col] -> integer
-      %v79 = shift_read (:arr72, :col_i74, :v75) [offset=1, policy=:clamp] [] -> integer
-      %v80 = shift_in_bounds (:col_i74, :v75) [offset=1] [] -> :boolean
-      %v81 = constant [value=0] [] -> integer
-      %v46 = select (:v80, :v79, :v81) [rows, col] -> integer
-      %v84 = array_len (:arr83)
-      %v85 = shift_read (:arr83, :col_i74, :v84) [offset=-1, policy=:clamp] [] -> integer
-      %v86 = shift_in_bounds (:col_i74, :v84) [offset=-1] [] -> :boolean
-      %v87 = constant [value=0] [] -> integer
-      %v47 = select (:v86, :v85, :v87) [rows, col] -> integer
-      %v88 = shift_read (:arr83, :col_i74, :v84) [offset=1, policy=:clamp] [] -> integer
-      %v89 = shift_in_bounds (:col_i74, :v84) [offset=1] [] -> :boolean
-      %v90 = constant [value=0] [] -> integer
-      %v48 = select (:v89, :v88, :v90) [rows, col] -> integer
-      %v91 = index_read (:arr72, :col_i74)
-      %v92 = index_read (:arr83, :col_i74)
-      %acc0 = kernel_call (:v91, :v92) [fn=:core.add] [rows, col] -> integer
-      %v95 = index_read (:arr94, :col_i74)
-      %acc1 = kernel_call (:acc0, :v95) [fn=:core.add] [rows, col] -> integer
-      %v98 = index_read (:arr97, :col_i74)
-      %acc2 = kernel_call (:acc1, :v98) [fn=:core.add] [rows, col] -> integer
-      %acc3 = kernel_call (:acc2, :v45) [fn=:core.add] [rows, col] -> integer
-      %acc4 = kernel_call (:acc3, :v46) [fn=:core.add] [rows, col] -> integer
-      %acc5 = kernel_call (:acc4, :v47) [fn=:core.add] [rows, col] -> integer
-      %acc6 = kernel_call (:acc5, :v48) [fn=:core.add] [rows, col] -> integer
-      %v99 = constant [value=3] [] -> integer
-      %v37 = kernel_call (:acc6, :v99) [fn=:core.eq] [rows, col] -> boolean
-      array_push (:arr101, :v37)
-    loop_end [axis=:col]
-    array_push (:arr100, :arr101)
-  loop_end [axis=:rows]
+  %v49 = load_input [key=:rows] One -> "unknown"
+  %arr100 = array_init One -> "unknown"
+  %rows_el50 = loop_start (:v49) [index=:rows_i51] rows -> "unknown"
+    %arr72 = array_init One -> "unknown"
+    %arr83 = array_init One -> "unknown"
+    %arr94 = array_init One -> "unknown"
+    %arr97 = array_init One -> "unknown"
+    %col_el52 = loop_start (:rows_el50) [index=:col_i53] rows.col -> "unknown"
+      %v54 = load_input [key=:rows] One -> "unknown"
+      %v55 = array_len (:v54) One -> "unknown"
+      %v56 = shift_read (:v54, :rows_i51, :v55) [offset=-1, policy=:clamp] One -> integer
+      %v57 = index_read (:v56, :col_i53) One -> "unknown"
+      %v58 = shift_in_bounds (:rows_i51, :v55) [offset=-1] One -> :boolean
+      %v59 = constant [value=0] One -> integer
+      %v41 = select (:v58, :v57, :v59) rows.col -> integer
+      array_push (:arr72, :v41) One -> "unknown"
+      %v60 = shift_read (:v54, :rows_i51, :v55) [offset=1, policy=:clamp] One -> integer
+      %v61 = index_read (:v60, :col_i53) One -> "unknown"
+      %v62 = shift_in_bounds (:rows_i51, :v55) [offset=1] One -> :boolean
+      %v63 = constant [value=0] One -> integer
+      %v42 = select (:v62, :v61, :v63) rows.col -> integer
+      array_push (:arr83, :v42) One -> "unknown"
+      %v64 = array_len (:rows_el50) One -> "unknown"
+      %v65 = shift_read (:rows_el50, :col_i53, :v64) [offset=-1, policy=:clamp] One -> integer
+      %v66 = shift_in_bounds (:col_i53, :v64) [offset=-1] One -> :boolean
+      %v67 = constant [value=0] One -> integer
+      %v43 = select (:v66, :v65, :v67) rows.col -> integer
+      array_push (:arr94, :v43) One -> "unknown"
+      %v68 = shift_read (:rows_el50, :col_i53, :v64) [offset=1, policy=:clamp] One -> integer
+      %v69 = shift_in_bounds (:col_i53, :v64) [offset=1] One -> :boolean
+      %v70 = constant [value=0] One -> integer
+      %v44 = select (:v69, :v68, :v70) rows.col -> integer
+      array_push (:arr97, :v44) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    %arr101 = array_init One -> "unknown"
+    %col_el73 = loop_start (:rows_el50) [index=:col_i74] rows.col -> "unknown"
+      %v75 = array_len (:arr72) One -> "unknown"
+      %v76 = shift_read (:arr72, :col_i74, :v75) [offset=-1, policy=:clamp] One -> integer
+      %v77 = shift_in_bounds (:col_i74, :v75) [offset=-1] One -> :boolean
+      %v78 = constant [value=0] One -> integer
+      %v45 = select (:v77, :v76, :v78) rows.col -> integer
+      %v79 = shift_read (:arr72, :col_i74, :v75) [offset=1, policy=:clamp] One -> integer
+      %v80 = shift_in_bounds (:col_i74, :v75) [offset=1] One -> :boolean
+      %v81 = constant [value=0] One -> integer
+      %v46 = select (:v80, :v79, :v81) rows.col -> integer
+      %v84 = array_len (:arr83) One -> "unknown"
+      %v85 = shift_read (:arr83, :col_i74, :v84) [offset=-1, policy=:clamp] One -> integer
+      %v86 = shift_in_bounds (:col_i74, :v84) [offset=-1] One -> :boolean
+      %v87 = constant [value=0] One -> integer
+      %v47 = select (:v86, :v85, :v87) rows.col -> integer
+      %v88 = shift_read (:arr83, :col_i74, :v84) [offset=1, policy=:clamp] One -> integer
+      %v89 = shift_in_bounds (:col_i74, :v84) [offset=1] One -> :boolean
+      %v90 = constant [value=0] One -> integer
+      %v48 = select (:v89, :v88, :v90) rows.col -> integer
+      %v91 = index_read (:arr72, :col_i74) One -> "unknown"
+      %v92 = index_read (:arr83, :col_i74) One -> "unknown"
+      %acc0 = kernel_call (:v91, :v92) [fn=:core.add] rows.col -> integer
+      %v95 = index_read (:arr94, :col_i74) One -> "unknown"
+      %acc1 = kernel_call (:acc0, :v95) [fn=:core.add] rows.col -> integer
+      %v98 = index_read (:arr97, :col_i74) One -> "unknown"
+      %acc2 = kernel_call (:acc1, :v98) [fn=:core.add] rows.col -> integer
+      %acc3 = kernel_call (:acc2, :v45) [fn=:core.add] rows.col -> integer
+      %acc4 = kernel_call (:acc3, :v46) [fn=:core.add] rows.col -> integer
+      %acc5 = kernel_call (:acc4, :v47) [fn=:core.add] rows.col -> integer
+      %acc6 = kernel_call (:acc5, :v48) [fn=:core.add] rows.col -> integer
+      %v99 = constant [value=3] One -> integer
+      %v37 = kernel_call (:acc6, :v99) [fn=:core.eq] rows.col -> boolean
+      array_push (:arr101, :v37) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr100, :arr101) One -> "unknown"
+  loop_end rows -> "unknown"
 function n2_alive:
-  %v53 = load_input [key=:rows]
-  %arr104 = array_init
-  %rows_el54 = loop_start (:v53) [axis=:rows, index=:rows_i55]
-    %arr76 = array_init
-    %arr87 = array_init
-    %arr98 = array_init
-    %arr101 = array_init
-    %col_el56 = loop_start (:rows_el54) [axis=:col, index=:col_i57]
-      %v58 = load_input [key=:rows]
-      %v59 = array_len (:v58)
-      %v60 = shift_read (:v58, :rows_i55, :v59) [offset=-1, policy=:clamp] [] -> integer
-      %v61 = index_read (:v60, :col_i57)
-      %v62 = shift_in_bounds (:rows_i55, :v59) [offset=-1] [] -> :boolean
-      %v63 = constant [value=0] [] -> integer
-      %v45 = select (:v62, :v61, :v63) [rows, col] -> integer
-      array_push (:arr76, :v45)
-      %v64 = shift_read (:v58, :rows_i55, :v59) [offset=1, policy=:clamp] [] -> integer
-      %v65 = index_read (:v64, :col_i57)
-      %v66 = shift_in_bounds (:rows_i55, :v59) [offset=1] [] -> :boolean
-      %v67 = constant [value=0] [] -> integer
-      %v46 = select (:v66, :v65, :v67) [rows, col] -> integer
-      array_push (:arr87, :v46)
-      %v68 = array_len (:rows_el54)
-      %v69 = shift_read (:rows_el54, :col_i57, :v68) [offset=-1, policy=:clamp] [] -> integer
-      %v70 = shift_in_bounds (:col_i57, :v68) [offset=-1] [] -> :boolean
-      %v71 = constant [value=0] [] -> integer
-      %v47 = select (:v70, :v69, :v71) [rows, col] -> integer
-      array_push (:arr98, :v47)
-      %v72 = shift_read (:rows_el54, :col_i57, :v68) [offset=1, policy=:clamp] [] -> integer
-      %v73 = shift_in_bounds (:col_i57, :v68) [offset=1] [] -> :boolean
-      %v74 = constant [value=0] [] -> integer
-      %v48 = select (:v73, :v72, :v74) [rows, col] -> integer
-      array_push (:arr101, :v48)
-    loop_end [axis=:col]
-    %arr105 = array_init
-    %col_el77 = loop_start (:rows_el54) [axis=:col, index=:col_i78]
-      %v79 = array_len (:arr76)
-      %v80 = shift_read (:arr76, :col_i78, :v79) [offset=-1, policy=:clamp] [] -> integer
-      %v81 = shift_in_bounds (:col_i78, :v79) [offset=-1] [] -> :boolean
-      %v82 = constant [value=0] [] -> integer
-      %v49 = select (:v81, :v80, :v82) [rows, col] -> integer
-      %v83 = shift_read (:arr76, :col_i78, :v79) [offset=1, policy=:clamp] [] -> integer
-      %v84 = shift_in_bounds (:col_i78, :v79) [offset=1] [] -> :boolean
-      %v85 = constant [value=0] [] -> integer
-      %v50 = select (:v84, :v83, :v85) [rows, col] -> integer
-      %v88 = array_len (:arr87)
-      %v89 = shift_read (:arr87, :col_i78, :v88) [offset=-1, policy=:clamp] [] -> integer
-      %v90 = shift_in_bounds (:col_i78, :v88) [offset=-1] [] -> :boolean
-      %v91 = constant [value=0] [] -> integer
-      %v51 = select (:v90, :v89, :v91) [rows, col] -> integer
-      %v92 = shift_read (:arr87, :col_i78, :v88) [offset=1, policy=:clamp] [] -> integer
-      %v93 = shift_in_bounds (:col_i78, :v88) [offset=1] [] -> :boolean
-      %v94 = constant [value=0] [] -> integer
-      %v52 = select (:v93, :v92, :v94) [rows, col] -> integer
-      %v95 = index_read (:arr76, :col_i78)
-      %v96 = index_read (:arr87, :col_i78)
-      %acc0 = kernel_call (:v95, :v96) [fn=:core.add] [rows, col] -> integer
-      %v99 = index_read (:arr98, :col_i78)
-      %acc1 = kernel_call (:acc0, :v99) [fn=:core.add] [rows, col] -> integer
-      %v102 = index_read (:arr101, :col_i78)
-      %acc2 = kernel_call (:acc1, :v102) [fn=:core.add] [rows, col] -> integer
-      %acc3 = kernel_call (:acc2, :v49) [fn=:core.add] [rows, col] -> integer
-      %acc4 = kernel_call (:acc3, :v50) [fn=:core.add] [rows, col] -> integer
-      %acc5 = kernel_call (:acc4, :v51) [fn=:core.add] [rows, col] -> integer
-      %acc6 = kernel_call (:acc5, :v52) [fn=:core.add] [rows, col] -> integer
-      %v103 = constant [value=2] [] -> integer
-      %v41 = kernel_call (:acc6, :v103) [fn=:core.eq] [rows, col] -> boolean
-      array_push (:arr105, :v41)
-    loop_end [axis=:col]
-    array_push (:arr104, :arr105)
-  loop_end [axis=:rows]
+  %v53 = load_input [key=:rows] One -> "unknown"
+  %arr104 = array_init One -> "unknown"
+  %rows_el54 = loop_start (:v53) [index=:rows_i55] rows -> "unknown"
+    %arr76 = array_init One -> "unknown"
+    %arr87 = array_init One -> "unknown"
+    %arr98 = array_init One -> "unknown"
+    %arr101 = array_init One -> "unknown"
+    %col_el56 = loop_start (:rows_el54) [index=:col_i57] rows.col -> "unknown"
+      %v58 = load_input [key=:rows] One -> "unknown"
+      %v59 = array_len (:v58) One -> "unknown"
+      %v60 = shift_read (:v58, :rows_i55, :v59) [offset=-1, policy=:clamp] One -> integer
+      %v61 = index_read (:v60, :col_i57) One -> "unknown"
+      %v62 = shift_in_bounds (:rows_i55, :v59) [offset=-1] One -> :boolean
+      %v63 = constant [value=0] One -> integer
+      %v45 = select (:v62, :v61, :v63) rows.col -> integer
+      array_push (:arr76, :v45) One -> "unknown"
+      %v64 = shift_read (:v58, :rows_i55, :v59) [offset=1, policy=:clamp] One -> integer
+      %v65 = index_read (:v64, :col_i57) One -> "unknown"
+      %v66 = shift_in_bounds (:rows_i55, :v59) [offset=1] One -> :boolean
+      %v67 = constant [value=0] One -> integer
+      %v46 = select (:v66, :v65, :v67) rows.col -> integer
+      array_push (:arr87, :v46) One -> "unknown"
+      %v68 = array_len (:rows_el54) One -> "unknown"
+      %v69 = shift_read (:rows_el54, :col_i57, :v68) [offset=-1, policy=:clamp] One -> integer
+      %v70 = shift_in_bounds (:col_i57, :v68) [offset=-1] One -> :boolean
+      %v71 = constant [value=0] One -> integer
+      %v47 = select (:v70, :v69, :v71) rows.col -> integer
+      array_push (:arr98, :v47) One -> "unknown"
+      %v72 = shift_read (:rows_el54, :col_i57, :v68) [offset=1, policy=:clamp] One -> integer
+      %v73 = shift_in_bounds (:col_i57, :v68) [offset=1] One -> :boolean
+      %v74 = constant [value=0] One -> integer
+      %v48 = select (:v73, :v72, :v74) rows.col -> integer
+      array_push (:arr101, :v48) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    %arr105 = array_init One -> "unknown"
+    %col_el77 = loop_start (:rows_el54) [index=:col_i78] rows.col -> "unknown"
+      %v79 = array_len (:arr76) One -> "unknown"
+      %v80 = shift_read (:arr76, :col_i78, :v79) [offset=-1, policy=:clamp] One -> integer
+      %v81 = shift_in_bounds (:col_i78, :v79) [offset=-1] One -> :boolean
+      %v82 = constant [value=0] One -> integer
+      %v49 = select (:v81, :v80, :v82) rows.col -> integer
+      %v83 = shift_read (:arr76, :col_i78, :v79) [offset=1, policy=:clamp] One -> integer
+      %v84 = shift_in_bounds (:col_i78, :v79) [offset=1] One -> :boolean
+      %v85 = constant [value=0] One -> integer
+      %v50 = select (:v84, :v83, :v85) rows.col -> integer
+      %v88 = array_len (:arr87) One -> "unknown"
+      %v89 = shift_read (:arr87, :col_i78, :v88) [offset=-1, policy=:clamp] One -> integer
+      %v90 = shift_in_bounds (:col_i78, :v88) [offset=-1] One -> :boolean
+      %v91 = constant [value=0] One -> integer
+      %v51 = select (:v90, :v89, :v91) rows.col -> integer
+      %v92 = shift_read (:arr87, :col_i78, :v88) [offset=1, policy=:clamp] One -> integer
+      %v93 = shift_in_bounds (:col_i78, :v88) [offset=1] One -> :boolean
+      %v94 = constant [value=0] One -> integer
+      %v52 = select (:v93, :v92, :v94) rows.col -> integer
+      %v95 = index_read (:arr76, :col_i78) One -> "unknown"
+      %v96 = index_read (:arr87, :col_i78) One -> "unknown"
+      %acc0 = kernel_call (:v95, :v96) [fn=:core.add] rows.col -> integer
+      %v99 = index_read (:arr98, :col_i78) One -> "unknown"
+      %acc1 = kernel_call (:acc0, :v99) [fn=:core.add] rows.col -> integer
+      %v102 = index_read (:arr101, :col_i78) One -> "unknown"
+      %acc2 = kernel_call (:acc1, :v102) [fn=:core.add] rows.col -> integer
+      %acc3 = kernel_call (:acc2, :v49) [fn=:core.add] rows.col -> integer
+      %acc4 = kernel_call (:acc3, :v50) [fn=:core.add] rows.col -> integer
+      %acc5 = kernel_call (:acc4, :v51) [fn=:core.add] rows.col -> integer
+      %acc6 = kernel_call (:acc5, :v52) [fn=:core.add] rows.col -> integer
+      %v103 = constant [value=2] One -> integer
+      %v41 = kernel_call (:acc6, :v103) [fn=:core.eq] rows.col -> boolean
+      array_push (:arr105, :v41) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr104, :arr105) One -> "unknown"
+  loop_end rows -> "unknown"
 function keep_alive:
-  %v64 = load_input [key=:rows]
-  %arr116 = array_init
-  %rows_el65 = loop_start (:v64) [axis=:rows, index=:rows_i66]
-    %arr87 = array_init
-    %arr98 = array_init
-    %arr109 = array_init
-    %arr112 = array_init
-    %col_el67 = loop_start (:rows_el65) [axis=:col, index=:col_i68]
-      %v69 = load_input [key=:rows]
-      %v70 = array_len (:v69)
-      %v71 = shift_read (:v69, :rows_i66, :v70) [offset=-1, policy=:clamp] [] -> integer
-      %v72 = index_read (:v71, :col_i68)
-      %v73 = shift_in_bounds (:rows_i66, :v70) [offset=-1] [] -> :boolean
-      %v74 = constant [value=0] [] -> integer
-      %v48 = select (:v73, :v72, :v74) [rows, col] -> integer
-      array_push (:arr87, :v48)
-      %v75 = shift_read (:v69, :rows_i66, :v70) [offset=1, policy=:clamp] [] -> integer
-      %v76 = index_read (:v75, :col_i68)
-      %v77 = shift_in_bounds (:rows_i66, :v70) [offset=1] [] -> :boolean
-      %v78 = constant [value=0] [] -> integer
-      %v49 = select (:v77, :v76, :v78) [rows, col] -> integer
-      array_push (:arr98, :v49)
-      %v79 = array_len (:rows_el65)
-      %v80 = shift_read (:rows_el65, :col_i68, :v79) [offset=-1, policy=:clamp] [] -> integer
-      %v81 = shift_in_bounds (:col_i68, :v79) [offset=-1] [] -> :boolean
-      %v82 = constant [value=0] [] -> integer
-      %v50 = select (:v81, :v80, :v82) [rows, col] -> integer
-      array_push (:arr109, :v50)
-      %v83 = shift_read (:rows_el65, :col_i68, :v79) [offset=1, policy=:clamp] [] -> integer
-      %v84 = shift_in_bounds (:col_i68, :v79) [offset=1] [] -> :boolean
-      %v85 = constant [value=0] [] -> integer
-      %v51 = select (:v84, :v83, :v85) [rows, col] -> integer
-      array_push (:arr112, :v51)
-    loop_end [axis=:col]
-    %arr117 = array_init
-    %col_el88 = loop_start (:rows_el65) [axis=:col, index=:col_i89]
-      %v90 = array_len (:arr87)
-      %v91 = shift_read (:arr87, :col_i89, :v90) [offset=-1, policy=:clamp] [] -> integer
-      %v92 = shift_in_bounds (:col_i89, :v90) [offset=-1] [] -> :boolean
-      %v93 = constant [value=0] [] -> integer
-      %v52 = select (:v92, :v91, :v93) [rows, col] -> integer
-      %v94 = shift_read (:arr87, :col_i89, :v90) [offset=1, policy=:clamp] [] -> integer
-      %v95 = shift_in_bounds (:col_i89, :v90) [offset=1] [] -> :boolean
-      %v96 = constant [value=0] [] -> integer
-      %v53 = select (:v95, :v94, :v96) [rows, col] -> integer
-      %v99 = array_len (:arr98)
-      %v100 = shift_read (:arr98, :col_i89, :v99) [offset=-1, policy=:clamp] [] -> integer
-      %v101 = shift_in_bounds (:col_i89, :v99) [offset=-1] [] -> :boolean
-      %v102 = constant [value=0] [] -> integer
-      %v54 = select (:v101, :v100, :v102) [rows, col] -> integer
-      %v103 = shift_read (:arr98, :col_i89, :v99) [offset=1, policy=:clamp] [] -> integer
-      %v104 = shift_in_bounds (:col_i89, :v99) [offset=1] [] -> :boolean
-      %v105 = constant [value=0] [] -> integer
-      %v55 = select (:v104, :v103, :v105) [rows, col] -> integer
-      %v106 = index_read (:arr87, :col_i89)
-      %v107 = index_read (:arr98, :col_i89)
-      %acc0 = kernel_call (:v106, :v107) [fn=:core.add] [rows, col] -> integer
-      %v110 = index_read (:arr109, :col_i89)
-      %acc1 = kernel_call (:acc0, :v110) [fn=:core.add] [rows, col] -> integer
-      %v113 = index_read (:arr112, :col_i89)
-      %acc2 = kernel_call (:acc1, :v113) [fn=:core.add] [rows, col] -> integer
-      %acc3 = kernel_call (:acc2, :v52) [fn=:core.add] [rows, col] -> integer
-      %acc4 = kernel_call (:acc3, :v53) [fn=:core.add] [rows, col] -> integer
-      %acc5 = kernel_call (:acc4, :v54) [fn=:core.add] [rows, col] -> integer
-      %acc6 = kernel_call (:acc5, :v55) [fn=:core.add] [rows, col] -> integer
-      %v114 = constant [value=2] [] -> integer
-      %v60 = kernel_call (:acc6, :v114) [fn=:core.eq] [rows, col] -> boolean
-      %v115 = constant [value=0] [] -> integer
-      %v63 = kernel_call (:col_el88, :v115) [fn=:core.gt] [rows, col] -> boolean
-      %v44 = kernel_call (:v60, :v63) [fn=:core.and] [rows, col] -> boolean
-      array_push (:arr117, :v44)
-    loop_end [axis=:col]
-    array_push (:arr116, :arr117)
-  loop_end [axis=:rows]
+  %v64 = load_input [key=:rows] One -> "unknown"
+  %arr116 = array_init One -> "unknown"
+  %rows_el65 = loop_start (:v64) [index=:rows_i66] rows -> "unknown"
+    %arr87 = array_init One -> "unknown"
+    %arr98 = array_init One -> "unknown"
+    %arr109 = array_init One -> "unknown"
+    %arr112 = array_init One -> "unknown"
+    %col_el67 = loop_start (:rows_el65) [index=:col_i68] rows.col -> "unknown"
+      %v69 = load_input [key=:rows] One -> "unknown"
+      %v70 = array_len (:v69) One -> "unknown"
+      %v71 = shift_read (:v69, :rows_i66, :v70) [offset=-1, policy=:clamp] One -> integer
+      %v72 = index_read (:v71, :col_i68) One -> "unknown"
+      %v73 = shift_in_bounds (:rows_i66, :v70) [offset=-1] One -> :boolean
+      %v74 = constant [value=0] One -> integer
+      %v48 = select (:v73, :v72, :v74) rows.col -> integer
+      array_push (:arr87, :v48) One -> "unknown"
+      %v75 = shift_read (:v69, :rows_i66, :v70) [offset=1, policy=:clamp] One -> integer
+      %v76 = index_read (:v75, :col_i68) One -> "unknown"
+      %v77 = shift_in_bounds (:rows_i66, :v70) [offset=1] One -> :boolean
+      %v78 = constant [value=0] One -> integer
+      %v49 = select (:v77, :v76, :v78) rows.col -> integer
+      array_push (:arr98, :v49) One -> "unknown"
+      %v79 = array_len (:rows_el65) One -> "unknown"
+      %v80 = shift_read (:rows_el65, :col_i68, :v79) [offset=-1, policy=:clamp] One -> integer
+      %v81 = shift_in_bounds (:col_i68, :v79) [offset=-1] One -> :boolean
+      %v82 = constant [value=0] One -> integer
+      %v50 = select (:v81, :v80, :v82) rows.col -> integer
+      array_push (:arr109, :v50) One -> "unknown"
+      %v83 = shift_read (:rows_el65, :col_i68, :v79) [offset=1, policy=:clamp] One -> integer
+      %v84 = shift_in_bounds (:col_i68, :v79) [offset=1] One -> :boolean
+      %v85 = constant [value=0] One -> integer
+      %v51 = select (:v84, :v83, :v85) rows.col -> integer
+      array_push (:arr112, :v51) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    %arr117 = array_init One -> "unknown"
+    %col_el88 = loop_start (:rows_el65) [index=:col_i89] rows.col -> "unknown"
+      %v90 = array_len (:arr87) One -> "unknown"
+      %v91 = shift_read (:arr87, :col_i89, :v90) [offset=-1, policy=:clamp] One -> integer
+      %v92 = shift_in_bounds (:col_i89, :v90) [offset=-1] One -> :boolean
+      %v93 = constant [value=0] One -> integer
+      %v52 = select (:v92, :v91, :v93) rows.col -> integer
+      %v94 = shift_read (:arr87, :col_i89, :v90) [offset=1, policy=:clamp] One -> integer
+      %v95 = shift_in_bounds (:col_i89, :v90) [offset=1] One -> :boolean
+      %v96 = constant [value=0] One -> integer
+      %v53 = select (:v95, :v94, :v96) rows.col -> integer
+      %v99 = array_len (:arr98) One -> "unknown"
+      %v100 = shift_read (:arr98, :col_i89, :v99) [offset=-1, policy=:clamp] One -> integer
+      %v101 = shift_in_bounds (:col_i89, :v99) [offset=-1] One -> :boolean
+      %v102 = constant [value=0] One -> integer
+      %v54 = select (:v101, :v100, :v102) rows.col -> integer
+      %v103 = shift_read (:arr98, :col_i89, :v99) [offset=1, policy=:clamp] One -> integer
+      %v104 = shift_in_bounds (:col_i89, :v99) [offset=1] One -> :boolean
+      %v105 = constant [value=0] One -> integer
+      %v55 = select (:v104, :v103, :v105) rows.col -> integer
+      %v106 = index_read (:arr87, :col_i89) One -> "unknown"
+      %v107 = index_read (:arr98, :col_i89) One -> "unknown"
+      %acc0 = kernel_call (:v106, :v107) [fn=:core.add] rows.col -> integer
+      %v110 = index_read (:arr109, :col_i89) One -> "unknown"
+      %acc1 = kernel_call (:acc0, :v110) [fn=:core.add] rows.col -> integer
+      %v113 = index_read (:arr112, :col_i89) One -> "unknown"
+      %acc2 = kernel_call (:acc1, :v113) [fn=:core.add] rows.col -> integer
+      %acc3 = kernel_call (:acc2, :v52) [fn=:core.add] rows.col -> integer
+      %acc4 = kernel_call (:acc3, :v53) [fn=:core.add] rows.col -> integer
+      %acc5 = kernel_call (:acc4, :v54) [fn=:core.add] rows.col -> integer
+      %acc6 = kernel_call (:acc5, :v55) [fn=:core.add] rows.col -> integer
+      %v114 = constant [value=2] One -> integer
+      %v60 = kernel_call (:acc6, :v114) [fn=:core.eq] rows.col -> boolean
+      %v115 = constant [value=0] One -> integer
+      %v63 = kernel_call (:col_el88, :v115) [fn=:core.gt] rows.col -> boolean
+      %v44 = kernel_call (:v60, :v63) [fn=:core.and] rows.col -> boolean
+      array_push (:arr117, :v44) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr116, :arr117) One -> "unknown"
+  loop_end rows -> "unknown"
 function next_alive:
-  %v71 = load_input [key=:rows]
-  %arr124 = array_init
-  %rows_el72 = loop_start (:v71) [axis=:rows, index=:rows_i73]
-    %arr94 = array_init
-    %arr105 = array_init
-    %arr116 = array_init
-    %arr119 = array_init
-    %col_el74 = loop_start (:rows_el72) [axis=:col, index=:col_i75]
-      %v76 = load_input [key=:rows]
-      %v77 = array_len (:v76)
-      %v78 = shift_read (:v76, :rows_i73, :v77) [offset=-1, policy=:clamp] [] -> integer
-      %v79 = index_read (:v78, :col_i75)
-      %v80 = shift_in_bounds (:rows_i73, :v77) [offset=-1] [] -> :boolean
-      %v81 = constant [value=0] [] -> integer
-      %v51 = select (:v80, :v79, :v81) [rows, col] -> integer
-      array_push (:arr94, :v51)
-      %v82 = shift_read (:v76, :rows_i73, :v77) [offset=1, policy=:clamp] [] -> integer
-      %v83 = index_read (:v82, :col_i75)
-      %v84 = shift_in_bounds (:rows_i73, :v77) [offset=1] [] -> :boolean
-      %v85 = constant [value=0] [] -> integer
-      %v52 = select (:v84, :v83, :v85) [rows, col] -> integer
-      array_push (:arr105, :v52)
-      %v86 = array_len (:rows_el72)
-      %v87 = shift_read (:rows_el72, :col_i75, :v86) [offset=-1, policy=:clamp] [] -> integer
-      %v88 = shift_in_bounds (:col_i75, :v86) [offset=-1] [] -> :boolean
-      %v89 = constant [value=0] [] -> integer
-      %v53 = select (:v88, :v87, :v89) [rows, col] -> integer
-      array_push (:arr116, :v53)
-      %v90 = shift_read (:rows_el72, :col_i75, :v86) [offset=1, policy=:clamp] [] -> integer
-      %v91 = shift_in_bounds (:col_i75, :v86) [offset=1] [] -> :boolean
-      %v92 = constant [value=0] [] -> integer
-      %v54 = select (:v91, :v90, :v92) [rows, col] -> integer
-      array_push (:arr119, :v54)
-    loop_end [axis=:col]
-    %arr125 = array_init
-    %col_el95 = loop_start (:rows_el72) [axis=:col, index=:col_i96]
-      %v97 = array_len (:arr94)
-      %v98 = shift_read (:arr94, :col_i96, :v97) [offset=-1, policy=:clamp] [] -> integer
-      %v99 = shift_in_bounds (:col_i96, :v97) [offset=-1] [] -> :boolean
-      %v100 = constant [value=0] [] -> integer
-      %v55 = select (:v99, :v98, :v100) [rows, col] -> integer
-      %v101 = shift_read (:arr94, :col_i96, :v97) [offset=1, policy=:clamp] [] -> integer
-      %v102 = shift_in_bounds (:col_i96, :v97) [offset=1] [] -> :boolean
-      %v103 = constant [value=0] [] -> integer
-      %v56 = select (:v102, :v101, :v103) [rows, col] -> integer
-      %v106 = array_len (:arr105)
-      %v107 = shift_read (:arr105, :col_i96, :v106) [offset=-1, policy=:clamp] [] -> integer
-      %v108 = shift_in_bounds (:col_i96, :v106) [offset=-1] [] -> :boolean
-      %v109 = constant [value=0] [] -> integer
-      %v57 = select (:v108, :v107, :v109) [rows, col] -> integer
-      %v110 = shift_read (:arr105, :col_i96, :v106) [offset=1, policy=:clamp] [] -> integer
-      %v111 = shift_in_bounds (:col_i96, :v106) [offset=1] [] -> :boolean
-      %v112 = constant [value=0] [] -> integer
-      %v58 = select (:v111, :v110, :v112) [rows, col] -> integer
-      %v113 = index_read (:arr94, :col_i96)
-      %v114 = index_read (:arr105, :col_i96)
-      %acc0 = kernel_call (:v113, :v114) [fn=:core.add] [rows, col] -> integer
-      %v117 = index_read (:arr116, :col_i96)
-      %acc1 = kernel_call (:acc0, :v117) [fn=:core.add] [rows, col] -> integer
-      %v120 = index_read (:arr119, :col_i96)
-      %acc2 = kernel_call (:acc1, :v120) [fn=:core.add] [rows, col] -> integer
-      %acc3 = kernel_call (:acc2, :v55) [fn=:core.add] [rows, col] -> integer
-      %acc4 = kernel_call (:acc3, :v56) [fn=:core.add] [rows, col] -> integer
-      %acc5 = kernel_call (:acc4, :v57) [fn=:core.add] [rows, col] -> integer
-      %acc6 = kernel_call (:acc5, :v58) [fn=:core.add] [rows, col] -> integer
-      %v121 = constant [value=3] [] -> integer
-      %v63 = kernel_call (:acc6, :v121) [fn=:core.eq] [rows, col] -> boolean
-      %v122 = constant [value=2] [] -> integer
-      %v66 = kernel_call (:acc6, :v122) [fn=:core.eq] [rows, col] -> boolean
-      %v123 = constant [value=0] [] -> integer
-      %v69 = kernel_call (:col_el95, :v123) [fn=:core.gt] [rows, col] -> boolean
-      %v70 = kernel_call (:v66, :v69) [fn=:core.and] [rows, col] -> boolean
-      %v47 = kernel_call (:v63, :v70) [fn=:core.or] [rows, col] -> boolean
-      array_push (:arr125, :v47)
-    loop_end [axis=:col]
-    array_push (:arr124, :arr125)
-  loop_end [axis=:rows]
+  %v71 = load_input [key=:rows] One -> "unknown"
+  %arr124 = array_init One -> "unknown"
+  %rows_el72 = loop_start (:v71) [index=:rows_i73] rows -> "unknown"
+    %arr94 = array_init One -> "unknown"
+    %arr105 = array_init One -> "unknown"
+    %arr116 = array_init One -> "unknown"
+    %arr119 = array_init One -> "unknown"
+    %col_el74 = loop_start (:rows_el72) [index=:col_i75] rows.col -> "unknown"
+      %v76 = load_input [key=:rows] One -> "unknown"
+      %v77 = array_len (:v76) One -> "unknown"
+      %v78 = shift_read (:v76, :rows_i73, :v77) [offset=-1, policy=:clamp] One -> integer
+      %v79 = index_read (:v78, :col_i75) One -> "unknown"
+      %v80 = shift_in_bounds (:rows_i73, :v77) [offset=-1] One -> :boolean
+      %v81 = constant [value=0] One -> integer
+      %v51 = select (:v80, :v79, :v81) rows.col -> integer
+      array_push (:arr94, :v51) One -> "unknown"
+      %v82 = shift_read (:v76, :rows_i73, :v77) [offset=1, policy=:clamp] One -> integer
+      %v83 = index_read (:v82, :col_i75) One -> "unknown"
+      %v84 = shift_in_bounds (:rows_i73, :v77) [offset=1] One -> :boolean
+      %v85 = constant [value=0] One -> integer
+      %v52 = select (:v84, :v83, :v85) rows.col -> integer
+      array_push (:arr105, :v52) One -> "unknown"
+      %v86 = array_len (:rows_el72) One -> "unknown"
+      %v87 = shift_read (:rows_el72, :col_i75, :v86) [offset=-1, policy=:clamp] One -> integer
+      %v88 = shift_in_bounds (:col_i75, :v86) [offset=-1] One -> :boolean
+      %v89 = constant [value=0] One -> integer
+      %v53 = select (:v88, :v87, :v89) rows.col -> integer
+      array_push (:arr116, :v53) One -> "unknown"
+      %v90 = shift_read (:rows_el72, :col_i75, :v86) [offset=1, policy=:clamp] One -> integer
+      %v91 = shift_in_bounds (:col_i75, :v86) [offset=1] One -> :boolean
+      %v92 = constant [value=0] One -> integer
+      %v54 = select (:v91, :v90, :v92) rows.col -> integer
+      array_push (:arr119, :v54) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    %arr125 = array_init One -> "unknown"
+    %col_el95 = loop_start (:rows_el72) [index=:col_i96] rows.col -> "unknown"
+      %v97 = array_len (:arr94) One -> "unknown"
+      %v98 = shift_read (:arr94, :col_i96, :v97) [offset=-1, policy=:clamp] One -> integer
+      %v99 = shift_in_bounds (:col_i96, :v97) [offset=-1] One -> :boolean
+      %v100 = constant [value=0] One -> integer
+      %v55 = select (:v99, :v98, :v100) rows.col -> integer
+      %v101 = shift_read (:arr94, :col_i96, :v97) [offset=1, policy=:clamp] One -> integer
+      %v102 = shift_in_bounds (:col_i96, :v97) [offset=1] One -> :boolean
+      %v103 = constant [value=0] One -> integer
+      %v56 = select (:v102, :v101, :v103) rows.col -> integer
+      %v106 = array_len (:arr105) One -> "unknown"
+      %v107 = shift_read (:arr105, :col_i96, :v106) [offset=-1, policy=:clamp] One -> integer
+      %v108 = shift_in_bounds (:col_i96, :v106) [offset=-1] One -> :boolean
+      %v109 = constant [value=0] One -> integer
+      %v57 = select (:v108, :v107, :v109) rows.col -> integer
+      %v110 = shift_read (:arr105, :col_i96, :v106) [offset=1, policy=:clamp] One -> integer
+      %v111 = shift_in_bounds (:col_i96, :v106) [offset=1] One -> :boolean
+      %v112 = constant [value=0] One -> integer
+      %v58 = select (:v111, :v110, :v112) rows.col -> integer
+      %v113 = index_read (:arr94, :col_i96) One -> "unknown"
+      %v114 = index_read (:arr105, :col_i96) One -> "unknown"
+      %acc0 = kernel_call (:v113, :v114) [fn=:core.add] rows.col -> integer
+      %v117 = index_read (:arr116, :col_i96) One -> "unknown"
+      %acc1 = kernel_call (:acc0, :v117) [fn=:core.add] rows.col -> integer
+      %v120 = index_read (:arr119, :col_i96) One -> "unknown"
+      %acc2 = kernel_call (:acc1, :v120) [fn=:core.add] rows.col -> integer
+      %acc3 = kernel_call (:acc2, :v55) [fn=:core.add] rows.col -> integer
+      %acc4 = kernel_call (:acc3, :v56) [fn=:core.add] rows.col -> integer
+      %acc5 = kernel_call (:acc4, :v57) [fn=:core.add] rows.col -> integer
+      %acc6 = kernel_call (:acc5, :v58) [fn=:core.add] rows.col -> integer
+      %v121 = constant [value=3] One -> integer
+      %v63 = kernel_call (:acc6, :v121) [fn=:core.eq] rows.col -> boolean
+      %v122 = constant [value=2] One -> integer
+      %v66 = kernel_call (:acc6, :v122) [fn=:core.eq] rows.col -> boolean
+      %v123 = constant [value=0] One -> integer
+      %v69 = kernel_call (:col_el95, :v123) [fn=:core.gt] rows.col -> boolean
+      %v70 = kernel_call (:v66, :v69) [fn=:core.and] rows.col -> boolean
+      %v47 = kernel_call (:v63, :v70) [fn=:core.or] rows.col -> boolean
+      array_push (:arr125, :v47) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr124, :arr125) One -> "unknown"
+  loop_end rows -> "unknown"
 function next_state:
-  %v78 = load_input [key=:rows]
-  %arr132 = array_init
-  %rows_el79 = loop_start (:v78) [axis=:rows, index=:rows_i80]
-    %arr101 = array_init
-    %arr112 = array_init
-    %arr123 = array_init
-    %arr126 = array_init
-    %col_el81 = loop_start (:rows_el79) [axis=:col, index=:col_i82]
-      %v83 = load_input [key=:rows]
-      %v84 = array_len (:v83)
-      %v85 = shift_read (:v83, :rows_i80, :v84) [offset=-1, policy=:clamp] [] -> integer
-      %v86 = index_read (:v85, :col_i82)
-      %v87 = shift_in_bounds (:rows_i80, :v84) [offset=-1] [] -> :boolean
-      %v88 = constant [value=0] [] -> integer
-      %v57 = select (:v87, :v86, :v88) [rows, col] -> integer
-      array_push (:arr101, :v57)
-      %v89 = shift_read (:v83, :rows_i80, :v84) [offset=1, policy=:clamp] [] -> integer
-      %v90 = index_read (:v89, :col_i82)
-      %v91 = shift_in_bounds (:rows_i80, :v84) [offset=1] [] -> :boolean
-      %v92 = constant [value=0] [] -> integer
-      %v58 = select (:v91, :v90, :v92) [rows, col] -> integer
-      array_push (:arr112, :v58)
-      %v93 = array_len (:rows_el79)
-      %v94 = shift_read (:rows_el79, :col_i82, :v93) [offset=-1, policy=:clamp] [] -> integer
-      %v95 = shift_in_bounds (:col_i82, :v93) [offset=-1] [] -> :boolean
-      %v96 = constant [value=0] [] -> integer
-      %v59 = select (:v95, :v94, :v96) [rows, col] -> integer
-      array_push (:arr123, :v59)
-      %v97 = shift_read (:rows_el79, :col_i82, :v93) [offset=1, policy=:clamp] [] -> integer
-      %v98 = shift_in_bounds (:col_i82, :v93) [offset=1] [] -> :boolean
-      %v99 = constant [value=0] [] -> integer
-      %v60 = select (:v98, :v97, :v99) [rows, col] -> integer
-      array_push (:arr126, :v60)
-    loop_end [axis=:col]
-    %arr133 = array_init
-    %col_el102 = loop_start (:rows_el79) [axis=:col, index=:col_i103]
-      %v104 = array_len (:arr101)
-      %v105 = shift_read (:arr101, :col_i103, :v104) [offset=-1, policy=:clamp] [] -> integer
-      %v106 = shift_in_bounds (:col_i103, :v104) [offset=-1] [] -> :boolean
-      %v107 = constant [value=0] [] -> integer
-      %v61 = select (:v106, :v105, :v107) [rows, col] -> integer
-      %v108 = shift_read (:arr101, :col_i103, :v104) [offset=1, policy=:clamp] [] -> integer
-      %v109 = shift_in_bounds (:col_i103, :v104) [offset=1] [] -> :boolean
-      %v110 = constant [value=0] [] -> integer
-      %v62 = select (:v109, :v108, :v110) [rows, col] -> integer
-      %v113 = array_len (:arr112)
-      %v114 = shift_read (:arr112, :col_i103, :v113) [offset=-1, policy=:clamp] [] -> integer
-      %v115 = shift_in_bounds (:col_i103, :v113) [offset=-1] [] -> :boolean
-      %v116 = constant [value=0] [] -> integer
-      %v63 = select (:v115, :v114, :v116) [rows, col] -> integer
-      %v117 = shift_read (:arr112, :col_i103, :v113) [offset=1, policy=:clamp] [] -> integer
-      %v118 = shift_in_bounds (:col_i103, :v113) [offset=1] [] -> :boolean
-      %v119 = constant [value=0] [] -> integer
-      %v64 = select (:v118, :v117, :v119) [rows, col] -> integer
-      %v120 = index_read (:arr101, :col_i103)
-      %v121 = index_read (:arr112, :col_i103)
-      %acc0 = kernel_call (:v120, :v121) [fn=:core.add] [rows, col] -> integer
-      %v124 = index_read (:arr123, :col_i103)
-      %acc1 = kernel_call (:acc0, :v124) [fn=:core.add] [rows, col] -> integer
-      %v127 = index_read (:arr126, :col_i103)
-      %acc2 = kernel_call (:acc1, :v127) [fn=:core.add] [rows, col] -> integer
-      %acc3 = kernel_call (:acc2, :v61) [fn=:core.add] [rows, col] -> integer
-      %acc4 = kernel_call (:acc3, :v62) [fn=:core.add] [rows, col] -> integer
-      %acc5 = kernel_call (:acc4, :v63) [fn=:core.add] [rows, col] -> integer
-      %acc6 = kernel_call (:acc5, :v64) [fn=:core.add] [rows, col] -> integer
-      %v128 = constant [value=3] [] -> integer
-      %v69 = kernel_call (:acc6, :v128) [fn=:core.eq] [rows, col] -> boolean
-      %v129 = constant [value=2] [] -> integer
-      %v72 = kernel_call (:acc6, :v129) [fn=:core.eq] [rows, col] -> boolean
-      %v130 = constant [value=0] [] -> integer
-      %v75 = kernel_call (:col_el102, :v130) [fn=:core.gt] [rows, col] -> boolean
-      %v76 = kernel_call (:v72, :v75) [fn=:core.and] [rows, col] -> boolean
-      %v77 = kernel_call (:v69, :v76) [fn=:core.or] [rows, col] -> boolean
-      %v131 = constant [value=1] [] -> integer
-      %v53 = select (:v77, :v131, :v130) [rows, col] -> integer
-      array_push (:arr133, :v53)
-    loop_end [axis=:col]
-    array_push (:arr132, :arr133)
-  loop_end [axis=:rows]
+  %v78 = load_input [key=:rows] One -> "unknown"
+  %arr132 = array_init One -> "unknown"
+  %rows_el79 = loop_start (:v78) [index=:rows_i80] rows -> "unknown"
+    %arr101 = array_init One -> "unknown"
+    %arr112 = array_init One -> "unknown"
+    %arr123 = array_init One -> "unknown"
+    %arr126 = array_init One -> "unknown"
+    %col_el81 = loop_start (:rows_el79) [index=:col_i82] rows.col -> "unknown"
+      %v83 = load_input [key=:rows] One -> "unknown"
+      %v84 = array_len (:v83) One -> "unknown"
+      %v85 = shift_read (:v83, :rows_i80, :v84) [offset=-1, policy=:clamp] One -> integer
+      %v86 = index_read (:v85, :col_i82) One -> "unknown"
+      %v87 = shift_in_bounds (:rows_i80, :v84) [offset=-1] One -> :boolean
+      %v88 = constant [value=0] One -> integer
+      %v57 = select (:v87, :v86, :v88) rows.col -> integer
+      array_push (:arr101, :v57) One -> "unknown"
+      %v89 = shift_read (:v83, :rows_i80, :v84) [offset=1, policy=:clamp] One -> integer
+      %v90 = index_read (:v89, :col_i82) One -> "unknown"
+      %v91 = shift_in_bounds (:rows_i80, :v84) [offset=1] One -> :boolean
+      %v92 = constant [value=0] One -> integer
+      %v58 = select (:v91, :v90, :v92) rows.col -> integer
+      array_push (:arr112, :v58) One -> "unknown"
+      %v93 = array_len (:rows_el79) One -> "unknown"
+      %v94 = shift_read (:rows_el79, :col_i82, :v93) [offset=-1, policy=:clamp] One -> integer
+      %v95 = shift_in_bounds (:col_i82, :v93) [offset=-1] One -> :boolean
+      %v96 = constant [value=0] One -> integer
+      %v59 = select (:v95, :v94, :v96) rows.col -> integer
+      array_push (:arr123, :v59) One -> "unknown"
+      %v97 = shift_read (:rows_el79, :col_i82, :v93) [offset=1, policy=:clamp] One -> integer
+      %v98 = shift_in_bounds (:col_i82, :v93) [offset=1] One -> :boolean
+      %v99 = constant [value=0] One -> integer
+      %v60 = select (:v98, :v97, :v99) rows.col -> integer
+      array_push (:arr126, :v60) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    %arr133 = array_init One -> "unknown"
+    %col_el102 = loop_start (:rows_el79) [index=:col_i103] rows.col -> "unknown"
+      %v104 = array_len (:arr101) One -> "unknown"
+      %v105 = shift_read (:arr101, :col_i103, :v104) [offset=-1, policy=:clamp] One -> integer
+      %v106 = shift_in_bounds (:col_i103, :v104) [offset=-1] One -> :boolean
+      %v107 = constant [value=0] One -> integer
+      %v61 = select (:v106, :v105, :v107) rows.col -> integer
+      %v108 = shift_read (:arr101, :col_i103, :v104) [offset=1, policy=:clamp] One -> integer
+      %v109 = shift_in_bounds (:col_i103, :v104) [offset=1] One -> :boolean
+      %v110 = constant [value=0] One -> integer
+      %v62 = select (:v109, :v108, :v110) rows.col -> integer
+      %v113 = array_len (:arr112) One -> "unknown"
+      %v114 = shift_read (:arr112, :col_i103, :v113) [offset=-1, policy=:clamp] One -> integer
+      %v115 = shift_in_bounds (:col_i103, :v113) [offset=-1] One -> :boolean
+      %v116 = constant [value=0] One -> integer
+      %v63 = select (:v115, :v114, :v116) rows.col -> integer
+      %v117 = shift_read (:arr112, :col_i103, :v113) [offset=1, policy=:clamp] One -> integer
+      %v118 = shift_in_bounds (:col_i103, :v113) [offset=1] One -> :boolean
+      %v119 = constant [value=0] One -> integer
+      %v64 = select (:v118, :v117, :v119) rows.col -> integer
+      %v120 = index_read (:arr101, :col_i103) One -> "unknown"
+      %v121 = index_read (:arr112, :col_i103) One -> "unknown"
+      %acc0 = kernel_call (:v120, :v121) [fn=:core.add] rows.col -> integer
+      %v124 = index_read (:arr123, :col_i103) One -> "unknown"
+      %acc1 = kernel_call (:acc0, :v124) [fn=:core.add] rows.col -> integer
+      %v127 = index_read (:arr126, :col_i103) One -> "unknown"
+      %acc2 = kernel_call (:acc1, :v127) [fn=:core.add] rows.col -> integer
+      %acc3 = kernel_call (:acc2, :v61) [fn=:core.add] rows.col -> integer
+      %acc4 = kernel_call (:acc3, :v62) [fn=:core.add] rows.col -> integer
+      %acc5 = kernel_call (:acc4, :v63) [fn=:core.add] rows.col -> integer
+      %acc6 = kernel_call (:acc5, :v64) [fn=:core.add] rows.col -> integer
+      %v128 = constant [value=3] One -> integer
+      %v69 = kernel_call (:acc6, :v128) [fn=:core.eq] rows.col -> boolean
+      %v129 = constant [value=2] One -> integer
+      %v72 = kernel_call (:acc6, :v129) [fn=:core.eq] rows.col -> boolean
+      %v130 = constant [value=0] One -> integer
+      %v75 = kernel_call (:col_el102, :v130) [fn=:core.gt] rows.col -> boolean
+      %v76 = kernel_call (:v72, :v75) [fn=:core.and] rows.col -> boolean
+      %v77 = kernel_call (:v69, :v76) [fn=:core.or] rows.col -> boolean
+      %v131 = constant [value=1] One -> integer
+      %v53 = select (:v77, :v131, :v130) rows.col -> integer
+      array_push (:arr133, :v53) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr132, :arr133) One -> "unknown"
+  loop_end rows -> "unknown"
 function __kumi_evaluate:
-  %v30 = load_input [key=:rows]
-  %arr84 = array_init
-  %rows_el31 = loop_start (:v30) [axis=:rows, index=:rows_i32]
-    %arr53 = array_init
-    %arr64 = array_init
-    %arr75 = array_init
-    %arr78 = array_init
-    %col_el33 = loop_start (:rows_el31) [axis=:col, index=:col_i34]
-      %v35 = load_input [key=:rows]
-      %v36 = array_len (:v35)
-      %v37 = shift_read (:v35, :rows_i32, :v36) [offset=-1, policy=:clamp] [] -> integer
-      %v38 = index_read (:v37, :col_i34)
-      %v39 = shift_in_bounds (:rows_i32, :v36) [offset=-1] [] -> :boolean
-      %v40 = constant [value=0] [] -> integer
-      %v4 = select (:v39, :v38, :v40) [rows, col] -> integer
-      array_push (:arr53, :v4)
-      %v41 = shift_read (:v35, :rows_i32, :v36) [offset=1, policy=:clamp] [] -> integer
-      %v42 = index_read (:v41, :col_i34)
-      %v43 = shift_in_bounds (:rows_i32, :v36) [offset=1] [] -> :boolean
-      %v44 = constant [value=0] [] -> integer
-      %v5 = select (:v43, :v42, :v44) [rows, col] -> integer
-      array_push (:arr64, :v5)
-      %v45 = array_len (:rows_el31)
-      %v46 = shift_read (:rows_el31, :col_i34, :v45) [offset=-1, policy=:clamp] [] -> integer
-      %v47 = shift_in_bounds (:col_i34, :v45) [offset=-1] [] -> :boolean
-      %v48 = constant [value=0] [] -> integer
-      %v6 = select (:v47, :v46, :v48) [rows, col] -> integer
-      array_push (:arr75, :v6)
-      %v49 = shift_read (:rows_el31, :col_i34, :v45) [offset=1, policy=:clamp] [] -> integer
-      %v50 = shift_in_bounds (:col_i34, :v45) [offset=1] [] -> :boolean
-      %v51 = constant [value=0] [] -> integer
-      %v7 = select (:v50, :v49, :v51) [rows, col] -> integer
-      array_push (:arr78, :v7)
-    loop_end [axis=:col]
-    %arr85 = array_init
-    %col_el54 = loop_start (:rows_el31) [axis=:col, index=:col_i55]
-      %v56 = array_len (:arr53)
-      %v57 = shift_read (:arr53, :col_i55, :v56) [offset=-1, policy=:clamp] [] -> integer
-      %v58 = shift_in_bounds (:col_i55, :v56) [offset=-1] [] -> :boolean
-      %v59 = constant [value=0] [] -> integer
-      %v8 = select (:v58, :v57, :v59) [rows, col] -> integer
-      %v60 = shift_read (:arr53, :col_i55, :v56) [offset=1, policy=:clamp] [] -> integer
-      %v61 = shift_in_bounds (:col_i55, :v56) [offset=1] [] -> :boolean
-      %v62 = constant [value=0] [] -> integer
-      %v9 = select (:v61, :v60, :v62) [rows, col] -> integer
-      %v65 = array_len (:arr64)
-      %v66 = shift_read (:arr64, :col_i55, :v65) [offset=-1, policy=:clamp] [] -> integer
-      %v67 = shift_in_bounds (:col_i55, :v65) [offset=-1] [] -> :boolean
-      %v68 = constant [value=0] [] -> integer
-      %v10 = select (:v67, :v66, :v68) [rows, col] -> integer
-      %v69 = shift_read (:arr64, :col_i55, :v65) [offset=1, policy=:clamp] [] -> integer
-      %v70 = shift_in_bounds (:col_i55, :v65) [offset=1] [] -> :boolean
-      %v71 = constant [value=0] [] -> integer
-      %v11 = select (:v70, :v69, :v71) [rows, col] -> integer
-      %v72 = index_read (:arr53, :col_i55)
-      %v73 = index_read (:arr64, :col_i55)
-      %acc0 = kernel_call (:v72, :v73) [fn=:core.add] [rows, col] -> integer
-      %v76 = index_read (:arr75, :col_i55)
-      %acc1 = kernel_call (:acc0, :v76) [fn=:core.add] [rows, col] -> integer
-      %v79 = index_read (:arr78, :col_i55)
-      %acc2 = kernel_call (:acc1, :v79) [fn=:core.add] [rows, col] -> integer
-      %acc3 = kernel_call (:acc2, :v8) [fn=:core.add] [rows, col] -> integer
-      %acc4 = kernel_call (:acc3, :v9) [fn=:core.add] [rows, col] -> integer
-      %acc5 = kernel_call (:acc4, :v10) [fn=:core.add] [rows, col] -> integer
-      %acc6 = kernel_call (:acc5, :v11) [fn=:core.add] [rows, col] -> integer
-      %v80 = constant [value=3] [] -> integer
-      %v16 = kernel_call (:acc6, :v80) [fn=:core.eq] [rows, col] -> boolean
-      %v81 = constant [value=2] [] -> integer
-      %v19 = kernel_call (:acc6, :v81) [fn=:core.eq] [rows, col] -> boolean
-      %v82 = constant [value=0] [] -> integer
-      %v22 = kernel_call (:col_el54, :v82) [fn=:core.gt] [rows, col] -> boolean
-      %v23 = kernel_call (:v19, :v22) [fn=:core.and] [rows, col] -> boolean
-      %v24 = kernel_call (:v16, :v23) [fn=:core.or] [rows, col] -> boolean
-      %v83 = constant [value=1] [] -> integer
-      %v29 = select (:v24, :v83, :v82) [rows, col] -> integer
-      array_push (:arr85, :v29)
-    loop_end [axis=:col]
-    array_push (:arr84, :arr85)
-  loop_end [axis=:rows]
-  %joint_result = make_object (:arr84) [keys=[:next_state]] [] -> hash
+  %v30 = load_input [key=:rows] One -> "unknown"
+  %arr84 = array_init One -> "unknown"
+  %rows_el31 = loop_start (:v30) [index=:rows_i32] rows -> "unknown"
+    %arr53 = array_init One -> "unknown"
+    %arr64 = array_init One -> "unknown"
+    %arr75 = array_init One -> "unknown"
+    %arr78 = array_init One -> "unknown"
+    %col_el33 = loop_start (:rows_el31) [index=:col_i34] rows.col -> "unknown"
+      %v35 = load_input [key=:rows] One -> "unknown"
+      %v36 = array_len (:v35) One -> "unknown"
+      %v37 = shift_read (:v35, :rows_i32, :v36) [offset=-1, policy=:clamp] One -> integer
+      %v38 = index_read (:v37, :col_i34) One -> "unknown"
+      %v39 = shift_in_bounds (:rows_i32, :v36) [offset=-1] One -> :boolean
+      %v40 = constant [value=0] One -> integer
+      %v4 = select (:v39, :v38, :v40) rows.col -> integer
+      array_push (:arr53, :v4) One -> "unknown"
+      %v41 = shift_read (:v35, :rows_i32, :v36) [offset=1, policy=:clamp] One -> integer
+      %v42 = index_read (:v41, :col_i34) One -> "unknown"
+      %v43 = shift_in_bounds (:rows_i32, :v36) [offset=1] One -> :boolean
+      %v44 = constant [value=0] One -> integer
+      %v5 = select (:v43, :v42, :v44) rows.col -> integer
+      array_push (:arr64, :v5) One -> "unknown"
+      %v45 = array_len (:rows_el31) One -> "unknown"
+      %v46 = shift_read (:rows_el31, :col_i34, :v45) [offset=-1, policy=:clamp] One -> integer
+      %v47 = shift_in_bounds (:col_i34, :v45) [offset=-1] One -> :boolean
+      %v48 = constant [value=0] One -> integer
+      %v6 = select (:v47, :v46, :v48) rows.col -> integer
+      array_push (:arr75, :v6) One -> "unknown"
+      %v49 = shift_read (:rows_el31, :col_i34, :v45) [offset=1, policy=:clamp] One -> integer
+      %v50 = shift_in_bounds (:col_i34, :v45) [offset=1] One -> :boolean
+      %v51 = constant [value=0] One -> integer
+      %v7 = select (:v50, :v49, :v51) rows.col -> integer
+      array_push (:arr78, :v7) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    %arr85 = array_init One -> "unknown"
+    %col_el54 = loop_start (:rows_el31) [index=:col_i55] rows.col -> "unknown"
+      %v56 = array_len (:arr53) One -> "unknown"
+      %v57 = shift_read (:arr53, :col_i55, :v56) [offset=-1, policy=:clamp] One -> integer
+      %v58 = shift_in_bounds (:col_i55, :v56) [offset=-1] One -> :boolean
+      %v59 = constant [value=0] One -> integer
+      %v8 = select (:v58, :v57, :v59) rows.col -> integer
+      %v60 = shift_read (:arr53, :col_i55, :v56) [offset=1, policy=:clamp] One -> integer
+      %v61 = shift_in_bounds (:col_i55, :v56) [offset=1] One -> :boolean
+      %v62 = constant [value=0] One -> integer
+      %v9 = select (:v61, :v60, :v62) rows.col -> integer
+      %v65 = array_len (:arr64) One -> "unknown"
+      %v66 = shift_read (:arr64, :col_i55, :v65) [offset=-1, policy=:clamp] One -> integer
+      %v67 = shift_in_bounds (:col_i55, :v65) [offset=-1] One -> :boolean
+      %v68 = constant [value=0] One -> integer
+      %v10 = select (:v67, :v66, :v68) rows.col -> integer
+      %v69 = shift_read (:arr64, :col_i55, :v65) [offset=1, policy=:clamp] One -> integer
+      %v70 = shift_in_bounds (:col_i55, :v65) [offset=1] One -> :boolean
+      %v71 = constant [value=0] One -> integer
+      %v11 = select (:v70, :v69, :v71) rows.col -> integer
+      %v72 = index_read (:arr53, :col_i55) One -> "unknown"
+      %v73 = index_read (:arr64, :col_i55) One -> "unknown"
+      %acc0 = kernel_call (:v72, :v73) [fn=:core.add] rows.col -> integer
+      %v76 = index_read (:arr75, :col_i55) One -> "unknown"
+      %acc1 = kernel_call (:acc0, :v76) [fn=:core.add] rows.col -> integer
+      %v79 = index_read (:arr78, :col_i55) One -> "unknown"
+      %acc2 = kernel_call (:acc1, :v79) [fn=:core.add] rows.col -> integer
+      %acc3 = kernel_call (:acc2, :v8) [fn=:core.add] rows.col -> integer
+      %acc4 = kernel_call (:acc3, :v9) [fn=:core.add] rows.col -> integer
+      %acc5 = kernel_call (:acc4, :v10) [fn=:core.add] rows.col -> integer
+      %acc6 = kernel_call (:acc5, :v11) [fn=:core.add] rows.col -> integer
+      %v80 = constant [value=3] One -> integer
+      %v16 = kernel_call (:acc6, :v80) [fn=:core.eq] rows.col -> boolean
+      %v81 = constant [value=2] One -> integer
+      %v19 = kernel_call (:acc6, :v81) [fn=:core.eq] rows.col -> boolean
+      %v82 = constant [value=0] One -> integer
+      %v22 = kernel_call (:col_el54, :v82) [fn=:core.gt] rows.col -> boolean
+      %v23 = kernel_call (:v19, :v22) [fn=:core.and] rows.col -> boolean
+      %v24 = kernel_call (:v16, :v23) [fn=:core.or] rows.col -> boolean
+      %v83 = constant [value=1] One -> integer
+      %v29 = select (:v24, :v83, :v82) rows.col -> integer
+      array_push (:arr85, :v29) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr84, :arr85) One -> "unknown"
+  loop_end rows -> "unknown"
+  %joint_result = make_object (:arr84) [keys=[:next_state]] One -> hash

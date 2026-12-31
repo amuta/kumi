@@ -4,216 +4,149 @@ module Kumi
   module Core
     module Analyzer
       module Passes
+        # Materialize the projections selected by dimensional analysis. Later
+        # passes can consume the paths directly, including self-pair sides.
         class SNASTPass < PassBase
-          reads :nast_module, :metadata_table, :declaration_table, :input_table, :index_table, :registry
+          reads :nast_module, :metadata_table, :declaration_table, :registry
           writes :snast_module
-          def run(errors)
-            @nast_module       = get_state(:nast_module,       required: true)
-            @metadata_table    = get_state(:metadata_table,    required: true)
-            @declaration_table = get_state(:declaration_table, required: true)
-            @input_table       = get_state(:input_table,       required: true)
-            @index_table       = get_state(:index_table,       required: true)
-            @registry          = get_state(:registry,          required: true)
-            @errors = errors
 
-            debug "Building SNAST from #{@nast_module.decls.size} declarations"
-            snast_module = @nast_module.accept(self)
-            state.with(:snast_module, snast_module.freeze)
+          def run(_errors)
+            @metadata = metadata_table
+            @declarations = declaration_table
+            @registry = registry
+            @conditions = {}
+            @groups = {}
+            state.with(:snast_module, nast_module.accept(self).freeze)
           end
 
-          # ---------- Visitor entry points ----------
-
           def visit_module(mod)
-            # decls is expected to be a Hash[name => Declaration]
             mod.class.new(decls: mod.decls.transform_values { |d| d.accept(self) })
           end
 
           def visit_declaration(d)
-            meta = @declaration_table.fetch(d.name)
-            body = d.body.accept(self)
-            out  = d.class.new(id: d.id, name: d.name, body:, loc: d.loc, meta: { kind: d.kind })
-            stamp!(out, meta[:result_scope], meta[:result_type])
+            node = d.class.new(id: d.id, name: d.name, body: d.body.accept(self), loc: d.loc, meta: { kind: d.kind })
+            stamp!(node, @declarations.fetch(d.name))
           end
 
-          # ---------- Leaves ----------
-
-          def visit_const(n)
-            meta = meta_for(n)
-            out = n.class.new(id: n.id, value: n.value, loc: n.loc)
-            stamp!(out, [], meta[:type])
-          end
-
-          def visit_input_ref(n)
-            ent = lookup_input(n.path_fqn)
-            out = n.class.new(id: n.id, path: n.path, loc: n.loc)
-            stamp!(out, ent[:axes], ent[:dtype])
-          end
+          def visit_const(n) = stamp!(n.class.new(id: n.id, value: n.value, loc: n.loc), meta_for(n))
+          def visit_input_ref(n) = stamp!(n.class.new(id: n.id, path: n.path.dup, loc: n.loc), meta_for(n))
+          def visit_ref(n) = stamp!(n.class.new(id: n.id, name: n.name, loc: n.loc), meta_for(n))
 
           def visit_index_ref(n)
-            m = meta_for(n)
-            out = n.class.new(id: n.id, name: n.name, input_fqn: n.input_fqn, loc: n.loc)
-            stamp!(out, m[:scope], m[:type])
-          end
-
-          def visit_ref(n)
-            m = meta_for(n)
-            out = n.class.new(id: n.id, name: n.name, loc: n.loc)
-            stamp!(out, m[:result_scope], m[:result_type])
+            stamp!(n.class.new(id: n.id, name: n.name, input_fqn: n.input_fqn, loc: n.loc), meta_for(n))
           end
 
           def visit_tuple(n)
-            args = n.args.map { _1.accept(self) }
-            m    = meta_for(n)
-            out  = n.class.new(id: n.id, args:, loc: n.loc)
-            stamp!(out, m[:result_scope], m[:result_type])
+            m = meta_for(n)
+            stamp!(n.class.new(id: n.id, args: aligned_args(n, m), loc: n.loc), m)
           end
 
           def visit_hash(n)
-            pairs = n.pairs.map { _1.accept(self) }
-            m    = meta_for(n)
-            out  = n.class.new(id: n.id, pairs:, loc: n.loc)
-            stamp!(out, m[:scope], m[:type])
-          end
-
-          def visit_pair(n)
-            value = n.value.accept(self)
             m = meta_for(n)
-            out = n.class.new(id: n.id, key: n.key, value:)
-            stamp!(out, m[:scope], m[:type])
+            values = n.pairs.map { |pair| pair.value.accept(self) }
+            pairs = n.pairs.zip(m.fetch(:links), values).map do |pair, link, raw|
+              value = pull(raw, link)
+              out = NAST::Pair.new(id: pair.id, key: pair.key, value: value, loc: pair.loc)
+              stamp!(out, meta_for(pair).merge(rows: m.fetch(:rows)))
+            end
+            stamp!(n.class.new(id: n.id, pairs: pairs, loc: n.loc), m)
           end
 
           def visit_call(n)
-            resolved = meta_for(n).fetch(:function)
-            if @registry.select?(resolved)
-              c = n.args[0].accept(self)
-              t = n.args[1].accept(self)
-              f = n.args[2].accept(self)
-              target_axes = lub_by_prefix([axes_of(t), axes_of(f)])
-              target_axes = axes_of(c) if target_axes.empty?
-              unless prefix?(axes_of(c), target_axes)
-                halt_pass!(@errors,
-                           "select mask axes #{axes_of(c).inspect} must prefix #{target_axes.inspect}",
-                           location: n.loc)
-              end
+            m = meta_for(n)
+            case m.fetch(:kind)
+            when :where
+              value = m.fetch(:value).accept(self)
+              condition = n.args.last.accept(self)
+              rows = m.fetch(:rows)
+              value_link, predicate_link = m.fetch(:links)
+              @conditions[rows] = pull(condition, predicate_link)
+              pull(pull(value, value_link), m.fetch(:link))
+            when :project
+              # Register the target's predicates without materializing its
+              # representative value in the projected result.
+              n.args.first.accept(self)
+              pull(n.args.last.accept(self), m.fetch(:link))
+            when :identity then n.args.first.accept(self)
+            when :pull then pull(n.args.first.accept(self), m.fetch(:link))
+            when :reduce
+              arg = n.args.fetch(0).accept(self)
+              fn = m.fetch(:function).to_sym
+              node = if m[:link]
+                       rows = m.fetch(:rows)
+                       arg = pull(arg, m.fetch(:lift)) if m[:lift]
+                       return group_domain(rows, arg, n.loc) if fn == :distinct
 
-              out = NAST::Select.new(id: n.id, cond: c, on_true: t, on_false: f, loc: n.loc, meta: n.meta.dup)
-              return stamp!(out, target_axes, dtype_of(t))
+                       given = m.fetch(:link).steps.last == rows ? [@groups.fetch(rows).arg] : []
+                       NAST::Reduce.new(id: n.id, fn:, link: m.fetch(:link), arg:, given:, loc: n.loc)
+                     else
+                       NAST::Fold.new(id: n.id, fn:, arg:, loc: n.loc)
+                     end
+              stamp!(node, m)
+            else
+              fn = m.fetch(:function).to_sym
+              args = aligned_args(n, m)
+              node = if @registry.select?(fn)
+                       NAST::Select.new(id: n.id, cond: args[0], on_true: args[1], on_false: args[2], loc: n.loc)
+                     else
+                       n.class.new(id: n.id, fn:, args:, opts: n.opts, loc: n.loc)
+                     end
+              stamp!(node, m)
             end
-
-            if @registry.reduce?(resolved)
-              # Reduce arity is fixed upstream; >1 arg here means the IR is malformed.
-              raise Kumi::Core::Errors::CompilerBug, "reduce #{n.fn} has #{n.args.size} args, expected 1" if n.args.size != 1
-
-              arg_node = n.args.first
-              visited_arg = arg_node.accept(self)
-              arg_meta = visited_arg[:meta]
-              arg_type = arg_meta[:stamp][:dtype]
-
-              if Kumi::Core::Types.collection?(arg_type)
-                # --- Path for FOLD (Scalar or Vectorized) ---w
-                # The argument is semantically a tuple. Create a Fold node.
-
-                # We still need to visit the child node to build the SNAST tree
-
-                result_meta = meta_for(n)
-                fold_node = NAST::Fold.new(
-                  id: n.id,
-                  fn: result_meta.fetch(:function).to_sym,
-                  arg: visited_arg, # The arg is the tuple/reference to the tuple
-                  loc: n.loc,
-                  meta: n.meta.dup
-                )
-
-                # The output type is the reduced scalar type (e.g., :integer for max).
-                # The axes are PRESERVED because a fold is an element-wise operation
-                # on the container of tuples.
-                return stamp!(fold_node, result_meta[:result_scope], result_meta[:result_type])
-              else
-                # --- Path for REDUCE (Vectorized Arrays) ---
-                in_axes = axes_of(visited_arg)
-
-                halt_pass!(@errors, "reduce function called on a non-collection scalar: #{arg_type}", location: n.loc) if in_axes.empty?
-
-                result_meta = meta_for(n)
-                out_axes = Array(result_meta[:result_scope])
-
-                unless prefix?(out_axes, in_axes)
-                  halt_pass!(@errors,
-                             "reduce: out axes #{out_axes.inspect} must prefix arg axes #{in_axes.inspect}",
-                             location: n.loc)
-                end
-
-                over_axes = in_axes.drop(out_axes.length)
-                reduce_node = NAST::Reduce.new(
-                  id: n.id,
-                  fn: result_meta.fetch(:function).to_sym,
-                  over: over_axes,
-                  arg: visited_arg,
-                  loc: n.loc,
-                  meta: n.meta.dup
-                )
-                return stamp!(reduce_node, out_axes, result_meta[:result_type])
-              end
-            end
-
-            # regular elementwise: the function id was resolved with type
-            # awareness in NASTDimensionalAnalyzerPass and stored in metadata.
-            args = n.args.map { _1.accept(self) }
-            m    = meta_for(n)
-            out = n.class.new(id: n.id, fn: m.fetch(:function).to_sym, args:, opts: n.opts, loc: n.loc)
-            stamp!(out, m[:result_scope], m[:result_type])
           end
 
           def visit_import_call(n)
-            args = n.args.map { _1.accept(self) }
             m = meta_for(n)
-            out = n.class.new(
-              id: n.id,
-              fn_name: n.fn_name,
-              args: args,
-              input_mapping_keys: n.input_mapping_keys,
-              source_module: n.source_module,
-              loc: n.loc,
-              meta: n.meta.dup
+            args = aligned_args(n, m)
+            bindings = m.fetch(:bindings)
+            context = bindings.fetch(RowSet.one)
+            given = operands_for(context.path_to(RowSet.one))
+            node = n.class.new(
+              id: n.id, fn_name: n.fn_name, args:,
+              input_mapping_keys: n.input_mapping_keys, source_module: n.source_module,
+              loc: n.loc, meta: { bindings:, given: }
             )
-            stamp!(out, m[:result_scope], m[:result_type])
+            m.fetch(:conditions).each do |rows, (predicate, link)|
+              @conditions[rows] ||= pull(predicate.accept(self), link)
+            end
+            m.fetch(:groups).each { |rows, key| group_domain(rows, key.accept(self), n.loc) }
+            stamp!(node, m)
           end
 
-          # ---------- Helpers ----------
+          private
 
-          def stamp!(node, axes, dtype)
-            node.meta[:stamp] = { axes: Array(axes), dtype: dtype }.freeze
+          def group_domain(rows, key, loc)
+            @groups[rows] ||= begin
+              node = NAST::Reduce.new(fn: :distinct, link: rows.group_path, arg: key, given: [key], loc:)
+              stamp!(node, rows:, type: key.meta.fetch(:stamp).fetch(:dtype))
+            end
+          end
+
+          def aligned_args(n, meta)
+            # Resolve every child before inserting pulls. An earlier argument
+            # may need a predicate introduced by a later sibling.
+            n.args.map { |arg| arg.accept(self) }.map.with_index do |child, index|
+              meta[:links] ? pull(child, meta[:links].fetch(index)) : child
+            end
+          end
+
+          def operands_for(link)
+            link.pull_domains.map { |rows| rows.where? ? @conditions.fetch(rows) : @groups.fetch(rows) }.freeze
+          end
+
+          def pull(arg, link)
+            return arg if link.identity?
+
+            node = NAST::Pull.new(link:, arg:, given: operands_for(link), loc: arg.loc)
+            stamp!(node, rows: link.from, type: arg.meta.fetch(:stamp).fetch(:dtype))
+          end
+
+          def stamp!(node, meta)
+            node.meta[:stamp] = { rows: meta.fetch(:rows), dtype: meta.fetch(:type) }.freeze
             node
           end
 
-          def meta_for(node) = @metadata_table.fetch(node_key(node))
-          def axes_of(n)  = Array(n.meta[:stamp]&.dig(:axes))
-          def dtype_of(n) = n.meta[:stamp]&.dig(:dtype)
-
-          # Least upper bound by prefix. All entries must be a prefix of the longest.
-          def lub_by_prefix(list)
-            return [] if list.empty?
-
-            cand = list.max_by(&:length) || []
-            list.each do |ax|
-              raise Kumi::Core::Errors::CompilerBug, "axis prefix mismatch: #{ax.inspect} vs #{cand.inspect}" unless prefix?(ax, cand)
-            end
-            cand
-          end
-
-          def prefix?(pre, full)
-            pre.each_with_index.all? { |tok, i| full[i] == tok }
-          end
-
-          def lookup_input(fqn)
-            if @input_table.respond_to?(:find)
-              @input_table.find { |x| x[:path_fqn] == fqn } || raise("Input not found for #{fqn}")
-            else
-              @input_table.fetch(fqn) { raise("Input not found for #{fqn}") }
-            end
-          end
-
-          def node_key(n) = "#{n.class}_#{n.id}"
+          def meta_for(node) = @metadata.fetch("#{node.class}_#{node.id}")
         end
       end
     end

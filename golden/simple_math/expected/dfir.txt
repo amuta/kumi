@@ -1,27 +1,27 @@
 function sum:
-  %v1 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
-  %v2 = load_input [key=:y, chain=[], plan_ref="y"] [] -> integer
-  %v3 = map (:v1, :v2) [fn=:core.add] [] -> integer
+  %v1 = load_input [key=:x, chain=[], plan_ref="x"] One -> integer
+  %v2 = load_input [key=:y, chain=[], plan_ref="y"] One -> integer
+  %v3 = map (:v1, :v2) [fn=:core.add] One -> integer
 function product:
-  %v4 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
-  %v5 = load_input [key=:y, chain=[], plan_ref="y"] [] -> integer
-  %v6 = map (:v4, :v5) [fn=:core.mul:numeric] [] -> integer
+  %v4 = load_input [key=:x, chain=[], plan_ref="x"] One -> integer
+  %v5 = load_input [key=:y, chain=[], plan_ref="y"] One -> integer
+  %v6 = map (:v4, :v5) [fn=:core.mul:numeric] One -> integer
 function difference:
-  %v7 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
-  %v8 = load_input [key=:y, chain=[], plan_ref="y"] [] -> integer
-  %v9 = map (:v7, :v8) [fn=:core.sub] [] -> integer
+  %v7 = load_input [key=:x, chain=[], plan_ref="x"] One -> integer
+  %v8 = load_input [key=:y, chain=[], plan_ref="y"] One -> integer
+  %v9 = map (:v7, :v8) [fn=:core.sub] One -> integer
 function results_array:
-  %v10 = constant [value=1] [] -> integer
-  %v11 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
-  %v12 = constant [value=10] [] -> integer
-  %v13 = map (:v11, :v12) [fn=:core.add] [] -> integer
-  %v14 = load_input [key=:y, chain=[], plan_ref="y"] [] -> integer
-  %v15 = constant [value=2] [] -> integer
-  %v16 = map (:v14, :v15) [fn=:core.mul:numeric] [] -> integer
-  %v17 = array_build (:v10, :v13, :v16) [size=3] [] -> tuple<integer, integer, integer>
+  %v10 = constant [value=1] One -> integer
+  %v11 = load_input [key=:x, chain=[], plan_ref="x"] One -> integer
+  %v12 = constant [value=10] One -> integer
+  %v13 = map (:v11, :v12) [fn=:core.add] One -> integer
+  %v14 = load_input [key=:y, chain=[], plan_ref="y"] One -> integer
+  %v15 = constant [value=2] One -> integer
+  %v16 = map (:v14, :v15) [fn=:core.mul:numeric] One -> integer
+  %v17 = array_build (:v10, :v13, :v16) [size=3] One -> tuple<integer, integer, integer>
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:sum] [] -> integer
-  %joint_value_1 = decl_ref [name=:product] [] -> integer
-  %joint_value_2 = decl_ref [name=:difference] [] -> integer
-  %joint_value_3 = decl_ref [name=:results_array] [] -> tuple<integer, integer, integer>
-  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3) [keys=[:sum, :product, :difference, :results_array]] [] -> hash
+  %joint_value_0 = decl_ref [name=:sum] One -> integer
+  %joint_value_1 = decl_ref [name=:product] One -> integer
+  %joint_value_2 = decl_ref [name=:difference] One -> integer
+  %joint_value_3 = decl_ref [name=:results_array] One -> tuple<integer, integer, integer>
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3) [keys=[:sum, :product, :difference, :results_array]] One -> hash

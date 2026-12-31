@@ -1,0 +1,25 @@
+(NAST
+  (VALUE uid
+    (InputRef [:users, :user, :uid])
+  )
+  (VALUE people
+    (Call :where
+    (Ref uid)
+    (Call :"core.gt"
+      (Ref uid)
+      (Const 0)
+    )
+  )
+  )
+  (VALUE names
+    (Call :pull
+    (Ref people)
+    (InputRef [:users, :user, :name])
+  )
+  )
+  (VALUE lowest
+    (Call :min
+    (Ref people)
+  )
+  )
+)

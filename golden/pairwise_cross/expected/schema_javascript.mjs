@@ -91,36 +91,36 @@ export function _xi(input) {
 
 export function _xj(input) {
   let t8 = input["bodies"];
-  let arr15 = [];
+  let arr16 = [];
   for (let bodies_i10 = 0; bodies_i10 < t8.length; bodies_i10++) {
     let bodies_el9 = t8[bodies_i10];
     let t11 = input["bodies"];
-    let arr16 = [];
-    for (let bodies__x_i13 = 0; bodies__x_i13 < t11.length; bodies__x_i13++) {
-      let bodies__x_el12 = t11[bodies__x_i13];
-      let t14 = bodies__x_el12["x"];
-      arr16.push(t14);
+    let arr17 = [];
+    for (let bodies_pair_i13 = 0; bodies_pair_i13 < t11.length; bodies_pair_i13++) {
+      let bodies_pair_el12 = t11[bodies_pair_i13];
+      let t14 = bodies_pair_el12["x"];
+      arr17.push(t14);
     }
-    arr15.push(arr16);
+    arr16.push(arr17);
   }
-  return arr15;
+  return arr16;
 }
 
 export function _mj(input) {
   let t12 = input["bodies"];
-  let arr19 = [];
+  let arr20 = [];
   for (let bodies_i14 = 0; bodies_i14 < t12.length; bodies_i14++) {
     let bodies_el13 = t12[bodies_i14];
     let t15 = input["bodies"];
-    let arr20 = [];
-    for (let bodies__x_i17 = 0; bodies__x_i17 < t15.length; bodies__x_i17++) {
-      let bodies__x_el16 = t15[bodies__x_i17];
-      let t18 = bodies__x_el16["m"];
-      arr20.push(t18);
+    let arr21 = [];
+    for (let bodies_pair_i17 = 0; bodies_pair_i17 < t15.length; bodies_pair_i17++) {
+      let bodies_pair_el16 = t15[bodies_pair_i17];
+      let t18 = bodies_pair_el16["m"];
+      arr21.push(t18);
     }
-    arr19.push(arr20);
+    arr20.push(arr21);
   }
-  return arr19;
+  return arr20;
 }
 
 export function _dx(input) {
@@ -130,9 +130,9 @@ export function _dx(input) {
     let bodies_el21 = t20[bodies_i22];
     let t23 = input["bodies"];
     let arr29 = [];
-    for (let bodies__x_i25 = 0; bodies__x_i25 < t23.length; bodies__x_i25++) {
-      let bodies__x_el24 = t23[bodies__x_i25];
-      let t26 = bodies__x_el24["x"];
+    for (let bodies_pair_i25 = 0; bodies_pair_i25 < t23.length; bodies_pair_i25++) {
+      let bodies_pair_el24 = t23[bodies_pair_i25];
+      let t26 = bodies_pair_el24["x"];
       let t27 = bodies_el21["x"];
       let t15 = t26 - t27;
       arr29.push(t15);
@@ -149,9 +149,9 @@ export function _dist(input) {
     let bodies_el31 = t30[bodies_i32];
     let t33 = input["bodies"];
     let arr40 = [];
-    for (let bodies__x_i35 = 0; bodies__x_i35 < t33.length; bodies__x_i35++) {
-      let bodies__x_el34 = t33[bodies__x_i35];
-      let t36 = bodies__x_el34["x"];
+    for (let bodies_pair_i35 = 0; bodies_pair_i35 < t33.length; bodies_pair_i35++) {
+      let bodies_pair_el34 = t33[bodies_pair_i35];
+      let t36 = bodies_pair_el34["x"];
       let t37 = bodies_el31["x"];
       let t29 = t36 - t37;
       let t17 = Math.abs(t29);
@@ -171,13 +171,13 @@ export function _accel(input) {
     let bodies_el49 = t48[bodies_i50];
     let t51 = input["bodies"];
     let acc58 = 0.0;
-    for (let bodies__x_i53 = 0; bodies__x_i53 < t51.length; bodies__x_i53++) {
-      let bodies__x_el52 = t51[bodies__x_i53];
-      let t54 = bodies__x_el52["m"];
-      let t55 = bodies__x_el52["x"];
-      let t56 = bodies_el49["x"];
-      let t43 = t55 - t56;
-      let t23 = t54 * t43;
+    for (let bodies_pair_i53 = 0; bodies_pair_i53 < t51.length; bodies_pair_i53++) {
+      let bodies_pair_el52 = t51[bodies_pair_i53];
+      let t54 = bodies_pair_el52["x"];
+      let t55 = bodies_el49["x"];
+      let t43 = t54 - t55;
+      let t56 = bodies_pair_el52["m"];
+      let t23 = t56 * t43;
       let t44 = Math.abs(t43);
       let t57 = input["eps"];
       let t47 = t44 + t57;
@@ -199,13 +199,13 @@ export function evaluate(input, { validate = false } = {}) {
     let bodies_el24 = t23[bodies_i25];
     let t26 = input["bodies"];
     let acc33 = 0.0;
-    for (let bodies__x_i28 = 0; bodies__x_i28 < t26.length; bodies__x_i28++) {
-      let bodies__x_el27 = t26[bodies__x_i28];
-      let t29 = bodies__x_el27["m"];
-      let t30 = bodies__x_el27["x"];
-      let t31 = bodies_el24["x"];
-      let t13 = t30 - t31;
-      let t14 = t29 * t13;
+    for (let bodies_pair_i28 = 0; bodies_pair_i28 < t26.length; bodies_pair_i28++) {
+      let bodies_pair_el27 = t26[bodies_pair_i28];
+      let t29 = bodies_pair_el27["x"];
+      let t30 = bodies_el24["x"];
+      let t13 = t29 - t30;
+      let t31 = bodies_pair_el27["m"];
+      let t14 = t31 * t13;
       let t15 = Math.abs(t13);
       let t32 = input["eps"];
       let t18 = t15 + t32;

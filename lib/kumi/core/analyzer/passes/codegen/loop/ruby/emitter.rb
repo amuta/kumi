@@ -86,7 +86,10 @@ module Kumi
                     idx = reg(instr.attributes[:index])
                     @buffer.write "#{source}.each_with_index do |#{elem}, #{idx}|"
                     @buffer.indent!
-                  when :loop_end
+                  when :guard_start
+                    @buffer.write "if #{reg(instr.inputs.first)}"
+                    @buffer.indent!
+                  when :loop_end, :guard_end
                     @buffer.dedent!
                     @buffer.write "end"
                   when :array_init
@@ -105,6 +108,18 @@ module Kumi
                     offset = instr.attributes[:offset]
                     @buffer.write "#{out}_j = #{index} - (#{offset})"
                     @buffer.write "#{out} = #{out}_j >= 0 && #{out}_j < #{length}"
+                  when :table_init
+                    @buffer.write "#{reg(instr.result)} = {}"
+                  when :table_read, :table_write
+                    table, *keys, value = instr.inputs.map { reg(_1) }
+                    key = keys.one? ? keys.first : "[#{keys.join(', ')}]"
+                    if instr.opcode == :table_read
+                      @buffer.write "#{reg(instr.result)} = #{table}.fetch(#{key}, #{value})"
+                    else
+                      @buffer.write "#{table}[#{key}] = #{value}"
+                    end
+                  when :table_keys
+                    @buffer.write "#{reg(instr.result)} = #{reg(instr.inputs.first)}.keys"
                   when :acc_init
                     init = instr.attributes[:nil_init] ? "nil" : format_literal(instr.attributes[:init])
                     init = decimal_coercion(init) if decimal_dtype?(instr.dtype) && !instr.attributes[:nil_init]

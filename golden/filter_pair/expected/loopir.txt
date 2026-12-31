@@ -1,0 +1,49 @@
+function matches:
+  %v10 = load_input [key=:users] One -> "unknown"
+  %arr18 = array_init One -> "unknown"
+  %users_el11 = loop_start (:v10) [index=:users_i12] users -> "unknown"
+    %v13 = load_input [key=:groups] One -> "unknown"
+    %arr19 = array_init One -> "unknown"
+    %groups_pair_el14 = loop_start (:v13) [index=:groups_pair_i15] Pair(users, groups, over: One) -> "unknown"
+      %v16 = load_field (:users_el11) [field=:gid] One -> integer
+      %v17 = load_field (:groups_pair_el14) [field=:gid] One -> integer
+      %v9 = kernel_call (:v16, :v17) [fn=:core.eq] Pair(users, groups, over: One) -> boolean
+      array_push (:arr19, :v9) One -> "unknown"
+    loop_end Pair(users, groups, over: One) -> "unknown"
+    array_push (:arr18, :arr19) One -> "unknown"
+  loop_end users -> "unknown"
+function names:
+  %v25 = load_input [key=:users] One -> "unknown"
+  %arr35 = array_init One -> "unknown"
+  %users_el26 = loop_start (:v25) [index=:users_i27] users -> "unknown"
+    %v28 = load_input [key=:groups] One -> "unknown"
+    %arr36 = array_init One -> "unknown"
+    %groups_pair_el29 = loop_start (:v28) [index=:groups_pair_i30] Pair(users, groups, over: One) -> "unknown"
+      %v31 = load_field (:users_el26) [field=:gid] One -> integer
+      %v32 = load_field (:groups_pair_el29) [field=:gid] One -> integer
+      %v24 = kernel_call (:v31, :v32) [fn=:core.eq] Pair(users, groups, over: One) -> boolean
+      guard_start (:v24) Where(Pair(users, groups, over: One), core.eq(users.user.gid, outer(groups.group.gid))) -> "unknown"
+        %v33 = load_field (:groups_pair_el29) [field=:name] One -> string
+        array_push (:arr36, :v33) One -> "unknown"
+      guard_end Where(Pair(users, groups, over: One), core.eq(users.user.gid, outer(groups.group.gid))) -> "unknown"
+    loop_end Pair(users, groups, over: One) -> "unknown"
+    array_push (:arr35, :arr36) One -> "unknown"
+  loop_end users -> "unknown"
+function __kumi_evaluate:
+  %v15 = load_input [key=:users] One -> "unknown"
+  %arr25 = array_init One -> "unknown"
+  %users_el16 = loop_start (:v15) [index=:users_i17] users -> "unknown"
+    %v18 = load_input [key=:groups] One -> "unknown"
+    %arr26 = array_init One -> "unknown"
+    %groups_pair_el19 = loop_start (:v18) [index=:groups_pair_i20] Pair(users, groups, over: One) -> "unknown"
+      %v21 = load_field (:users_el16) [field=:gid] One -> integer
+      %v22 = load_field (:groups_pair_el19) [field=:gid] One -> integer
+      %v13 = kernel_call (:v21, :v22) [fn=:core.eq] Pair(users, groups, over: One) -> boolean
+      guard_start (:v13) Where(Pair(users, groups, over: One), core.eq(users.user.gid, outer(groups.group.gid))) -> "unknown"
+        %v23 = load_field (:groups_pair_el19) [field=:name] One -> string
+        array_push (:arr26, :v23) One -> "unknown"
+      guard_end Where(Pair(users, groups, over: One), core.eq(users.user.gid, outer(groups.group.gid))) -> "unknown"
+    loop_end Pair(users, groups, over: One) -> "unknown"
+    array_push (:arr25, :arr26) One -> "unknown"
+  loop_end users -> "unknown"
+  %joint_result = make_object (:arr25) [keys=[:names]] One -> hash

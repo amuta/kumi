@@ -5,80 +5,48 @@ require_relative "passes/support/instruction_cloner"
 module Kumi
   module IR
     module DF
+      # Substitute the caller's resolved inputs, including the callee's
+      # scalar context. Replaying a path keeps left and right distinct even
+      # when two parameters are bound to the same input.
       class ImportInliner
-        def initialize(axis_map:, extra_axes: [])
-          @axis_map = normalize_axis_map(axis_map)
-          @extra_axes = Array(extra_axes).map { |axis| axis&.to_sym }.compact
+        def initialize(bindings:)
+          @bindings = bindings
+          @context = bindings.fetch(RowSet.one)
+          @arguments = bindings.fetch(:input_arguments, {})
         end
 
         def remap_function(function)
-          new_blocks = function.blocks.map { remap_block(_1) }
-          Kumi::IR::DF::Function.new(
-            name: function.name,
-            parameters: function.parameters,
-            blocks: new_blocks
-          )
+          blocks = function.blocks.map do |block|
+            instructions = block.instructions.map { remap_instruction(_1) }
+            Base::Block.new(name: block.name, instructions:)
+          end
+          Function.new(name: function.name, parameters: function.parameters, blocks:)
         end
 
         private
 
-        attr_reader :axis_map, :extra_axes
-
-        def normalize_axis_map(map)
-          map.each_with_object({}) do |(from, to), memo|
-            memo[from.to_sym] = to.to_sym
-          end
-        end
-
-        def remap_block(block)
-          new_instructions = block.instructions.map { remap_instruction(_1) }
-          Kumi::IR::Base::Block.new(name: block.name, instructions: new_instructions)
+        def substitute(rows_or_link)
+          rows_or_link.remap(one: @context, arguments: @arguments) { |input| @bindings.fetch(input) }
         end
 
         def remap_instruction(instr)
-          remapped_axes = remap_axes(instr.axes)
-          merged_axes = merge_axes(remapped_axes)
-          new_metadata = (instr.metadata || {}).merge(
-            axes: merged_axes,
-            dtype: instr.dtype
-          )
-          new_attrs = remap_attributes(instr)
-          Passes::Support::InstructionCloner.clone(instr, instr.uses, attributes: new_attrs, metadata: new_metadata)
-        end
-
-        def remap_axes(list)
-          return list unless list.respond_to?(:map)
-
-          list.map { |axis| remap_axis(axis) }
-        end
-
-        def merge_axes(remapped_axes)
-          current = remapped_axes || []
-          (extra_axes + current).each_with_object([]) do |axis, acc|
-            next if acc.include?(axis)
-
-            acc << axis
+          metadata = instr.metadata.merge(rows: substitute(instr.rows))
+          attributes = instr.attributes.dup
+          attributes[:link] = substitute(attributes[:link]) if attributes.key?(:link)
+          attributes[:target] = substitute(attributes[:target]) if attributes.key?(:target)
+          if attributes.key?(:bindings)
+            attributes[:bindings] = attributes[:bindings].transform_values do |value|
+              value.is_a?(RowSet) ? substitute(value) : value.transform_values { |expr| expr.substitute(@arguments) }
+            end
           end
-        end
-
-        def remap_axis(axis)
-          return axis unless axis
-
-          axis_map.fetch(axis.to_sym, axis.to_sym)
-        end
-
-        def remap_attributes(instr)
-          attrs = instr.attributes ? instr.attributes.dup : {}
-
-          attrs[:axis] = remap_axis(attrs[:axis]) if attrs.key?(:axis) && attrs[:axis]
-
-          %i[from_axes to_axes over_axes].each do |key|
-            next unless attrs[key]
-
-            attrs[key] = remap_axes(attrs[key])
+          inputs = instr.inputs
+          if instr.opcode == :pull && !instr.given.empty?
+            # Filters and groupings can coincide after binding two formal
+            # inputs to one caller input. Re-index their operands by identity.
+            domains = instr.link.pull_domains.map { substitute(_1) }.zip(instr.given).to_h
+            inputs = [instr.value, *domains.fetch_values(*attributes.fetch(:link).pull_domains)]
           end
-
-          attrs
+          Passes::Support::InstructionCloner.clone(instr, inputs, attributes:, metadata:)
         end
       end
     end

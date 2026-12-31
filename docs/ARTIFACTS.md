@@ -9,7 +9,9 @@
   schema.mjs
 ```
 
-The identity includes the location-free schema AST, transitive imports, complete function/kernel registry, compiler version, `portable-v1`, and code-generation hints. The manifest records structured inputs and outputs plus a SHA-256 checksum for each requested target.
+The identity includes the location-free schema AST, transitive imports, complete function/kernel registry, compiler and artifact format versions, configured code version, semantic profile, and code-generation hints. The manifest records structured inputs and outputs plus a SHA-256 checksum for each requested target.
+
+Kumi 0.4.0 uses artifact format 2. Rebuild AOT artifacts from their source schemas before deployment. JIT creates new cache entries automatically.
 
 ```ruby
 Pricing.compile_artifact(output_dir: "build/kumi", targets: %i[ruby javascript])

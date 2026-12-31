@@ -1,0 +1,8 @@
+{
+  "items": [
+    {"name": "apple", "category": "fruit", "amount": 4},
+    {"name": "water", "category": "drink", "amount": 0},
+    {"name": "orange", "category": "fruit", "amount": -1},
+    {"name": "tea", "category": "drink", "amount": 2}
+  ]
+}

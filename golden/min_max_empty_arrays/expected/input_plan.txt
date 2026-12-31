@@ -1,8 +1,8 @@
 regions: array (array) access_mode=element
   └─> region: element_access
   region: hash (hash)
-    └─> sales: property_access → array_loop
-    └─> tags: property_access → array_loop
+    └─> sales: property_access
+    └─> tags: property_access
     sales: array (array) access_mode=element
       └─> sale: element_access
       sale: hash (hash)

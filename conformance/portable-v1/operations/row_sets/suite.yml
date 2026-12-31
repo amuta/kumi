@@ -1,0 +1,6 @@
+kind: executable
+summary: Project names onto filtered rows and aggregate amounts per key in order of first appearance.
+covers:
+  - where
+  - pull
+  - distinct

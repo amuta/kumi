@@ -1,0 +1,17 @@
+(SNAST
+  (VALUE uid
+    (InputRef users.user.uid key_chain=[]) :: users -> integer
+  ) :: users -> integer
+  (VALUE totals
+    (Reduce :agg.sum link=Pair(users, users, over: One).left
+      (Call :core.add
+        (ImportCall :other_uid
+          (records (InputRef users key_chain=[]) :: One -> array<hash>)
+        ) :: Pair(users, users, over: One) -> integer
+        (Pull link=Pair(users, users, over: One).right
+          (Ref uid) :: users -> integer
+        ) :: Pair(users, users, over: One) -> integer
+      ) :: Pair(users, users, over: One) -> integer
+    ) :: users -> integer
+  ) :: users -> integer
+)

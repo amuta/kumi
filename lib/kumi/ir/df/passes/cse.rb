@@ -35,7 +35,12 @@ module Kumi
             block.each do |instr|
               new_inputs = instr.uses.map { |reg| replacements.fetch(reg, reg) }
 
-              signature = instr.value_signature(inputs: new_inputs, include_axes: true, include_dtype: true)
+              if instr.opcode == :pull && instr.link.identity? && instr.given.empty? && !instr.equal?(terminal)
+                replacements[instr.result] = new_inputs.first
+                next
+              end
+
+              signature = instr.value_signature(inputs: new_inputs, include_rows: true, include_dtype: true)
 
               if signature && memo.key?(signature) && !instr.equal?(terminal)
                 index = memo[signature]

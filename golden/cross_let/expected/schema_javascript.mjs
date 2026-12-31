@@ -93,47 +93,47 @@ export function _double(input) {
 
 export function _dj(input) {
   let t15 = input["items"];
-  let arr20 = [];
+  let arr25 = [];
   for (let items_i17 = 0; items_i17 < t15.length; items_i17++) {
     let items_el16 = t15[items_i17];
     let t18 = items_el16["price"];
     let t19 = 2.0;
     let t14 = t18 * t19;
-    arr20.push(t14);
+    arr25.push(t14);
   }
-  let arr27 = [];
-  for (let items_i22 = 0; items_i22 < t15.length; items_i22++) {
-    let items_el21 = t15[items_i22];
-    let t23 = input["items"];
-    let arr28 = [];
-    for (let items__x_i25 = 0; items__x_i25 < t23.length; items__x_i25++) {
-      let items__x_el24 = t23[items__x_i25];
-      let t26 = arr20[items__x_i25];
-      arr28.push(t26);
+  let arr28 = [];
+  for (let items_i21 = 0; items_i21 < t15.length; items_i21++) {
+    let items_el20 = t15[items_i21];
+    let t22 = input["items"];
+    let arr29 = [];
+    for (let items_pair_i24 = 0; items_pair_i24 < t22.length; items_pair_i24++) {
+      let items_pair_el23 = t22[items_pair_i24];
+      let t26 = arr25[items_pair_i24];
+      arr29.push(t26);
     }
-    arr27.push(arr28);
+    arr28.push(arr29);
   }
-  return arr27;
+  return arr28;
 }
 
 export function _pair_total(input) {
   let t18 = input["items"];
-  let arr23 = [];
+  let arr28 = [];
   for (let items_i20 = 0; items_i20 < t18.length; items_i20++) {
     let items_el19 = t18[items_i20];
     let t21 = items_el19["price"];
     let t22 = 2.0;
     let t16 = t21 * t22;
-    arr23.push(t16);
+    arr28.push(t16);
   }
   let arr31 = [];
-  for (let items_i25 = 0; items_i25 < t18.length; items_i25++) {
-    let items_el24 = t18[items_i25];
-    let t26 = input["items"];
+  for (let items_i24 = 0; items_i24 < t18.length; items_i24++) {
+    let items_el23 = t18[items_i24];
+    let t25 = input["items"];
     let acc30 = 0.0;
-    for (let items__x_i28 = 0; items__x_i28 < t26.length; items__x_i28++) {
-      let items__x_el27 = t26[items__x_i28];
-      let t29 = arr23[items__x_i28];
+    for (let items_pair_i27 = 0; items_pair_i27 < t25.length; items_pair_i27++) {
+      let items_pair_el26 = t25[items_pair_i27];
+      let t29 = arr28[items_pair_i27];
       acc30 += t29;
     }
     arr31.push(acc30);
@@ -143,23 +143,23 @@ export function _pair_total(input) {
 
 export function _self_diff(input) {
   let t23 = input["items"];
-  let arr28 = [];
+  let arr33 = [];
   for (let items_i25 = 0; items_i25 < t23.length; items_i25++) {
     let items_el24 = t23[items_i25];
     let t26 = items_el24["price"];
     let t27 = 2.0;
     let t21 = t26 * t27;
-    arr28.push(t21);
+    arr33.push(t21);
   }
   let arr37 = [];
-  for (let items_i30 = 0; items_i30 < t23.length; items_i30++) {
-    let items_el29 = t23[items_i30];
-    let t31 = input["items"];
+  for (let items_i29 = 0; items_i29 < t23.length; items_i29++) {
+    let items_el28 = t23[items_i29];
+    let t30 = input["items"];
     let acc36 = 0.0;
-    for (let items__x_i33 = 0; items__x_i33 < t31.length; items__x_i33++) {
-      let items__x_el32 = t31[items__x_i33];
-      let t34 = arr28[items__x_i33];
-      let t35 = arr28[items_i30];
+    for (let items_pair_i32 = 0; items_pair_i32 < t30.length; items_pair_i32++) {
+      let items_pair_el31 = t30[items_pair_i32];
+      let t34 = arr33[items_pair_i32];
+      let t35 = arr33[items_i29];
       let t14 = t34 - t35;
       acc36 += t14;
     }
@@ -180,18 +180,18 @@ export function _idx_i(input) {
 
 export function _idx_j(input) {
   let t20 = input["items"];
-  let arr26 = [];
+  let arr27 = [];
   for (let items_i22 = 0; items_i22 < t20.length; items_i22++) {
     let items_el21 = t20[items_i22];
     let t23 = input["items"];
-    let arr27 = [];
-    for (let items__x_i25 = 0; items__x_i25 < t23.length; items__x_i25++) {
-      let items__x_el24 = t23[items__x_i25];
-      arr27.push(items__x_i25);
+    let arr28 = [];
+    for (let items_pair_i25 = 0; items_pair_i25 < t23.length; items_pair_i25++) {
+      let items_pair_el24 = t23[items_pair_i25];
+      arr28.push(items_pair_i25);
     }
-    arr26.push(arr27);
+    arr27.push(arr28);
   }
-  return arr26;
+  return arr27;
 }
 
 export function _rank(input) {
@@ -201,9 +201,9 @@ export function _rank(input) {
     let items_el32 = t31[items_i33];
     let t34 = input["items"];
     let acc39 = 0;
-    for (let items__x_i36 = 0; items__x_i36 < t34.length; items__x_i36++) {
-      let items__x_el35 = t34[items__x_i36];
-      let t22 = items__x_i36 < items_i33;
+    for (let items_pair_i36 = 0; items_pair_i36 < t34.length; items_pair_i36++) {
+      let items_pair_el35 = t34[items_pair_i36];
+      let t22 = items_pair_i36 < items_i33;
       let t37 = 1;
       let t38 = 0;
       let t27 = t22 ? t37 : t38;
@@ -217,31 +217,31 @@ export function _rank(input) {
 export function evaluate(input, { validate = false } = {}) {
   if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
   let t22 = input["items"];
-  let arr27 = [];
+  let arr32 = [];
   for (let items_i24 = 0; items_i24 < t22.length; items_i24++) {
     let items_el23 = t22[items_i24];
     let t25 = items_el23["price"];
     let t26 = 2.0;
     let t6 = t25 * t26;
-    arr27.push(t6);
+    arr32.push(t6);
   }
   let arr40 = [];
   let arr41 = [];
   let arr42 = [];
-  for (let items_i29 = 0; items_i29 < t22.length; items_i29++) {
-    let items_el28 = t22[items_i29];
-    let t30 = input["items"];
+  for (let items_i28 = 0; items_i28 < t22.length; items_i28++) {
+    let items_el27 = t22[items_i28];
+    let t29 = input["items"];
     let acc34 = 0.0;
     let acc36 = 0.0;
     let acc39 = 0;
-    for (let items__x_i32 = 0; items__x_i32 < t30.length; items__x_i32++) {
-      let items__x_el31 = t30[items__x_i32];
-      let t33 = arr27[items__x_i32];
+    for (let items_pair_i31 = 0; items_pair_i31 < t29.length; items_pair_i31++) {
+      let items_pair_el30 = t29[items_pair_i31];
+      let t33 = arr32[items_pair_i31];
       acc34 += t33;
-      let t35 = arr27[items_i29];
+      let t35 = arr32[items_i28];
       let t10 = t33 - t35;
       acc36 += t10;
-      let t15 = items__x_i32 < items_i29;
+      let t15 = items_pair_i31 < items_i28;
       let t37 = 1;
       let t38 = 0;
       let t20 = t15 ? t37 : t38;

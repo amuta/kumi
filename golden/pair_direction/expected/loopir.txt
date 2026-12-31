@@ -1,0 +1,64 @@
+function uid:
+  %v4 = load_input [key=:users] One -> "unknown"
+  %arr9 = array_init One -> "unknown"
+  %users_el5 = loop_start (:v4) [index=:users_i6] users -> "unknown"
+    %v7 = load_field (:users_el5) [field=:uid] One -> integer
+    array_push (:arr9, :v7) One -> "unknown"
+  loop_end users -> "unknown"
+function left_weighted:
+  %v16 = load_input [key=:users] One -> "unknown"
+  %arr26 = array_init One -> "unknown"
+  %users_el17 = loop_start (:v16) [index=:users_i18] users -> "unknown"
+    %v19 = constant [value=10] One -> integer
+    %v20 = load_field (:users_el17) [field=:uid] One -> integer
+    %v7 = kernel_call (:v19, :v20) [fn=:core.mul:numeric] users -> integer
+    %v21 = load_input [key=:users] One -> "unknown"
+    %acc25 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+    %users_pair_el22 = loop_start (:v21) [index=:users_pair_i23] Pair(users, users, over: One) -> "unknown"
+      %v24 = load_field (:users_pair_el22) [field=:uid] One -> integer
+      %v11 = kernel_call (:v7, :v24) [fn=:core.add] Pair(users, users, over: One) -> integer
+      acc_step (:acc25, :v11) [fn=:agg.sum, nil_init=false] One -> integer
+    loop_end Pair(users, users, over: One) -> "unknown"
+    array_push (:arr26, :acc25) One -> "unknown"
+  loop_end users -> "unknown"
+function right_weighted:
+  %v25 = load_input [key=:users] One -> "unknown"
+  %arr35 = array_init One -> "unknown"
+  %users_el26 = loop_start (:v25) [index=:users_i27] users -> "unknown"
+    %v28 = load_input [key=:users] One -> "unknown"
+    %acc34 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+    %users_pair_el29 = loop_start (:v28) [index=:users_pair_i30] Pair(users, users, over: One) -> "unknown"
+      %v31 = constant [value=10] One -> integer
+      %v32 = load_field (:users_pair_el29) [field=:uid] One -> integer
+      %v17 = kernel_call (:v31, :v32) [fn=:core.mul:numeric] Pair(users, users, over: One) -> integer
+      %v33 = load_field (:users_el26) [field=:uid] One -> integer
+      %v20 = kernel_call (:v17, :v33) [fn=:core.add] Pair(users, users, over: One) -> integer
+      acc_step (:acc34, :v20) [fn=:agg.sum, nil_init=false] One -> integer
+    loop_end Pair(users, users, over: One) -> "unknown"
+    array_push (:arr35, :acc34) One -> "unknown"
+  loop_end users -> "unknown"
+function __kumi_evaluate:
+  %v18 = load_input [key=:users] One -> "unknown"
+  %arr31 = array_init One -> "unknown"
+  %arr32 = array_init One -> "unknown"
+  %users_el19 = loop_start (:v18) [index=:users_i20] users -> "unknown"
+    %v21 = constant [value=10] One -> integer
+    %v22 = load_field (:users_el19) [field=:uid] One -> integer
+    %v6 = kernel_call (:v21, :v22) [fn=:core.mul:numeric] users -> integer
+    %v23 = load_input [key=:users] One -> "unknown"
+    %acc27 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+    %acc30 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+    %users_pair_el24 = loop_start (:v23) [index=:users_pair_i25] Pair(users, users, over: One) -> "unknown"
+      %v26 = load_field (:users_pair_el24) [field=:uid] One -> integer
+      %v9 = kernel_call (:v6, :v26) [fn=:core.add] Pair(users, users, over: One) -> integer
+      acc_step (:acc27, :v9) [fn=:agg.sum, nil_init=false] One -> integer
+      %v28 = constant [value=10] One -> integer
+      %v14 = kernel_call (:v28, :v26) [fn=:core.mul:numeric] Pair(users, users, over: One) -> integer
+      %v29 = load_field (:users_el19) [field=:uid] One -> integer
+      %v16 = kernel_call (:v14, :v29) [fn=:core.add] Pair(users, users, over: One) -> integer
+      acc_step (:acc30, :v16) [fn=:agg.sum, nil_init=false] One -> integer
+    loop_end Pair(users, users, over: One) -> "unknown"
+    array_push (:arr31, :acc27) One -> "unknown"
+    array_push (:arr32, :acc30) One -> "unknown"
+  loop_end users -> "unknown"
+  %joint_result = make_object (:arr31, :arr32) [keys=[:left_weighted, :right_weighted]] One -> hash

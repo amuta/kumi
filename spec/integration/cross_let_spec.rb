@@ -13,6 +13,8 @@ require "tmpdir"
 # NOTE: schema blocks are written inline (not passed through a helper) so the
 # DSL's operator refinements are lexically in scope.
 RSpec.describe "cross over a computed value / index" do
+  include GeneratedJavascript
+
   let(:data) { { items: [{ price: 1.0 }, { price: 2.0 }, { price: 3.0 }] } }
 
   it "crosses a let, materializing it once then reading at the cross index" do
@@ -136,14 +138,7 @@ RSpec.describe "cross over a computed value / index" do
 
     ruby_result = schema.from(data)[:self_diff]
 
-    js = nil
-    Dir.mktmpdir("cross_let_js") do |dir|
-      path = File.join(dir, "codegen.mjs")
-      schema.write_source(path, platform: :javascript)
-      js = File.read(path)
-    end
-
-    expect(js).to include("items__x") # the inner cross loop ships in JS
+    expect(js(schema, data).fetch("self_diff")).to eq(ruby_result)
     expect(ruby_result).to eq([6.0, 0.0, -6.0])
   end
 end

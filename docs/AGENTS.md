@@ -62,7 +62,7 @@ Some golden artifacts are large (`game_of_life`, `us_tax_2024`) — grep them:
 
 ```bash
 rg -n "reduce" golden -g"dfir*.txt"
-rg -n "axis_shift" golden -g"vecir.txt"
+rg -n "shift" golden -g"vecir.txt"
 rg -n "function" golden/<schema>/expected/loopir.txt
 ```
 

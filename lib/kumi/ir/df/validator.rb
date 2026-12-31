@@ -16,12 +16,10 @@ module Kumi
           array_build
           array_get
           array_len
-          axis_index
+          index
           import_call
-          axis_shift
-          axis_cross
-          axis_outer
-          axis_broadcast
+          shift
+          pull
         ].freeze
 
         PRE_CANONICAL_OPS = (CANONICAL_OPS + %i[fold]).freeze
@@ -53,8 +51,8 @@ module Kumi
           function.blocks.each do |block|
             defs = {}
             block.instructions.each do |instr|
-              defs[instr.result] = instr if instr.result
               validate_instruction(instr, defs)
+              defs[instr.result] = instr if instr.result
               validate_fn_ref(function, instr)
             end
           end
@@ -69,6 +67,8 @@ module Kumi
 
           fn = instr.attributes[:fn]
           return unless fn
+          # Distinct enumerates the keys of a grouping directly in LoopIR.
+          return if instr.opcode == :reduce && fn == :distinct
 
           @targets.each do |target|
             @registry.kernel_for(fn, target: target)
@@ -82,26 +82,16 @@ module Kumi
         def validate_instruction(instr, defs)
           raise ArgumentError, "DFIR does not support opcode #{instr.opcode}" unless allowed_ops.include?(instr.opcode)
 
+          Base::RowValidation.validate!(instr, defs, "DFIR")
           case instr.opcode
           when :load_input
             chain = Array(instr.attributes[:chain])
             raise ArgumentError, "DFIR load_input with plan_ref must be root-only" if instr.attributes[:plan_ref] && !chain.empty?
-          when :load_field
-            source = defs[instr.inputs.first]
-            if source && !prefix_axes?(Array(source.axes), Array(instr.axes))
-              raise ArgumentError, "DFIR load_field must preserve or expand axes"
-            end
           when :select
             raise ArgumentError, "DFIR select expects 3 inputs" unless instr.inputs.size == 3
           when :make_object
             keys = Array(instr.attributes[:keys])
             raise ArgumentError, "DFIR make_object inputs/keys mismatch" unless keys.size == instr.inputs.size
-          when :axis_broadcast
-            expected = Array(instr.attributes[:to_axes]).map(&:to_sym)
-            raise ArgumentError, "DFIR axis_broadcast axes mismatch" unless Array(instr.axes) == expected
-          when :reduce
-            over_axes = Array(instr.attributes[:over_axes]).map(&:to_sym)
-            raise ArgumentError, "DFIR reduce missing over_axes" if over_axes.empty?
           when :fold
             raise ArgumentError, "DFIR fold expects 1 input" unless instr.inputs.size == 1
           end
@@ -109,10 +99,6 @@ module Kumi
 
         def allowed_ops
           @allow_fold ? PRE_CANONICAL_OPS : CANONICAL_OPS
-        end
-
-        def prefix_axes?(source_axes, field_axes)
-          source_axes.each_with_index.all? { |axis, idx| field_axes[idx] == axis }
         end
       end
     end

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "reduction"
+require_relative "target_reductions"
 
 module Kumi
   module IR
@@ -9,15 +10,14 @@ module Kumi
       #
       # Input contract (VecIR after VecValidatePass):
       # - one entry block per function, SSA registers
-      # - every instruction stamped with axes and dtype
-      # - load_input/load_field chains follow the DF access contract
-      # - reduce over_axes are an innermost suffix of the argument axes
+      # - every instruction stamped with rows and dtype
+      # - pull/reduce have resolved, typed LinkPaths
       #
       # Output contract (enforced by Loop::Validator):
-      # - explicit loop_start/loop_end nests over axis carrier arrays
+      # - explicit loop_start/loop_end nests over input arrays
       # - reductions as acc_init/acc_step/acc_load
-      # - axis_index as loop index registers
-      # - axis_shift as shift_read with explicit policy
+      # - index as loop index registers
+      # - shift as shift_read with explicit policy
       # - vector values that escape their defining loop are materialized via
       #   array_init/array_push and read back with index_read
       class Lower
@@ -29,13 +29,10 @@ module Kumi
         def call
           plans = @context[:input_plans] || {}
           reductions = Reduction.new(@context[:registry], @context[:requirements] || DF::Validator::DEFAULT_TARGETS)
-          cross_axes = @context[:cross_axes] || {}
-          outer_axes = @context[:outer_axes] || {}
 
           loop_module = Loop::Module.new(name: @vec_module.name)
           @vec_module.each_function do |vec_function|
-            lowering = FunctionLowering.new(vec_function, plans: plans, reductions:, cross_axes: cross_axes,
-                                                          outer_axes: outer_axes)
+            lowering = FunctionLowering.new(vec_function, plans:, reductions:)
             loop_module.add_function(lowering.call)
           end
           loop_module
@@ -57,38 +54,28 @@ module Kumi
           end
         end
 
-        Instance = Struct.new(:axis, :elem, :idx, :node, keyword_init: true) do
-          def body = node.body
+        # One instance per logical output level. A pair also retains a view
+        # of its right rows, including their own ancestors and projections.
+        Instance = Struct.new(:rows, :elem, :idx, :node, :right, :source, :guard, keyword_init: true) do
+          def body
+            return guard.body if guard
+
+            right ? right.last.body : node.body
+          end
         end
 
         DefSite = Struct.new(:node, :body, :loop_chain, :reg, keyword_init: true)
         PendingAcc = Struct.new(:vec_reg, :acc_reg, :instance, :dtype, keyword_init: true)
 
-        # How one axis's loop gets its source array ("carrier") when opened.
-        # `kind` names the strategy; only the fields that kind uses are set:
-        #
-        #   :root   — a top-level array, navigated from the input root.
-        #             uses head_path.
-        #   :nested — an array under a parent element; navigated from the
-        #             parent's element via field keys. uses parent + between.
-        #   :cross  — re-iterates the surrounding array (A × A') under a fresh
-        #             inner index. uses head_path + source_axis.
-        #   :outer  — re-iterates a DIFFERENT root array (A × B) under a fresh
-        #             inner index. uses head_path + source_axis.
-        #
-        # :root/:cross/:outer all open from head_path; :nested opens from its
-        # parent element. open_axis dispatches on `kind`.
-        Carrier = Struct.new(:kind, :parent, :head_path, :between, :source_axis, keyword_init: true)
-
         class FunctionLowering
+          include TargetReductions
+
           ZERO_FILLS = { "integer" => 0, "float" => 0.0, "boolean" => false, "string" => "" }.freeze
 
-          def initialize(vec_function, plans:, reductions:, cross_axes: {}, outer_axes: {})
+          def initialize(vec_function, plans:, reductions:)
             @fn = vec_function
             @plans = plans
             @reductions = reductions
-            @cross_axes = cross_axes || {}
-            @outer_axes = outer_axes || {}
 
             @instrs = vec_function.blocks.flat_map(&:instructions)
             @by_reg = @instrs.each_with_object({}) { |i, h| h[i.result] = i if i.result }
@@ -97,9 +84,9 @@ module Kumi
             @stack = []
             @memo = Hash.new { |h, k| h[k] = {} }
             @def_sites = {}
+            @group_keys = {}
             @materialized = {}
             @pending_accs = []
-            @axis_table = build_axis_table
 
             @counter = next_reg_start
           end
@@ -122,17 +109,17 @@ module Kumi
 
           def lower_instruction(instr)
             case instr.opcode
-            when :constant, :load_input, :load_field, :axis_broadcast, :axis_index, :axis_outer
+            when :constant, :load_input, :load_field, :pull, :index
               nil # lazy: emitted at use sites
             when :map
               emit_simple(instr) do |args|
                 Ops::KernelCall.new(result: instr.result, fn: instr.attributes[:fn], args: args,
-                                    axes: instr.axes, dtype: instr.dtype, metadata: instr.metadata.slice(:origins))
+                                    rows: instr.rows, dtype: instr.dtype, metadata: instr.metadata.slice(:origins))
               end
             when :select
               emit_simple(instr) do |args|
                 Ops::Select.new(result: instr.result, cond: args[0], on_true: args[1], on_false: args[2],
-                                axes: instr.axes, dtype: instr.dtype)
+                                rows: instr.rows, dtype: instr.dtype)
               end
             when :make_object
               if instr.metadata[:joint_root]
@@ -140,13 +127,11 @@ module Kumi
               else
                 emit_simple(instr) do |args|
                   Ops::MakeObject.new(result: instr.result, inputs: args, keys: instr.attributes[:keys],
-                                      axes: instr.axes, dtype: instr.dtype, metadata: instr.metadata.slice(:origins))
+                                      rows: instr.rows, dtype: instr.dtype, metadata: instr.metadata.slice(:origins))
                 end
               end
-            when :axis_shift
+            when :shift
               lower_shift(instr)
-            when :axis_cross
-              lower_cross(instr)
             when :reduce
               lower_reduce(instr)
             else
@@ -156,7 +141,7 @@ module Kumi
 
           def emit_simple(instr)
             resolve_pending_uses(instr.uses)
-            align_nest(instr.axes)
+            align_nest(instr.rows, instr.uses)
             args = instr.uses.map { |r| read(r) }
             node = yield(args)
             emit(node)
@@ -170,7 +155,7 @@ module Kumi
             values = instr.uses.map { |source| output_register(source) }
             close_all
             node = Ops::MakeObject.new(
-              result: instr.result, inputs: values, keys: instr.attributes[:keys], axes: [], dtype: instr.dtype,
+              result: instr.result, inputs: values, keys: instr.attributes[:keys], dtype: instr.dtype,
               metadata: instr.metadata
             )
             emit(node)
@@ -181,26 +166,29 @@ module Kumi
           # reduce
           # ---------------------------------------------------------------
 
+          def default_target?(source, target, link)
+            source.path_to(target) == link && source.chain.include?(target)
+          end
+
           def lower_reduce(instr)
             arg = instr.uses.first
-            over = Array(instr.attributes[:over_axes]).map(&:to_sym)
-            arg_axes = axes_of(arg)
-            out_axes = Array(instr.axes)
-
-            unless arg_axes.last(over.size) == over && arg_axes[0...-over.size] == out_axes
-              raise ArgumentError,
-                    "LoopIR reduce expects over_axes #{over.inspect} to be the innermost suffix of #{arg_axes.inspect}"
+            link = instr.attributes.fetch(:link)
+            source = @by_reg.fetch(arg).rows
+            unless link.from == source && link.to == instr.rows && !link.identity?
+              raise ArgumentError, "LoopIR expected a reduction from #{source} to #{instr.rows}, got #{link}"
             end
+            return lower_grouped_reduce(instr) if instr.rows.distinct? && link == instr.rows.group_path
+            return lower_target_reduce(instr, link) unless instr.rows.one? || default_target?(source, instr.rows, link)
 
             resolve_pending_uses([arg])
-            align_nest(arg_axes)
+            align_nest(source, [arg])
             value = read(arg)
 
             fn = instr.attributes[:fn]
             init, nil_init = @reductions.initialization(fn, instr.dtype)
             acc = fresh(:acc)
 
-            first_over = @stack[out_axes.size]
+            first_over = @stack.fetch(instr.rows.level)
             first_over.node.pre << Ops::AccInit.new(result: acc, fn: fn, init: init, nil_init: nil_init,
                                                     dtype: instr.dtype)
             emit(Ops::AccStep.new(acc: acc, value: value, fn: fn, nil_init: nil_init, dtype: instr.dtype,
@@ -211,17 +199,18 @@ module Kumi
           end
 
           # ---------------------------------------------------------------
-          # axis_shift
+          # shift
           # ---------------------------------------------------------------
 
           # Zero policy is decomposed into a clamped (always valid) read plus a
           # bounds check selecting the fill value, so the fill applies at the
-          # element level even when the shifted axis is not innermost.
+          # element level even when the shifted level is not innermost.
           def lower_shift(instr)
             src = instr.uses.first
-            axes = Array(instr.axes)
-            axis = instr.attributes[:axis].to_sym
-            pos = axes.index(axis) or raise ArgumentError, "axis_shift axis #{axis} not in #{axes.inspect}"
+            rows = instr.rows
+            target = instr.attributes.fetch(:target)
+            pos = target.level - 1
+            raise ArgumentError, "shift target #{target} outside #{rows}" if target.one? || !rows.path_to(target)
 
             offset = instr.attributes[:offset]
             policy = instr.attributes[:policy].to_sym
@@ -232,101 +221,37 @@ module Kumi
               dtype: instr.dtype
             }
 
-            define_broadcast(src)
+            define_shift_source(src)
             src_instr = @by_reg[src]
 
             if load_chain?(src_instr)
-              align_nest(axes)
+              align_nest(rows, [src])
               value = chain_read(src, shift: shift_info)
             else
-              # The source must be fully collected along the shifted axis, so
+              # The source must be fully collected along the shifted level, so
               # close its loops down to the shift position before reading.
               site = @def_sites[src]
-              close_one while site && shared_prefix_length(site.loop_chain) > pos
+              close_one while site && shared_physical_depth(site.loop_chain) > pos
               ensure_materialized(src)
-              align_nest(axes)
+              align_nest(rows, [src])
               value = materialized_shift_read(src, shift_info)
             end
 
             node =
               if policy == :zero
                 in_bounds = fresh(:v)
-                emit(Ops::ShiftInBounds.new(result: in_bounds, index: @stack[pos].idx,
+                emit(Ops::ShiftInBounds.new(result: in_bounds, index: position(@stack[pos]),
                                             length: shift_info.fetch(:length_reg), offset: offset,
                                             dtype: :boolean))
                 fill = fresh(:v)
-                emit(Ops::Constant.new(result: fill, value: zero_fill(instr.dtype), axes: [], dtype: instr.dtype))
+                emit(Ops::Constant.new(result: fill, value: zero_fill(instr.dtype), dtype: instr.dtype))
                 Ops::Select.new(result: instr.result, cond: in_bounds, on_true: value, on_false: fill,
-                                axes: axes, dtype: instr.dtype)
+                                rows: rows, dtype: instr.dtype)
               else
-                Ops::Ref.new(result: instr.result, value: value, axes: axes, dtype: instr.dtype)
+                Ops::Ref.new(result: instr.result, value: value, rows: rows, dtype: instr.dtype)
               end
             emit(node)
             record_def(instr.result, node)
-          end
-
-          # axis_cross: result at (i, j) = source[j]. We open the nest to the
-          # cross axes (introducing the inner cross loop) and read the source
-          # load chain with its source-axis loop redirected to the cross loop's
-          # index, so the value depends on j rather than i.
-          def lower_cross(instr)
-            src = instr.uses.first
-            axes = Array(instr.axes)
-            new_axis = instr.attributes[:axis].to_sym
-            source_axis = instr.attributes[:source_axis].to_sym
-
-            define_broadcast(src)
-            src_instr = @by_reg[src]
-
-            value =
-              if load_chain?(src_instr)
-                # Input-backed: re-walk the load chain with its source-axis loop
-                # redirected to the cross index, so the value reads source[j].
-                align_nest(axes)
-                chain_read(src, cross: { source_axis: source_axis, new_axis: new_axis })
-              elsif src_instr&.opcode == :axis_index && src_instr.attributes[:axis].to_sym == source_axis
-                # cross(index over the source axis): the crossed value is just
-                # the cross loop's own counter j — no materialization needed.
-                align_nest(axes)
-                @stack.last.idx
-              else
-                # Computed value (a let/ref): there is no input chain to re-walk,
-                # so materialize the source along its axis once, then index that
-                # array by the cross loop's independent index — the same move
-                # shift uses for non-input sources.
-                lower_cross_materialized(src, axes, source_axis)
-              end
-
-            node = Ops::Ref.new(result: instr.result, value: value, axes: axes, dtype: instr.dtype)
-            emit(node)
-            record_def(instr.result, node)
-          end
-
-          # cross(let): the source is collected over `source_axis` into a 1-D
-          # array (closing its loops first so it's complete), then read at the
-          # cross loop's index j instead of the enclosing index i.
-          def lower_cross_materialized(src, axes, source_axis)
-            unless @def_sites.key?(src)
-              raise Kumi::Core::Errors::UnsupportedFeature,
-                    "cross(...) only supports an input field or a value computed over the same array " \
-                    "(got a source with no definition in this function)."
-            end
-
-            pos = axes.index(source_axis) or
-              raise ArgumentError, "cross source axis #{source_axis.inspect} not in #{axes.inspect}"
-
-            # The source must be FULLY collected before the cross nest reads it
-            # at an independent index, so its own collection loop has to finish
-            # first. Close every open loop from the source axis inward, then
-            # materialize; align_nest re-opens the axes as a fresh sibling nest
-            # that runs after the array is complete.
-            close_one while @stack.size > pos
-            ensure_materialized(src)
-            align_nest(axes)
-
-            arrays = @materialized.fetch(src)
-            # Read the materialized source array at the cross index j.
-            emit_index_read(arrays[pos], @stack[axes.size - 1].idx)
           end
 
           def materialized_shift_read(src, shift_info)
@@ -334,12 +259,12 @@ module Kumi
             site = @def_sites.fetch(src)
             arrays = @materialized.fetch(src)
             k = shared_prefix_length(site.loop_chain)
-            raise ArgumentError, "axis_shift source #{src.inspect} is still collecting at the shift axis" if k > pos
+            raise ArgumentError, "shift source #{src.inspect} is still collecting at the shifted level" if k > pos
 
             cur = arrays[k]
-            (k...pos).each { |j| cur = emit_index_read(cur, @stack[j].idx) }
+            (k...pos).each { |j| cur = emit_index_read(cur, position(@stack[j])) }
             cur = emit_shift_read(cur, shift_info)
-            ((pos + 1)...axes_of(src).size).each { |j| cur = emit_index_read(cur, @stack[j].idx) }
+            ((pos + 1)...@by_reg.fetch(src).rows.level).each { |j| cur = emit_index_read(cur, position(@stack[j])) }
             cur
           end
 
@@ -347,7 +272,7 @@ module Kumi
             len = emit_array_len(array)
             shift_info[:length_reg] = len
             shifted = fresh(:v)
-            emit(Ops::ShiftRead.new(result: shifted, array: array, index: @stack[shift_info[:pos]].idx,
+            emit(Ops::ShiftRead.new(result: shifted, array: array, index: position(@stack[shift_info[:pos]]),
                                     length: len, offset: shift_info[:offset], policy: shift_info[:policy],
                                     dtype: shift_info[:dtype]))
             shifted
@@ -367,18 +292,18 @@ module Kumi
           end
 
           def output_register(ret)
-            axes = axes_of(ret)
+            rows = @by_reg.fetch(ret).rows
             resolve_pending_uses([ret])
 
-            if axes.empty?
+            if rows.one?
               close_all
               return read(ret)
             end
 
             unless @def_sites.key?(ret)
-              align_nest(axes)
+              align_nest(rows, [ret])
               value = read(ret)
-              node = Ops::Ref.new(result: fresh(:v), value: value, axes: axes, dtype: @by_reg.fetch(ret).dtype)
+              node = Ops::Ref.new(result: fresh(:v), value: value, rows: rows, dtype: @by_reg.fetch(ret).dtype)
               emit(node)
               record_def(node.result, node)
               ret = node.result
@@ -393,50 +318,156 @@ module Kumi
           # nest management
           # ---------------------------------------------------------------
 
-          def align_nest(target_axes)
-            target_axes = Array(target_axes)
-            close_one while @stack.size > target_axes.size ||
-                            @stack.map(&:axis) != target_axes.first(@stack.size)
-            (@stack.size...target_axes.size).each { |d| open_axis(target_axes[d], d) }
+          def align_nest(rows, inputs)
+            levels = rows.chain
+            # Switching between a filter and its source changes the
+            # current block, without finishing the physical loop.
+            until @stack.empty?
+              wanted = levels[@stack.size - 1]
+              current = @stack.last
+              current = current.source while current && !(wanted && wanted.path_to(current.rows))
+              if current
+                @stack[-1] = current
+                break
+              end
+              close_one
+            end
+            return if @stack.size == levels.size && (@stack.empty? || @stack.last.rows == rows)
+
+            conditions = condition_operands(rows, inputs)
+            conditions.each do |where, reg|
+              resolve_pending_uses([reg], shared_limit: shared_condition_depth(rows, where))
+            end
+            unless @stack.empty?
+              source = @stack.pop
+              @stack << guard_source(levels[@stack.size], source, @stack, conditions)
+            end
+            levels.drop(@stack.size).each do |level|
+              @stack << build_instance(level, @stack, conditions)
+            end
           end
 
-          def open_axis(axis, depth)
-            carrier = @axis_table[axis] or raise ArgumentError, "LoopIR has no carrier for axis #{axis.inspect}"
+          # A predicate projected on the right can depend on an unfinished
+          # left-side computation. It can share only the common ancestors.
+          def shared_condition_depth(rows, where)
+            until rows.one?
+              return rows.over.level if rows.pair? && rows.right.conditions.include?(where)
 
-            source =
-              case carrier.kind
-              when :cross, :outer
-                # Re-iterate a carrier under a fresh index, independent of the
-                # enclosing element. For :cross that carrier is the surrounding
-                # array itself (A x A'); for :outer it's a different root array
-                # (A x B). Either way it opens as a new innermost loop.
-                emit_nav_path(carrier.head_path)
-              when :root
-                raise ArgumentError, "axis #{axis} carrier expects depth 0" unless depth.zero?
+              rows = rows.default_parent
+            end
+            @stack.size
+          end
 
-                emit_nav_path(carrier.head_path)
-              when :nested
-                parent = @stack.last
-                unless parent && parent.axis == carrier.parent
-                  raise ArgumentError,
-                        "axis #{axis} carrier expects parent #{carrier.parent.inspect}, open: #{@stack.map(&:axis).inspect}"
+          # At each use, trace the vector operands back to the pull supplying
+          # its predicates. A materialized map or reduction may need to reopen
+          # the same rows in a later traversal.
+          def condition_operands(rows, inputs)
+            needed = rows.conditions
+            return {} if needed.empty?
+
+            work = inputs.dup
+            seen = {}
+            given = {}
+            until work.empty? || given.size == needed.size
+              reg = work.pop
+              next if seen[reg]
+
+              seen[reg] = true
+              instr = @by_reg.fetch(reg)
+              if instr.opcode == :pull
+                instr.rows.conditions.zip(instr.given).each do |where, predicate|
+                  given[where] ||= predicate if needed.include?(where)
                 end
-                emit_field_path(parent.elem, carrier.between)
-              else
-                raise ArgumentError, "axis #{axis} has unknown carrier kind #{carrier.kind.inspect}"
               end
+              work.concat(instr.inputs)
+            end
+            given
+          end
 
-            elem = fresh(:"#{axis}_el")
-            idx = fresh(:"#{axis}_i")
-            start = Ops::LoopStart.new(result: elem, source: source, axis: axis, index: idx)
-            node = LoopNode.new(start: start, end_node: Ops::LoopEnd.new(axis: axis), parent_body: current_body)
-            current_body << node
-            @stack.push(Instance.new(axis: axis, elem: elem, idx: idx, node: node))
+          def build_instance(rows, parents, conditions, label: rows)
+            return build_groups(rows, parents, label) if rows.distinct?
+            return build_pair(rows, parents, conditions, label) if rows.pair?
+
+            if rows.where?
+              source = build_instance(rows.source, parents, conditions)
+              return guard_source(rows, source, parents, conditions)
+            end
+
+            source = navigate(rows.path.join("."), parents)
+            elem = fresh(:"#{label.display_name}_el")
+            idx = fresh(:"#{label.display_name}_i")
+            start = Ops::LoopStart.new(result: elem, source:, rows: label, index: idx)
+            node = LoopNode.new(start:, end_node: Ops::LoopEnd.new(rows: label), parent_body: current_body)
+            emit(node)
+            Instance.new(rows:, elem:, idx:, node:)
+          end
+
+          # Initialization and collection surround the source loop. Only
+          # computations that consume kept rows go inside the guarded body.
+          def guard_source(rows, source, parents, conditions)
+            return source if source.rows == rows
+
+            prior = guard_source(rows.source, source, parents, conditions)
+            build_guard(rows, prior, parents, conditions)
+          end
+
+          def build_guard(rows, source, parents, conditions)
+            previous = @building_body
+            @building_body = source.body
+            condition = read(conditions.fetch(rows), parents + [source])
+            guard = LoopNode.new(start: Ops::GuardStart.new(condition:, rows:),
+                                 end_node: Ops::GuardEnd.new(rows:), parent_body: current_body)
+            emit(guard)
+            Instance.new(rows:, elem: source.elem, source:, node: source.node, guard:)
+          ensure
+            @building_body = previous
+          end
+
+          # Reuse exactly the shared ancestors, then open the right-hand
+          # traversal inside the left body. Its first loop owns initialization
+          # and finalization; its last body emits one value per matching row.
+          def build_pair(rows, parents, conditions, label)
+            previous = @building_body
+            right = project(rows.left.path_to(rows.over), parents).dup
+            suffix = rows.right.chain.drop(right.size)
+            suffix.each do |level|
+              instance = build_instance(level, right, conditions, label: level == rows.right ? label : level)
+              right << instance
+              @building_body = instance.body
+            end
+            first = right.fetch(rows.over.level).node
+            Instance.new(rows:, node: first, right:)
+          ensure
+            @building_body = previous
+          end
+
+          # Only allocate a compact counter when a filtered or flattened
+          # array is actually indexed. Plain index expressions keep the
+          # original input position even under a filter.
+          def position(instance)
+            return instance.idx if instance.idx
+
+            instance.idx = if instance.right && instance.right.size == instance.rows.over.level + 1
+                             position(instance.right.last)
+                           else
+                             ordinal(instance.node, instance.body)
+                           end
+          end
+
+          def ordinal(first, body)
+            idx = fresh(:position)
+            unit = fresh(:unit)
+            first.pre << Ops::AccInit.new(result: idx, fn: :"agg.sum", init: -1, nil_init: false, dtype: :integer)
+            first.pre << Ops::Constant.new(result: unit, value: 1, dtype: :integer)
+            # The first use may be inside a child guard or nested loop. The
+            # increment belongs at entry to this row, before those children.
+            body.unshift(Ops::AccStep.new(acc: idx, value: unit, fn: :"agg.sum", nil_init: false, dtype: :integer))
+            idx
           end
 
           def close_one
             instance = @stack.pop
-            flushed, @pending_accs = @pending_accs.partition { |p| p.instance.equal?(instance) }
+            flushed, @pending_accs = @pending_accs.partition { |p| p.instance.node.equal?(instance.node) }
             flushed.each do |pending|
               node = Ops::AccLoad.new(result: pending.vec_reg, acc: pending.acc_reg, dtype: pending.dtype)
               emit(node)
@@ -449,7 +480,7 @@ module Kumi
           end
 
           def current_body
-            @stack.empty? ? @top : @stack.last.body
+            @building_body || (@stack.empty? ? @top : @stack.last.body)
           end
 
           def emit(node)
@@ -461,15 +492,26 @@ module Kumi
             @def_sites[reg] = DefSite.new(node: node, body: current_body, loop_chain: @stack.dup, reg: reg)
           end
 
-          # Close any open loops whose pending reductions feed the given uses,
-          # so acc_load results exist before they are read.
-          def resolve_pending_uses(uses)
+          # A source reached through a right link may be a computation over
+          # the very same input currently being iterated on the left. Finish
+          # collecting it before opening an independent traversal.
+          def resolve_pending_uses(uses, shared_limit: @stack.size)
             uses.each do |use|
-              use = resolve_alias(use)
-              pending = @pending_accs.find { |p| p.vec_reg == use }
-              next unless pending
+              shared = shared_limit
+              while (instr = @by_reg[use]) && instr.opcode == :pull && !@def_sites.key?(use)
+                link = instr.attributes.fetch(:link)
+                current = link.from
+                link.steps.each do |step|
+                  shared = [shared, current.over.level].min if step == :right
+                  current = current.follow(step)
+                end
+                use = instr.inputs.first
+              end
 
-              close_one while @stack.include?(pending.instance)
+              pending = @pending_accs.find { |p| p.vec_reg == use }
+              close_one while pending && @stack.any? { |i| i.node.equal?(pending.instance.node) }
+              site = @def_sites[use]
+              close_one while site && shared_physical_depth(site.loop_chain) > shared
             end
           end
 
@@ -477,104 +519,76 @@ module Kumi
           # reads
           # ---------------------------------------------------------------
 
-          # Shift and cross need an independently indexable source. An optimized
-          # expression such as x * 0 may have left only a lazy broadcast here.
-          def define_broadcast(reg)
+          def define_shift_source(reg)
+            resolve_pending_uses([reg])
             instr = @by_reg.fetch(reg)
-            return unless instr.opcode == :axis_broadcast && !@def_sites.key?(reg)
+            return if load_chain?(instr) || @def_sites.key?(reg)
 
-            emit_simple(instr) do |args|
-              Ops::Ref.new(result: reg, value: args.first, axes: instr.axes, dtype: instr.dtype)
-            end
+            align_nest(instr.rows, [reg])
+            node = Ops::Ref.new(result: reg, value: read(reg), rows: instr.rows, dtype: instr.dtype)
+            emit(node)
+            record_def(reg, node)
           end
 
-          def resolve_alias(reg)
-            instr = @by_reg[reg]
-            while instr && instr.opcode == :axis_broadcast
-              reg = instr.uses.first
-              instr = @by_reg[reg]
-            end
-            reg
-          end
+          def read(reg, instances = @stack)
+            return read_computed(reg, instances) if @def_sites.key?(reg)
 
-          def read(reg)
-            reg = resolve_alias(reg)
-            instr = @by_reg[reg]
-
-            return read_computed(reg) if @def_sites.key?(reg)
-
-            case instr&.opcode
+            instr = @by_reg.fetch(reg)
+            case instr.opcode
             when :constant
               memoized([:constant, reg]) do
-                node = Ops::Constant.new(result: fresh(:v), value: instr.attributes[:value],
-                                         axes: [], dtype: instr.dtype)
+                node = Ops::Constant.new(result: fresh(:v), value: instr.attributes[:value], dtype: instr.dtype)
                 emit(node)
                 node.result
               end
             when :load_input, :load_field
-              chain_read(reg)
-            when :axis_outer
-              # Read the OTHER array's element at the (already-open) outer loop's
-              # index. The surrounding nest is open by the consumer, so the value
-              # varies over the inner pairing axis as intended.
-              new_axis    = instr.attributes[:axis].to_sym
-              source_axis = instr.attributes[:source_axis].to_sym
-              src = resolve_alias(instr.uses.first)
-              chain_read(src, cross: { source_axis: source_axis, new_axis: new_axis })
-            when :axis_index
-              axis = instr.attributes[:axis].to_sym
-              instance = @stack.find { |i| i.axis == axis } or
-                raise ArgumentError, "axis_index #{axis} read outside its loop"
-              instance.idx
+              chain_read(reg, instances:)
+            when :pull
+              read(instr.inputs.first, project(instr.attributes.fetch(:link), instances))
+            when :index
+              instance = instances.last
+              instance = instance.source while instance.source
+              position(instance)
             else
-              raise ArgumentError, "LoopIR cannot read #{reg.inspect} (#{instr&.opcode.inspect})"
+              raise ArgumentError, "LoopIR cannot read #{reg.inspect} (#{instr.opcode.inspect})"
             end
           end
 
-          # Reads a value defined in a loop instance that is no longer fully
-          # open. Arrays for still-open shared levels are incomplete, so the
-          # read starts from the deepest shared level's array (a live local
-          # that finished collecting when the diverging loop closed).
-          def read_computed(reg)
+          def project(link, instances)
+            link.steps.reduce(instances) do |chain, step|
+              case step
+              when :parent, :left then chain.take(chain.size - 1)
+              when :right then chain.last.right
+              when :source then [*chain[0...-1], chain.last.source]
+              else raise ArgumentError, "LoopIR cannot project #{step.inspect}"
+              end
+            end
+          end
+
+          # A still-open shared loop has an incomplete array. Start from its
+          # local and index only the closed levels, using projected instances.
+          def read_computed(reg, instances)
             site = @def_sites.fetch(reg)
-            return reg if live?(site)
+            shared = shared_prefix_length(site.loop_chain, instances)
+            return reg if shared == site.loop_chain.size
 
             ensure_materialized(reg)
-            arrays = @materialized.fetch(reg)
-            return arrays.first if @stack.empty?
-
-            k = shared_prefix_length(site.loop_chain)
-            cur = arrays[k]
-            (k...site.loop_chain.size).each do |j|
-              cur = emit_index_read(cur, index_for_level(site.loop_chain[j]))
+            array = @materialized.fetch(reg).fetch(shared)
+            instances.drop(shared).reduce(array) do |cur, instance|
+              emit_index_read(cur, position(instance))
             end
-            cur
           end
 
-          # The materialized arrays are nested in the def site's loop_chain axis
-          # order, which need not match the consumer's open-stack order (an
-          # `outer`/`cross` value defined over a single inner axis can be read
-          # inside a wider nest that opens other axes first). Index each level by
-          # the currently-open instance whose axis matches that def-chain level,
-          # not by positional depth.
-          def index_for_level(def_instance)
-            return def_instance.idx if @stack.any? { |i| i.equal?(def_instance) }
-
-            match = @stack.find { |i| i.axis == def_instance.axis } or
-              raise ArgumentError,
-                    "LoopIR cannot read value defined over axis #{def_instance.axis.inspect}: " \
-                    "no open loop for it (open: #{@stack.map(&:axis).inspect})"
-            match.idx
-          end
-
-          def shared_prefix_length(chain)
+          def shared_physical_depth(chain)
             k = 0
-            k += 1 while k < chain.size && @stack[k]&.equal?(chain[k])
+            k += 1 while k < chain.size && @stack[k]&.node&.equal?(chain[k].node)
             k
           end
 
-          def live?(site)
-            site.loop_chain.each_with_index.all? { |inst, i| @stack[i]&.equal?(inst) }
+          def shared_prefix_length(chain, instances = @stack)
+            k = 0
+            k += 1 while k < chain.size && instances[k]&.equal?(chain[k])
+            k
           end
 
           # ---------------------------------------------------------------
@@ -616,84 +630,48 @@ module Kumi
             instr && %i[load_input load_field].include?(instr.opcode)
           end
 
-          def chain_segments(reg)
-            segments = []
-            instr = @by_reg[reg]
-            while instr
-              case instr.opcode
-              when :load_field
-                segments.unshift(instr.attributes[:field].to_s)
-                instr = @by_reg[instr.uses.first]
-              when :load_input
-                segments.unshift(instr.attributes[:key].to_s)
-                instr = nil
-              else
-                raise ArgumentError, "LoopIR load chain contains #{instr.opcode.inspect}"
-              end
-            end
-            segments
+          def chain_read(reg, instances: @stack, shift: nil)
+            instr = @by_reg.fetch(reg)
+            navigate(instr.attributes.fetch(:plan_ref), instances, shift:, dtype: instr.dtype,
+                                                                   metadata: instr.metadata.slice(:origins))
           end
 
-          # Walks a load chain's input plan against the currently open loops.
-          # Loop consumption is capped by the register's own axes: a chain
-          # stamped with fewer axes than the plan has loops reads the carrier
-          # array itself rather than its elements.
-          # With `shift:`, the loop at `shift[:pos]` is read at a shifted index
-          # instead of through its open element register.
-          def chain_read(reg, shift: nil, cross: nil)
-            source_instr = @by_reg[resolve_alias(reg)] || @by_reg[reg]
-            fqn = chain_segments(reg).join(".")
-            plan = @plans[fqn] or raise ArgumentError, "LoopIR access contract missing input plan for #{fqn.inspect}"
-
-            limit = axes_of(reg).size
+          # The link path has already selected each loop instance. Use the
+          # plan only for physical property reads, stopping before iteration
+          # when a field returns the array itself.
+          def navigate(fqn, instances, shift: nil, dtype: nil, metadata: {})
+            plan = @plans.fetch(fqn)
             cur = nil
             depth = 0
-            keys_after_loop = []
+            keys = []
+            plan.fetch(:steps).each do |step|
+              case step.fetch(:kind)
+              when :property_access
+                keys << step.fetch(:key).to_sym
+              when :element_access
+                next
+              when :array_loop
+                break if depth == instances.size
 
-            plan[:steps].each do |step|
-              case step[:kind].to_s
-              when "property_access"
-                keys_after_loop << step[:key].to_sym
-              when "element_access"
-                nil
-              when "array_loop"
-                break if depth == limit
-
-                if cross && step[:axis].to_sym == cross[:source_axis]
-                  # Read the source array at the independent cross index instead
-                  # of the enclosing source-axis index.
-                  instance = @stack.find { |i| i.axis == cross[:new_axis] } or
-                    raise ArgumentError, "LoopIR cross loop #{cross[:new_axis].inspect} not open"
-                  cur = instance.elem
-                elsif shift && depth == shift[:pos]
-                  array = resolve_chain_keys(cur, keys_after_loop, depth)
-                  cur = emit_shift_read(array, shift)
-                elsif shift && depth > shift[:pos]
-                  array = resolve_chain_keys(cur, keys_after_loop, depth)
-                  cur = emit_index_read(array, @stack[depth].idx)
-                else
-                  instance = @stack[depth]
-                  step_axis = step[:axis].to_sym
-                  unless instance && instance.axis == step_axis
-                    raise ArgumentError,
-                          "LoopIR chain #{fqn} expects loop #{step_axis.inspect} at depth #{depth}, " \
-                          "open: #{@stack.map(&:axis).inspect}"
-                  end
-                  cur = instance.elem
-                end
-                keys_after_loop = []
+                instance = instances.fetch(depth)
+                cur = if shift && depth == shift[:pos]
+                        emit_shift_read(resolve_chain_keys(cur, keys), shift)
+                      elsif shift && depth > shift[:pos]
+                        emit_index_read(resolve_chain_keys(cur, keys), instance.idx)
+                      else
+                        instance.elem
+                      end
+                keys = []
                 depth += 1
               else
                 raise ArgumentError, "LoopIR cannot handle plan step #{step[:kind].inspect}"
               end
             end
-
-            resolve_chain_keys(cur, keys_after_loop, depth, dtype: source_instr&.dtype,
-                                                            metadata: source_instr&.metadata&.slice(:origins) || {})
+            resolve_chain_keys(cur, keys, dtype:, metadata:)
           end
 
           # Resolves trailing property keys from `base` (nil means input root).
-          def resolve_chain_keys(base, keys, _depth, dtype: nil, metadata: {})
+          def resolve_chain_keys(base, keys, dtype: nil, metadata: {})
             # Bare array elements have no load_field instruction to perform
             # decimal conversion. Make that conversion explicit before the
             # element is compared, returned or used in arithmetic.
@@ -714,22 +692,6 @@ module Kumi
             keys.each_with_index.reduce(base) do |obj, (key, index)|
               emit_load_field(obj, key, dtype: index == keys.length - 1 ? dtype : nil)
             end
-          end
-
-          def emit_nav_path(path)
-            cur = nil
-            Array(path).each do |kind, key|
-              cur = case kind.to_sym
-                    when :input then emit_load_input(key)
-                    when :field then emit_load_field(cur, key)
-                    else raise ArgumentError, "unknown nav step #{kind.inspect}"
-                    end
-            end
-            cur
-          end
-
-          def emit_field_path(base, keys)
-            Array(keys).reduce(base) { |obj, key| emit_load_field(obj, key) }
           end
 
           # ---------------------------------------------------------------
@@ -776,96 +738,6 @@ module Kumi
           # ---------------------------------------------------------------
           # helpers
           # ---------------------------------------------------------------
-
-          def axes_of(reg)
-            # A broadcast aliases its source for element reads only. Its own
-            # axes determine which loops to open for a reduction or output.
-            instr = @by_reg[reg]
-            return Array(instr.axes) if instr
-
-            raise ArgumentError, "unknown register #{reg.inspect}"
-          end
-
-          # Maps each axis to the {Carrier} that says how to open its loop.
-          # Carriers come from two sources: the input plans give the real array
-          # axes (:root / :nested), then cross/outer ops overlay re-iterated
-          # axes (:cross / :outer) that reuse an existing axis's carrier.
-          #
-          # DFIR import inlining already canonicalized axis names to the caller's
-          # plan names, so instruction stamps and plan axes agree by contract.
-          def build_axis_table
-            table = carriers_from_plans
-            overlay_reiterated(table, kind: :cross, sources: reiteration_sources(:axis_cross, @cross_axes))
-            overlay_reiterated(table, kind: :outer, sources: reiteration_sources(:axis_outer, @outer_axes))
-            table
-          end
-
-          # The :root / :nested carriers, derived solely from the input plans.
-          # The first loop of a plan navigates from the input root (:root); each
-          # deeper loop navigates from its parent element (:nested).
-          def carriers_from_plans
-            table = {}
-            @plans.each_value do |plan|
-              axes = Array(plan[:loop_axes]).map(&:to_sym)
-              loop_ixs = Array(plan[:loop_ixs])
-
-              axes.each_with_index do |axis, j|
-                carrier =
-                  if j.zero?
-                    Carrier.new(kind: :root, head_path: plan[:head_path_by_loop][loop_ixs[j]])
-                  else
-                    Carrier.new(kind: :nested, parent: axes[j - 1],
-                                between: plan[:between_loops][[loop_ixs[j - 1], loop_ixs[j]]])
-                  end
-                store_carrier!(table, axis, carrier)
-              end
-            end
-            table
-          end
-
-          # child_axis -> source_axis for every re-iterating op of `opcode`.
-          # Read straight off the ops so a cross/outer that arrived via import
-          # inlining (which the caller never analyzed) is handled like a local
-          # one; the analyzer-supplied side-table is a fallback for ops the scan
-          # can't see.
-          def reiteration_sources(opcode, fallback)
-            sources = fallback.dup
-            @instrs.each do |instr|
-              next unless instr.opcode == opcode
-
-              child = instr.attributes[:axis]&.to_sym
-              source = instr.attributes[:source_axis]&.to_sym
-              sources[child] = source if child && source
-            end
-            sources
-          end
-
-          # Overlay re-iterated axes (:cross / :outer). Each one opens a fresh
-          # inner loop over its source axis's carrier array, so it borrows that
-          # carrier's head_path. Only top-level arrays (a :root source, which has
-          # a head_path) can be re-iterated for now.
-          def overlay_reiterated(table, kind:, sources:)
-            sources.each do |child_axis, source_axis|
-              src = table[source_axis] or
-                raise ArgumentError,
-                      "LoopIR #{kind} axis #{child_axis.inspect} has no carrier for source #{source_axis.inspect} " \
-                      "(open axes: #{table.keys.inspect})"
-              head_path = src.head_path or
-                raise Kumi::Core::Errors::UnsupportedFeature,
-                      "#{kind}(...) currently only works over a top-level array, not one nested " \
-                      "inside another array. (axis #{source_axis.inspect})"
-
-              store_carrier!(table, child_axis,
-                             Carrier.new(kind: kind, source_axis: source_axis, head_path: head_path))
-            end
-          end
-
-          def store_carrier!(table, axis, carrier)
-            existing = table[axis]
-            raise ArgumentError, "LoopIR found conflicting carriers for axis #{axis.inspect}" if existing && existing != carrier
-
-            table[axis] = carrier
-          end
 
           def next_reg_start
             max = @instrs.flat_map { |i| [i.result, *i.uses] }.compact

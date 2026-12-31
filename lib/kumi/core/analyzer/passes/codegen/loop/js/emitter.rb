@@ -248,9 +248,12 @@ module Kumi
                     @indent += 1
                     @loop_depth += 1
                     write "let #{elem} = #{source}[#{idx}];"
-                  when :loop_end
+                  when :guard_start
+                    write "if (#{reg(instr.inputs.first)}) {"
+                    @indent += 1
+                  when :loop_end, :guard_end
                     @indent -= 1
-                    @loop_depth -= 1
+                    @loop_depth -= 1 if instr.opcode == :loop_end
                     write "}"
                   when :array_init
                     emit_array_init(instr, fn, plan)
@@ -268,6 +271,20 @@ module Kumi
                     offset = instr.attributes[:offset]
                     write "let #{out}_j = #{index} - (#{offset});"
                     write "let #{out} = #{out}_j >= 0 && #{out}_j < #{length};"
+                  when :table_init
+                    write "const #{reg(instr.result)} = new Map();"
+                  when :table_read, :table_write
+                    table, *keys, value = instr.inputs.map { reg(_1) }
+                    # Only nested position tuples use a compound key. Scalar
+                    # group keys use Map directly, preserving first-seen order.
+                    key = keys.one? ? keys.first : "JSON.stringify([#{keys.join(', ')}])"
+                    if instr.opcode == :table_read
+                      write "let #{reg(instr.result)} = #{table}.has(#{key}) ? #{table}.get(#{key}) : #{value};"
+                    else
+                      write "#{table}.set(#{key}, #{value});"
+                    end
+                  when :table_keys
+                    write "const #{reg(instr.result)} = Array.from(#{reg(instr.inputs.first)}.keys());"
                   when :acc_init
                     init = instr.attributes[:nil_init] ? "null" : format_literal(instr.attributes[:init])
                     init = "__kumiDecimal(#{init})" if decimal_dtype?(instr.dtype) && !instr.attributes[:nil_init]

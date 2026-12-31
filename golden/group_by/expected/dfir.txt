@@ -1,0 +1,30 @@
+function by_gid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v4 = reduce (:v3, :v3) [fn=:distinct, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+function sizes:
+  %v5 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v6 = load_field (:v5) [field=:user, plan_ref="users.user"] users -> hash
+  %v7 = load_field (:v6) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v8 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v9 = load_field (:v8) [field=:user, plan_ref="users.user"] users -> hash
+  %v10 = load_field (:v9) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v11 = reduce (:v7, :v10) [fn=:agg.count, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+function totals:
+  %v12 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v13 = load_field (:v12) [field=:user, plan_ref="users.user"] users -> hash
+  %v14 = load_field (:v13) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v15 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v16 = load_field (:v15) [field=:user, plan_ref="users.user"] users -> hash
+  %v17 = load_field (:v16) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v18 = reduce (:v14, :v17) [fn=:agg.sum, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+function total_count:
+  %v19 = decl_ref [name=:sizes] Distinct(users, users.user.gid, over: One) -> integer
+  %v20 = reduce (:v19) [fn=:agg.sum, link=Distinct(users, users.user.gid, over: One).parent] One -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:by_gid] Distinct(users, users.user.gid, over: One) -> integer
+  %joint_value_1 = decl_ref [name=:sizes] Distinct(users, users.user.gid, over: One) -> integer
+  %joint_value_2 = decl_ref [name=:totals] Distinct(users, users.user.gid, over: One) -> integer
+  %joint_value_3 = decl_ref [name=:total_count] One -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3) [keys=[:by_gid, :sizes, :totals, :total_count]] One -> hash

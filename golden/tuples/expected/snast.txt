@@ -1,42 +1,42 @@
 (SNAST
   (VALUE tuple
     (Tuple
-      (Const 1) :: [] -> integer
-      (Const 2) :: [] -> integer
-      (Const 3) :: [] -> integer
-      (InputRef x key_chain=[]) :: [] -> integer
-    ) :: [] -> tuple<integer, integer, integer, integer>
-  ) :: [] -> tuple<integer, integer, integer, integer>
+      (Const 1) :: One -> integer
+      (Const 2) :: One -> integer
+      (Const 3) :: One -> integer
+      (InputRef x key_chain=[]) :: One -> integer
+    ) :: One -> tuple<integer, integer, integer, integer>
+  ) :: One -> tuple<integer, integer, integer, integer>
   (VALUE max_1
     (Fold :agg.max
-      (Ref tuple) :: [] -> tuple<integer, integer, integer, integer>
-    ) :: [] -> integer
-  ) :: [] -> integer
+      (Ref tuple) :: One -> tuple<integer, integer, integer, integer>
+    ) :: One -> integer
+  ) :: One -> integer
   (VALUE max_2
     (Fold :agg.max
       (Tuple
-        (Const 1) :: [] -> integer
-        (Const 2) :: [] -> integer
-        (Const 3) :: [] -> integer
-        (InputRef x key_chain=[]) :: [] -> integer
-        (Const 1000) :: [] -> integer
-      ) :: [] -> tuple<integer, integer, integer, integer, integer>
-    ) :: [] -> integer
-  ) :: [] -> integer
+        (Const 1) :: One -> integer
+        (Const 2) :: One -> integer
+        (Const 3) :: One -> integer
+        (InputRef x key_chain=[]) :: One -> integer
+        (Const 1000) :: One -> integer
+      ) :: One -> tuple<integer, integer, integer, integer, integer>
+    ) :: One -> integer
+  ) :: One -> integer
   (VALUE min_1
     (Fold :agg.min
-      (Ref tuple) :: [] -> tuple<integer, integer, integer, integer>
-    ) :: [] -> integer
-  ) :: [] -> integer
+      (Ref tuple) :: One -> tuple<integer, integer, integer, integer>
+    ) :: One -> integer
+  ) :: One -> integer
   (VALUE min_2
     (Fold :agg.min
       (Tuple
-        (Const 1) :: [] -> integer
-        (Const 2) :: [] -> integer
-        (Const 3) :: [] -> integer
-        (InputRef x key_chain=[]) :: [] -> integer
-        (Const -100) :: [] -> integer
-      ) :: [] -> tuple<integer, integer, integer, integer, integer>
-    ) :: [] -> integer
-  ) :: [] -> integer
+        (Const 1) :: One -> integer
+        (Const 2) :: One -> integer
+        (Const 3) :: One -> integer
+        (InputRef x key_chain=[]) :: One -> integer
+        (Const -100) :: One -> integer
+      ) :: One -> tuple<integer, integer, integer, integer, integer>
+    ) :: One -> integer
+  ) :: One -> integer
 )

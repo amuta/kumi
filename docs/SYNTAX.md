@@ -134,10 +134,8 @@ index(:name)  # Get index value (requires array declared with index: :name)
 
 ### All-Pairs (`cross`)
 ```kumi
-# cross — re-expose an array under a fresh, independent axis so it can be
-# combined with itself. Turns a 1-D array into a 2-D (i × j) grid; a reduce
-# then collapses the new axis back. This is what makes all-pairs / N-body math
-# expressible. Cost is O(n²), so reach for it only when you truly need pairs.
+# cross reads the right side of a self-pair. For n rows the grid contains
+# n² pairs. A default reduction returns one result per left row.
 cross(expr)        # Ruby DSL
 fn(:cross, expr)   # portable form (text + Ruby)
 ```
@@ -145,40 +143,35 @@ fn(:cross, expr)   # portable form (text + Ruby)
 ```kumi
 # Example: 1-D gravitational acceleration (sum over all other bodies)
 let :xi, input.bodies.body.x          # axis [:bodies]      — body i
-let :xj, cross(input.bodies.body.x)   # axis [:bodies, :bodies__x] — body j
+let :xj, cross(input.bodies.body.x)   # body j within the current pair
 let :mj, cross(input.bodies.body.m)
 let :dx, xj - xi                      # i × j grid of differences
 let :dist, fn(:abs, dx) + input.eps
 value :accel, fn(:sum, mj * dx / (dist * dist * dist))  # reduce j → per-body i
 ```
 
-`cross` introduces a new innermost axis named `<source>__x` (e.g. `:bodies__x`).
-Broadcasting (a lower-rank value lines up against the new grid) and reduction
-(`fn(:sum, …)` collapses the innermost axis) work exactly as elsewhere — `cross`
-is just the one piece that lets an array meet a second, independent copy of
-itself.
+The left side is the current row. `cross` reads the right side, including
+self-pairs. Within nested arrays, each parent has its own set of pairs.
+For example, `cross(members)` pairs members of the same group.
 
-**Performance tip — share the nest.** Each output value compiles to its own
-loop, so two separate `value`s that each sum over a `cross` run the O(n²) nest
-*twice*. When you need several pairwise results from the same grid (e.g. both
-force components), return them from **one** value as an object so they share a
-single nest:
+**Sharing pairwise work.** Calling two compiled output functions separately
+traverses the pairs twice. The joint evaluator can fuse compatible loops.
+You can also return both force components from one function.
 
 ```kumi
-# Two passes (avoid for large n):
+# Two passes when called separately
 value :ax, fn(:sum, mj * dx * inv_r3)
 value :ay, fn(:sum, mj * dy * inv_r3)
 
-# One fused pass (preferred):
+# One output for both components
 value :accel, { ax: fn(:sum, mj * dx * inv_r3),
                 ay: fn(:sum, mj * dy * inv_r3) }
 ```
 
 ### All-Pairs Across Two Arrays (`outer`)
 
-Where `cross` self-joins **one** array (A × A'), `outer` pairs **two different**
-arrays all-pairs (A × B). It re-exposes a value from another array as a fresh
-inner axis, so an element of array A can meet every element of array B.
+`outer` requests a right side. It can pair unrelated arrays, such as pixels
+and lights. In a nested array the closest common parent limits the pairs.
 
 ```kumi
 outer(expr)        # Ruby DSL and text schema sugar
@@ -188,19 +181,65 @@ fn(:outer, expr)   # portable function form
 ```kumi
 # Example: per-pixel brightness summed over every light (pixels × lights grid).
 let :px,    input.pixels.p.px           # axis [:pixels]
-let :lx,    outer(input.lights.l.x)     # axis [:pixels, :lights__o] — every light per pixel
+let :lx,    outer(input.lights.l.x)     # each light when paired with px
 let :lglow, outer(input.lights.l.glow)
 let :dx,    px - lx                      # pixels × lights grid of differences
 let :intensity, lglow / (dx * dx + input.soft)
 value :brightness, fn(:sum, intensity)  # reduce the light axis → per-pixel value
 ```
 
-`outer` opens a new innermost axis named `<source>__o` over the *other* array's
-carrier. As with `cross`, broadcasting and reduction then behave normally. A
-`let` built purely from `outer(...)` reads (e.g. `lx` above) lives only on that
-inner axis and can be reused freely against the outer array — the chain
-`outer → let → combine with the other axis → reduce` is the idiomatic shape (see
-the `raster-field` example, which renders an entire framebuffer this way).
+A `let` built from `outer` reads and scalars stays on the requested rows
+until combined with a left side. Multiple consumers can use different left
+sides. If the current pair already has the requested right side, it is reused.
+
+**Migration.** For three users, `cross(uid) + outer(uid)` now yields a
+3 × 3 grid. Both terms read the same right-hand UID. For the old 3 × 3 × 3
+result use `cross(uid) + cross(cross(uid))`.
+
+### Filter rows and project values
+
+```kumi
+let :uid, input.users.user.uid
+let :people, where(uid, uid > 0)
+value :names, pull(people, input.users.user.name)
+value :smallest, fn(:min, people)
+```
+
+`where` keeps only rows whose condition is true, preserving input order.
+`pull` reads another field on the selected rows. With UIDs 0, 1000 and 1001
+the minimum above is 1000. You can also filter the array itself with
+`where(input.users, uid > 0)`. Use a single filter with both conditions if
+you need their intersection. A shift uses positions among kept rows.
+Pulling an input index preserves the original position.
+
+### Reduction targets and grouping
+
+```kumi
+let :uid, input.users.user.uid
+value :by_gid, distinct(input.users.user.gid)
+value :sizes, fn(:count, uid, to: :by_gid)
+value :totals, fn(:sum, uid, to: :by_gid)
+```
+
+`distinct` returns keys in first-seen order within each parent. Keys may
+be integers, floats, strings or booleans. Group the same rows you reduce.
+To count only selected people, first project the group ID onto those people
+and apply `distinct` to that projection.
+
+A reduction normally collapses one level, passing through filters.
+Use `to: :one` to flatten a nested array with a unique path to the root.
+A self-pair has two paths back to the same input. Choose the side explicitly.
+
+```kumi
+let :grid, 2 * uid + cross(uid) + 1
+value :row_sums, fn(:sum, grid, to: :left)
+value :column_sums, fn(:sum, grid, to: :right)
+```
+
+For UIDs 0 and 1, those results are `[3, 7]` and `[4, 6]`.
+Use a dotted path such as `to: "source.right"` to sum a filtered
+pair onto its right side. Untouched target rows still receive the empty
+aggregate. A tuple fold such as `fn(:max, [a, b])` keeps the current rows.
 
 ### Common Patterns
 
@@ -793,7 +832,7 @@ end
 - Use `fn(:array_size, ...)` instead of hardcoding lengths
 - Name intermediate values with `let` for clarity
 - Think about which dimension you're reducing
-- Remember axes align by lineage, not name
+- Check row identity and link paths when combining expressions
 
 **Don't:**
 - Forget that aggregation functions reduce dimensionality

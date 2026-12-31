@@ -1,0 +1,25 @@
+function uid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+function grid:
+  %v9 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v10 = load_field (:v9) [field=:user, plan_ref="users.user"] users -> hash
+  %v11 = load_field (:v10) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v5 = pull (:v11) [link=Pair(users, users, over: One).right] Pair(users, users, over: One) -> integer
+  %v8 = map (:v5, :v5) [fn=:core.add] Pair(users, users, over: One) -> integer
+function totals:
+  %v11 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v12 = load_field (:v11) [field=:user, plan_ref="users.user"] users -> hash
+  %v13 = load_field (:v12) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v14 = pull (:v13) [link=Pair(users, users, over: One).right] Pair(users, users, over: One) -> integer
+  %v16 = map (:v14, :v14) [fn=:core.add] Pair(users, users, over: One) -> integer
+  %v10 = reduce (:v16) [fn=:agg.sum, link=Pair(users, users, over: One).left] users -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v4 = pull (:v3) [link=Pair(users, users, over: One).right] Pair(users, users, over: One) -> integer
+  %v6 = map (:v4, :v4) [fn=:core.add] Pair(users, users, over: One) -> integer
+  %v7 = reduce (:v6) [fn=:agg.sum, link=Pair(users, users, over: One).left] users -> integer
+  %joint_result = make_object (:v6, :v7) [keys=[:grid, :totals]] One -> hash

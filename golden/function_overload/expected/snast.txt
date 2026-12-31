@@ -1,22 +1,22 @@
 (SNAST
   (VALUE name_len
     (Call :core.length
-      (InputRef name key_chain=[]) :: [] -> string
-    ) :: [] -> integer
-  ) :: [] -> integer
+      (InputRef name key_chain=[]) :: One -> string
+    ) :: One -> integer
+  ) :: One -> integer
   (VALUE items_count
     (Call :core.array_size
-      (InputRef items key_chain=[]) :: [] -> array<integer>
-    ) :: [] -> integer
-  ) :: [] -> integer
+      (InputRef items key_chain=[]) :: One -> array<integer>
+    ) :: One -> integer
+  ) :: One -> integer
   (VALUE summary
     (Hash
       (Pair name_length
-        (Ref name_len) :: [] -> integer
-      ) :: [] -> pair
+        (Ref name_len) :: One -> integer
+      ) :: One -> pair
       (Pair item_count
-        (Ref items_count) :: [] -> integer
-      ) :: [] -> pair
-    ) :: [] -> hash
-  ) :: [] -> hash
+        (Ref items_count) :: One -> integer
+      ) :: One -> pair
+    ) :: One -> hash
+  ) :: One -> hash
 )

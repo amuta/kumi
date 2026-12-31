@@ -1,55 +1,55 @@
 function roll_right:
-  %v4 = load_input [key=:cells]
-  %arr10 = array_init
-  %cells_el5 = loop_start (:v4) [axis=:cells, index=:cells_i6]
-    %v7 = load_input [key=:cells]
-    %v8 = array_len (:v7)
-    %v9 = shift_read (:v7, :cells_i6, :v8) [offset=1, policy=:wrap] [] -> integer
-    array_push (:arr10, :v9)
-  loop_end [axis=:cells]
+  %v4 = load_input [key=:cells] One -> "unknown"
+  %arr10 = array_init One -> "unknown"
+  %cells_el5 = loop_start (:v4) [index=:cells_i6] cells -> "unknown"
+    %v7 = load_input [key=:cells] One -> "unknown"
+    %v8 = array_len (:v7) One -> "unknown"
+    %v9 = shift_read (:v7, :cells_i6, :v8) [offset=1, policy=:wrap] One -> integer
+    array_push (:arr10, :v9) One -> "unknown"
+  loop_end cells -> "unknown"
 function roll_left:
-  %v7 = load_input [key=:cells]
-  %arr13 = array_init
-  %cells_el8 = loop_start (:v7) [axis=:cells, index=:cells_i9]
-    %v10 = load_input [key=:cells]
-    %v11 = array_len (:v10)
-    %v12 = shift_read (:v10, :cells_i9, :v11) [offset=-1, policy=:wrap] [] -> integer
-    array_push (:arr13, :v12)
-  loop_end [axis=:cells]
+  %v7 = load_input [key=:cells] One -> "unknown"
+  %arr13 = array_init One -> "unknown"
+  %cells_el8 = loop_start (:v7) [index=:cells_i9] cells -> "unknown"
+    %v10 = load_input [key=:cells] One -> "unknown"
+    %v11 = array_len (:v10) One -> "unknown"
+    %v12 = shift_read (:v10, :cells_i9, :v11) [offset=-1, policy=:wrap] One -> integer
+    array_push (:arr13, :v12) One -> "unknown"
+  loop_end cells -> "unknown"
 function roll_right_clamp:
-  %v10 = load_input [key=:cells]
-  %arr16 = array_init
-  %cells_el11 = loop_start (:v10) [axis=:cells, index=:cells_i12]
-    %v13 = load_input [key=:cells]
-    %v14 = array_len (:v13)
-    %v15 = shift_read (:v13, :cells_i12, :v14) [offset=1, policy=:clamp] [] -> integer
-    array_push (:arr16, :v15)
-  loop_end [axis=:cells]
+  %v10 = load_input [key=:cells] One -> "unknown"
+  %arr16 = array_init One -> "unknown"
+  %cells_el11 = loop_start (:v10) [index=:cells_i12] cells -> "unknown"
+    %v13 = load_input [key=:cells] One -> "unknown"
+    %v14 = array_len (:v13) One -> "unknown"
+    %v15 = shift_read (:v13, :cells_i12, :v14) [offset=1, policy=:clamp] One -> integer
+    array_push (:arr16, :v15) One -> "unknown"
+  loop_end cells -> "unknown"
 function roll_left_clamp:
-  %v13 = load_input [key=:cells]
-  %arr19 = array_init
-  %cells_el14 = loop_start (:v13) [axis=:cells, index=:cells_i15]
-    %v16 = load_input [key=:cells]
-    %v17 = array_len (:v16)
-    %v18 = shift_read (:v16, :cells_i15, :v17) [offset=-1, policy=:clamp] [] -> integer
-    array_push (:arr19, :v18)
-  loop_end [axis=:cells]
+  %v13 = load_input [key=:cells] One -> "unknown"
+  %arr19 = array_init One -> "unknown"
+  %cells_el14 = loop_start (:v13) [index=:cells_i15] cells -> "unknown"
+    %v16 = load_input [key=:cells] One -> "unknown"
+    %v17 = array_len (:v16) One -> "unknown"
+    %v18 = shift_read (:v16, :cells_i15, :v17) [offset=-1, policy=:clamp] One -> integer
+    array_push (:arr19, :v18) One -> "unknown"
+  loop_end cells -> "unknown"
 function __kumi_evaluate:
-  %v13 = load_input [key=:cells]
-  %arr22 = array_init
-  %arr23 = array_init
-  %arr24 = array_init
-  %arr25 = array_init
-  %cells_el14 = loop_start (:v13) [axis=:cells, index=:cells_i15]
-    %v16 = load_input [key=:cells]
-    %v17 = array_len (:v16)
-    %v18 = shift_read (:v16, :cells_i15, :v17) [offset=1, policy=:wrap] [] -> integer
-    array_push (:arr22, :v18)
-    %v19 = shift_read (:v16, :cells_i15, :v17) [offset=-1, policy=:wrap] [] -> integer
-    array_push (:arr23, :v19)
-    %v20 = shift_read (:v16, :cells_i15, :v17) [offset=1, policy=:clamp] [] -> integer
-    array_push (:arr24, :v20)
-    %v21 = shift_read (:v16, :cells_i15, :v17) [offset=-1, policy=:clamp] [] -> integer
-    array_push (:arr25, :v21)
-  loop_end [axis=:cells]
-  %joint_result = make_object (:arr22, :arr23, :arr24, :arr25) [keys=[:roll_right, :roll_left, :roll_right_clamp, :roll_left_clamp]] [] -> hash
+  %v13 = load_input [key=:cells] One -> "unknown"
+  %arr22 = array_init One -> "unknown"
+  %arr23 = array_init One -> "unknown"
+  %arr24 = array_init One -> "unknown"
+  %arr25 = array_init One -> "unknown"
+  %cells_el14 = loop_start (:v13) [index=:cells_i15] cells -> "unknown"
+    %v16 = load_input [key=:cells] One -> "unknown"
+    %v17 = array_len (:v16) One -> "unknown"
+    %v18 = shift_read (:v16, :cells_i15, :v17) [offset=1, policy=:wrap] One -> integer
+    array_push (:arr22, :v18) One -> "unknown"
+    %v19 = shift_read (:v16, :cells_i15, :v17) [offset=-1, policy=:wrap] One -> integer
+    array_push (:arr23, :v19) One -> "unknown"
+    %v20 = shift_read (:v16, :cells_i15, :v17) [offset=1, policy=:clamp] One -> integer
+    array_push (:arr24, :v20) One -> "unknown"
+    %v21 = shift_read (:v16, :cells_i15, :v17) [offset=-1, policy=:clamp] One -> integer
+    array_push (:arr25, :v21) One -> "unknown"
+  loop_end cells -> "unknown"
+  %joint_result = make_object (:arr22, :arr23, :arr24, :arr25) [keys=[:roll_right, :roll_left, :roll_right_clamp, :roll_left_clamp]] One -> hash

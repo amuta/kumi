@@ -98,243 +98,243 @@ export function _px(input) {
 }
 
 export function _lbx(input) {
-  let t12 = input["lights"];
-  let arr17 = [];
-  for (let lights__o_i14 = 0; lights__o_i14 < t12.length; lights__o_i14++) {
-    let lights__o_el13 = t12[lights__o_i14];
-    let t15 = lights__o_el13["bx"];
-    arr17.push(t15);
+  let t11 = input["lights"];
+  let arr16 = [];
+  for (let lights_i13 = 0; lights_i13 < t11.length; lights_i13++) {
+    let lights_el12 = t11[lights_i13];
+    let t14 = lights_el12["bx"];
+    arr16.push(t14);
   }
-  return arr17;
+  return arr16;
 }
 
 export function _lr(input) {
-  let t16 = input["lights"];
-  let arr21 = [];
-  for (let lights__o_i18 = 0; lights__o_i18 < t16.length; lights__o_i18++) {
-    let lights__o_el17 = t16[lights__o_i18];
-    let t19 = lights__o_el17["r"];
-    arr21.push(t19);
+  let t14 = input["lights"];
+  let arr19 = [];
+  for (let lights_i16 = 0; lights_i16 < t14.length; lights_i16++) {
+    let lights_el15 = t14[lights_i16];
+    let t17 = lights_el15["r"];
+    arr19.push(t17);
   }
-  return arr21;
+  return arr19;
 }
 
 export function _lph(input) {
+  let t17 = input["lights"];
+  let arr22 = [];
+  for (let lights_i19 = 0; lights_i19 < t17.length; lights_i19++) {
+    let lights_el18 = t17[lights_i19];
+    let t20 = lights_el18["ph"];
+    arr22.push(t20);
+  }
+  return arr22;
+}
+
+export function _lglow(input) {
   let t20 = input["lights"];
   let arr25 = [];
-  for (let lights__o_i22 = 0; lights__o_i22 < t20.length; lights__o_i22++) {
-    let lights__o_el21 = t20[lights__o_i22];
-    let t23 = lights__o_el21["ph"];
+  for (let lights_i22 = 0; lights_i22 < t20.length; lights_i22++) {
+    let lights_el21 = t20[lights_i22];
+    let t23 = lights_el21["glow"];
     arr25.push(t23);
   }
   return arr25;
 }
 
-export function _lglow(input) {
-  let t24 = input["lights"];
-  let arr29 = [];
-  for (let lights__o_i26 = 0; lights__o_i26 < t24.length; lights__o_i26++) {
-    let lights__o_el25 = t24[lights__o_i26];
-    let t27 = lights__o_el25["glow"];
-    arr29.push(t27);
-  }
-  return arr29;
-}
-
 export function _lwr(input) {
-  let t28 = input["lights"];
-  let arr33 = [];
-  for (let lights__o_i30 = 0; lights__o_i30 < t28.length; lights__o_i30++) {
-    let lights__o_el29 = t28[lights__o_i30];
-    let t31 = lights__o_el29["wr"];
-    arr33.push(t31);
+  let t23 = input["lights"];
+  let arr28 = [];
+  for (let lights_i25 = 0; lights_i25 < t23.length; lights_i25++) {
+    let lights_el24 = t23[lights_i25];
+    let t26 = lights_el24["wr"];
+    arr28.push(t26);
   }
-  return arr33;
+  return arr28;
 }
 
 export function _lx(input) {
-  let t53 = input["step"];
-  let t42 = __core_to_float(t53);
-  let t54 = 0.03;
-  let t44 = t42 * t54;
-  let t55 = input["lights"];
-  let arr61 = [];
-  for (let lights__o_i57 = 0; lights__o_i57 < t55.length; lights__o_i57++) {
-    let lights__o_el56 = t55[lights__o_i57];
-    let t58 = lights__o_el56["ph"];
-    let t32 = t44 + t58;
-    let t33 = Math.cos(t32);
-    let t59 = lights__o_el56["r"];
-    let t35 = t33 * t59;
-    let t60 = lights__o_el56["bx"];
-    let t36 = t60 + t35;
-    arr61.push(t36);
+  let t45 = input["step"];
+  let t36 = __core_to_float(t45);
+  let t46 = 0.03;
+  let t38 = t36 * t46;
+  let t47 = input["lights"];
+  let arr53 = [];
+  for (let lights_i49 = 0; lights_i49 < t47.length; lights_i49++) {
+    let lights_el48 = t47[lights_i49];
+    let t50 = lights_el48["ph"];
+    let t27 = t38 + t50;
+    let t28 = Math.cos(t27);
+    let t51 = lights_el48["r"];
+    let t30 = t28 * t51;
+    let t52 = lights_el48["bx"];
+    let t31 = t52 + t30;
+    arr53.push(t31);
   }
-  return arr61;
+  return arr53;
 }
 
 export function _dx(input) {
-  let t66 = input["step"];
-  let t50 = __core_to_float(t66);
-  let t67 = 0.03;
-  let t52 = t50 * t67;
-  let t68 = input["lights"];
-  let arr81 = [];
-  for (let lights__o_i70 = 0; lights__o_i70 < t68.length; lights__o_i70++) {
-    let lights__o_el69 = t68[lights__o_i70];
-    let t71 = lights__o_el69["ph"];
-    let t58 = t52 + t71;
-    let t59 = Math.cos(t58);
-    let t72 = lights__o_el69["r"];
-    let t64 = t59 * t72;
-    let t73 = lights__o_el69["bx"];
-    let t65 = t73 + t64;
-    arr81.push(t65);
+  let t58 = input["step"];
+  let t44 = __core_to_float(t58);
+  let t59 = 0.03;
+  let t46 = t44 * t59;
+  let t60 = input["lights"];
+  let arr73 = [];
+  for (let lights_i62 = 0; lights_i62 < t60.length; lights_i62++) {
+    let lights_el61 = t60[lights_i62];
+    let t63 = lights_el61["ph"];
+    let t51 = t46 + t63;
+    let t52 = Math.cos(t51);
+    let t64 = lights_el61["r"];
+    let t56 = t52 * t64;
+    let t65 = lights_el61["bx"];
+    let t57 = t65 + t56;
+    arr73.push(t57);
   }
-  let t74 = input["pixels"];
-  let arr83 = [];
-  for (let pixels_i76 = 0; pixels_i76 < t74.length; pixels_i76++) {
-    let pixels_el75 = t74[pixels_i76];
-    let t77 = input["lights"];
-    let arr84 = [];
-    for (let lights__o_i79 = 0; lights__o_i79 < t77.length; lights__o_i79++) {
-      let lights__o_el78 = t77[lights__o_i79];
-      let t80 = pixels_el75["px"];
-      let t82 = arr81[lights__o_i79];
-      let t41 = t80 - t82;
-      arr84.push(t41);
+  let t66 = input["pixels"];
+  let arr75 = [];
+  for (let pixels_i68 = 0; pixels_i68 < t66.length; pixels_i68++) {
+    let pixels_el67 = t66[pixels_i68];
+    let t69 = input["lights"];
+    let arr76 = [];
+    for (let lights_pair_i71 = 0; lights_pair_i71 < t69.length; lights_pair_i71++) {
+      let lights_pair_el70 = t69[lights_pair_i71];
+      let t72 = pixels_el67["px"];
+      let t74 = arr73[lights_pair_i71];
+      let t36 = t72 - t74;
+      arr76.push(t36);
     }
-    arr83.push(arr84);
+    arr75.push(arr76);
   }
-  return arr83;
+  return arr75;
 }
 
 export function _intensity(input) {
-  let t82 = input["step"];
-  let t64 = __core_to_float(t82);
-  let t83 = 0.03;
-  let t66 = t64 * t83;
-  let t84 = input["lights"];
-  let arr97 = [];
-  for (let lights__o_i86 = 0; lights__o_i86 < t84.length; lights__o_i86++) {
-    let lights__o_el85 = t84[lights__o_i86];
-    let t87 = lights__o_el85["ph"];
-    let t72 = t66 + t87;
-    let t73 = Math.cos(t72);
-    let t88 = lights__o_el85["r"];
-    let t78 = t73 * t88;
-    let t89 = lights__o_el85["bx"];
-    let t79 = t89 + t78;
-    arr97.push(t79);
+  let t73 = input["step"];
+  let t57 = __core_to_float(t73);
+  let t74 = 0.03;
+  let t59 = t57 * t74;
+  let t75 = input["lights"];
+  let arr88 = [];
+  for (let lights_i77 = 0; lights_i77 < t75.length; lights_i77++) {
+    let lights_el76 = t75[lights_i77];
+    let t78 = lights_el76["ph"];
+    let t64 = t59 + t78;
+    let t65 = Math.cos(t64);
+    let t79 = lights_el76["r"];
+    let t69 = t65 * t79;
+    let t80 = lights_el76["bx"];
+    let t70 = t80 + t69;
+    arr88.push(t70);
   }
-  let t90 = input["pixels"];
-  let arr101 = [];
-  for (let pixels_i92 = 0; pixels_i92 < t90.length; pixels_i92++) {
-    let pixels_el91 = t90[pixels_i92];
-    let t93 = input["lights"];
-    let arr102 = [];
-    for (let lights__o_i95 = 0; lights__o_i95 < t93.length; lights__o_i95++) {
-      let lights__o_el94 = t93[lights__o_i95];
-      let t96 = pixels_el91["px"];
-      let t98 = arr97[lights__o_i95];
-      let t81 = t96 - t98;
-      let t46 = t81 * t81;
-      let t99 = 0.01;
-      let t49 = t46 + t99;
-      let t100 = lights__o_el94["glow"];
-      let t50 = t100 / t49;
-      arr102.push(t50);
+  let t81 = input["pixels"];
+  let arr92 = [];
+  for (let pixels_i83 = 0; pixels_i83 < t81.length; pixels_i83++) {
+    let pixels_el82 = t81[pixels_i83];
+    let t84 = input["lights"];
+    let arr93 = [];
+    for (let lights_pair_i86 = 0; lights_pair_i86 < t84.length; lights_pair_i86++) {
+      let lights_pair_el85 = t84[lights_pair_i86];
+      let t87 = pixels_el82["px"];
+      let t89 = arr88[lights_pair_i86];
+      let t72 = t87 - t89;
+      let t41 = t72 * t72;
+      let t90 = 0.01;
+      let t44 = t41 + t90;
+      let t91 = lights_pair_el85["glow"];
+      let t45 = t91 / t44;
+      arr93.push(t45);
     }
-    arr101.push(arr102);
+    arr92.push(arr93);
   }
-  return arr101;
+  return arr92;
 }
 
 export function _brightness(input) {
-  let t97 = input["step"];
-  let t70 = __core_to_float(t97);
-  let t98 = 0.03;
-  let t72 = t70 * t98;
-  let t99 = input["lights"];
-  let arr112 = [];
-  for (let lights__o_i101 = 0; lights__o_i101 < t99.length; lights__o_i101++) {
-    let lights__o_el100 = t99[lights__o_i101];
-    let t102 = lights__o_el100["ph"];
-    let t78 = t72 + t102;
-    let t79 = Math.cos(t78);
-    let t103 = lights__o_el100["r"];
-    let t84 = t79 * t103;
-    let t104 = lights__o_el100["bx"];
-    let t85 = t104 + t84;
-    arr112.push(t85);
+  let t87 = input["step"];
+  let t63 = __core_to_float(t87);
+  let t88 = 0.03;
+  let t65 = t63 * t88;
+  let t89 = input["lights"];
+  let arr102 = [];
+  for (let lights_i91 = 0; lights_i91 < t89.length; lights_i91++) {
+    let lights_el90 = t89[lights_i91];
+    let t92 = lights_el90["ph"];
+    let t70 = t65 + t92;
+    let t71 = Math.cos(t70);
+    let t93 = lights_el90["r"];
+    let t75 = t71 * t93;
+    let t94 = lights_el90["bx"];
+    let t76 = t94 + t75;
+    arr102.push(t76);
   }
-  let t105 = input["pixels"];
-  let arr118 = [];
-  for (let pixels_i107 = 0; pixels_i107 < t105.length; pixels_i107++) {
-    let pixels_el106 = t105[pixels_i107];
-    let t108 = input["lights"];
-    let acc117 = 0.0;
-    for (let lights__o_i110 = 0; lights__o_i110 < t108.length; lights__o_i110++) {
-      let lights__o_el109 = t108[lights__o_i110];
-      let t111 = pixels_el106["px"];
-      let t113 = arr112[lights__o_i110];
-      let t87 = t111 - t113;
-      let t88 = t87 * t87;
-      let t114 = 0.01;
-      let t91 = t88 + t114;
-      let t115 = lights__o_el109["glow"];
-      let t92 = t115 / t91;
-      let t116 = lights__o_el109["wr"];
-      let t54 = t92 * t116;
-      acc117 += t54;
+  let t95 = input["pixels"];
+  let arr108 = [];
+  for (let pixels_i97 = 0; pixels_i97 < t95.length; pixels_i97++) {
+    let pixels_el96 = t95[pixels_i97];
+    let t98 = input["lights"];
+    let acc107 = 0.0;
+    for (let lights_pair_i100 = 0; lights_pair_i100 < t98.length; lights_pair_i100++) {
+      let lights_pair_el99 = t98[lights_pair_i100];
+      let t101 = pixels_el96["px"];
+      let t103 = arr102[lights_pair_i100];
+      let t78 = t101 - t103;
+      let t79 = t78 * t78;
+      let t104 = 0.01;
+      let t82 = t79 + t104;
+      let t105 = lights_pair_el99["glow"];
+      let t83 = t105 / t82;
+      let t106 = lights_pair_el99["wr"];
+      let t49 = t83 * t106;
+      acc107 += t49;
     }
-    arr118.push(acc117);
+    arr108.push(acc107);
   }
-  return arr118;
+  return arr108;
 }
 
 export function evaluate(input, { validate = false } = {}) {
   if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
-  let t45 = input["step"];
-  let t15 = __core_to_float(t45);
-  let t46 = 0.03;
-  let t17 = t15 * t46;
-  let t47 = input["lights"];
-  let arr60 = [];
-  for (let lights__o_i49 = 0; lights__o_i49 < t47.length; lights__o_i49++) {
-    let lights__o_el48 = t47[lights__o_i49];
-    let t50 = lights__o_el48["ph"];
-    let t23 = t17 + t50;
-    let t24 = Math.cos(t23);
-    let t51 = lights__o_el48["r"];
-    let t29 = t24 * t51;
-    let t52 = lights__o_el48["bx"];
-    let t30 = t52 + t29;
-    arr60.push(t30);
+  let t40 = input["step"];
+  let t13 = __core_to_float(t40);
+  let t41 = 0.03;
+  let t15 = t13 * t41;
+  let t42 = input["lights"];
+  let arr55 = [];
+  for (let lights_i44 = 0; lights_i44 < t42.length; lights_i44++) {
+    let lights_el43 = t42[lights_i44];
+    let t45 = lights_el43["ph"];
+    let t20 = t15 + t45;
+    let t21 = Math.cos(t20);
+    let t46 = lights_el43["r"];
+    let t25 = t21 * t46;
+    let t47 = lights_el43["bx"];
+    let t26 = t47 + t25;
+    arr55.push(t26);
   }
-  let t53 = input["pixels"];
-  let arr66 = [];
-  for (let pixels_i55 = 0; pixels_i55 < t53.length; pixels_i55++) {
-    let pixels_el54 = t53[pixels_i55];
-    let t56 = input["lights"];
-    let acc65 = 0.0;
-    for (let lights__o_i58 = 0; lights__o_i58 < t56.length; lights__o_i58++) {
-      let lights__o_el57 = t56[lights__o_i58];
-      let t59 = pixels_el54["px"];
-      let t61 = arr60[lights__o_i58];
-      let t32 = t59 - t61;
-      let t33 = t32 * t32;
-      let t62 = 0.01;
-      let t36 = t33 + t62;
-      let t63 = lights__o_el57["glow"];
-      let t37 = t63 / t36;
-      let t64 = lights__o_el57["wr"];
-      let t43 = t37 * t64;
-      acc65 += t43;
+  let t48 = input["pixels"];
+  let arr61 = [];
+  for (let pixels_i50 = 0; pixels_i50 < t48.length; pixels_i50++) {
+    let pixels_el49 = t48[pixels_i50];
+    let t51 = input["lights"];
+    let acc60 = 0.0;
+    for (let lights_pair_i53 = 0; lights_pair_i53 < t51.length; lights_pair_i53++) {
+      let lights_pair_el52 = t51[lights_pair_i53];
+      let t54 = pixels_el49["px"];
+      let t56 = arr55[lights_pair_i53];
+      let t28 = t54 - t56;
+      let t29 = t28 * t28;
+      let t57 = 0.01;
+      let t32 = t29 + t57;
+      let t58 = lights_pair_el52["glow"];
+      let t33 = t58 / t32;
+      let t59 = lights_pair_el52["wr"];
+      let t38 = t33 * t59;
+      acc60 += t38;
     }
-    arr66.push(acc65);
+    arr61.push(acc60);
   }
-  let joint_result = { "brightness": arr66 };
+  let joint_result = { "brightness": arr61 };
   return joint_result;
 }
 

@@ -1,0 +1,43 @@
+function members:
+  %v1 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v3 = load_field (:v2) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v4 = load_field (:v3) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v5 = load_field (:v4) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+function big_groups:
+  %v6 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v7 = load_field (:v6) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v8 = load_field (:v7) [field=:gid, plan_ref="groups.group.gid"] groups -> integer
+  %v17 = load_field (:v7) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v18 = load_field (:v17) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v19 = load_field (:v18) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+  %v10 = reduce (:v19) [fn=:agg.count, link=groups.group.members.parent] groups -> integer
+  %v11 = constant [value=0] One -> integer
+  %v12 = pull (:v11) [link=groups.parent] groups -> integer
+  %v13 = map (:v10, :v12) [fn=:core.gt] groups -> boolean
+  %v14 = pull (:v8, :v13) [link=Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)).source] Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> integer
+function sizes:
+  %v23 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v24 = load_field (:v23) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v25 = load_field (:v24) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v26 = load_field (:v25) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v27 = load_field (:v26) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+  %v17 = reduce (:v27) [fn=:agg.count, link=groups.group.members.parent] groups -> integer
+  %v18 = constant [value=0] One -> integer
+  %v19 = pull (:v18) [link=groups.parent] groups -> integer
+  %v20 = map (:v17, :v19) [fn=:core.gt] groups -> boolean
+  %v21 = pull (:v27, :v20) [link=Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups).right] Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups) -> string
+  %v22 = reduce (:v21) [fn=:agg.count, link=Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups).left] Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v3 = load_field (:v2) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v4 = load_field (:v3) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v5 = load_field (:v4) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+  %v6 = reduce (:v5) [fn=:agg.count, link=groups.group.members.parent] groups -> integer
+  %v7 = constant [value=0] One -> integer
+  %v8 = pull (:v7) [link=groups.parent] groups -> integer
+  %v9 = map (:v6, :v8) [fn=:core.gt] groups -> boolean
+  %v10 = pull (:v5, :v9) [link=Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups).right] Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups) -> string
+  %v11 = reduce (:v10) [fn=:agg.count, link=Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups).left] Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> integer
+  %joint_result = make_object (:v11) [keys=[:sizes]] One -> hash

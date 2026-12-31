@@ -21,7 +21,7 @@ RSpec.describe Kumi::FunctionRegistry, ".compose" do
 
   it "preserves the default fingerprint and makes composition order independent" do
     baseline = described_class.compose
-    expect(baseline.registry_ref).to eq("sha256:ca9617c9ea33c788a4cc7ec149497e7fcd1a95dfb93cd9fcc96a4e7db12fb418")
+    expect(baseline.registry_ref).to eq("sha256:d8df037dee8621d84297bbbd34b5585ca3fce64eb6d2ebac05cd5d07fe5192d1")
     expect(baseline.kernel_for(:select, target: :ruby).id).to eq("select:ruby:v1")
     a = operation
     b = operation("demo.other")

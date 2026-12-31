@@ -1,0 +1,54 @@
+function uid:
+  %v4 = load_input [key=:users] One -> "unknown"
+  %arr9 = array_init One -> "unknown"
+  %users_el5 = loop_start (:v4) [index=:users_i6] users -> "unknown"
+    %v7 = load_field (:users_el5) [field=:uid] One -> integer
+    array_push (:arr9, :v7) One -> "unknown"
+  loop_end users -> "unknown"
+function grid:
+  %v14 = load_input [key=:users] One -> "unknown"
+  %arr22 = array_init One -> "unknown"
+  %users_el15 = loop_start (:v14) [index=:users_i16] users -> "unknown"
+    %v17 = load_input [key=:groups] One -> "unknown"
+    %arr23 = array_init One -> "unknown"
+    %groups_pair_el18 = loop_start (:v17) [index=:groups_pair_i19] Pair(users, groups, over: One) -> "unknown"
+      %v20 = load_field (:users_el15) [field=:uid] One -> integer
+      %v21 = load_field (:groups_pair_el18) [field=:gid] One -> integer
+      %v10 = kernel_call (:v20, :v21) [fn=:core.add] Pair(users, groups, over: One) -> integer
+      array_push (:arr23, :v10) One -> "unknown"
+    loop_end Pair(users, groups, over: One) -> "unknown"
+    array_push (:arr22, :arr23) One -> "unknown"
+  loop_end users -> "unknown"
+function totals:
+  %v22 = load_input [key=:users] One -> "unknown"
+  %arr31 = array_init One -> "unknown"
+  %users_el23 = loop_start (:v22) [index=:users_i24] users -> "unknown"
+    %v25 = load_input [key=:groups] One -> "unknown"
+    %acc30 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+    %groups_pair_el26 = loop_start (:v25) [index=:groups_pair_i27] Pair(users, groups, over: One) -> "unknown"
+      %v28 = load_field (:users_el23) [field=:uid] One -> integer
+      %v29 = load_field (:groups_pair_el26) [field=:gid] One -> integer
+      %v21 = kernel_call (:v28, :v29) [fn=:core.add] Pair(users, groups, over: One) -> integer
+      acc_step (:acc30, :v21) [fn=:agg.sum, nil_init=false] One -> integer
+    loop_end Pair(users, groups, over: One) -> "unknown"
+    array_push (:arr31, :acc30) One -> "unknown"
+  loop_end users -> "unknown"
+function __kumi_evaluate:
+  %v11 = load_input [key=:users] One -> "unknown"
+  %arr20 = array_init One -> "unknown"
+  %arr22 = array_init One -> "unknown"
+  %users_el12 = loop_start (:v11) [index=:users_i13] users -> "unknown"
+    %v14 = load_input [key=:groups] One -> "unknown"
+    %acc19 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+    %arr21 = array_init One -> "unknown"
+    %groups_pair_el15 = loop_start (:v14) [index=:groups_pair_i16] Pair(users, groups, over: One) -> "unknown"
+      %v17 = load_field (:users_el12) [field=:uid] One -> integer
+      %v18 = load_field (:groups_pair_el15) [field=:gid] One -> integer
+      %v9 = kernel_call (:v17, :v18) [fn=:core.add] Pair(users, groups, over: One) -> integer
+      array_push (:arr21, :v9) One -> "unknown"
+      acc_step (:acc19, :v9) [fn=:agg.sum, nil_init=false] One -> integer
+    loop_end Pair(users, groups, over: One) -> "unknown"
+    array_push (:arr20, :arr21) One -> "unknown"
+    array_push (:arr22, :acc19) One -> "unknown"
+  loop_end users -> "unknown"
+  %joint_result = make_object (:arr20, :arr22) [keys=[:grid, :totals]] One -> hash

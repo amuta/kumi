@@ -70,7 +70,7 @@ module Kumi
           folded_call = if folded_args.map(&:object_id) == node.args.map(&:object_id)
                           node
                         else
-                          NAST::Call.new(fn: node.fn,
+                          NAST::Call.new(fn: node.fn, meta: node.meta,
                                          args: folded_args,
                                          opts: node.opts,
                                          loc: node.loc)

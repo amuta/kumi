@@ -1,16 +1,16 @@
 function order_subtotal:
-  %v1 = load_input [key=:order_items, chain=[], plan_ref="order_items"] [] -> array<hash>
-  %v2 = import_call (:v1) [fn_name=:subtotal, source_module="Kumi::TestSharedSchemas::Subtotal", mapping_keys=[:items]] [] -> integer
+  %v1 = load_input [key=:order_items, chain=[], plan_ref="order_items"] One -> array<hash>
+  %v2 = import_call (:v1) [fn_name=:subtotal, source_module="Kumi::TestSharedSchemas::Subtotal", mapping_keys=[:items], bindings={One => One, items => order_items, input_arguments: {items: order_items}}] One -> integer
 function tax_amount:
-  %v3 = decl_ref [name=:order_subtotal] [] -> integer
-  %v4 = load_input [key=:tax_rate, chain=[], plan_ref="tax_rate"] [] -> integer
-  %v5 = map (:v3, :v4) [fn=:core.mul:numeric] [] -> integer
+  %v3 = decl_ref [name=:order_subtotal] One -> integer
+  %v4 = load_input [key=:tax_rate, chain=[], plan_ref="tax_rate"] One -> integer
+  %v5 = map (:v3, :v4) [fn=:core.mul:numeric] One -> integer
 function total:
-  %v6 = decl_ref [name=:order_subtotal] [] -> integer
-  %v7 = decl_ref [name=:tax_amount] [] -> integer
-  %v8 = map (:v6, :v7) [fn=:core.add] [] -> integer
+  %v6 = decl_ref [name=:order_subtotal] One -> integer
+  %v7 = decl_ref [name=:tax_amount] One -> integer
+  %v8 = map (:v6, :v7) [fn=:core.add] One -> integer
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:order_subtotal] [] -> integer
-  %joint_value_1 = decl_ref [name=:tax_amount] [] -> integer
-  %joint_value_2 = decl_ref [name=:total] [] -> integer
-  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:order_subtotal, :tax_amount, :total]] [] -> hash
+  %joint_value_0 = decl_ref [name=:order_subtotal] One -> integer
+  %joint_value_1 = decl_ref [name=:tax_amount] One -> integer
+  %joint_value_2 = decl_ref [name=:total] One -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:order_subtotal, :tax_amount, :total]] One -> hash

@@ -151,110 +151,106 @@ export function _cell_over_limit(input) {
 }
 
 export function _cell_sum(input) {
-  let t34 = input["cube"];
-  let arr44 = [];
-  for (let cube_i36 = 0; cube_i36 < t34.length; cube_i36++) {
-    let cube_el35 = t34[cube_i36];
-    let arr45 = [];
-    for (let layer_i38 = 0; layer_i38 < cube_el35.length; layer_i38++) {
-      let layer_el37 = cube_el35[layer_i38];
-      let acc43 = 0;
-      for (let row_i40 = 0; row_i40 < layer_el37.length; row_i40++) {
-        let row_el39 = layer_el37[row_i40];
-        let t41 = 100;
-        let t33 = row_el39 > t41;
-        let t42 = 0;
-        let t25 = t33 ? row_el39 : t42;
-        acc43 += t25;
+  let t32 = input["cube"];
+  let arr41 = [];
+  for (let cube_i34 = 0; cube_i34 < t32.length; cube_i34++) {
+    let cube_el33 = t32[cube_i34];
+    let arr42 = [];
+    for (let layer_i36 = 0; layer_i36 < cube_el33.length; layer_i36++) {
+      let layer_el35 = cube_el33[layer_i36];
+      let acc40 = 0;
+      for (let row_i38 = 0; row_i38 < layer_el35.length; row_i38++) {
+        let row_el37 = layer_el35[row_i38];
+        let t39 = 100;
+        let t31 = row_el37 > t39;
+        if (t31) {
+          acc40 += row_el37;
+        }
       }
-      arr45.push(acc43);
+      arr42.push(acc40);
     }
-    arr44.push(arr45);
+    arr41.push(arr42);
   }
-  return arr44;
+  return arr41;
 }
 
 export function _count_over_limit(input) {
-  let t43 = input["cube"];
-  let acc55 = 0;
-  for (let cube_i45 = 0; cube_i45 < t43.length; cube_i45++) {
-    let cube_el44 = t43[cube_i45];
-    let acc54 = 0;
-    for (let layer_i47 = 0; layer_i47 < cube_el44.length; layer_i47++) {
-      let layer_el46 = cube_el44[layer_i47];
-      let acc53 = 0;
-      for (let row_i49 = 0; row_i49 < layer_el46.length; row_i49++) {
-        let row_el48 = layer_el46[row_i49];
-        let t50 = 100;
-        let t42 = row_el48 > t50;
-        let t51 = 1;
-        let t52 = 0;
-        let t32 = t42 ? t51 : t52;
-        acc53 += t32;
+  let t39 = input["cube"];
+  let acc50 = 0;
+  for (let cube_i41 = 0; cube_i41 < t39.length; cube_i41++) {
+    let cube_el40 = t39[cube_i41];
+    let acc49 = 0;
+    for (let layer_i43 = 0; layer_i43 < cube_el40.length; layer_i43++) {
+      let layer_el42 = cube_el40[layer_i43];
+      let acc48 = 0;
+      for (let row_i45 = 0; row_i45 < layer_el42.length; row_i45++) {
+        let row_el44 = layer_el42[row_i45];
+        let t46 = 100;
+        let t38 = row_el44 > t46;
+        if (t38) {
+          let t47 = 1;
+          acc48 += t47;
+        }
       }
-      acc54 += acc53;
+      acc49 += acc48;
     }
-    acc55 += acc54;
+    acc50 += acc49;
   }
-  return acc55;
+  return acc50;
 }
 
 export function evaluate(input, { validate = false } = {}) {
   if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
-  let t34 = input["cube"];
-  let acc47 = 0;
-  let arr70 = [];
-  for (let cube_i36 = 0; cube_i36 < t34.length; cube_i36++) {
-    let cube_el35 = t34[cube_i36];
-    let acc46 = 0;
-    let arr71 = [];
-    for (let layer_i38 = 0; layer_i38 < cube_el35.length; layer_i38++) {
-      let layer_el37 = cube_el35[layer_i38];
-      let acc43 = 0;
-      let acc45 = 0;
-      for (let row_i40 = 0; row_i40 < layer_el37.length; row_i40++) {
-        let row_el39 = layer_el37[row_i40];
-        let t41 = 100;
-        let t17 = row_el39 > t41;
-        let t42 = 0;
-        let t24 = t17 ? row_el39 : t42;
-        acc43 += t24;
-        let t44 = 1;
-        let t30 = t17 ? t44 : t42;
-        acc45 += t30;
+  let t30 = input["cube"];
+  let acc42 = 0;
+  let arr65 = [];
+  let t43 = input["cube"];
+  let arr47 = [];
+  let arr53 = [];
+  let arr62 = [];
+  for (let cube_i32 = 0; cube_i32 < t30.length; cube_i32++) {
+    let cube_el31 = t30[cube_i32];
+    let acc41 = 0;
+    let arr66 = [];
+    for (let layer_i34 = 0; layer_i34 < cube_el31.length; layer_i34++) {
+      let layer_el33 = cube_el31[layer_i34];
+      let acc38 = 0;
+      let acc40 = 0;
+      for (let row_i36 = 0; row_i36 < layer_el33.length; row_i36++) {
+        let row_el35 = layer_el33[row_i36];
+        let t37 = 100;
+        let t21 = row_el35 > t37;
+        if (t21) {
+          acc38 += row_el35;
+          let t39 = 1;
+          acc40 += t39;
+        }
       }
-      arr71.push(acc43);
-      acc46 += acc45;
+      arr66.push(acc38);
+      acc41 += acc40;
     }
-    arr70.push(arr71);
-    acc47 += acc46;
-  }
-  let t48 = input["cube"];
-  let arr52 = [];
-  let arr58 = [];
-  let arr67 = [];
-  for (let cube_i50 = 0; cube_i50 < t34.length; cube_i50++) {
-    let cube_el49 = t34[cube_i50];
-    arr52.push(cube_el49);
-    let arr59 = [];
-    for (let layer_i56 = 0; layer_i56 < cube_el49.length; layer_i56++) {
-      let layer_el55 = cube_el49[layer_i56];
-      arr59.push(layer_el55);
+    arr65.push(arr66);
+    acc42 += acc41;
+    arr47.push(cube_el31);
+    let arr54 = [];
+    for (let layer_i51 = 0; layer_i51 < cube_el31.length; layer_i51++) {
+      let layer_el50 = cube_el31[layer_i51];
+      arr54.push(layer_el50);
     }
-    arr58.push(arr59);
-    let arr68 = [];
-    for (let layer_i63 = 0; layer_i63 < cube_el49.length; layer_i63++) {
-      let layer_el62 = cube_el49[layer_i63];
-      let arr69 = [];
-      for (let row_i65 = 0; row_i65 < layer_el62.length; row_i65++) {
-        let row_el64 = layer_el62[row_i65];
-        arr69.push(row_el64);
+    arr53.push(arr54);
+    let arr63 = [];
+    for (let layer_i58 = 0; layer_i58 < cube_el31.length; layer_i58++) {
+      let layer_el57 = cube_el31[layer_i58];
+      let arr64 = [];
+      for (let row_i60 = 0; row_i60 < layer_el57.length; row_i60++) {
+        let row_el59 = layer_el57[row_i60];
+        arr64.push(row_el59);
       }
-      arr68.push(arr69);
+      arr63.push(arr64);
     }
-    arr67.push(arr68);
+    arr62.push(arr63);
   }
-  let joint_result = { "cube": t48, "layer": arr52, "row": arr58, "cell": arr67, "cell_sum": arr70, "count_over_limit": acc47 };
+  let joint_result = { "cube": t43, "layer": arr47, "row": arr53, "cell": arr62, "cell_sum": arr65, "count_over_limit": acc42 };
   return joint_result;
 }
 

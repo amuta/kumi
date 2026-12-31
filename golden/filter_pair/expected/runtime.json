@@ -1,0 +1,30 @@
+{
+  "matches": [
+    [
+      true,
+      false,
+      false
+    ],
+    [
+      false,
+      true,
+      false
+    ],
+    [
+      false,
+      true,
+      false
+    ]
+  ],
+  "names": [
+    [
+      "root"
+    ],
+    [
+      "sudo"
+    ],
+    [
+      "sudo"
+    ]
+  ]
+}

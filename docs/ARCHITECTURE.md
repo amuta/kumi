@@ -13,7 +13,7 @@ Schema source (.kumi text or Ruby DSL)
   -> NAST         normalized AST
   -> SNAST        semantic AST with dimensional/type stamps
   -> DFIR         dataflow graph; access paths, imports, structural cleanup
-  -> VecIR        axis-aware value semantics; every value stamped axes+dtype
+  -> VecIR        typed values with explicit row sets and link paths
   -> LoopIR       explicit execution structure: loops, accumulators, reads
   -> Emitters     Ruby / JavaScript serialization
 ```
@@ -46,19 +46,20 @@ The first graph-shaped semantic layer.
 
 - lowers SNAST into per-declaration dataflow functions
 - normalizes input traversal and access paths against the input plans
-- inlines declaration references and **schema imports** (callee bodies are
-  spliced in; axis names and plan references are canonicalized to the
-  caller's input plans at this boundary)
-- canonicalizes tuples/objects, runs CSE, dedup, and broadcast cleanup
+- inlines declarations and **schema imports**, substituting the caller's
+  inputs in row sets, expression keys, link paths and navigation plans
+- canonicalizes tuples and objects and eliminates redundant computations
 
 Bugs about input access, import behavior, or graph structure belong here.
 
 ### VecIR
 
-Pure, declarative, axis-aware value semantics.
+Pure computations over [row sets](row-sets-design.md).
 
-- every value is stamped with `axes` (named, ordered) and `dtype`
-- broadcasts, shifts, indices, maps, selects, and reductions are explicit ops
+- every value is stamped with `rows` and `dtype`
+- `pull` and `reduce` carry resolved link paths, with filter predicates
+  and grouping keys supplied as operands where needed
+- shifts, indices, maps and selects are explicit ops
 - deterministic vector-level rewrites (GVN, canonicalization)
 - no execution, storage, or target concerns
 
@@ -68,14 +69,15 @@ See [lib/kumi/ir/vec_definition.md](../lib/kumi/ir/vec_definition.md).
 
 The execution layer. Lowering from VecIR materializes:
 
-- loop nests (`loop_start`/`loop_end`) over axis carrier arrays
+- loop nests (`loop_start`/`loop_end`) over arrays
+- guarded blocks (`guard_start`/`guard_end`) for filtered work
+- ordered tables for grouping and reductions onto the right side of pairs
 - reductions as `acc_init`/`acc_step`/`acc_load`
-- `axis_index` as loop index registers; `axis_shift` as policy-explicit
-  shifted reads
+- `index` as loop index registers and `shift` as reads with explicit policies
 - materialization (`array_init`/`array_push`/`index_read`) for values that
   cross loop boundaries
 
-After LoopIR, emitters never infer axes, rediscover broadcasts, or branch on
+After LoopIR, emitters never infer row sets, rediscover projections, or branch on
 rank. If a backend still needs vector semantics to emit code, LoopIR is not
 finished.
 
@@ -104,9 +106,9 @@ layer contract, not optional diagnostics:
 
 - **`DFValidatePass`** — legal op families, access-path rules, root-only
   `load_input`, object/tuple sanity
-- **`VecValidatePass`** — axes/dtype present on every value, broadcast and
-  reduction shape rules
-- **`LoopValidatePass`** — only execution opcodes, balanced loops,
+- **`VecValidatePass`** — rows and dtype on every value, valid path endpoints
+  and computed-row operands
+- **`LoopValidatePass`** — only execution opcodes, balanced loops and guards,
   defs-before-use, defined returns
 
 Validator specs include negative cases for illegal states, not only golden
@@ -116,7 +118,7 @@ snapshots of successful pipelines.
 
 When deciding where a fix belongs:
 
-- meaning, traversal, axes, broadcast, or reduction semantics → DFIR / VecIR /
+- meaning, traversal, row sets, projections or reduction semantics → DFIR / VecIR /
   LoopIR
 - materialization, layout, ownership, temporary storage → BufIR
 - emitted target syntax only → the emitter

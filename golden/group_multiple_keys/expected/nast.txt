@@ -1,0 +1,33 @@
+(NAST
+  (VALUE uid
+    (InputRef [:users, :user, :uid])
+  )
+  (VALUE by_gid
+    (Call :distinct
+    (InputRef [:users, :user, :gid])
+  )
+  )
+  (VALUE by_flag
+    (Call :distinct
+    (Call :"core.gt"
+      (Ref uid)
+      (Const 1000)
+    )
+  )
+  )
+  (VALUE gid_counts
+    (Call :count
+    (Ref uid)
+  )
+  )
+  (VALUE flag_counts
+    (Call :count
+    (Ref uid)
+  )
+  )
+  (VALUE total
+    (Call :sum
+    (Ref uid)
+  )
+  )
+)

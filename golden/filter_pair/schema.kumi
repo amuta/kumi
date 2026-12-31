@@ -1,0 +1,25 @@
+schema do
+  input do
+    array :users do
+      hash :user do
+        string :name
+        integer :uid
+        integer :gid
+      end
+    end
+    array :groups do
+      hash :group do
+        integer :gid
+        string :name
+        array :members do
+          hash :member do
+            string :name
+          end
+        end
+      end
+    end
+  end
+
+  let :matches, input.users.user.gid == outer(input.groups.group.gid)
+  value :names, where(outer(input.groups.group.name), matches)
+end

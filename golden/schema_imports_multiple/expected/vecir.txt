@@ -1,45 +1,45 @@
 function tax_amount:
-  %v1 = load_input [key=:amount, chain=[]] [] -> decimal
-  %v3 = constant [value=0.15] [] -> float
-  %v4 = map (:v1, :v3) [fn=:core.mul:numeric] [] -> decimal
+  %v1 = load_input [key=:amount, chain=[], plan_ref="amount"] One -> decimal
+  %v3 = constant [value=0.15] One -> float
+  %v4 = map (:v1, :v3) [fn=:core.mul:numeric] One -> decimal
 function price_after_tax:
-  %v3 = load_input [key=:amount, chain=[]] [] -> decimal
-  %v8 = constant [value=0.15] [] -> float
-  %v9 = map (:v3, :v8) [fn=:core.mul:numeric] [] -> decimal
-  %v5 = map (:v3, :v9) [fn=:core.add] [] -> decimal
+  %v3 = load_input [key=:amount, chain=[], plan_ref="amount"] One -> decimal
+  %v8 = constant [value=0.15] One -> float
+  %v9 = map (:v3, :v8) [fn=:core.mul:numeric] One -> decimal
+  %v5 = map (:v3, :v9) [fn=:core.add] One -> decimal
 function discounted_price:
-  %v9 = load_input [key=:amount, chain=[]] [] -> decimal
-  %v13 = constant [value=0.15] [] -> float
-  %v14 = map (:v9, :v13) [fn=:core.mul:numeric] [] -> decimal
-  %v12 = map (:v9, :v14) [fn=:core.add] [] -> decimal
-  %v7 = load_input [key=:discount_rate, chain=[]] [] -> decimal
-  %v15 = constant [value=1.0] [] -> float
-  %v16 = map (:v15, :v7) [fn=:core.sub] [] -> decimal
-  %v17 = map (:v12, :v16) [fn=:core.mul:numeric] [] -> decimal
+  %v9 = load_input [key=:amount, chain=[], plan_ref="amount"] One -> decimal
+  %v13 = constant [value=0.15] One -> float
+  %v14 = map (:v9, :v13) [fn=:core.mul:numeric] One -> decimal
+  %v12 = map (:v9, :v14) [fn=:core.add] One -> decimal
+  %v7 = load_input [key=:discount_rate, chain=[], plan_ref="discount_rate"] One -> decimal
+  %v15 = constant [value=1.0] One -> float
+  %v16 = map (:v15, :v7) [fn=:core.sub] One -> decimal
+  %v17 = map (:v12, :v16) [fn=:core.mul:numeric] One -> decimal
 function discount_amount:
-  %v12 = load_input [key=:amount, chain=[]] [] -> decimal
-  %v16 = constant [value=0.15] [] -> float
-  %v17 = map (:v12, :v16) [fn=:core.mul:numeric] [] -> decimal
-  %v15 = map (:v12, :v17) [fn=:core.add] [] -> decimal
-  %v10 = load_input [key=:discount_rate, chain=[]] [] -> decimal
-  %v18 = map (:v15, :v10) [fn=:core.mul:numeric] [] -> decimal
+  %v12 = load_input [key=:amount, chain=[], plan_ref="amount"] One -> decimal
+  %v16 = constant [value=0.15] One -> float
+  %v17 = map (:v12, :v16) [fn=:core.mul:numeric] One -> decimal
+  %v15 = map (:v12, :v17) [fn=:core.add] One -> decimal
+  %v10 = load_input [key=:discount_rate, chain=[], plan_ref="discount_rate"] One -> decimal
+  %v18 = map (:v15, :v10) [fn=:core.mul:numeric] One -> decimal
 function final_price:
-  %v13 = load_input [key=:amount, chain=[]] [] -> decimal
-  %v19 = constant [value=0.15] [] -> float
-  %v20 = map (:v13, :v19) [fn=:core.mul:numeric] [] -> decimal
-  %v16 = map (:v13, :v20) [fn=:core.add] [] -> decimal
-  %v17 = load_input [key=:discount_rate, chain=[]] [] -> decimal
-  %v21 = constant [value=1.0] [] -> float
-  %v22 = map (:v21, :v17) [fn=:core.sub] [] -> decimal
-  %v23 = map (:v16, :v22) [fn=:core.mul:numeric] [] -> decimal
+  %v13 = load_input [key=:amount, chain=[], plan_ref="amount"] One -> decimal
+  %v19 = constant [value=0.15] One -> float
+  %v20 = map (:v13, :v19) [fn=:core.mul:numeric] One -> decimal
+  %v16 = map (:v13, :v20) [fn=:core.add] One -> decimal
+  %v17 = load_input [key=:discount_rate, chain=[], plan_ref="discount_rate"] One -> decimal
+  %v21 = constant [value=1.0] One -> float
+  %v22 = map (:v21, :v17) [fn=:core.sub] One -> decimal
+  %v23 = map (:v16, :v22) [fn=:core.mul:numeric] One -> decimal
 function __kumi_evaluate:
-  %v1 = load_input [key=:amount, chain=[]] [] -> decimal
-  %v9 = constant [value=0.15] [] -> float
-  %v10 = map (:v1, :v9) [fn=:core.mul:numeric] [] -> decimal
-  %v4 = map (:v1, :v10) [fn=:core.add] [] -> decimal
-  %v5 = load_input [key=:discount_rate, chain=[]] [] -> decimal
-  %v11 = constant [value=1.0] [] -> float
-  %v12 = map (:v11, :v5) [fn=:core.sub] [] -> decimal
-  %v13 = map (:v4, :v12) [fn=:core.mul:numeric] [] -> decimal
-  %v14 = map (:v4, :v5) [fn=:core.mul:numeric] [] -> decimal
-  %joint_result = make_object (:v10, :v4, :v13, :v14, :v13) [keys=[:tax_amount, :price_after_tax, :discounted_price, :discount_amount, :final_price]] [] -> hash
+  %v1 = load_input [key=:amount, chain=[], plan_ref="amount"] One -> decimal
+  %v9 = constant [value=0.15] One -> float
+  %v10 = map (:v1, :v9) [fn=:core.mul:numeric] One -> decimal
+  %v4 = map (:v1, :v10) [fn=:core.add] One -> decimal
+  %v5 = load_input [key=:discount_rate, chain=[], plan_ref="discount_rate"] One -> decimal
+  %v11 = constant [value=1.0] One -> float
+  %v12 = map (:v11, :v5) [fn=:core.sub] One -> decimal
+  %v13 = map (:v4, :v12) [fn=:core.mul:numeric] One -> decimal
+  %v14 = map (:v4, :v5) [fn=:core.mul:numeric] One -> decimal
+  %joint_result = make_object (:v10, :v4, :v13, :v14, :v13) [keys=[:tax_amount, :price_after_tax, :discounted_price, :discount_amount, :final_price]] One -> hash

@@ -5,7 +5,7 @@ module Kumi
     module Loop
       module Passes
         module Support
-          # Structured view of a LoopIR instruction stream: loop_start/loop_end
+          # Structured view of a LoopIR instruction stream: loop and guard
           # pairs become Nest items so passes can reason about loops as units,
           # then serialize back to the flat form.
           class Nest
@@ -17,7 +17,8 @@ module Kumi
               @end_node = end_node
             end
 
-            def axis = @start.attributes[:axis]
+            def loop? = @start.opcode == :loop_start
+            def rows = @start.rows
             def source_reg = @start.inputs.first
             def elem_reg = @start.result
             def index_reg = @start.attributes[:index]
@@ -36,10 +37,10 @@ module Kumi
 
             instructions.each do |instr|
               case instr.opcode
-              when :loop_start
+              when :loop_start, :guard_start
                 starts << instr
                 bodies << []
-              when :loop_end
+              when :loop_end, :guard_end
                 body = bodies.pop
                 bodies.last << Nest.new(start: starts.pop, body: body, end_node: instr)
               else

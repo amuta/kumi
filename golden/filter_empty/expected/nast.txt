@@ -1,0 +1,30 @@
+(NAST
+  (VALUE uid
+    (InputRef [:users, :user, :uid])
+  )
+  (VALUE empty
+    (Call :where
+    (Ref uid)
+    (Call :"core.lt"
+      (Ref uid)
+      (Const 0)
+    )
+  )
+  )
+  (VALUE names
+    (Call :pull
+    (Ref empty)
+    (InputRef [:users, :user, :name])
+  )
+  )
+  (VALUE total
+    (Call :sum
+    (Ref empty)
+  )
+  )
+  (VALUE size
+    (Call :count
+    (Ref empty)
+  )
+  )
+)

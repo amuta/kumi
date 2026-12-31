@@ -1,0 +1,46 @@
+function uid:
+  %v4 = load_input [key=:users] One -> "unknown"
+  %arr9 = array_init One -> "unknown"
+  %users_el5 = loop_start (:v4) [index=:users_i6] users -> "unknown"
+    %v7 = load_field (:users_el5) [field=:uid] One -> integer
+    array_push (:arr9, :v7) One -> "unknown"
+  loop_end users -> "unknown"
+function matches:
+  %v20 = load_input [key=:groups] One -> "unknown"
+  %arr31 = array_init One -> "unknown"
+  %groups_el21 = loop_start (:v20) [index=:groups_i22] groups -> "unknown"
+    %v23 = load_input [key=:users] One -> "unknown"
+    %acc30 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+    %users_pair_el24 = loop_start (:v23) [index=:users_pair_i25] Pair(groups, users, over: One) -> "unknown"
+      %v26 = load_field (:groups_el21) [field=:gid] One -> integer
+      %v27 = load_field (:users_pair_el24) [field=:gid] One -> integer
+      %v14 = kernel_call (:v26, :v27) [fn=:core.eq] Pair(groups, users, over: One) -> boolean
+      %v28 = constant [value=true] One -> boolean
+      %v17 = kernel_call (:v14, :v28) [fn=:core.eq] Pair(groups, users, over: One) -> boolean
+      guard_start (:v17) Where(Pair(groups, users, over: One), core.eq(core.eq(groups.group.gid, outer(users.user.gid)), true)) -> "unknown"
+        %v29 = constant [value=1] One -> integer
+        acc_step (:acc30, :v29) [fn=:agg.count, nil_init=false] One -> integer
+      guard_end Where(Pair(groups, users, over: One), core.eq(core.eq(groups.group.gid, outer(users.user.gid)), true)) -> "unknown"
+    loop_end Pair(groups, users, over: One) -> "unknown"
+    array_push (:arr31, :acc30) One -> "unknown"
+  loop_end groups -> "unknown"
+function __kumi_evaluate:
+  %v17 = load_input [key=:groups] One -> "unknown"
+  %arr28 = array_init One -> "unknown"
+  %groups_el18 = loop_start (:v17) [index=:groups_i19] groups -> "unknown"
+    %v20 = load_input [key=:users] One -> "unknown"
+    %acc27 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+    %users_pair_el21 = loop_start (:v20) [index=:users_pair_i22] Pair(groups, users, over: One) -> "unknown"
+      %v23 = load_field (:groups_el18) [field=:gid] One -> integer
+      %v24 = load_field (:users_pair_el21) [field=:gid] One -> integer
+      %v11 = kernel_call (:v23, :v24) [fn=:core.eq] Pair(groups, users, over: One) -> boolean
+      %v25 = constant [value=true] One -> boolean
+      %v14 = kernel_call (:v11, :v25) [fn=:core.eq] Pair(groups, users, over: One) -> boolean
+      guard_start (:v14) Where(Pair(groups, users, over: One), core.eq(core.eq(groups.group.gid, outer(users.user.gid)), true)) -> "unknown"
+        %v26 = constant [value=1] One -> integer
+        acc_step (:acc27, :v26) [fn=:agg.count, nil_init=false] One -> integer
+      guard_end Where(Pair(groups, users, over: One), core.eq(core.eq(groups.group.gid, outer(users.user.gid)), true)) -> "unknown"
+    loop_end Pair(groups, users, over: One) -> "unknown"
+    array_push (:arr28, :acc27) One -> "unknown"
+  loop_end groups -> "unknown"
+  %joint_result = make_object (:arr28) [keys=[:matches]] One -> hash

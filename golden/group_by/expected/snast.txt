@@ -1,0 +1,25 @@
+(SNAST
+  (VALUE by_gid
+    (Reduce :distinct link=users.group(users.user.gid)
+      (InputRef users.user.gid key_chain=[]) :: users -> integer
+      (InputRef users.user.gid key_chain=[]) :: users -> integer
+    ) :: Distinct(users, users.user.gid, over: One) -> integer
+  ) :: Distinct(users, users.user.gid, over: One) -> integer
+  (VALUE sizes
+    (Reduce :agg.count link=users.group(users.user.gid)
+      (InputRef users.user.uid key_chain=[]) :: users -> integer
+      (InputRef users.user.gid key_chain=[]) :: users -> integer
+    ) :: Distinct(users, users.user.gid, over: One) -> integer
+  ) :: Distinct(users, users.user.gid, over: One) -> integer
+  (VALUE totals
+    (Reduce :agg.sum link=users.group(users.user.gid)
+      (InputRef users.user.uid key_chain=[]) :: users -> integer
+      (InputRef users.user.gid key_chain=[]) :: users -> integer
+    ) :: Distinct(users, users.user.gid, over: One) -> integer
+  ) :: Distinct(users, users.user.gid, over: One) -> integer
+  (VALUE total_count
+    (Reduce :agg.sum link=Distinct(users, users.user.gid, over: One).parent
+      (Ref sizes) :: Distinct(users, users.user.gid, over: One) -> integer
+    ) :: One -> integer
+  ) :: One -> integer
+)

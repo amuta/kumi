@@ -1,0 +1,24 @@
+function uid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+function matches:
+  %v4 = constant [value=1] One -> integer
+  %v5 = pull (:v4) [link=Pair(groups, users, over: One).left.parent] Pair(groups, users, over: One) -> integer
+  %v6 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v7 = load_field (:v6) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v8 = load_field (:v7) [field=:gid, plan_ref="groups.group.gid"] groups -> integer
+  %v9 = pull (:v8) [link=Pair(groups, users, over: One).left] Pair(groups, users, over: One) -> integer
+  %v10 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v11 = load_field (:v10) [field=:user, plan_ref="users.user"] users -> hash
+  %v12 = load_field (:v11) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v13 = pull (:v12) [link=Pair(groups, users, over: One).right] Pair(groups, users, over: One) -> integer
+  %v14 = map (:v9, :v13) [fn=:core.eq] Pair(groups, users, over: One) -> boolean
+  %v15 = constant [value=true] One -> boolean
+  %v16 = pull (:v15) [link=Pair(groups, users, over: One).left.parent] Pair(groups, users, over: One) -> boolean
+  %v17 = map (:v14, :v16) [fn=:core.eq] Pair(groups, users, over: One) -> boolean
+  %v18 = pull (:v5, :v17) [link=Where(Pair(groups, users, over: One), core.eq(core.eq(groups.group.gid, outer(users.user.gid)), true)).source] Where(Pair(groups, users, over: One), core.eq(core.eq(groups.group.gid, outer(users.user.gid)), true)) -> integer
+  %v19 = reduce (:v18) [fn=:agg.count, link=Where(Pair(groups, users, over: One), core.eq(core.eq(groups.group.gid, outer(users.user.gid)), true)).source.left] groups -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:matches] groups -> integer
+  %joint_result = make_object (:joint_value_0) [keys=[:matches]] One -> hash

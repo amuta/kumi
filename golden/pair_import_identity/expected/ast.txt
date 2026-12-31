@@ -1,0 +1,32 @@
+(Root
+  inputs: [
+    (InputDeclaration :users :array
+      [
+        (InputDeclaration :user :hash
+          [
+            (InputDeclaration :uid :integer)
+            (InputDeclaration :gid :integer)
+          ]
+        )
+      ]
+    )
+  ]
+  values: [
+    (ValueDeclaration :uid
+      (InputElementReference users.user.uid)
+    )
+    (ValueDeclaration :totals
+      (CallExpression :sum
+        (CallExpression :add
+          (ImportCall :other_uid
+            (records (InputReference :users))
+          )
+          (CallExpression :cross
+            (DeclarationReference :uid)
+          )
+        )
+      )
+    )
+  ]
+  traits: []
+)

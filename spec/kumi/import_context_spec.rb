@@ -16,7 +16,7 @@ RSpec.describe "import dependencies" do
 
   let(:registry) { registry_for([operation, both("= $0 > 0")]) }
 
-  it "inlines a validated transitive predicate with remapped axes and emits only the parent" do
+  it "inlines a validated transitive predicate with remapped rows and emits only the parent" do
     Kumi::Analyzer.analyze!(source, registry:, targets: [])
     Kumi::Analyzer::TARGET_PASSES.each { |pass| allow(pass).to receive(:new).and_call_original }
     state = Kumi::Analyzer.analyze!(parent(source), registry:).state
@@ -24,7 +24,7 @@ RSpec.describe "import dependencies" do
     instructions = state[:df_module].fetch_function(:result).entry_block.instructions
     expect(instructions.map(&:opcode)).not_to include(:import_call)
     expect(instructions.last.attributes[:fn].to_s).to eq("demo.positive")
-    expect(instructions.last.axes).to eq([:zs])
+    expect(instructions.last.rows).to eq(Kumi::RowSet.input(:zs))
     child = state[:imported_schemas][:mapped][:analyzed_state]
     expect(child[:registry]).to equal(registry)
     expect(child[:semantic_profile]).to eq(state[:semantic_profile])

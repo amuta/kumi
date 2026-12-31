@@ -82,13 +82,7 @@ module Kumi
         result.join("\n")
       end
 
-      def generate_ir(path)
-        schema, = Kumi::Frontends.load(path: path)
-        res = Kumi::Analyzer.analyze!(schema)
-        return nil unless res.state[:ir_module]
-
-        Kumi::Support::IRRender.to_text(res.state[:ir_module], analysis_state: res.state)
-      end
+      def generate_ir(path) = generate_dfir_optimized(path)
 
       def generate_nast(path)
         res = analyze_schema(path, stop_after: "NormalizeToNASTPass")

@@ -1,18 +1,18 @@
 (SNAST
   (VALUE regional_sales
-    (Reduce :agg.sum over [sales]
-      (InputRef regions.region.sales.sale.amount key_chain=[]) :: [regions, sales] -> integer
-    ) :: [regions] -> integer
-  ) :: [regions] -> integer
+    (Reduce :agg.sum link=regions.region.sales.parent
+      (InputRef regions.region.sales.sale.amount key_chain=[]) :: regions.region.sales -> integer
+    ) :: regions -> integer
+  ) :: regions -> integer
   (VALUE total_sales
-    (Reduce :agg.sum over [regions]
-      (Ref regional_sales) :: [regions] -> integer
-    ) :: [] -> integer
-  ) :: [] -> integer
+    (Reduce :agg.sum link=regions.parent
+      (Ref regional_sales) :: regions -> integer
+    ) :: One -> integer
+  ) :: One -> integer
   (VALUE adjusted_total
     (Call :core.add
-      (Ref total_sales) :: [] -> integer
-      (InputRef adjustment key_chain=[]) :: [] -> integer
-    ) :: [] -> integer
-  ) :: [] -> integer
+      (Ref total_sales) :: One -> integer
+      (InputRef adjustment key_chain=[]) :: One -> integer
+    ) :: One -> integer
+  ) :: One -> integer
 )

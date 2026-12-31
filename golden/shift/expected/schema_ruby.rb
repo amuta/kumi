@@ -10,8 +10,8 @@ module Kumi::Compiled::KUMI_1d0410f0305c71cf4ed6b52f65366e3d12289285626a0bc0b45a
       t10_j = cells_i6 - (1)
       t10 = t10_j >= 0 && t10_j < t8
       t11 = 0
-      t1 = t10 ? t9 : t11
-      arr12 << t1
+      t3 = t10 ? t9 : t11
+      arr12 << t3
     end
     return arr12
   end
@@ -26,8 +26,8 @@ module Kumi::Compiled::KUMI_1d0410f0305c71cf4ed6b52f65366e3d12289285626a0bc0b45a
       t13_j = cells_i9 - (-1)
       t13 = t13_j >= 0 && t13_j < t11
       t14 = 0
-      t4 = t13 ? t12 : t14
-      arr15 << t4
+      t6 = t13 ? t12 : t14
+      arr15 << t6
     end
     return arr15
   end

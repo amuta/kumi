@@ -1,5 +1,5 @@
 x: array (array) access_mode=element
-  └─> y: element_access → array_loop
+  └─> y: element_access
   y: array (array) access_mode=element
     └─> _: element_access
     _: integer

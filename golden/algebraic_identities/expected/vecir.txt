@@ -1,59 +1,57 @@
 function times_one:
-  %v1 = load_input [key=:items, chain=[]] [items] -> float
-  %v2 = load_field (:v1) [field=:item] [items] -> float
-  %v3 = load_field (:v2) [field=:price] [items] -> float
-  %v4 = constant [value=1.0] [] -> float
-  %v5 = axis_broadcast (:v4) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v6 = map (:v3, :v5) [fn=:core.mul:numeric] [items] -> float
+  %v1 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] items -> hash
+  %v3 = load_field (:v2) [field=:price, plan_ref="items.item.price"] items -> float
+  %v4 = constant [value=1.0] One -> float
+  %v5 = pull (:v4) [link=items.parent] items -> float
+  %v6 = map (:v3, :v5) [fn=:core.mul:numeric] items -> float
 function div_one:
-  %v7 = load_input [key=:items, chain=[]] [items] -> float
-  %v8 = load_field (:v7) [field=:item] [items] -> float
-  %v9 = load_field (:v8) [field=:price] [items] -> float
-  %v10 = constant [value=1.0] [] -> float
-  %v11 = axis_broadcast (:v10) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v12 = map (:v9, :v11) [fn=:core.div] [items] -> float
+  %v7 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v8 = load_field (:v7) [field=:item, plan_ref="items.item"] items -> hash
+  %v9 = load_field (:v8) [field=:price, plan_ref="items.item.price"] items -> float
+  %v10 = constant [value=1.0] One -> float
+  %v11 = pull (:v10) [link=items.parent] items -> float
+  %v12 = map (:v9, :v11) [fn=:core.div] items -> float
 function sub_zero:
-  %v13 = load_input [key=:items, chain=[]] [items] -> float
-  %v14 = load_field (:v13) [field=:item] [items] -> float
-  %v15 = load_field (:v14) [field=:price] [items] -> float
-  %v16 = constant [value=0.0] [] -> float
-  %v17 = axis_broadcast (:v16) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v18 = map (:v15, :v17) [fn=:core.sub] [items] -> float
+  %v13 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v14 = load_field (:v13) [field=:item, plan_ref="items.item"] items -> hash
+  %v15 = load_field (:v14) [field=:price, plan_ref="items.item.price"] items -> float
+  %v16 = constant [value=0.0] One -> float
+  %v17 = pull (:v16) [link=items.parent] items -> float
+  %v18 = map (:v15, :v17) [fn=:core.sub] items -> float
 function plus_zero:
-  %v19 = load_input [key=:items, chain=[]] [items] -> integer
-  %v20 = load_field (:v19) [field=:item] [items] -> integer
-  %v21 = load_field (:v20) [field=:qty] [items] -> integer
-  %v22 = constant [value=0] [] -> integer
-  %v23 = axis_broadcast (:v22) [from_axes=[], to_axes=[:items]] [items] -> integer
-  %v24 = map (:v21, :v23) [fn=:core.add] [items] -> integer
+  %v19 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v20 = load_field (:v19) [field=:item, plan_ref="items.item"] items -> hash
+  %v21 = load_field (:v20) [field=:qty, plan_ref="items.item.qty"] items -> integer
+  %v22 = constant [value=0] One -> integer
+  %v23 = pull (:v22) [link=items.parent] items -> integer
+  %v24 = map (:v21, :v23) [fn=:core.add] items -> integer
 function mul_zero:
-  %v25 = load_input [key=:items, chain=[]] [items] -> integer
-  %v26 = load_field (:v25) [field=:item] [items] -> integer
-  %v27 = load_field (:v26) [field=:qty] [items] -> integer
-  %v28 = constant [value=0] [] -> integer
-  %v29 = axis_broadcast (:v28) [from_axes=[], to_axes=[:items]] [items] -> integer
-  %v30 = map (:v27, :v29) [fn=:core.mul:numeric] [items] -> integer
+  %v25 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v26 = load_field (:v25) [field=:item, plan_ref="items.item"] items -> hash
+  %v27 = load_field (:v26) [field=:qty, plan_ref="items.item.qty"] items -> integer
+  %v28 = constant [value=0] One -> integer
+  %v29 = pull (:v28) [link=items.parent] items -> integer
+  %v30 = map (:v27, :v29) [fn=:core.mul:numeric] items -> integer
 function price_check:
-  %v37 = load_input [key=:items, chain=[]] [items] -> float
-  %v38 = load_field (:v37) [field=:item] [items] -> float
-  %v39 = load_field (:v38) [field=:price] [items] -> float
-  %v33 = map (:v39, :v39) [fn=:core.add] [items] -> float
-  %v35 = map (:v33, :v39) [fn=:core.sub] [items] -> float
-  %v36 = reduce (:v35) [fn=:agg.sum, over_axes=[:items]] [] -> float
+  %v37 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v38 = load_field (:v37) [field=:item, plan_ref="items.item"] items -> hash
+  %v39 = load_field (:v38) [field=:price, plan_ref="items.item.price"] items -> float
+  %v33 = map (:v39, :v39) [fn=:core.add] items -> float
+  %v35 = map (:v33, :v39) [fn=:core.sub] items -> float
+  %v36 = reduce (:v35) [fn=:agg.sum, link=items.parent] One -> float
 function qty_check:
-  %v41 = load_input [key=:items, chain=[]] [items] -> integer
-  %v42 = load_field (:v41) [field=:item] [items] -> integer
-  %v43 = load_field (:v42) [field=:qty] [items] -> integer
-  %v40 = reduce (:v43) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+  %v41 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v42 = load_field (:v41) [field=:item, plan_ref="items.item"] items -> hash
+  %v43 = load_field (:v42) [field=:qty, plan_ref="items.item.qty"] items -> integer
+  %v40 = reduce (:v43) [fn=:agg.sum, link=items.parent] One -> integer
 function __kumi_evaluate:
-  %v1 = load_input [key=:items, chain=[]] [items] -> float
-  %v2 = load_field (:v1) [field=:item] [items] -> float
-  %v3 = load_field (:v2) [field=:price] [items] -> float
-  %v13 = map (:v3, :v3) [fn=:core.add] [items] -> float
-  %v20 = map (:v13, :v3) [fn=:core.sub] [items] -> float
-  %v21 = reduce (:v20) [fn=:agg.sum, over_axes=[:items]] [] -> float
-  %v22 = load_input [key=:items, chain=[]] [items] -> integer
-  %v23 = load_field (:v22) [field=:item] [items] -> integer
-  %v24 = load_field (:v23) [field=:qty] [items] -> integer
-  %v35 = reduce (:v24) [fn=:agg.sum, over_axes=[:items]] [] -> integer
-  %joint_result = make_object (:v21, :v35) [keys=[:price_check, :qty_check]] [] -> hash
+  %v1 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] items -> hash
+  %v3 = load_field (:v2) [field=:price, plan_ref="items.item.price"] items -> float
+  %v13 = map (:v3, :v3) [fn=:core.add] items -> float
+  %v20 = map (:v13, :v3) [fn=:core.sub] items -> float
+  %v21 = reduce (:v20) [fn=:agg.sum, link=items.parent] One -> float
+  %v24 = load_field (:v2) [field=:qty, plan_ref="items.item.qty"] items -> integer
+  %v35 = reduce (:v24) [fn=:agg.sum, link=items.parent] One -> integer
+  %joint_result = make_object (:v21, :v35) [keys=[:price_check, :qty_check]] One -> hash

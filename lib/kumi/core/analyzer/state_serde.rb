@@ -43,8 +43,6 @@ module Kumi
           when Array then x.map { |v| encode_json_safe(v) }
           when Set   then { "$set" => x.to_a.map { |v| encode_json_safe(v) } }
           when Symbol then { "$sym" => x.to_s }
-          when ::Kumi::Core::IR::Module, ::Kumi::Core::IR::Decl, ::Kumi::Core::IR::Op
-            { "$ir" => x.inspect }
           else x
           end
         end
@@ -55,7 +53,6 @@ module Kumi
             # Check for special encoding markers first (before key transformation)
             if    x.key?("$sym") then x["$sym"].to_sym
             elsif x.key?("$set") then Set.new(x["$set"].map { |item| decode_json_safe(item) })
-            elsif x.key?("$ir")  then x["$ir"] # Keep as string inspection for JSON round-trip
             else
               # Regular hash - transform keys to symbols and recursively decode values
               x.transform_keys(&:to_sym).transform_values { |value| decode_json_safe(value) }

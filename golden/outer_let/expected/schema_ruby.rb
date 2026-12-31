@@ -19,224 +19,224 @@ module Kumi::Compiled::KUMI_23da54141b2e4430ef9ddc18b6f512a82012652ec3b5f0435891
   end
 
   def self._lbx(input)
-    t12 = input.key?("lights") ? input["lights"] : input[:lights]
-    arr17 = []
-    t12.each_with_index do |lights__o_el13, lights__o_i14|
-      t15 = lights__o_el13.key?("bx") ? lights__o_el13["bx"] : lights__o_el13[:bx]
-      arr17 << t15
+    t11 = input.key?("lights") ? input["lights"] : input[:lights]
+    arr16 = []
+    t11.each_with_index do |lights_el12, lights_i13|
+      t14 = lights_el12.key?("bx") ? lights_el12["bx"] : lights_el12[:bx]
+      arr16 << t14
     end
-    return arr17
+    return arr16
   end
 
   def self._lr(input)
-    t16 = input.key?("lights") ? input["lights"] : input[:lights]
-    arr21 = []
-    t16.each_with_index do |lights__o_el17, lights__o_i18|
-      t19 = lights__o_el17.key?("r") ? lights__o_el17["r"] : lights__o_el17[:r]
-      arr21 << t19
+    t14 = input.key?("lights") ? input["lights"] : input[:lights]
+    arr19 = []
+    t14.each_with_index do |lights_el15, lights_i16|
+      t17 = lights_el15.key?("r") ? lights_el15["r"] : lights_el15[:r]
+      arr19 << t17
     end
-    return arr21
+    return arr19
   end
 
   def self._lph(input)
+    t17 = input.key?("lights") ? input["lights"] : input[:lights]
+    arr22 = []
+    t17.each_with_index do |lights_el18, lights_i19|
+      t20 = lights_el18.key?("ph") ? lights_el18["ph"] : lights_el18[:ph]
+      arr22 << t20
+    end
+    return arr22
+  end
+
+  def self._lglow(input)
     t20 = input.key?("lights") ? input["lights"] : input[:lights]
     arr25 = []
-    t20.each_with_index do |lights__o_el21, lights__o_i22|
-      t23 = lights__o_el21.key?("ph") ? lights__o_el21["ph"] : lights__o_el21[:ph]
+    t20.each_with_index do |lights_el21, lights_i22|
+      t23 = lights_el21.key?("glow") ? lights_el21["glow"] : lights_el21[:glow]
       arr25 << t23
     end
     return arr25
   end
 
-  def self._lglow(input)
-    t24 = input.key?("lights") ? input["lights"] : input[:lights]
-    arr29 = []
-    t24.each_with_index do |lights__o_el25, lights__o_i26|
-      t27 = lights__o_el25.key?("glow") ? lights__o_el25["glow"] : lights__o_el25[:glow]
-      arr29 << t27
-    end
-    return arr29
-  end
-
   def self._lwr(input)
-    t28 = input.key?("lights") ? input["lights"] : input[:lights]
-    arr33 = []
-    t28.each_with_index do |lights__o_el29, lights__o_i30|
-      t31 = lights__o_el29.key?("wr") ? lights__o_el29["wr"] : lights__o_el29[:wr]
-      arr33 << t31
+    t23 = input.key?("lights") ? input["lights"] : input[:lights]
+    arr28 = []
+    t23.each_with_index do |lights_el24, lights_i25|
+      t26 = lights_el24.key?("wr") ? lights_el24["wr"] : lights_el24[:wr]
+      arr28 << t26
     end
-    return arr33
+    return arr28
   end
 
   def self._lx(input)
-    t53 = input.key?("step") ? input["step"] : input[:step]
-    t42 = __core_to_float(t53)
-    t54 = 0.03
-    t44 = t42 * t54
-    t55 = input.key?("lights") ? input["lights"] : input[:lights]
-    arr61 = []
-    t55.each_with_index do |lights__o_el56, lights__o_i57|
-      t58 = lights__o_el56.key?("ph") ? lights__o_el56["ph"] : lights__o_el56[:ph]
-      t32 = t44 + t58
-      t33 = Math.cos(t32)
-      t59 = lights__o_el56.key?("r") ? lights__o_el56["r"] : lights__o_el56[:r]
-      t35 = t33 * t59
-      t60 = lights__o_el56.key?("bx") ? lights__o_el56["bx"] : lights__o_el56[:bx]
-      t36 = t60 + t35
-      arr61 << t36
+    t45 = input.key?("step") ? input["step"] : input[:step]
+    t36 = __core_to_float(t45)
+    t46 = 0.03
+    t38 = t36 * t46
+    t47 = input.key?("lights") ? input["lights"] : input[:lights]
+    arr53 = []
+    t47.each_with_index do |lights_el48, lights_i49|
+      t50 = lights_el48.key?("ph") ? lights_el48["ph"] : lights_el48[:ph]
+      t27 = t38 + t50
+      t28 = Math.cos(t27)
+      t51 = lights_el48.key?("r") ? lights_el48["r"] : lights_el48[:r]
+      t30 = t28 * t51
+      t52 = lights_el48.key?("bx") ? lights_el48["bx"] : lights_el48[:bx]
+      t31 = t52 + t30
+      arr53 << t31
     end
-    return arr61
+    return arr53
   end
 
   def self._dx(input)
-    t66 = input.key?("step") ? input["step"] : input[:step]
-    t50 = __core_to_float(t66)
-    t67 = 0.03
-    t52 = t50 * t67
-    t68 = input.key?("lights") ? input["lights"] : input[:lights]
-    arr81 = []
-    t68.each_with_index do |lights__o_el69, lights__o_i70|
-      t71 = lights__o_el69.key?("ph") ? lights__o_el69["ph"] : lights__o_el69[:ph]
-      t58 = t52 + t71
-      t59 = Math.cos(t58)
-      t72 = lights__o_el69.key?("r") ? lights__o_el69["r"] : lights__o_el69[:r]
-      t64 = t59 * t72
-      t73 = lights__o_el69.key?("bx") ? lights__o_el69["bx"] : lights__o_el69[:bx]
-      t65 = t73 + t64
-      arr81 << t65
+    t58 = input.key?("step") ? input["step"] : input[:step]
+    t44 = __core_to_float(t58)
+    t59 = 0.03
+    t46 = t44 * t59
+    t60 = input.key?("lights") ? input["lights"] : input[:lights]
+    arr73 = []
+    t60.each_with_index do |lights_el61, lights_i62|
+      t63 = lights_el61.key?("ph") ? lights_el61["ph"] : lights_el61[:ph]
+      t51 = t46 + t63
+      t52 = Math.cos(t51)
+      t64 = lights_el61.key?("r") ? lights_el61["r"] : lights_el61[:r]
+      t56 = t52 * t64
+      t65 = lights_el61.key?("bx") ? lights_el61["bx"] : lights_el61[:bx]
+      t57 = t65 + t56
+      arr73 << t57
     end
-    t74 = input.key?("pixels") ? input["pixels"] : input[:pixels]
-    arr83 = []
-    t74.each_with_index do |pixels_el75, pixels_i76|
-      t77 = input.key?("lights") ? input["lights"] : input[:lights]
-      arr84 = []
-      t77.each_with_index do |lights__o_el78, lights__o_i79|
-        t80 = pixels_el75.key?("px") ? pixels_el75["px"] : pixels_el75[:px]
-        t82 = arr81[lights__o_i79]
-        t41 = t80 - t82
-        arr84 << t41
+    t66 = input.key?("pixels") ? input["pixels"] : input[:pixels]
+    arr75 = []
+    t66.each_with_index do |pixels_el67, pixels_i68|
+      t69 = input.key?("lights") ? input["lights"] : input[:lights]
+      arr76 = []
+      t69.each_with_index do |lights_pair_el70, lights_pair_i71|
+        t72 = pixels_el67.key?("px") ? pixels_el67["px"] : pixels_el67[:px]
+        t74 = arr73[lights_pair_i71]
+        t36 = t72 - t74
+        arr76 << t36
       end
-      arr83 << arr84
+      arr75 << arr76
     end
-    return arr83
+    return arr75
   end
 
   def self._intensity(input)
-    t82 = input.key?("step") ? input["step"] : input[:step]
-    t64 = __core_to_float(t82)
-    t83 = 0.03
-    t66 = t64 * t83
-    t84 = input.key?("lights") ? input["lights"] : input[:lights]
-    arr97 = []
-    t84.each_with_index do |lights__o_el85, lights__o_i86|
-      t87 = lights__o_el85.key?("ph") ? lights__o_el85["ph"] : lights__o_el85[:ph]
-      t72 = t66 + t87
-      t73 = Math.cos(t72)
-      t88 = lights__o_el85.key?("r") ? lights__o_el85["r"] : lights__o_el85[:r]
-      t78 = t73 * t88
-      t89 = lights__o_el85.key?("bx") ? lights__o_el85["bx"] : lights__o_el85[:bx]
-      t79 = t89 + t78
-      arr97 << t79
+    t73 = input.key?("step") ? input["step"] : input[:step]
+    t57 = __core_to_float(t73)
+    t74 = 0.03
+    t59 = t57 * t74
+    t75 = input.key?("lights") ? input["lights"] : input[:lights]
+    arr88 = []
+    t75.each_with_index do |lights_el76, lights_i77|
+      t78 = lights_el76.key?("ph") ? lights_el76["ph"] : lights_el76[:ph]
+      t64 = t59 + t78
+      t65 = Math.cos(t64)
+      t79 = lights_el76.key?("r") ? lights_el76["r"] : lights_el76[:r]
+      t69 = t65 * t79
+      t80 = lights_el76.key?("bx") ? lights_el76["bx"] : lights_el76[:bx]
+      t70 = t80 + t69
+      arr88 << t70
     end
-    t90 = input.key?("pixels") ? input["pixels"] : input[:pixels]
-    arr101 = []
-    t90.each_with_index do |pixels_el91, pixels_i92|
-      t93 = input.key?("lights") ? input["lights"] : input[:lights]
-      arr102 = []
-      t93.each_with_index do |lights__o_el94, lights__o_i95|
-        t96 = pixels_el91.key?("px") ? pixels_el91["px"] : pixels_el91[:px]
-        t98 = arr97[lights__o_i95]
-        t81 = t96 - t98
-        t46 = t81 * t81
-        t99 = 0.01
-        t49 = t46 + t99
-        t100 = lights__o_el94.key?("glow") ? lights__o_el94["glow"] : lights__o_el94[:glow]
-        t50 = t100 / t49.to_f
-        arr102 << t50
+    t81 = input.key?("pixels") ? input["pixels"] : input[:pixels]
+    arr92 = []
+    t81.each_with_index do |pixels_el82, pixels_i83|
+      t84 = input.key?("lights") ? input["lights"] : input[:lights]
+      arr93 = []
+      t84.each_with_index do |lights_pair_el85, lights_pair_i86|
+        t87 = pixels_el82.key?("px") ? pixels_el82["px"] : pixels_el82[:px]
+        t89 = arr88[lights_pair_i86]
+        t72 = t87 - t89
+        t41 = t72 * t72
+        t90 = 0.01
+        t44 = t41 + t90
+        t91 = lights_pair_el85.key?("glow") ? lights_pair_el85["glow"] : lights_pair_el85[:glow]
+        t45 = t91 / t44.to_f
+        arr93 << t45
       end
-      arr101 << arr102
+      arr92 << arr93
     end
-    return arr101
+    return arr92
   end
 
   def self._brightness(input)
-    t97 = input.key?("step") ? input["step"] : input[:step]
-    t70 = __core_to_float(t97)
-    t98 = 0.03
-    t72 = t70 * t98
-    t99 = input.key?("lights") ? input["lights"] : input[:lights]
-    arr112 = []
-    t99.each_with_index do |lights__o_el100, lights__o_i101|
-      t102 = lights__o_el100.key?("ph") ? lights__o_el100["ph"] : lights__o_el100[:ph]
-      t78 = t72 + t102
-      t79 = Math.cos(t78)
-      t103 = lights__o_el100.key?("r") ? lights__o_el100["r"] : lights__o_el100[:r]
-      t84 = t79 * t103
-      t104 = lights__o_el100.key?("bx") ? lights__o_el100["bx"] : lights__o_el100[:bx]
-      t85 = t104 + t84
-      arr112 << t85
+    t87 = input.key?("step") ? input["step"] : input[:step]
+    t63 = __core_to_float(t87)
+    t88 = 0.03
+    t65 = t63 * t88
+    t89 = input.key?("lights") ? input["lights"] : input[:lights]
+    arr102 = []
+    t89.each_with_index do |lights_el90, lights_i91|
+      t92 = lights_el90.key?("ph") ? lights_el90["ph"] : lights_el90[:ph]
+      t70 = t65 + t92
+      t71 = Math.cos(t70)
+      t93 = lights_el90.key?("r") ? lights_el90["r"] : lights_el90[:r]
+      t75 = t71 * t93
+      t94 = lights_el90.key?("bx") ? lights_el90["bx"] : lights_el90[:bx]
+      t76 = t94 + t75
+      arr102 << t76
     end
-    t105 = input.key?("pixels") ? input["pixels"] : input[:pixels]
-    arr118 = []
-    t105.each_with_index do |pixels_el106, pixels_i107|
-      t108 = input.key?("lights") ? input["lights"] : input[:lights]
-      acc117 = 0.0
-      t108.each_with_index do |lights__o_el109, lights__o_i110|
-        t111 = pixels_el106.key?("px") ? pixels_el106["px"] : pixels_el106[:px]
-        t113 = arr112[lights__o_i110]
-        t87 = t111 - t113
-        t88 = t87 * t87
-        t114 = 0.01
-        t91 = t88 + t114
-        t115 = lights__o_el109.key?("glow") ? lights__o_el109["glow"] : lights__o_el109[:glow]
-        t92 = t115 / t91.to_f
-        t116 = lights__o_el109.key?("wr") ? lights__o_el109["wr"] : lights__o_el109[:wr]
-        t54 = t92 * t116
-        acc117 += t54
+    t95 = input.key?("pixels") ? input["pixels"] : input[:pixels]
+    arr108 = []
+    t95.each_with_index do |pixels_el96, pixels_i97|
+      t98 = input.key?("lights") ? input["lights"] : input[:lights]
+      acc107 = 0.0
+      t98.each_with_index do |lights_pair_el99, lights_pair_i100|
+        t101 = pixels_el96.key?("px") ? pixels_el96["px"] : pixels_el96[:px]
+        t103 = arr102[lights_pair_i100]
+        t78 = t101 - t103
+        t79 = t78 * t78
+        t104 = 0.01
+        t82 = t79 + t104
+        t105 = lights_pair_el99.key?("glow") ? lights_pair_el99["glow"] : lights_pair_el99[:glow]
+        t83 = t105 / t82.to_f
+        t106 = lights_pair_el99.key?("wr") ? lights_pair_el99["wr"] : lights_pair_el99[:wr]
+        t49 = t83 * t106
+        acc107 += t49
       end
-      arr118 << acc117
+      arr108 << acc107
     end
-    return arr118
+    return arr108
   end
 
   def self.evaluate(input)
-    t45 = input.key?("step") ? input["step"] : input[:step]
-    t15 = __core_to_float(t45)
-    t46 = 0.03
-    t17 = t15 * t46
-    t47 = input.key?("lights") ? input["lights"] : input[:lights]
-    arr60 = []
-    t47.each_with_index do |lights__o_el48, lights__o_i49|
-      t50 = lights__o_el48.key?("ph") ? lights__o_el48["ph"] : lights__o_el48[:ph]
-      t23 = t17 + t50
-      t24 = Math.cos(t23)
-      t51 = lights__o_el48.key?("r") ? lights__o_el48["r"] : lights__o_el48[:r]
-      t29 = t24 * t51
-      t52 = lights__o_el48.key?("bx") ? lights__o_el48["bx"] : lights__o_el48[:bx]
-      t30 = t52 + t29
-      arr60 << t30
+    t40 = input.key?("step") ? input["step"] : input[:step]
+    t13 = __core_to_float(t40)
+    t41 = 0.03
+    t15 = t13 * t41
+    t42 = input.key?("lights") ? input["lights"] : input[:lights]
+    arr55 = []
+    t42.each_with_index do |lights_el43, lights_i44|
+      t45 = lights_el43.key?("ph") ? lights_el43["ph"] : lights_el43[:ph]
+      t20 = t15 + t45
+      t21 = Math.cos(t20)
+      t46 = lights_el43.key?("r") ? lights_el43["r"] : lights_el43[:r]
+      t25 = t21 * t46
+      t47 = lights_el43.key?("bx") ? lights_el43["bx"] : lights_el43[:bx]
+      t26 = t47 + t25
+      arr55 << t26
     end
-    t53 = input.key?("pixels") ? input["pixels"] : input[:pixels]
-    arr66 = []
-    t53.each_with_index do |pixels_el54, pixels_i55|
-      t56 = input.key?("lights") ? input["lights"] : input[:lights]
-      acc65 = 0.0
-      t56.each_with_index do |lights__o_el57, lights__o_i58|
-        t59 = pixels_el54.key?("px") ? pixels_el54["px"] : pixels_el54[:px]
-        t61 = arr60[lights__o_i58]
-        t32 = t59 - t61
-        t33 = t32 * t32
-        t62 = 0.01
-        t36 = t33 + t62
-        t63 = lights__o_el57.key?("glow") ? lights__o_el57["glow"] : lights__o_el57[:glow]
-        t37 = t63 / t36.to_f
-        t64 = lights__o_el57.key?("wr") ? lights__o_el57["wr"] : lights__o_el57[:wr]
-        t43 = t37 * t64
-        acc65 += t43
+    t48 = input.key?("pixels") ? input["pixels"] : input[:pixels]
+    arr61 = []
+    t48.each_with_index do |pixels_el49, pixels_i50|
+      t51 = input.key?("lights") ? input["lights"] : input[:lights]
+      acc60 = 0.0
+      t51.each_with_index do |lights_pair_el52, lights_pair_i53|
+        t54 = pixels_el49.key?("px") ? pixels_el49["px"] : pixels_el49[:px]
+        t56 = arr55[lights_pair_i53]
+        t28 = t54 - t56
+        t29 = t28 * t28
+        t57 = 0.01
+        t32 = t29 + t57
+        t58 = lights_pair_el52.key?("glow") ? lights_pair_el52["glow"] : lights_pair_el52[:glow]
+        t33 = t58 / t32.to_f
+        t59 = lights_pair_el52.key?("wr") ? lights_pair_el52["wr"] : lights_pair_el52[:wr]
+        t38 = t33 * t59
+        acc60 += t38
       end
-      arr66 << acc65
+      arr61 << acc60
     end
-    joint_result = { "brightness" => arr66 }
+    joint_result = { "brightness" => arr61 }
     return joint_result
   end
 

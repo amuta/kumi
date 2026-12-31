@@ -6,8 +6,8 @@ module Kumi::Compiled::KUMI_34a667fee1cc43bec311a91f203219f3a6d1dfa2a8d435f0a86c
     t9.each_with_index do |vals_el10, vals_i11|
       t12 = input.key?("vals") ? input["vals"] : input[:vals]
       acc17 = 0.0
-      t12.each_with_index do |vals__x_el13, vals__x_i14|
-        t15 = vals__x_el13.key?("a") ? vals__x_el13["a"] : vals__x_el13[:a]
+      t12.each_with_index do |vals_pair_el13, vals_pair_i14|
+        t15 = vals_pair_el13.key?("a") ? vals_pair_el13["a"] : vals_pair_el13[:a]
         t16 = vals_el10.key?("a") ? vals_el10["a"] : vals_el10[:a]
         t7 = t15 - t16
         acc17 += t7
@@ -23,8 +23,8 @@ module Kumi::Compiled::KUMI_34a667fee1cc43bec311a91f203219f3a6d1dfa2a8d435f0a86c
     t9.each_with_index do |vals_el10, vals_i11|
       t12 = input.key?("vals") ? input["vals"] : input[:vals]
       acc17 = 0.0
-      t12.each_with_index do |vals__x_el13, vals__x_i14|
-        t15 = vals__x_el13.key?("a") ? vals__x_el13["a"] : vals__x_el13[:a]
+      t12.each_with_index do |vals_pair_el13, vals_pair_i14|
+        t15 = vals_pair_el13.key?("a") ? vals_pair_el13["a"] : vals_pair_el13[:a]
         t16 = vals_el10.key?("a") ? vals_el10["a"] : vals_el10[:a]
         t7 = t15 - t16
         acc17 += t7

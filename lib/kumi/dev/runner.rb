@@ -20,9 +20,9 @@ module Kumi
 
         begin
           final_state = Dev::Profiler.phase("text.analyzer") do
-            Kumi::Analyzer.run_analysis_passes(schema, Kumi::Analyzer::DEFAULT_PASSES, state, errors)
+            Kumi::Analyzer.analyze!(schema, targets: []).state
           end
-          ir = final_state[:ir_module]
+          ir = final_state[:df_module]
 
           result = Result.new(
             state: final_state,

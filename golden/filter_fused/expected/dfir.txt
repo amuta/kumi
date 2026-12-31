@@ -1,0 +1,22 @@
+function uid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+function kept:
+  %v4 = decl_ref [name=:uid] users -> integer
+  %v5 = decl_ref [name=:uid] users -> integer
+  %v6 = constant [value=1000] One -> integer
+  %v7 = pull (:v6) [link=users.parent] users -> integer
+  %v8 = map (:v5, :v7) [fn=:core.gt] users -> boolean
+  %v9 = pull (:v4, :v8) [link=Where(users, core.gt(users.user.uid, 1000)).source] Where(users, core.gt(users.user.uid, 1000)) -> integer
+  %v10 = reduce (:v9) [fn=:agg.sum, link=Where(users, core.gt(users.user.uid, 1000)).source.parent] One -> integer
+function all_users:
+  %v11 = decl_ref [name=:uid] users -> integer
+  %v12 = constant [value=1] One -> integer
+  %v13 = pull (:v12) [link=users.parent] users -> integer
+  %v14 = map (:v11, :v13) [fn=:core.add] users -> integer
+  %v15 = reduce (:v14) [fn=:agg.sum, link=users.parent] One -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:kept] One -> integer
+  %joint_value_1 = decl_ref [name=:all_users] One -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1) [keys=[:kept, :all_users]] One -> hash

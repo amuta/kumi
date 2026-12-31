@@ -2,41 +2,41 @@
 require "bigdecimal"
 module Kumi::Compiled::KUMI_6a2a2dc73bed8493a7e549fb419de7a4c697887d4ca59ee1c0a57bc6e155e12f
   def self._item_taxes(input)
-    t7 = input.key?("items") ? input["items"] : input[:items]
-    arr12 = []
-    t7.each_with_index do |items_el8, items_i9|
-      t10 = __kumi_decimal(items_el8.key?("amount") ? items_el8["amount"] : items_el8[:amount])
-      t11 = 0.15
-      t6 = __kumi_decimal(t10) * __kumi_decimal(t11)
-      arr12 << t6
-    end
-    return arr12
-  end
-
-  def self._total_tax(input)
-    t13 = input.key?("items") ? input["items"] : input[:items]
-    acc18 = __kumi_decimal(0)
-    t13.each_with_index do |items_el14, items_i15|
-      t16 = __kumi_decimal(items_el14.key?("amount") ? items_el14["amount"] : items_el14[:amount])
-      t17 = 0.15
-      t12 = __kumi_decimal(t16) * __kumi_decimal(t17)
-      acc18 = __kumi_decimal(acc18) + __kumi_decimal(t12)
-    end
-    return acc18
-  end
-
-  def self.evaluate(input)
     t8 = input.key?("items") ? input["items"] : input[:items]
-    acc13 = __kumi_decimal(0)
-    arr14 = []
+    arr13 = []
     t8.each_with_index do |items_el9, items_i10|
       t11 = __kumi_decimal(items_el9.key?("amount") ? items_el9["amount"] : items_el9[:amount])
       t12 = 0.15
       t7 = __kumi_decimal(t11) * __kumi_decimal(t12)
-      arr14 << t7
-      acc13 = __kumi_decimal(acc13) + __kumi_decimal(t7)
+      arr13 << t7
     end
-    joint_result = { "item_taxes" => arr14, "total_tax" => acc13 }
+    return arr13
+  end
+
+  def self._total_tax(input)
+    t14 = input.key?("items") ? input["items"] : input[:items]
+    acc19 = __kumi_decimal(0)
+    t14.each_with_index do |items_el15, items_i16|
+      t17 = __kumi_decimal(items_el15.key?("amount") ? items_el15["amount"] : items_el15[:amount])
+      t18 = 0.15
+      t13 = __kumi_decimal(t17) * __kumi_decimal(t18)
+      acc19 = __kumi_decimal(acc19) + __kumi_decimal(t13)
+    end
+    return acc19
+  end
+
+  def self.evaluate(input)
+    t9 = input.key?("items") ? input["items"] : input[:items]
+    acc14 = __kumi_decimal(0)
+    arr15 = []
+    t9.each_with_index do |items_el10, items_i11|
+      t12 = __kumi_decimal(items_el10.key?("amount") ? items_el10["amount"] : items_el10[:amount])
+      t13 = 0.15
+      t8 = __kumi_decimal(t12) * __kumi_decimal(t13)
+      arr15 << t8
+      acc14 = __kumi_decimal(acc14) + __kumi_decimal(t8)
+    end
+    joint_result = { "item_taxes" => arr15, "total_tax" => acc14 }
     return joint_result
   end
 

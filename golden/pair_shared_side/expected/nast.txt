@@ -1,0 +1,20 @@
+(NAST
+  (VALUE uid
+    (InputRef [:users, :user, :uid])
+  )
+  (VALUE grid
+    (Call :add
+    (Call :cross
+      (Ref uid)
+    )
+    (Call :outer
+      (Ref uid)
+    )
+  )
+  )
+  (VALUE totals
+    (Call :sum
+    (Ref grid)
+  )
+  )
+)

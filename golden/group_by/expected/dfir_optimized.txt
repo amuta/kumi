@@ -1,0 +1,34 @@
+function by_gid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v4 = reduce (:v3, :v3) [fn=:distinct, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+function sizes:
+  %v5 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v6 = load_field (:v5) [field=:user, plan_ref="users.user"] users -> hash
+  %v7 = load_field (:v6) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v10 = load_field (:v6) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v11 = reduce (:v7, :v10) [fn=:agg.count, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+function totals:
+  %v12 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v13 = load_field (:v12) [field=:user, plan_ref="users.user"] users -> hash
+  %v14 = load_field (:v13) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v17 = load_field (:v13) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v18 = reduce (:v14, :v17) [fn=:agg.sum, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+function total_count:
+  %v21 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v22 = load_field (:v21) [field=:user, plan_ref="users.user"] users -> hash
+  %v23 = load_field (:v22) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v26 = load_field (:v22) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v27 = reduce (:v23, :v26) [fn=:agg.count, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+  %v20 = reduce (:v27) [fn=:agg.sum, link=Distinct(users, users.user.gid, over: One).parent] One -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v4 = reduce (:v3, :v3) [fn=:distinct, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+  %v7 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v11 = reduce (:v7, :v3) [fn=:agg.count, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+  %v18 = reduce (:v7, :v3) [fn=:agg.sum, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+  %v19 = reduce (:v11) [fn=:agg.sum, link=Distinct(users, users.user.gid, over: One).parent] One -> integer
+  %joint_result = make_object (:v4, :v11, :v18, :v19) [keys=[:by_gid, :sizes, :totals, :total_count]] One -> hash

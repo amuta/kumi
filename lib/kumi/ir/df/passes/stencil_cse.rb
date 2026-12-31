@@ -31,7 +31,7 @@ module Kumi
             block.each do |instr|
               new_inputs = instr.uses.map { |reg| canonical_reg(reg, replacements) }
 
-              if instr.opcode == :axis_shift
+              if instr.opcode == :shift
                 key = shift_key(instr, new_inputs)
                 if key && shift_cache.key?(key)
                   if (result = instr.defs.first)
@@ -44,7 +44,7 @@ module Kumi
               cloned = Support::InstructionCloner.clone(instr, new_inputs)
               new_instructions << cloned
 
-              if instr.opcode == :axis_shift && cloned.defs.first
+              if instr.opcode == :shift && cloned.defs.first
                 key = shift_key(instr, new_inputs)
                 shift_cache[key] = cloned.defs.first if key
               end
@@ -59,7 +59,7 @@ module Kumi
           end
 
           def shift_key(instr, inputs)
-            instr.value_signature(inputs: inputs, include_axes: true, include_dtype: true)
+            instr.value_signature(inputs: inputs, include_rows: true, include_dtype: true)
           end
         end
       end

@@ -1,0 +1,15 @@
+schema do
+  input do
+    array :groups do
+      hash :group do
+        array :members do
+          hash :member do
+            string :name
+          end
+        end
+      end
+    end
+  end
+
+  value :paired, cross(input.groups.group.members.member.name)
+end

@@ -46,13 +46,13 @@ RSpec.describe "DFIR compilation isolation" do
     end
   end
 
-  def imported(axis)
+  def imported(name)
     array = ->(name) { field(name, :array, field(:item, :integer)) }
     source = tree([array.call(:items)], subtotal: call(:sum, ref(:items, :item)))
-    root = importing(source, :subtotal, array.call(axis), from: :items, as: :total)
+    root = importing(source, :subtotal, array.call(name), from: :items, as: :total)
     lambda do
       state = Kumi::Analyzer.analyze!(root, targets: []).state
-      state[:df_module].fetch_function(:total).entry_block.instructions.map(&:axes)
+      state[:df_module].fetch_function(:total).entry_block.instructions.map(&:rows)
     end
   end
 
@@ -69,7 +69,7 @@ RSpec.describe "DFIR compilation isolation" do
     a = imported(:prices)
     b = imported(:weights)
     controls = [a.call, b.call]
-    expect(controls.map(&:flatten)).to match([include(:prices), include(:weights)])
+    expect(controls).to match([include(Kumi::RowSet.input(:prices)), include(Kumi::RowSet.input(:weights))])
     expect(interleave(Kumi::IR::DF::Passes::ImportInlining, a, b)).to eq(controls)
   end
 

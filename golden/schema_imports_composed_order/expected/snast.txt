@@ -1,25 +1,25 @@
 (SNAST
   (VALUE subtotal
     (Call :core.mul:numeric
-      (InputRef item_price key_chain=[]) :: [] -> decimal
-      (InputRef quantity key_chain=[]) :: [] -> decimal
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (InputRef item_price key_chain=[]) :: One -> decimal
+      (InputRef quantity key_chain=[]) :: One -> decimal
+    ) :: One -> decimal
+  ) :: One -> decimal
   (VALUE price_after_discount
     (ImportCall :discounted
-      (base_price (Ref subtotal) :: [] -> decimal)
-      (discount_rate (InputRef discount_rate key_chain=[]) :: [] -> decimal)
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (base_price (Ref subtotal) :: One -> decimal)
+      (discount_rate (InputRef discount_rate key_chain=[]) :: One -> decimal)
+    ) :: One -> decimal
+  ) :: One -> decimal
   (VALUE discount_amt
     (ImportCall :discount_amount
-      (base_price (Ref subtotal) :: [] -> decimal)
-      (discount_rate (InputRef discount_rate key_chain=[]) :: [] -> decimal)
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (base_price (Ref subtotal) :: One -> decimal)
+      (discount_rate (InputRef discount_rate key_chain=[]) :: One -> decimal)
+    ) :: One -> decimal
+  ) :: One -> decimal
   (VALUE final_total
     (ImportCall :total
-      (amount (Ref price_after_discount) :: [] -> decimal)
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (amount (Ref price_after_discount) :: One -> decimal)
+    ) :: One -> decimal
+  ) :: One -> decimal
 )

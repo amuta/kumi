@@ -10,6 +10,8 @@ require "tmpdir"
 # NOTE: the schema blocks are written inline (not passed in) so the DSL's
 # operator refinements are lexically in scope.
 RSpec.describe "outer (cross-array all-pairs)" do
+  include GeneratedJavascript
+
   it "builds a rank-2 (pixels x lights) grid from two arrays" do
     schema = Class.new do
       extend Kumi::Schema
@@ -149,20 +151,14 @@ RSpec.describe "outer (cross-array all-pairs)" do
       end
     end
 
-    ruby_result = schema.from(
+    data = {
       pixels: [{ px: -1.0 }, { px: 0.0 }, { px: 0.5 }],
       lights: [{ lx: 0.0, glow: 1.0 }, { lx: 0.5, glow: 2.0 }],
       soft: 0.01
-    )[:brightness]
+    }
+    ruby_result = schema.from(data)[:brightness]
 
-    js = nil
-    Dir.mktmpdir("outer_js") do |dir|
-      path = File.join(dir, "codegen.mjs")
-      schema.write_source(path, platform: :javascript)
-      js = File.read(path)
-    end
-
-    expect(js).to include("lights__o") # the inner pairing loop ships in JS
+    expect(js(schema, data).fetch("brightness")).to eq(ruby_result)
     expect(ruby_result.size).to eq(3)
     expect(ruby_result[2]).to be_within(0.01).of(203.846)
   end

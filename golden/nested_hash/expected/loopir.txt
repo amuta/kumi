@@ -1,13 +1,13 @@
 function double:
-  %v6 = load_input [key=:x]
-  %v7 = load_field (:v6) [field=:y]
-  %v8 = load_field (:v7) [field=:z] [] -> integer
-  %v9 = constant [value=2] [] -> integer
-  %v5 = kernel_call (:v8, :v9) [fn=:core.mul:numeric] [] -> integer
+  %v6 = load_input [key=:x] One -> "unknown"
+  %v7 = load_field (:v6) [field=:y] One -> "unknown"
+  %v8 = load_field (:v7) [field=:z] One -> integer
+  %v9 = constant [value=2] One -> integer
+  %v5 = kernel_call (:v8, :v9) [fn=:core.mul:numeric] One -> integer
 function __kumi_evaluate:
-  %v6 = load_input [key=:x]
-  %v7 = load_field (:v6) [field=:y]
-  %v8 = load_field (:v7) [field=:z] [] -> integer
-  %v9 = constant [value=2] [] -> integer
-  %v5 = kernel_call (:v8, :v9) [fn=:core.mul:numeric] [] -> integer
-  %joint_result = make_object (:v5) [keys=[:double]] [] -> hash
+  %v6 = load_input [key=:x] One -> "unknown"
+  %v7 = load_field (:v6) [field=:y] One -> "unknown"
+  %v8 = load_field (:v7) [field=:z] One -> integer
+  %v9 = constant [value=2] One -> integer
+  %v5 = kernel_call (:v8, :v9) [fn=:core.mul:numeric] One -> integer
+  %joint_result = make_object (:v5) [keys=[:double]] One -> hash

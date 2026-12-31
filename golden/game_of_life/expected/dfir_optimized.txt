@@ -1,241 +1,241 @@
 function a:
-  %v1 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v2 = load_field (:v1) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v3 = load_field (:v2) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
+  %v1 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v2 = load_field (:v1) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v3 = load_field (:v2) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
 function n:
-  %v6 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v7 = load_field (:v6) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v8 = load_field (:v7) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v4 = axis_shift (:v8) [axis=:rows, offset=-1, policy=:zero] [rows, col] -> integer
+  %v6 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v7 = load_field (:v6) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v8 = load_field (:v7) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v5 = shift (:v8) [target=rows, offset=-1, policy=:zero] rows.col -> integer
 function s:
-  %v8 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v9 = load_field (:v8) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v10 = load_field (:v9) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v6 = axis_shift (:v10) [axis=:rows, offset=1, policy=:zero] [rows, col] -> integer
+  %v8 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v9 = load_field (:v8) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v10 = load_field (:v9) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v7 = shift (:v10) [target=rows, offset=1, policy=:zero] rows.col -> integer
 function w:
-  %v10 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v11 = load_field (:v10) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v12 = load_field (:v11) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v8 = axis_shift (:v12) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
+  %v10 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v11 = load_field (:v10) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v12 = load_field (:v11) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v9 = shift (:v12) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
 function e:
-  %v12 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v13 = load_field (:v12) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v14 = load_field (:v13) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v10 = axis_shift (:v14) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
+  %v12 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v13 = load_field (:v12) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v14 = load_field (:v13) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v11 = shift (:v14) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
 function nw:
-  %v14 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v15 = load_field (:v14) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v16 = load_field (:v15) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v17 = axis_shift (:v16) [axis=:rows, offset=-1, policy=:zero] [rows, col] -> integer
-  %v12 = axis_shift (:v17) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
+  %v14 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v15 = load_field (:v14) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v16 = load_field (:v15) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v17 = shift (:v16) [target=rows, offset=-1, policy=:zero] rows.col -> integer
+  %v13 = shift (:v17) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
 function ne:
-  %v16 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v17 = load_field (:v16) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v18 = load_field (:v17) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v19 = axis_shift (:v18) [axis=:rows, offset=-1, policy=:zero] [rows, col] -> integer
-  %v14 = axis_shift (:v19) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
+  %v16 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v17 = load_field (:v16) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v18 = load_field (:v17) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v19 = shift (:v18) [target=rows, offset=-1, policy=:zero] rows.col -> integer
+  %v15 = shift (:v19) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
 function sw:
-  %v18 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v19 = load_field (:v18) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v20 = load_field (:v19) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v21 = axis_shift (:v20) [axis=:rows, offset=1, policy=:zero] [rows, col] -> integer
-  %v16 = axis_shift (:v21) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
+  %v18 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v19 = load_field (:v18) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v20 = load_field (:v19) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v21 = shift (:v20) [target=rows, offset=1, policy=:zero] rows.col -> integer
+  %v17 = shift (:v21) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
 function se:
-  %v20 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v21 = load_field (:v20) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v22 = load_field (:v21) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v23 = axis_shift (:v22) [axis=:rows, offset=1, policy=:zero] [rows, col] -> integer
-  %v18 = axis_shift (:v23) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
+  %v20 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v21 = load_field (:v20) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v22 = load_field (:v21) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v23 = shift (:v22) [target=rows, offset=1, policy=:zero] rows.col -> integer
+  %v19 = shift (:v23) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
 function neighbors:
-  %v30 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v31 = load_field (:v30) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v32 = load_field (:v31) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v33 = axis_shift (:v32) [axis=:rows, offset=-1, policy=:zero] [rows, col] -> integer
-  %v34 = axis_shift (:v32) [axis=:rows, offset=1, policy=:zero] [rows, col] -> integer
-  %v35 = axis_shift (:v32) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v36 = axis_shift (:v32) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v37 = axis_shift (:v33) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v38 = axis_shift (:v33) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v39 = axis_shift (:v34) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v40 = axis_shift (:v34) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %acc0 = map (:v33, :v34) [fn=:core.add] [rows, col] -> integer
-  %acc1 = map (:acc0, :v35) [fn=:core.add] [rows, col] -> integer
-  %acc2 = map (:acc1, :v36) [fn=:core.add] [rows, col] -> integer
-  %acc3 = map (:acc2, :v37) [fn=:core.add] [rows, col] -> integer
-  %acc4 = map (:acc3, :v38) [fn=:core.add] [rows, col] -> integer
-  %acc5 = map (:acc4, :v39) [fn=:core.add] [rows, col] -> integer
-  %acc6 = map (:acc5, :v40) [fn=:core.add] [rows, col] -> integer
+  %v30 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v31 = load_field (:v30) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v32 = load_field (:v31) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v33 = shift (:v32) [target=rows, offset=-1, policy=:zero] rows.col -> integer
+  %v34 = shift (:v32) [target=rows, offset=1, policy=:zero] rows.col -> integer
+  %v35 = shift (:v32) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v36 = shift (:v32) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v37 = shift (:v33) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v38 = shift (:v33) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v39 = shift (:v34) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v40 = shift (:v34) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %acc0 = map (:v33, :v34) [fn=:core.add] rows.col -> integer
+  %acc1 = map (:acc0, :v35) [fn=:core.add] rows.col -> integer
+  %acc2 = map (:acc1, :v36) [fn=:core.add] rows.col -> integer
+  %acc3 = map (:acc2, :v37) [fn=:core.add] rows.col -> integer
+  %acc4 = map (:acc3, :v38) [fn=:core.add] rows.col -> integer
+  %acc5 = map (:acc4, :v39) [fn=:core.add] rows.col -> integer
+  %acc6 = map (:acc5, :v40) [fn=:core.add] rows.col -> integer
 function alive:
-  %v34 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v35 = load_field (:v34) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v36 = load_field (:v35) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v31 = constant [value=0] [] -> integer
-  %v32 = axis_broadcast (:v31) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v33 = map (:v36, :v32) [fn=:core.gt] [rows, col] -> boolean
+  %v34 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v35 = load_field (:v34) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v36 = load_field (:v35) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v31 = constant [value=0] One -> integer
+  %v32 = pull (:v31) [link=rows.col.parent.parent] rows.col -> integer
+  %v33 = map (:v36, :v32) [fn=:core.gt] rows.col -> boolean
 function n3_alive:
-  %v38 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v39 = load_field (:v38) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v40 = load_field (:v39) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v41 = axis_shift (:v40) [axis=:rows, offset=-1, policy=:zero] [rows, col] -> integer
-  %v42 = axis_shift (:v40) [axis=:rows, offset=1, policy=:zero] [rows, col] -> integer
-  %v43 = axis_shift (:v40) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v44 = axis_shift (:v40) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v45 = axis_shift (:v41) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v46 = axis_shift (:v41) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v47 = axis_shift (:v42) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v48 = axis_shift (:v42) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %acc0 = map (:v41, :v42) [fn=:core.add] [rows, col] -> integer
-  %acc1 = map (:acc0, :v43) [fn=:core.add] [rows, col] -> integer
-  %acc2 = map (:acc1, :v44) [fn=:core.add] [rows, col] -> integer
-  %acc3 = map (:acc2, :v45) [fn=:core.add] [rows, col] -> integer
-  %acc4 = map (:acc3, :v46) [fn=:core.add] [rows, col] -> integer
-  %acc5 = map (:acc4, :v47) [fn=:core.add] [rows, col] -> integer
-  %acc6 = map (:acc5, :v48) [fn=:core.add] [rows, col] -> integer
-  %v35 = constant [value=3] [] -> integer
-  %v36 = axis_broadcast (:v35) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v37 = map (:acc6, :v36) [fn=:core.eq] [rows, col] -> boolean
+  %v38 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v39 = load_field (:v38) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v40 = load_field (:v39) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v41 = shift (:v40) [target=rows, offset=-1, policy=:zero] rows.col -> integer
+  %v42 = shift (:v40) [target=rows, offset=1, policy=:zero] rows.col -> integer
+  %v43 = shift (:v40) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v44 = shift (:v40) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v45 = shift (:v41) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v46 = shift (:v41) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v47 = shift (:v42) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v48 = shift (:v42) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %acc0 = map (:v41, :v42) [fn=:core.add] rows.col -> integer
+  %acc1 = map (:acc0, :v43) [fn=:core.add] rows.col -> integer
+  %acc2 = map (:acc1, :v44) [fn=:core.add] rows.col -> integer
+  %acc3 = map (:acc2, :v45) [fn=:core.add] rows.col -> integer
+  %acc4 = map (:acc3, :v46) [fn=:core.add] rows.col -> integer
+  %acc5 = map (:acc4, :v47) [fn=:core.add] rows.col -> integer
+  %acc6 = map (:acc5, :v48) [fn=:core.add] rows.col -> integer
+  %v35 = constant [value=3] One -> integer
+  %v36 = pull (:v35) [link=rows.col.parent.parent] rows.col -> integer
+  %v37 = map (:acc6, :v36) [fn=:core.eq] rows.col -> boolean
 function n2_alive:
-  %v42 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v43 = load_field (:v42) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v44 = load_field (:v43) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v45 = axis_shift (:v44) [axis=:rows, offset=-1, policy=:zero] [rows, col] -> integer
-  %v46 = axis_shift (:v44) [axis=:rows, offset=1, policy=:zero] [rows, col] -> integer
-  %v47 = axis_shift (:v44) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v48 = axis_shift (:v44) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v49 = axis_shift (:v45) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v50 = axis_shift (:v45) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v51 = axis_shift (:v46) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v52 = axis_shift (:v46) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %acc0 = map (:v45, :v46) [fn=:core.add] [rows, col] -> integer
-  %acc1 = map (:acc0, :v47) [fn=:core.add] [rows, col] -> integer
-  %acc2 = map (:acc1, :v48) [fn=:core.add] [rows, col] -> integer
-  %acc3 = map (:acc2, :v49) [fn=:core.add] [rows, col] -> integer
-  %acc4 = map (:acc3, :v50) [fn=:core.add] [rows, col] -> integer
-  %acc5 = map (:acc4, :v51) [fn=:core.add] [rows, col] -> integer
-  %acc6 = map (:acc5, :v52) [fn=:core.add] [rows, col] -> integer
-  %v39 = constant [value=2] [] -> integer
-  %v40 = axis_broadcast (:v39) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v41 = map (:acc6, :v40) [fn=:core.eq] [rows, col] -> boolean
+  %v42 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v43 = load_field (:v42) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v44 = load_field (:v43) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v45 = shift (:v44) [target=rows, offset=-1, policy=:zero] rows.col -> integer
+  %v46 = shift (:v44) [target=rows, offset=1, policy=:zero] rows.col -> integer
+  %v47 = shift (:v44) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v48 = shift (:v44) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v49 = shift (:v45) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v50 = shift (:v45) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v51 = shift (:v46) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v52 = shift (:v46) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %acc0 = map (:v45, :v46) [fn=:core.add] rows.col -> integer
+  %acc1 = map (:acc0, :v47) [fn=:core.add] rows.col -> integer
+  %acc2 = map (:acc1, :v48) [fn=:core.add] rows.col -> integer
+  %acc3 = map (:acc2, :v49) [fn=:core.add] rows.col -> integer
+  %acc4 = map (:acc3, :v50) [fn=:core.add] rows.col -> integer
+  %acc5 = map (:acc4, :v51) [fn=:core.add] rows.col -> integer
+  %acc6 = map (:acc5, :v52) [fn=:core.add] rows.col -> integer
+  %v39 = constant [value=2] One -> integer
+  %v40 = pull (:v39) [link=rows.col.parent.parent] rows.col -> integer
+  %v41 = map (:acc6, :v40) [fn=:core.eq] rows.col -> boolean
 function keep_alive:
-  %v45 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v46 = load_field (:v45) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v47 = load_field (:v46) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v48 = axis_shift (:v47) [axis=:rows, offset=-1, policy=:zero] [rows, col] -> integer
-  %v49 = axis_shift (:v47) [axis=:rows, offset=1, policy=:zero] [rows, col] -> integer
-  %v50 = axis_shift (:v47) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v51 = axis_shift (:v47) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v52 = axis_shift (:v48) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v53 = axis_shift (:v48) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v54 = axis_shift (:v49) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v55 = axis_shift (:v49) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %acc0 = map (:v48, :v49) [fn=:core.add] [rows, col] -> integer
-  %acc1 = map (:acc0, :v50) [fn=:core.add] [rows, col] -> integer
-  %acc2 = map (:acc1, :v51) [fn=:core.add] [rows, col] -> integer
-  %acc3 = map (:acc2, :v52) [fn=:core.add] [rows, col] -> integer
-  %acc4 = map (:acc3, :v53) [fn=:core.add] [rows, col] -> integer
-  %acc5 = map (:acc4, :v54) [fn=:core.add] [rows, col] -> integer
-  %acc6 = map (:acc5, :v55) [fn=:core.add] [rows, col] -> integer
-  %v58 = constant [value=2] [] -> integer
-  %v59 = axis_broadcast (:v58) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v60 = map (:acc6, :v59) [fn=:core.eq] [rows, col] -> boolean
-  %v61 = constant [value=0] [] -> integer
-  %v62 = axis_broadcast (:v61) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v63 = map (:v47, :v62) [fn=:core.gt] [rows, col] -> boolean
-  %v44 = map (:v60, :v63) [fn=:core.and] [rows, col] -> boolean
+  %v45 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v46 = load_field (:v45) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v47 = load_field (:v46) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v48 = shift (:v47) [target=rows, offset=-1, policy=:zero] rows.col -> integer
+  %v49 = shift (:v47) [target=rows, offset=1, policy=:zero] rows.col -> integer
+  %v50 = shift (:v47) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v51 = shift (:v47) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v52 = shift (:v48) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v53 = shift (:v48) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v54 = shift (:v49) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v55 = shift (:v49) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %acc0 = map (:v48, :v49) [fn=:core.add] rows.col -> integer
+  %acc1 = map (:acc0, :v50) [fn=:core.add] rows.col -> integer
+  %acc2 = map (:acc1, :v51) [fn=:core.add] rows.col -> integer
+  %acc3 = map (:acc2, :v52) [fn=:core.add] rows.col -> integer
+  %acc4 = map (:acc3, :v53) [fn=:core.add] rows.col -> integer
+  %acc5 = map (:acc4, :v54) [fn=:core.add] rows.col -> integer
+  %acc6 = map (:acc5, :v55) [fn=:core.add] rows.col -> integer
+  %v58 = constant [value=2] One -> integer
+  %v59 = pull (:v58) [link=rows.col.parent.parent] rows.col -> integer
+  %v60 = map (:acc6, :v59) [fn=:core.eq] rows.col -> boolean
+  %v61 = constant [value=0] One -> integer
+  %v62 = pull (:v61) [link=rows.col.parent.parent] rows.col -> integer
+  %v63 = map (:v47, :v62) [fn=:core.gt] rows.col -> boolean
+  %v44 = map (:v60, :v63) [fn=:core.and] rows.col -> boolean
 function next_alive:
-  %v48 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v49 = load_field (:v48) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v50 = load_field (:v49) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v51 = axis_shift (:v50) [axis=:rows, offset=-1, policy=:zero] [rows, col] -> integer
-  %v52 = axis_shift (:v50) [axis=:rows, offset=1, policy=:zero] [rows, col] -> integer
-  %v53 = axis_shift (:v50) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v54 = axis_shift (:v50) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v55 = axis_shift (:v51) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v56 = axis_shift (:v51) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v57 = axis_shift (:v52) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v58 = axis_shift (:v52) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %acc0 = map (:v51, :v52) [fn=:core.add] [rows, col] -> integer
-  %acc1 = map (:acc0, :v53) [fn=:core.add] [rows, col] -> integer
-  %acc2 = map (:acc1, :v54) [fn=:core.add] [rows, col] -> integer
-  %acc3 = map (:acc2, :v55) [fn=:core.add] [rows, col] -> integer
-  %acc4 = map (:acc3, :v56) [fn=:core.add] [rows, col] -> integer
-  %acc5 = map (:acc4, :v57) [fn=:core.add] [rows, col] -> integer
-  %acc6 = map (:acc5, :v58) [fn=:core.add] [rows, col] -> integer
-  %v61 = constant [value=3] [] -> integer
-  %v62 = axis_broadcast (:v61) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v63 = map (:acc6, :v62) [fn=:core.eq] [rows, col] -> boolean
-  %v64 = constant [value=2] [] -> integer
-  %v65 = axis_broadcast (:v64) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v66 = map (:acc6, :v65) [fn=:core.eq] [rows, col] -> boolean
-  %v67 = constant [value=0] [] -> integer
-  %v68 = axis_broadcast (:v67) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v69 = map (:v50, :v68) [fn=:core.gt] [rows, col] -> boolean
-  %v70 = map (:v66, :v69) [fn=:core.and] [rows, col] -> boolean
-  %v47 = map (:v63, :v70) [fn=:core.or] [rows, col] -> boolean
+  %v48 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v49 = load_field (:v48) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v50 = load_field (:v49) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v51 = shift (:v50) [target=rows, offset=-1, policy=:zero] rows.col -> integer
+  %v52 = shift (:v50) [target=rows, offset=1, policy=:zero] rows.col -> integer
+  %v53 = shift (:v50) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v54 = shift (:v50) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v55 = shift (:v51) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v56 = shift (:v51) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v57 = shift (:v52) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v58 = shift (:v52) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %acc0 = map (:v51, :v52) [fn=:core.add] rows.col -> integer
+  %acc1 = map (:acc0, :v53) [fn=:core.add] rows.col -> integer
+  %acc2 = map (:acc1, :v54) [fn=:core.add] rows.col -> integer
+  %acc3 = map (:acc2, :v55) [fn=:core.add] rows.col -> integer
+  %acc4 = map (:acc3, :v56) [fn=:core.add] rows.col -> integer
+  %acc5 = map (:acc4, :v57) [fn=:core.add] rows.col -> integer
+  %acc6 = map (:acc5, :v58) [fn=:core.add] rows.col -> integer
+  %v61 = constant [value=3] One -> integer
+  %v62 = pull (:v61) [link=rows.col.parent.parent] rows.col -> integer
+  %v63 = map (:acc6, :v62) [fn=:core.eq] rows.col -> boolean
+  %v64 = constant [value=2] One -> integer
+  %v65 = pull (:v64) [link=rows.col.parent.parent] rows.col -> integer
+  %v66 = map (:acc6, :v65) [fn=:core.eq] rows.col -> boolean
+  %v67 = constant [value=0] One -> integer
+  %v68 = pull (:v67) [link=rows.col.parent.parent] rows.col -> integer
+  %v69 = map (:v50, :v68) [fn=:core.gt] rows.col -> boolean
+  %v70 = map (:v66, :v69) [fn=:core.and] rows.col -> boolean
+  %v47 = map (:v63, :v70) [fn=:core.or] rows.col -> boolean
 function next_state:
-  %v54 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v55 = load_field (:v54) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v56 = load_field (:v55) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v57 = axis_shift (:v56) [axis=:rows, offset=-1, policy=:zero] [rows, col] -> integer
-  %v58 = axis_shift (:v56) [axis=:rows, offset=1, policy=:zero] [rows, col] -> integer
-  %v59 = axis_shift (:v56) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v60 = axis_shift (:v56) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v61 = axis_shift (:v57) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v62 = axis_shift (:v57) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v63 = axis_shift (:v58) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v64 = axis_shift (:v58) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %acc0 = map (:v57, :v58) [fn=:core.add] [rows, col] -> integer
-  %acc1 = map (:acc0, :v59) [fn=:core.add] [rows, col] -> integer
-  %acc2 = map (:acc1, :v60) [fn=:core.add] [rows, col] -> integer
-  %acc3 = map (:acc2, :v61) [fn=:core.add] [rows, col] -> integer
-  %acc4 = map (:acc3, :v62) [fn=:core.add] [rows, col] -> integer
-  %acc5 = map (:acc4, :v63) [fn=:core.add] [rows, col] -> integer
-  %acc6 = map (:acc5, :v64) [fn=:core.add] [rows, col] -> integer
-  %v67 = constant [value=3] [] -> integer
-  %v68 = axis_broadcast (:v67) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v69 = map (:acc6, :v68) [fn=:core.eq] [rows, col] -> boolean
-  %v70 = constant [value=2] [] -> integer
-  %v71 = axis_broadcast (:v70) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v72 = map (:acc6, :v71) [fn=:core.eq] [rows, col] -> boolean
-  %v73 = constant [value=0] [] -> integer
-  %v74 = axis_broadcast (:v73) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v75 = map (:v56, :v74) [fn=:core.gt] [rows, col] -> boolean
-  %v76 = map (:v72, :v75) [fn=:core.and] [rows, col] -> boolean
-  %v77 = map (:v69, :v76) [fn=:core.or] [rows, col] -> boolean
-  %v49 = constant [value=1] [] -> integer
-  %v51 = axis_broadcast (:v49) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v53 = select (:v77, :v51, :v74) [rows, col] -> integer
+  %v54 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v55 = load_field (:v54) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v56 = load_field (:v55) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v57 = shift (:v56) [target=rows, offset=-1, policy=:zero] rows.col -> integer
+  %v58 = shift (:v56) [target=rows, offset=1, policy=:zero] rows.col -> integer
+  %v59 = shift (:v56) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v60 = shift (:v56) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v61 = shift (:v57) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v62 = shift (:v57) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v63 = shift (:v58) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v64 = shift (:v58) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %acc0 = map (:v57, :v58) [fn=:core.add] rows.col -> integer
+  %acc1 = map (:acc0, :v59) [fn=:core.add] rows.col -> integer
+  %acc2 = map (:acc1, :v60) [fn=:core.add] rows.col -> integer
+  %acc3 = map (:acc2, :v61) [fn=:core.add] rows.col -> integer
+  %acc4 = map (:acc3, :v62) [fn=:core.add] rows.col -> integer
+  %acc5 = map (:acc4, :v63) [fn=:core.add] rows.col -> integer
+  %acc6 = map (:acc5, :v64) [fn=:core.add] rows.col -> integer
+  %v67 = constant [value=3] One -> integer
+  %v68 = pull (:v67) [link=rows.col.parent.parent] rows.col -> integer
+  %v69 = map (:acc6, :v68) [fn=:core.eq] rows.col -> boolean
+  %v70 = constant [value=2] One -> integer
+  %v71 = pull (:v70) [link=rows.col.parent.parent] rows.col -> integer
+  %v72 = map (:acc6, :v71) [fn=:core.eq] rows.col -> boolean
+  %v73 = constant [value=0] One -> integer
+  %v74 = pull (:v73) [link=rows.col.parent.parent] rows.col -> integer
+  %v75 = map (:v56, :v74) [fn=:core.gt] rows.col -> boolean
+  %v76 = map (:v72, :v75) [fn=:core.and] rows.col -> boolean
+  %v77 = map (:v69, :v76) [fn=:core.or] rows.col -> boolean
+  %v49 = constant [value=1] One -> integer
+  %v50 = pull (:v49) [link=rows.col.parent.parent] rows.col -> integer
+  %v53 = select (:v77, :v50, :v74) rows.col -> integer
 function __kumi_evaluate:
-  %v1 = load_input [key=:rows, chain=[], plan_ref="rows"] [rows, col] -> integer
-  %v2 = load_field (:v1) [field=:col, plan_ref="rows.col"] [rows, col] -> integer
-  %v3 = load_field (:v2) [field=:alive, plan_ref="rows.col.alive"] [rows, col] -> integer
-  %v4 = axis_shift (:v3) [axis=:rows, offset=-1, policy=:zero] [rows, col] -> integer
-  %v5 = axis_shift (:v3) [axis=:rows, offset=1, policy=:zero] [rows, col] -> integer
-  %v6 = axis_shift (:v3) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v7 = axis_shift (:v3) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v8 = axis_shift (:v4) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v9 = axis_shift (:v4) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %v10 = axis_shift (:v5) [axis=:col, offset=-1, policy=:zero] [rows, col] -> integer
-  %v11 = axis_shift (:v5) [axis=:col, offset=1, policy=:zero] [rows, col] -> integer
-  %acc0 = map (:v4, :v5) [fn=:core.add] [rows, col] -> integer
-  %acc1 = map (:acc0, :v6) [fn=:core.add] [rows, col] -> integer
-  %acc2 = map (:acc1, :v7) [fn=:core.add] [rows, col] -> integer
-  %acc3 = map (:acc2, :v8) [fn=:core.add] [rows, col] -> integer
-  %acc4 = map (:acc3, :v9) [fn=:core.add] [rows, col] -> integer
-  %acc5 = map (:acc4, :v10) [fn=:core.add] [rows, col] -> integer
-  %acc6 = map (:acc5, :v11) [fn=:core.add] [rows, col] -> integer
-  %v14 = constant [value=3] [] -> integer
-  %v15 = axis_broadcast (:v14) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v16 = map (:acc6, :v15) [fn=:core.eq] [rows, col] -> boolean
-  %v17 = constant [value=2] [] -> integer
-  %v18 = axis_broadcast (:v17) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v19 = map (:acc6, :v18) [fn=:core.eq] [rows, col] -> boolean
-  %v20 = constant [value=0] [] -> integer
-  %v21 = axis_broadcast (:v20) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v22 = map (:v3, :v21) [fn=:core.gt] [rows, col] -> boolean
-  %v23 = map (:v19, :v22) [fn=:core.and] [rows, col] -> boolean
-  %v24 = map (:v16, :v23) [fn=:core.or] [rows, col] -> boolean
-  %v25 = constant [value=1] [] -> integer
-  %v27 = axis_broadcast (:v25) [from_axes=[], to_axes=[:rows, :col]] [rows, col] -> integer
-  %v29 = select (:v24, :v27, :v21) [rows, col] -> integer
-  %joint_result = make_object (:v29) [keys=[:next_state]] [] -> hash
+  %v1 = load_input [key=:rows, chain=[], plan_ref="rows"] One -> array<array<integer>>
+  %v2 = load_field (:v1) [field=:col, plan_ref="rows.col"] rows -> array<integer>
+  %v3 = load_field (:v2) [field=:alive, plan_ref="rows.col.alive"] rows.col -> integer
+  %v4 = shift (:v3) [target=rows, offset=-1, policy=:zero] rows.col -> integer
+  %v5 = shift (:v3) [target=rows, offset=1, policy=:zero] rows.col -> integer
+  %v6 = shift (:v3) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v7 = shift (:v3) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v8 = shift (:v4) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v9 = shift (:v4) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %v10 = shift (:v5) [target=rows.col, offset=-1, policy=:zero] rows.col -> integer
+  %v11 = shift (:v5) [target=rows.col, offset=1, policy=:zero] rows.col -> integer
+  %acc0 = map (:v4, :v5) [fn=:core.add] rows.col -> integer
+  %acc1 = map (:acc0, :v6) [fn=:core.add] rows.col -> integer
+  %acc2 = map (:acc1, :v7) [fn=:core.add] rows.col -> integer
+  %acc3 = map (:acc2, :v8) [fn=:core.add] rows.col -> integer
+  %acc4 = map (:acc3, :v9) [fn=:core.add] rows.col -> integer
+  %acc5 = map (:acc4, :v10) [fn=:core.add] rows.col -> integer
+  %acc6 = map (:acc5, :v11) [fn=:core.add] rows.col -> integer
+  %v14 = constant [value=3] One -> integer
+  %v15 = pull (:v14) [link=rows.col.parent.parent] rows.col -> integer
+  %v16 = map (:acc6, :v15) [fn=:core.eq] rows.col -> boolean
+  %v17 = constant [value=2] One -> integer
+  %v18 = pull (:v17) [link=rows.col.parent.parent] rows.col -> integer
+  %v19 = map (:acc6, :v18) [fn=:core.eq] rows.col -> boolean
+  %v20 = constant [value=0] One -> integer
+  %v21 = pull (:v20) [link=rows.col.parent.parent] rows.col -> integer
+  %v22 = map (:v3, :v21) [fn=:core.gt] rows.col -> boolean
+  %v23 = map (:v19, :v22) [fn=:core.and] rows.col -> boolean
+  %v24 = map (:v16, :v23) [fn=:core.or] rows.col -> boolean
+  %v25 = constant [value=1] One -> integer
+  %v26 = pull (:v25) [link=rows.col.parent.parent] rows.col -> integer
+  %v29 = select (:v24, :v26, :v21) rows.col -> integer
+  %joint_result = make_object (:v29) [keys=[:next_state]] One -> hash

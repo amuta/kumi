@@ -1,0 +1,29 @@
+(NAST
+  (VALUE uid
+    (InputRef [:users, :user, :uid])
+  )
+  (VALUE grid
+    (Call :add
+    (Call :add
+      (Call :multiply
+        (Const 2)
+        (Ref uid)
+      )
+      (Call :cross
+        (Ref uid)
+      )
+    )
+    (Const 1)
+  )
+  )
+  (VALUE horizontal
+    (Call :sum
+    (Ref grid)
+  )
+  )
+  (VALUE vertical
+    (Call :sum
+    (Ref grid)
+  )
+  )
+)

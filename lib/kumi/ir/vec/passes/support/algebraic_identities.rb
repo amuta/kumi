@@ -7,7 +7,7 @@ module Kumi
         module Support
           # Algebraic identities that reduce a binary `map` (`a OP b`) to one of
           # its operands. Applied ONLY when it is exact for the dtype under IEEE
-          # 754 and keeps the result dtype/axes (so no promotion is dropped):
+          # 754 and keeps the result dtype/rows (so no promotion is dropped):
           #
           #   x * 1, 1 * x, x / 1, x - 0   safe for every numeric dtype
           #   x + 0, 0 + x, x * 0, 0 * x   integer only
@@ -15,7 +15,7 @@ module Kumi
           #      Infinity/NaN — both would change the result)
           #
           # Pure: given the rewritten operand registers, their known constant
-          # values, and a reg=>instruction table for dtype/axes, it returns the
+          # values, and a reg=>instruction table for dtype/rows, it returns the
           # surviving register or nil. The caller drops the map and rewrites uses.
           module AlgebraicIdentities
             module_function
@@ -46,12 +46,12 @@ module Kumi
             end
 
             # The surviving operand replaces the map only when it carries the
-            # same dtype (never erase a promotion) and the same axes.
+            # same dtype (never erase a promotion) and the same rows.
             def keep(reg, instr, defs)
               src = defs[reg]
               return nil unless src
               return nil unless numeric_kind(src.dtype) == numeric_kind(instr.dtype)
-              return nil unless Array(src.axes) == Array(instr.axes)
+              return nil unless src.rows == instr.rows
 
               reg
             end

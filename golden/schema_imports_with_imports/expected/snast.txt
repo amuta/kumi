@@ -1,13 +1,13 @@
 (SNAST
   (VALUE tax_result
     (ImportCall :tax
-      (amount (InputRef amount key_chain=[]) :: [] -> decimal)
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (amount (InputRef amount key_chain=[]) :: One -> decimal)
+    ) :: One -> decimal
+  ) :: One -> decimal
   (VALUE total
     (Call :core.add
-      (InputRef amount key_chain=[]) :: [] -> decimal
-      (Ref tax_result) :: [] -> decimal
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (InputRef amount key_chain=[]) :: One -> decimal
+      (Ref tax_result) :: One -> decimal
+    ) :: One -> decimal
+  ) :: One -> decimal
 )

@@ -1,74 +1,74 @@
 function W:
-  %v4 = load_input [key=:x]
-  %arr7 = array_init
-  %x_el5 = loop_start (:v4) [axis=:x, index=:x_i6]
-    %v3 = kernel_call (:x_el5) [fn=:core.array_size] [x] -> integer
-    array_push (:arr7, :v3)
-  loop_end [axis=:x]
+  %v4 = load_input [key=:x] One -> "unknown"
+  %arr7 = array_init One -> "unknown"
+  %x_el5 = loop_start (:v4) [index=:x_i6] x -> "unknown"
+    %v3 = kernel_call (:x_el5) [fn=:core.array_size] x -> integer
+    array_push (:arr7, :v3) One -> "unknown"
+  loop_end x -> "unknown"
 function box:
-  %v13 = load_input [key=:x]
-  %arr18 = array_init
-  %x_el14 = loop_start (:v13) [axis=:x, index=:x_i15]
-    %v12 = kernel_call (:x_el14) [fn=:core.array_size] [x] -> integer
-    %v6 = kernel_call (:x_i15, :v12) [fn=:core.mul:numeric] [x] -> integer
-    %arr19 = array_init
-    %y_el16 = loop_start (:x_el14) [axis=:y, index=:y_i17]
-      %v9 = kernel_call (:v6, :y_i17) [fn=:core.add] [x, y] -> integer
-      array_push (:arr19, :v9)
-    loop_end [axis=:y]
-    array_push (:arr18, :arr19)
-  loop_end [axis=:x]
+  %v13 = load_input [key=:x] One -> "unknown"
+  %arr18 = array_init One -> "unknown"
+  %x_el14 = loop_start (:v13) [index=:x_i15] x -> "unknown"
+    %v12 = kernel_call (:x_el14) [fn=:core.array_size] x -> integer
+    %v6 = kernel_call (:x_i15, :v12) [fn=:core.mul:numeric] x -> integer
+    %arr19 = array_init One -> "unknown"
+    %y_el16 = loop_start (:x_el14) [index=:y_i17] x.y -> "unknown"
+      %v9 = kernel_call (:v6, :y_i17) [fn=:core.add] x.y -> integer
+      array_push (:arr19, :v9) One -> "unknown"
+    loop_end x.y -> "unknown"
+    array_push (:arr18, :arr19) One -> "unknown"
+  loop_end x -> "unknown"
 function col_major:
-  %v18 = load_input [key=:x] [] -> array<array<integer>>
-  %v12 = kernel_call (:v18) [fn=:core.array_size] [] -> integer
-  %v19 = load_input [key=:x]
-  %arr24 = array_init
-  %x_el20 = loop_start (:v19) [axis=:x, index=:x_i21]
-    %arr25 = array_init
-    %y_el22 = loop_start (:x_el20) [axis=:y, index=:y_i23]
-      %v14 = kernel_call (:y_i23, :v12) [fn=:core.mul:numeric] [x, y] -> integer
-      %v17 = kernel_call (:v14, :x_i21) [fn=:core.add] [x, y] -> integer
-      array_push (:arr25, :v17)
-    loop_end [axis=:y]
-    array_push (:arr24, :arr25)
-  loop_end [axis=:x]
+  %v18 = load_input [key=:x] One -> array<array<integer>>
+  %v12 = kernel_call (:v18) [fn=:core.array_size] One -> integer
+  %v19 = load_input [key=:x] One -> "unknown"
+  %arr24 = array_init One -> "unknown"
+  %x_el20 = loop_start (:v19) [index=:x_i21] x -> "unknown"
+    %arr25 = array_init One -> "unknown"
+    %y_el22 = loop_start (:x_el20) [index=:y_i23] x.y -> "unknown"
+      %v14 = kernel_call (:y_i23, :v12) [fn=:core.mul:numeric] x.y -> integer
+      %v17 = kernel_call (:v14, :x_i21) [fn=:core.add] x.y -> integer
+      array_push (:arr25, :v17) One -> "unknown"
+    loop_end x.y -> "unknown"
+    array_push (:arr24, :arr25) One -> "unknown"
+  loop_end x -> "unknown"
 function sum_ij:
-  %v22 = load_input [key=:x]
-  %arr27 = array_init
-  %x_el23 = loop_start (:v22) [axis=:x, index=:x_i24]
-    %arr28 = array_init
-    %y_el25 = loop_start (:x_el23) [axis=:y, index=:y_i26]
-      %v21 = kernel_call (:x_i24, :y_i26) [fn=:core.add] [x, y] -> integer
-      array_push (:arr28, :v21)
-    loop_end [axis=:y]
-    array_push (:arr27, :arr28)
-  loop_end [axis=:x]
+  %v22 = load_input [key=:x] One -> "unknown"
+  %arr27 = array_init One -> "unknown"
+  %x_el23 = loop_start (:v22) [index=:x_i24] x -> "unknown"
+    %arr28 = array_init One -> "unknown"
+    %y_el25 = loop_start (:x_el23) [index=:y_i26] x.y -> "unknown"
+      %v21 = kernel_call (:x_i24, :y_i26) [fn=:core.add] x.y -> integer
+      array_push (:arr28, :v21) One -> "unknown"
+    loop_end x.y -> "unknown"
+    array_push (:arr27, :arr28) One -> "unknown"
+  loop_end x -> "unknown"
 function __kumi_evaluate:
-  %v21 = load_input [key=:x]
-  %arr31 = array_init
-  %v26 = load_input [key=:x] [] -> array<array<integer>>
-  %v11 = kernel_call (:v26) [fn=:core.array_size] [] -> integer
-  %arr33 = array_init
-  %arr35 = array_init
-  %x_el22 = loop_start (:v21) [axis=:x, index=:x_i23]
-    %v4 = kernel_call (:x_el22) [fn=:core.array_size] [x] -> integer
-    %v5 = kernel_call (:x_i23, :v4) [fn=:core.mul:numeric] [x] -> integer
-    %arr32 = array_init
-    %y_el24 = loop_start (:x_el22) [axis=:y, index=:y_i25]
-      %v8 = kernel_call (:v5, :y_i25) [fn=:core.add] [x, y] -> integer
-      array_push (:arr32, :v8)
-    loop_end [axis=:y]
-    array_push (:arr31, :arr32)
-    %arr34 = array_init
-    %arr36 = array_init
-    %y_el29 = loop_start (:x_el22) [axis=:y, index=:y_i30]
-      %v13 = kernel_call (:y_i30, :v11) [fn=:core.mul:numeric] [x, y] -> integer
-      %v16 = kernel_call (:v13, :x_i23) [fn=:core.add] [x, y] -> integer
-      array_push (:arr34, :v16)
-      %v20 = kernel_call (:x_i23, :y_i30) [fn=:core.add] [x, y] -> integer
-      array_push (:arr36, :v20)
-    loop_end [axis=:y]
-    array_push (:arr35, :arr36)
-    array_push (:arr33, :arr34)
-  loop_end [axis=:x]
-  %joint_result = make_object (:arr31, :arr33, :arr35) [keys=[:box, :col_major, :sum_ij]] [] -> hash
+  %v21 = load_input [key=:x] One -> "unknown"
+  %arr31 = array_init One -> "unknown"
+  %v26 = load_input [key=:x] One -> array<array<integer>>
+  %v11 = kernel_call (:v26) [fn=:core.array_size] One -> integer
+  %arr33 = array_init One -> "unknown"
+  %arr35 = array_init One -> "unknown"
+  %x_el22 = loop_start (:v21) [index=:x_i23] x -> "unknown"
+    %v4 = kernel_call (:x_el22) [fn=:core.array_size] x -> integer
+    %v5 = kernel_call (:x_i23, :v4) [fn=:core.mul:numeric] x -> integer
+    %arr32 = array_init One -> "unknown"
+    %y_el24 = loop_start (:x_el22) [index=:y_i25] x.y -> "unknown"
+      %v8 = kernel_call (:v5, :y_i25) [fn=:core.add] x.y -> integer
+      array_push (:arr32, :v8) One -> "unknown"
+    loop_end x.y -> "unknown"
+    array_push (:arr31, :arr32) One -> "unknown"
+    %arr34 = array_init One -> "unknown"
+    %arr36 = array_init One -> "unknown"
+    %y_el29 = loop_start (:x_el22) [index=:y_i30] x.y -> "unknown"
+      %v13 = kernel_call (:y_i30, :v11) [fn=:core.mul:numeric] x.y -> integer
+      %v16 = kernel_call (:v13, :x_i23) [fn=:core.add] x.y -> integer
+      array_push (:arr34, :v16) One -> "unknown"
+      %v20 = kernel_call (:x_i23, :y_i30) [fn=:core.add] x.y -> integer
+      array_push (:arr36, :v20) One -> "unknown"
+    loop_end x.y -> "unknown"
+    array_push (:arr35, :arr36) One -> "unknown"
+    array_push (:arr33, :arr34) One -> "unknown"
+  loop_end x -> "unknown"
+  %joint_result = make_object (:arr31, :arr33, :arr35) [keys=[:box, :col_major, :sum_ij]] One -> hash

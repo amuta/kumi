@@ -1,0 +1,14 @@
+a: hash (hash)
+  └─> lines: property_access
+  lines: array (array) access_mode=element
+    └─> line: element_access
+    line: hash (hash)
+      └─> x: property_access
+      x: integer
+b: hash (hash)
+  └─> lines: property_access
+  lines: array (array) access_mode=element
+    └─> line: element_access
+    line: hash (hash)
+      └─> y: property_access
+      y: integer

@@ -1,0 +1,17 @@
+(NAST
+  (VALUE uid
+    (InputRef [:users, :user, :uid])
+  )
+  (VALUE totals
+    (Call :sum
+    (Call :add
+      (ImportCall :other_uid
+        (records (InputRef [:users]))
+      )
+      (Call :cross
+        (Ref uid)
+      )
+    )
+  )
+  )
+)

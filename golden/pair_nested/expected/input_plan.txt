@@ -1,0 +1,9 @@
+groups: array (array) access_mode=element
+  └─> group: element_access
+  group: hash (hash)
+    └─> members: property_access
+    members: array (array) access_mode=element
+      └─> member: element_access
+      member: hash (hash)
+        └─> name: property_access
+        name: string

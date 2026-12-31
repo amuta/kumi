@@ -18,7 +18,6 @@ module Kumi
           [
             Passes::ConstantPropagation.new,
             Passes::Gvn.new,
-            Passes::AxisCanonicalization.new,
             Passes::PeepholeSimplify.new,
             Passes::StencilDetection.new,
             Passes::Dce.new

@@ -19,10 +19,9 @@
   )
   (VALUE cell_sum
     (Call :sum
-    (Call :__select__
-      (Ref cell_over_limit)
+    (Call :where
       (InputRef [:cube, :layer, :row, :cell])
-      (Const 0)
+      (Ref cell_over_limit)
     )
   )
   )
@@ -30,10 +29,9 @@
     (Call :sum
     (Call :sum
       (Call :sum
-        (Call :__select__
-          (Ref cell_over_limit)
+        (Call :where
           (Const 1)
-          (Const 0)
+          (Ref cell_over_limit)
         )
       )
     )

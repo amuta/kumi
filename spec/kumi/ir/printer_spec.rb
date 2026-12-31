@@ -8,9 +8,9 @@ RSpec.describe Kumi::IR::Printer do
     fn = Kumi::IR::DF::Function.new(name: :sum, blocks: [Kumi::IR::Base::Block.new(name: :entry)])
     graph.add_function(fn)
     builder = Kumi::IR::DF::Builder.new(ir_module: graph, function: fn)
-    builder.load_input(result: :x, key: :x, axes: [], dtype: ir_types.scalar(:integer))
-    builder.load_input(result: :y, key: :y, axes: [], dtype: ir_types.scalar(:integer))
-    builder.map(result: :sum, fn: :"core.add", args: %i[x y], axes: [], dtype: ir_types.scalar(:integer))
+    builder.load_input(result: :x, key: :x, rows: Kumi::RowSet.one, dtype: ir_types.scalar(:integer))
+    builder.load_input(result: :y, key: :y, rows: Kumi::RowSet.one, dtype: ir_types.scalar(:integer))
+    builder.map(result: :sum, fn: :"core.add", args: %i[x y], rows: Kumi::RowSet.one, dtype: ir_types.scalar(:integer))
 
     io = StringIO.new
     described_class.print(graph, io:)
@@ -18,6 +18,6 @@ RSpec.describe Kumi::IR::Printer do
     output = io.string
     expect(output).to include("function sum")
     expect(output).to include("%sum = map")
-    expect(output).to include("[] -> integer")
+    expect(output).to include("One -> integer")
   end
 end

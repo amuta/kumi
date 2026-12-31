@@ -1,0 +1,50 @@
+(Root
+  inputs: [
+    (InputDeclaration :groups :array
+      [
+        (InputDeclaration :group :hash
+          [
+            (InputDeclaration :gid :integer)
+            (InputDeclaration :name :string)
+            (InputDeclaration :members :array
+              [
+                (InputDeclaration :member :hash
+                  [
+                    (InputDeclaration :name :string)
+                  ]
+                )
+              ]
+            )
+          ]
+        )
+      ]
+    )
+  ]
+  values: [
+    (ValueDeclaration :members
+      (InputElementReference groups.group.members.member.name)
+    )
+    (ValueDeclaration :big_groups
+      (CallExpression :where
+        (InputElementReference groups.group.gid)
+        (CallExpression :>
+          (CallExpression :count
+            (DeclarationReference :members)
+          )
+          (Literal 0)
+        )
+      )
+    )
+    (ValueDeclaration :sizes
+      (CallExpression :count
+        (CallExpression :pull
+          (DeclarationReference :big_groups)
+          (CallExpression :outer
+            (DeclarationReference :members)
+          )
+        )
+      )
+    )
+  ]
+  traits: []
+)

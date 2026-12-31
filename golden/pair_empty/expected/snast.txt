@@ -1,0 +1,20 @@
+(SNAST
+  (VALUE uid
+    (InputRef users.user.uid key_chain=[]) :: users -> integer
+  ) :: users -> integer
+  (VALUE grid
+    (Call :core.add
+      (Pull link=Pair(users, groups, over: One).left
+        (Ref uid) :: users -> integer
+      ) :: Pair(users, groups, over: One) -> integer
+      (Pull link=Pair(users, groups, over: One).right
+        (InputRef groups.group.gid key_chain=[]) :: groups -> integer
+      ) :: Pair(users, groups, over: One) -> integer
+    ) :: Pair(users, groups, over: One) -> integer
+  ) :: Pair(users, groups, over: One) -> integer
+  (VALUE totals
+    (Reduce :agg.sum link=Pair(users, groups, over: One).left
+      (Ref grid) :: Pair(users, groups, over: One) -> integer
+    ) :: users -> integer
+  ) :: users -> integer
+)

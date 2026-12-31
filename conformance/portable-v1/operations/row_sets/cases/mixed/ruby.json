@@ -1,0 +1,6 @@
+{
+  "names": ["apple", "tea"],
+  "positive_total": 6,
+  "categories": ["fruit", "drink"],
+  "totals": [3, 2]
+}

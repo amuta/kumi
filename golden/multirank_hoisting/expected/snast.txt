@@ -1,39 +1,47 @@
 (SNAST
   (VALUE global_offset_plus
     (Call :core.add
-      (InputRef global_offset key_chain=[]) :: [] -> float
-      (Const 1.0) :: [] -> float
-    ) :: [] -> float
-  ) :: [] -> float
+      (InputRef global_offset key_chain=[]) :: One -> float
+      (Const 1.0) :: One -> float
+    ) :: One -> float
+  ) :: One -> float
   (VALUE batch_bias
     (Call :core.add
-      (InputRef batch.b.mean key_chain=[]) :: [batch] -> float
-      (Ref global_offset_plus) :: [] -> float
-    ) :: [batch] -> float
-  ) :: [batch] -> float
+      (InputRef batch.b.mean key_chain=[]) :: batch -> float
+      (Pull link=batch.parent
+        (Ref global_offset_plus) :: One -> float
+      ) :: batch -> float
+    ) :: batch -> float
+  ) :: batch -> float
   (VALUE row_scale2
     (Call :core.mul:numeric
-      (InputRef batch.b.row.r.scale key_chain=[]) :: [batch, row] -> float
-      (Const 2.0) :: [] -> float
-    ) :: [batch, row] -> float
-  ) :: [batch, row] -> float
+      (InputRef batch.b.row.r.scale key_chain=[]) :: batch.b.row -> float
+      (Pull link=batch.b.row.parent.parent
+        (Const 2.0) :: One -> float
+      ) :: batch.b.row -> float
+    ) :: batch.b.row -> float
+  ) :: batch.b.row -> float
   (VALUE elem_affine
     (Call :core.add
       (Call :core.mul:numeric
-        (InputRef batch.b.row.r.col.c.val key_chain=[]) :: [batch, row, col] -> float
-        (Ref row_scale2) :: [batch, row] -> float
-      ) :: [batch, row, col] -> float
-      (Ref batch_bias) :: [batch] -> float
-    ) :: [batch, row, col] -> float
-  ) :: [batch, row, col] -> float
+        (InputRef batch.b.row.r.col.c.val key_chain=[]) :: batch.b.row.r.col -> float
+        (Pull link=batch.b.row.r.col.parent
+          (Ref row_scale2) :: batch.b.row -> float
+        ) :: batch.b.row.r.col -> float
+      ) :: batch.b.row.r.col -> float
+      (Pull link=batch.b.row.r.col.parent.parent
+        (Ref batch_bias) :: batch -> float
+      ) :: batch.b.row.r.col -> float
+    ) :: batch.b.row.r.col -> float
+  ) :: batch.b.row.r.col -> float
   (VALUE row_sum_affine
-    (Reduce :agg.sum over [col]
-      (Ref elem_affine) :: [batch, row, col] -> float
-    ) :: [batch, row] -> float
-  ) :: [batch, row] -> float
+    (Reduce :agg.sum link=batch.b.row.r.col.parent
+      (Ref elem_affine) :: batch.b.row.r.col -> float
+    ) :: batch.b.row -> float
+  ) :: batch.b.row -> float
   (VALUE batch_total_affine
-    (Reduce :agg.sum over [row]
-      (Ref row_sum_affine) :: [batch, row] -> float
-    ) :: [batch] -> float
-  ) :: [batch] -> float
+    (Reduce :agg.sum link=batch.b.row.parent
+      (Ref row_sum_affine) :: batch.b.row -> float
+    ) :: batch -> float
+  ) :: batch -> float
 )

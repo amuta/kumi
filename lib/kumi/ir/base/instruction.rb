@@ -16,7 +16,7 @@ module Kumi
       end
 
       class Instruction
-        attr_reader :opcode, :result, :inputs, :attributes, :metadata, :effects, :axes, :dtype
+        attr_reader :opcode, :result, :inputs, :attributes, :metadata, :effects, :rows, :dtype
 
         def initialize(opcode:, result: nil, inputs: [], attributes: {}, metadata: {}, effects: Effects::NONE)
           @opcode     = opcode.to_sym
@@ -25,7 +25,7 @@ module Kumi
           @attributes = attributes.freeze
           @metadata   = metadata.freeze
           @effects    = normalize_effects(effects)
-          @axes       = metadata[:axes] || []
+          @rows       = metadata[:rows]
           @dtype      = metadata[:dtype]
           validate!
         end
@@ -50,7 +50,7 @@ module Kumi
         end
 
         def stamp
-          { axes:, dtype: }
+          { rows:, dtype: }
         end
 
         def normalized_attributes
@@ -59,12 +59,12 @@ module Kumi
           attributes.sort_by { |k, _| k.to_s }
         end
 
-        def value_signature(inputs: @inputs, include_axes: false, include_dtype: false, allow_effectful: false)
+        def value_signature(inputs: @inputs, include_rows: false, include_dtype: false, allow_effectful: false)
           return nil unless @result
           return nil if effectful? && !allow_effectful
 
           signature = [opcode, inputs, normalized_attributes]
-          signature << axes if include_axes
+          signature << rows if include_rows
           signature << dtype if include_dtype
           signature
         end
@@ -87,9 +87,8 @@ module Kumi
 
           raise ArgumentError, "invalid #{self.class}: metadata must be a Hash" unless @metadata.is_a?(Hash)
 
-          axes = @metadata[:axes]
-          if axes && !(axes.is_a?(Array) && axes.all? { |axis| axis.is_a?(Symbol) })
-            raise ArgumentError, "invalid #{self.class}: axes must be an Array of Symbols"
+          if rows && !rows.is_a?(Kumi::RowSet)
+            raise ArgumentError, "invalid #{self.class}: rows must be a RowSet"
           end
 
           dtype = @metadata[:dtype]
@@ -130,7 +129,7 @@ module Kumi
           parts << opcode.to_s
           parts << format_inputs(inputs)
           parts << format_attributes(printer_attributes)
-          parts << format_axes_dtype
+          parts << format_rows_dtype
           parts.compact.join(" ")
         end
 
@@ -138,7 +137,7 @@ module Kumi
           attributes
         end
 
-        def printer_axes = axes
+        def printer_rows = rows
         def printer_dtype = dtype
 
         private
@@ -166,13 +165,12 @@ module Kumi
           "[#{attrs.map { |k, v| "#{k}=#{format_value(v)}" }.join(', ')}]"
         end
 
-        def format_axes_dtype
-          axes = printer_axes
+        def format_rows_dtype
+          rows = printer_rows
           dtype = printer_dtype
-          return nil if (axes.nil? || axes.empty?) && dtype.nil?
+          return nil unless rows || dtype
 
-          axes_part = axes&.any? ? "[#{axes.join(', ')}]" : "[]"
-          "#{axes_part} -> #{format_value(dtype || 'unknown')}"
+          "#{rows || 'unknown'} -> #{format_value(dtype || 'unknown')}"
         end
 
         def format_value(value)

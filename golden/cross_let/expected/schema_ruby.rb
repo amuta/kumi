@@ -14,41 +14,41 @@ module Kumi::Compiled::KUMI_512f1034bf7b7b4d208ece716fdfccc7035ddd411bb906f6acb7
 
   def self._dj(input)
     t15 = input.key?("items") ? input["items"] : input[:items]
-    arr20 = []
+    arr25 = []
     t15.each_with_index do |items_el16, items_i17|
       t18 = items_el16.key?("price") ? items_el16["price"] : items_el16[:price]
       t19 = 2.0
       t14 = t18 * t19
-      arr20 << t14
+      arr25 << t14
     end
-    arr27 = []
-    t15.each_with_index do |items_el21, items_i22|
-      t23 = input.key?("items") ? input["items"] : input[:items]
-      arr28 = []
-      t23.each_with_index do |items__x_el24, items__x_i25|
-        t26 = arr20[items__x_i25]
-        arr28 << t26
+    arr28 = []
+    t15.each_with_index do |items_el20, items_i21|
+      t22 = input.key?("items") ? input["items"] : input[:items]
+      arr29 = []
+      t22.each_with_index do |items_pair_el23, items_pair_i24|
+        t26 = arr25[items_pair_i24]
+        arr29 << t26
       end
-      arr27 << arr28
+      arr28 << arr29
     end
-    return arr27
+    return arr28
   end
 
   def self._pair_total(input)
     t18 = input.key?("items") ? input["items"] : input[:items]
-    arr23 = []
+    arr28 = []
     t18.each_with_index do |items_el19, items_i20|
       t21 = items_el19.key?("price") ? items_el19["price"] : items_el19[:price]
       t22 = 2.0
       t16 = t21 * t22
-      arr23 << t16
+      arr28 << t16
     end
     arr31 = []
-    t18.each_with_index do |items_el24, items_i25|
-      t26 = input.key?("items") ? input["items"] : input[:items]
+    t18.each_with_index do |items_el23, items_i24|
+      t25 = input.key?("items") ? input["items"] : input[:items]
       acc30 = 0.0
-      t26.each_with_index do |items__x_el27, items__x_i28|
-        t29 = arr23[items__x_i28]
+      t25.each_with_index do |items_pair_el26, items_pair_i27|
+        t29 = arr28[items_pair_i27]
         acc30 += t29
       end
       arr31 << acc30
@@ -58,20 +58,20 @@ module Kumi::Compiled::KUMI_512f1034bf7b7b4d208ece716fdfccc7035ddd411bb906f6acb7
 
   def self._self_diff(input)
     t23 = input.key?("items") ? input["items"] : input[:items]
-    arr28 = []
+    arr33 = []
     t23.each_with_index do |items_el24, items_i25|
       t26 = items_el24.key?("price") ? items_el24["price"] : items_el24[:price]
       t27 = 2.0
       t21 = t26 * t27
-      arr28 << t21
+      arr33 << t21
     end
     arr37 = []
-    t23.each_with_index do |items_el29, items_i30|
-      t31 = input.key?("items") ? input["items"] : input[:items]
+    t23.each_with_index do |items_el28, items_i29|
+      t30 = input.key?("items") ? input["items"] : input[:items]
       acc36 = 0.0
-      t31.each_with_index do |items__x_el32, items__x_i33|
-        t34 = arr28[items__x_i33]
-        t35 = arr28[items_i30]
+      t30.each_with_index do |items_pair_el31, items_pair_i32|
+        t34 = arr33[items_pair_i32]
+        t35 = arr33[items_i29]
         t14 = t34 - t35
         acc36 += t14
       end
@@ -91,16 +91,16 @@ module Kumi::Compiled::KUMI_512f1034bf7b7b4d208ece716fdfccc7035ddd411bb906f6acb7
 
   def self._idx_j(input)
     t20 = input.key?("items") ? input["items"] : input[:items]
-    arr26 = []
+    arr27 = []
     t20.each_with_index do |items_el21, items_i22|
       t23 = input.key?("items") ? input["items"] : input[:items]
-      arr27 = []
-      t23.each_with_index do |items__x_el24, items__x_i25|
-        arr27 << items__x_i25
+      arr28 = []
+      t23.each_with_index do |items_pair_el24, items_pair_i25|
+        arr28 << items_pair_i25
       end
-      arr26 << arr27
+      arr27 << arr28
     end
-    return arr26
+    return arr27
   end
 
   def self._rank(input)
@@ -109,8 +109,8 @@ module Kumi::Compiled::KUMI_512f1034bf7b7b4d208ece716fdfccc7035ddd411bb906f6acb7
     t31.each_with_index do |items_el32, items_i33|
       t34 = input.key?("items") ? input["items"] : input[:items]
       acc39 = 0
-      t34.each_with_index do |items__x_el35, items__x_i36|
-        t22 = items__x_i36 < items_i33
+      t34.each_with_index do |items_pair_el35, items_pair_i36|
+        t22 = items_pair_i36 < items_i33
         t37 = 1
         t38 = 0
         t27 = t22 ? t37 : t38
@@ -123,28 +123,28 @@ module Kumi::Compiled::KUMI_512f1034bf7b7b4d208ece716fdfccc7035ddd411bb906f6acb7
 
   def self.evaluate(input)
     t22 = input.key?("items") ? input["items"] : input[:items]
-    arr27 = []
+    arr32 = []
     t22.each_with_index do |items_el23, items_i24|
       t25 = items_el23.key?("price") ? items_el23["price"] : items_el23[:price]
       t26 = 2.0
       t6 = t25 * t26
-      arr27 << t6
+      arr32 << t6
     end
     arr40 = []
     arr41 = []
     arr42 = []
-    t22.each_with_index do |items_el28, items_i29|
-      t30 = input.key?("items") ? input["items"] : input[:items]
+    t22.each_with_index do |items_el27, items_i28|
+      t29 = input.key?("items") ? input["items"] : input[:items]
       acc34 = 0.0
       acc36 = 0.0
       acc39 = 0
-      t30.each_with_index do |items__x_el31, items__x_i32|
-        t33 = arr27[items__x_i32]
+      t29.each_with_index do |items_pair_el30, items_pair_i31|
+        t33 = arr32[items_pair_i31]
         acc34 += t33
-        t35 = arr27[items_i29]
+        t35 = arr32[items_i28]
         t10 = t33 - t35
         acc36 += t10
-        t15 = items__x_i32 < items_i29
+        t15 = items_pair_i31 < items_i28
         t37 = 1
         t38 = 0
         t20 = t15 ? t37 : t38

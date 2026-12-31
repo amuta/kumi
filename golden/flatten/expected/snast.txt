@@ -1,0 +1,12 @@
+(SNAST
+  (VALUE total
+    (Reduce :agg.count link=groups.group.members.parent.parent
+      (InputRef groups.group.members.member.name key_chain=[]) :: groups.group.members -> string
+    ) :: One -> integer
+  ) :: One -> integer
+  (VALUE explicit
+    (Reduce :agg.count link=groups.group.members.parent.parent
+      (InputRef groups.group.members.member.name key_chain=[]) :: groups.group.members -> string
+    ) :: One -> integer
+  ) :: One -> integer
+)

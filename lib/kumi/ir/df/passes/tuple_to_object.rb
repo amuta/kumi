@@ -45,7 +45,7 @@ module Kumi
               result: instr.defs.first,
               inputs: instr.uses,
               keys: keys,
-              axes: stamp[:axes],
+              rows: stamp[:rows],
               dtype: dtype,
               metadata: instr.metadata
             )

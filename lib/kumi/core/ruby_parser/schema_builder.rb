@@ -8,7 +8,7 @@ module Kumi
         include Syntax
         include ErrorReporting
 
-        DSL_METHODS = %i[value trait input ref literal fn select shift roll cross outer index import codegen
+        DSL_METHODS = %i[value trait input ref literal fn select shift roll cross outer where pull distinct index import codegen
                          to_decimal to_integer to_float to_string].freeze
 
         def initialize(context)
@@ -145,11 +145,15 @@ module Kumi
           end
         end
 
-        # `outer(v)` re-exposes a value from a DIFFERENT array as a fresh inner
-        # axis, so it can be paired all-pairs with the surrounding (outer) axis.
-        # Where `cross` self-joins one array (A x A'), `outer` joins two distinct
-        # arrays (A x B): `pixel_x - outer(light_x)` builds the (pixels x lights)
-        # grid, then `fn(:sum, ...)` reduces the light axis back to per-pixel.
+        %i[where pull distinct].each do |name|
+          define_method(name) do |*args, **opts|
+            update_location
+            Syntax::CallExpression.new(name, args.map { ensure_syntax(_1) }, opts, loc: @context.current_location)
+          end
+        end
+
+        # Request a right-hand projection when a surrounding expression
+        # provides the left rows.
         def outer(*args, **kwargs)
           args_expr = args.map { ensure_syntax(_1) }
           Kumi::Syntax::CallExpression.new(:outer, args_expr, kwargs, loc: @context.current_location)

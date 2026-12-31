@@ -108,8 +108,8 @@ export function _n(input) {
       let t18_j = rows_i11 - (-1);
       let t18 = t18_j >= 0 && t18_j < t15;
       let t19 = 0;
-      let t4 = t18 ? t17 : t19;
-      arr21.push(t4);
+      let t5 = t18 ? t17 : t19;
+      arr21.push(t5);
     }
     arr20.push(arr21);
   }
@@ -131,8 +131,8 @@ export function _s(input) {
       let t20_j = rows_i13 - (1);
       let t20 = t20_j >= 0 && t20_j < t17;
       let t21 = 0;
-      let t6 = t20 ? t19 : t21;
-      arr23.push(t6);
+      let t7 = t20 ? t19 : t21;
+      arr23.push(t7);
     }
     arr22.push(arr23);
   }
@@ -152,8 +152,8 @@ export function _w(input) {
       let t20_j = col_i17 - (-1);
       let t20 = t20_j >= 0 && t20_j < t18;
       let t21 = 0;
-      let t8 = t20 ? t19 : t21;
-      arr23.push(t8);
+      let t9 = t20 ? t19 : t21;
+      arr23.push(t9);
     }
     arr22.push(arr23);
   }
@@ -173,8 +173,8 @@ export function _e(input) {
       let t22_j = col_i19 - (1);
       let t22 = t22_j >= 0 && t22_j < t20;
       let t23 = 0;
-      let t10 = t22 ? t21 : t23;
-      arr25.push(t10);
+      let t11 = t22 ? t21 : t23;
+      arr25.push(t11);
     }
     arr24.push(arr25);
   }
@@ -207,8 +207,8 @@ export function _nw(input) {
       let t35_j = col_i32 - (-1);
       let t35 = t35_j >= 0 && t35_j < t33;
       let t36 = 0;
-      let t12 = t35 ? t34 : t36;
-      arr38.push(t12);
+      let t13 = t35 ? t34 : t36;
+      arr38.push(t13);
     }
     arr37.push(arr38);
   }
@@ -241,8 +241,8 @@ export function _ne(input) {
       let t37_j = col_i34 - (1);
       let t37 = t37_j >= 0 && t37_j < t35;
       let t38 = 0;
-      let t14 = t37 ? t36 : t38;
-      arr40.push(t14);
+      let t15 = t37 ? t36 : t38;
+      arr40.push(t15);
     }
     arr39.push(arr40);
   }
@@ -275,8 +275,8 @@ export function _sw(input) {
       let t39_j = col_i36 - (-1);
       let t39 = t39_j >= 0 && t39_j < t37;
       let t40 = 0;
-      let t16 = t39 ? t38 : t40;
-      arr42.push(t16);
+      let t17 = t39 ? t38 : t40;
+      arr42.push(t17);
     }
     arr41.push(arr42);
   }
@@ -309,8 +309,8 @@ export function _se(input) {
       let t41_j = col_i38 - (1);
       let t41 = t41_j >= 0 && t41_j < t39;
       let t42 = 0;
-      let t18 = t41 ? t40 : t42;
-      arr44.push(t18);
+      let t19 = t41 ? t40 : t42;
+      arr44.push(t19);
     }
     arr43.push(arr44);
   }

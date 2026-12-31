@@ -59,7 +59,7 @@ module Kumi
             return nil unless instr.result
             return nil if instr.opcode == :load_input
 
-            instr.value_signature(inputs: inputs, include_axes: true, include_dtype: true)
+            instr.value_signature(inputs: inputs, include_rows: true, include_dtype: true)
           end
         end
       end

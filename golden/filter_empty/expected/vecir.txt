@@ -1,0 +1,52 @@
+function uid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+function empty:
+  %v10 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v11 = load_field (:v10) [field=:user, plan_ref="users.user"] users -> hash
+  %v12 = load_field (:v11) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v6 = constant [value=0] One -> integer
+  %v7 = pull (:v6) [link=users.parent] users -> integer
+  %v8 = map (:v12, :v7) [fn=:core.lt] users -> boolean
+  %v9 = pull (:v12, :v8) [link=Where(users, core.lt(users.user.uid, 0)).source] Where(users, core.lt(users.user.uid, 0)) -> integer
+function names:
+  %v10 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v11 = load_field (:v10) [field=:user, plan_ref="users.user"] users -> hash
+  %v12 = load_field (:v11) [field=:name, plan_ref="users.user.name"] users -> string
+  %v20 = load_field (:v11) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v14 = constant [value=0] One -> integer
+  %v15 = pull (:v14) [link=users.parent] users -> integer
+  %v16 = map (:v20, :v15) [fn=:core.lt] users -> boolean
+  %v17 = pull (:v12, :v16) [link=Where(users, core.lt(users.user.uid, 0)).source] Where(users, core.lt(users.user.uid, 0)) -> string
+function total:
+  %v20 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v21 = load_field (:v20) [field=:user, plan_ref="users.user"] users -> hash
+  %v22 = load_field (:v21) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v23 = constant [value=0] One -> integer
+  %v24 = pull (:v23) [link=users.parent] users -> integer
+  %v25 = map (:v22, :v24) [fn=:core.lt] users -> boolean
+  %v26 = pull (:v22, :v25) [link=Where(users, core.lt(users.user.uid, 0)).source] Where(users, core.lt(users.user.uid, 0)) -> integer
+  %v19 = reduce (:v26) [fn=:agg.sum, link=Where(users, core.lt(users.user.uid, 0)).source.parent] One -> integer
+function size:
+  %v22 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v23 = load_field (:v22) [field=:user, plan_ref="users.user"] users -> hash
+  %v24 = load_field (:v23) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v25 = constant [value=0] One -> integer
+  %v26 = pull (:v25) [link=users.parent] users -> integer
+  %v27 = map (:v24, :v26) [fn=:core.lt] users -> boolean
+  %v28 = pull (:v24, :v27) [link=Where(users, core.lt(users.user.uid, 0)).source] Where(users, core.lt(users.user.uid, 0)) -> integer
+  %v21 = reduce (:v28) [fn=:agg.count, link=Where(users, core.lt(users.user.uid, 0)).source.parent] One -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:name, plan_ref="users.user.name"] users -> string
+  %v6 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v7 = constant [value=0] One -> integer
+  %v8 = pull (:v7) [link=users.parent] users -> integer
+  %v9 = map (:v6, :v8) [fn=:core.lt] users -> boolean
+  %v10 = pull (:v3, :v9) [link=Where(users, core.lt(users.user.uid, 0)).source] Where(users, core.lt(users.user.uid, 0)) -> string
+  %v14 = pull (:v6, :v9) [link=Where(users, core.lt(users.user.uid, 0)).source] Where(users, core.lt(users.user.uid, 0)) -> integer
+  %v15 = reduce (:v14) [fn=:agg.sum, link=Where(users, core.lt(users.user.uid, 0)).source.parent] One -> integer
+  %v16 = reduce (:v14) [fn=:agg.count, link=Where(users, core.lt(users.user.uid, 0)).source.parent] One -> integer
+  %joint_result = make_object (:v10, :v15, :v16) [keys=[:names, :total, :size]] One -> hash

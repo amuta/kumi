@@ -1,0 +1,114 @@
+function uid:
+  %v4 = load_input [key=:users] One -> "unknown"
+  %arr9 = array_init One -> "unknown"
+  %users_el5 = loop_start (:v4) [index=:users_i6] users -> "unknown"
+    %v7 = load_field (:users_el5) [field=:uid] One -> integer
+    array_push (:arr9, :v7) One -> "unknown"
+  loop_end users -> "unknown"
+function by_gid:
+  %v8 = load_input [key=:users] One -> "unknown"
+  %totals12 = table_init One -> "unknown"
+  %users_el9 = loop_start (:v8) [index=:users_i10] users -> "unknown"
+    %v11 = load_field (:users_el9) [field=:gid] One -> integer
+    table_write (:totals12, :v11, :v11) One -> "unknown"
+  loop_end users -> "unknown"
+  %keys13 = table_keys (:totals12) One -> "unknown"
+  %arr16 = array_init One -> "unknown"
+  %key14 = loop_start (:keys13) [index=:key_index15] Distinct(users, users.user.gid, over: One) -> "unknown"
+    array_push (:arr16, :key14) One -> "unknown"
+  loop_end Distinct(users, users.user.gid, over: One) -> "unknown"
+function by_flag:
+  %v16 = load_input [key=:users] One -> "unknown"
+  %totals21 = table_init One -> "unknown"
+  %users_el17 = loop_start (:v16) [index=:users_i18] users -> "unknown"
+    %v19 = load_field (:users_el17) [field=:uid] One -> integer
+    %v20 = constant [value=1000] One -> integer
+    %v11 = kernel_call (:v19, :v20) [fn=:core.gt] users -> boolean
+    table_write (:totals21, :v11, :v11) One -> "unknown"
+  loop_end users -> "unknown"
+  %keys22 = table_keys (:totals21) One -> "unknown"
+  %arr25 = array_init One -> "unknown"
+  %key23 = loop_start (:keys22) [index=:key_index24] Distinct(users, core.gt(users.user.uid, 1000), over: One) -> "unknown"
+    array_push (:arr25, :key23) One -> "unknown"
+  loop_end Distinct(users, core.gt(users.user.uid, 1000), over: One) -> "unknown"
+function gid_counts:
+  %v21 = load_input [key=:users] One -> "unknown"
+  %totals25 = table_init One -> "unknown"
+  %seed26 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+  %users_el22 = loop_start (:v21) [index=:users_i23] users -> "unknown"
+    %v24 = load_field (:users_el22) [field=:gid] One -> integer
+    %acc27 = table_read (:totals25, :v24, :seed26) One -> integer
+    %v28 = load_field (:users_el22) [field=:uid] One -> integer
+    acc_step (:acc27, :v28) [fn=:agg.count, nil_init=false] One -> integer
+    table_write (:totals25, :v24, :acc27) One -> "unknown"
+  loop_end users -> "unknown"
+  %keys29 = table_keys (:totals25) One -> "unknown"
+  %arr32 = array_init One -> "unknown"
+  %key30 = loop_start (:keys29) [index=:key_index31] Distinct(users, users.user.gid, over: One) -> "unknown"
+    %v17 = table_read (:totals25, :key30, :seed26) Distinct(users, users.user.gid, over: One) -> integer
+    array_push (:arr32, :v17) One -> "unknown"
+  loop_end Distinct(users, users.user.gid, over: One) -> "unknown"
+function flag_counts:
+  %v27 = load_input [key=:users] One -> "unknown"
+  %totals32 = table_init One -> "unknown"
+  %seed33 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+  %users_el28 = loop_start (:v27) [index=:users_i29] users -> "unknown"
+    %v30 = load_field (:users_el28) [field=:uid] One -> integer
+    %v31 = constant [value=1000] One -> integer
+    %v22 = kernel_call (:v30, :v31) [fn=:core.gt] users -> boolean
+    %acc34 = table_read (:totals32, :v22, :seed33) One -> integer
+    acc_step (:acc34, :v30) [fn=:agg.count, nil_init=false] One -> integer
+    table_write (:totals32, :v22, :acc34) One -> "unknown"
+  loop_end users -> "unknown"
+  %keys35 = table_keys (:totals32) One -> "unknown"
+  %arr38 = array_init One -> "unknown"
+  %key36 = loop_start (:keys35) [index=:key_index37] Distinct(users, core.gt(users.user.uid, 1000), over: One) -> "unknown"
+    %v23 = table_read (:totals32, :key36, :seed33) Distinct(users, core.gt(users.user.uid, 1000), over: One) -> integer
+    array_push (:arr38, :v23) One -> "unknown"
+  loop_end Distinct(users, core.gt(users.user.uid, 1000), over: One) -> "unknown"
+function total:
+  %v29 = load_input [key=:users] One -> "unknown"
+  %acc33 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+  %users_el30 = loop_start (:v29) [index=:users_i31] users -> "unknown"
+    %v32 = load_field (:users_el30) [field=:uid] One -> integer
+    acc_step (:acc33, :v32) [fn=:agg.sum, nil_init=false] One -> integer
+  loop_end users -> "unknown"
+function __kumi_evaluate:
+  %v13 = load_input [key=:users] One -> "unknown"
+  %totals17 = table_init One -> "unknown"
+  %seed18 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+  %users_el14 = loop_start (:v13) [index=:users_i15] users -> "unknown"
+    %v16 = load_field (:users_el14) [field=:gid] One -> integer
+    %acc19 = table_read (:totals17, :v16, :seed18) One -> integer
+    %v20 = load_field (:users_el14) [field=:uid] One -> integer
+    acc_step (:acc19, :v20) [fn=:agg.count, nil_init=false] One -> integer
+    table_write (:totals17, :v16, :acc19) One -> "unknown"
+  loop_end users -> "unknown"
+  %keys21 = table_keys (:totals17) One -> "unknown"
+  %arr38 = array_init One -> "unknown"
+  %key22 = loop_start (:keys21) [index=:key_index23] Distinct(users, users.user.gid, over: One) -> "unknown"
+    %v7 = table_read (:totals17, :key22, :seed18) Distinct(users, users.user.gid, over: One) -> integer
+    array_push (:arr38, :v7) One -> "unknown"
+  loop_end Distinct(users, users.user.gid, over: One) -> "unknown"
+  %totals28 = table_init One -> "unknown"
+  %seed29 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+  %users_el24 = loop_start (:v13) [index=:users_i25] users -> "unknown"
+    %v26 = load_field (:users_el24) [field=:uid] One -> integer
+    %v27 = constant [value=1000] One -> integer
+    %v10 = kernel_call (:v26, :v27) [fn=:core.gt] users -> boolean
+    %acc30 = table_read (:totals28, :v10, :seed29) One -> integer
+    acc_step (:acc30, :v26) [fn=:agg.count, nil_init=false] One -> integer
+    table_write (:totals28, :v10, :acc30) One -> "unknown"
+  loop_end users -> "unknown"
+  %keys31 = table_keys (:totals28) One -> "unknown"
+  %arr39 = array_init One -> "unknown"
+  %key32 = loop_start (:keys31) [index=:key_index33] Distinct(users, core.gt(users.user.uid, 1000), over: One) -> "unknown"
+    %v11 = table_read (:totals28, :key32, :seed29) Distinct(users, core.gt(users.user.uid, 1000), over: One) -> integer
+    array_push (:arr39, :v11) One -> "unknown"
+  loop_end Distinct(users, core.gt(users.user.uid, 1000), over: One) -> "unknown"
+  %acc37 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+  %users_el34 = loop_start (:v13) [index=:users_i35] users -> "unknown"
+    %v36 = load_field (:users_el34) [field=:uid] One -> integer
+    acc_step (:acc37, :v36) [fn=:agg.sum, nil_init=false] One -> integer
+  loop_end users -> "unknown"
+  %joint_result = make_object (:arr38, :arr39, :acc37) [keys=[:gid_counts, :flag_counts, :total]] One -> hash

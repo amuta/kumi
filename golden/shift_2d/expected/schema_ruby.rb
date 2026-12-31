@@ -11,8 +11,8 @@ module Kumi::Compiled::KUMI_d5f860fbf1738c366a5bca94b0779d4465db7295177052e6e5a6
         t12_j = col_i9 - (1)
         t12 = t12_j >= 0 && t12_j < t10
         t13 = 0
-        t1 = t12 ? t11 : t13
-        arr15 << t1
+        t4 = t12 ? t11 : t13
+        arr15 << t4
       end
       arr14 << arr15
     end
@@ -60,8 +60,8 @@ module Kumi::Compiled::KUMI_d5f860fbf1738c366a5bca94b0779d4465db7295177052e6e5a6
         t24_j = col_i21 - (-1)
         t24 = t24_j >= 0 && t24_j < t22
         t25 = 0
-        t13 = t24 ? t23 : t25
-        arr27 << t13
+        t16 = t24 ? t23 : t25
+        arr27 << t16
       end
       arr26 << arr27
     end
@@ -111,8 +111,8 @@ module Kumi::Compiled::KUMI_d5f860fbf1738c366a5bca94b0779d4465db7295177052e6e5a6
         t38_j = rows_i31 - (1)
         t38 = t38_j >= 0 && t38_j < t35
         t39 = 0
-        t25 = t38 ? t37 : t39
-        arr41 << t25
+        t28 = t38 ? t37 : t39
+        arr41 << t28
       end
       arr40 << arr41
     end
@@ -166,8 +166,8 @@ module Kumi::Compiled::KUMI_d5f860fbf1738c366a5bca94b0779d4465db7295177052e6e5a6
         t50_j = rows_i43 - (-1)
         t50 = t50_j >= 0 && t50_j < t47
         t51 = 0
-        t37 = t50 ? t49 : t51
-        arr53 << t37
+        t40 = t50 ? t49 : t51
+        arr53 << t40
       end
       arr52 << arr53
     end

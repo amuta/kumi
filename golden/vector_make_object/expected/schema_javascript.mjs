@@ -79,30 +79,30 @@ function __kumiValidate(input) {
 }
 export function validate(input) { return __kumiValidate(input); }
 export function _price_with_bonus(input) {
-  let t6 = input["items"];
-  let arr11 = [];
-  for (let items_i8 = 0; items_i8 < t6.length; items_i8++) {
-    let items_el7 = t6[items_i8];
-    let t9 = items_el7["price"];
-    let t10 = 10;
-    let t5 = [t9, t10];
-    arr11.push(t5);
+  let t7 = input["items"];
+  let arr12 = [];
+  for (let items_i9 = 0; items_i9 < t7.length; items_i9++) {
+    let items_el8 = t7[items_i9];
+    let t10 = items_el8["price"];
+    let t11 = 10;
+    let t6 = [t10, t11];
+    arr12.push(t6);
   }
-  return arr11;
+  return arr12;
 }
 
 export function evaluate(input, { validate = false } = {}) {
   if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
-  let t6 = input["items"];
-  let arr11 = [];
-  for (let items_i8 = 0; items_i8 < t6.length; items_i8++) {
-    let items_el7 = t6[items_i8];
-    let t9 = items_el7["price"];
-    let t10 = 10;
-    let t5 = [t9, t10];
-    arr11.push(t5);
+  let t7 = input["items"];
+  let arr12 = [];
+  for (let items_i9 = 0; items_i9 < t7.length; items_i9++) {
+    let items_el8 = t7[items_i9];
+    let t10 = items_el8["price"];
+    let t11 = 10;
+    let t6 = [t10, t11];
+    arr12.push(t6);
   }
-  let joint_result = { "price_with_bonus": arr11 };
+  let joint_result = { "price_with_bonus": arr12 };
   return joint_result;
 }
 

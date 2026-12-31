@@ -1,0 +1,15 @@
+schema do
+  input do
+    array :users do
+      hash :user do
+        string :name
+        integer :uid
+        integer :gid
+      end
+    end
+  end
+
+  let :uid, input.users.user.uid
+  value :kept, fn(:sum, where(uid, uid > 1000))
+  value :all_users, fn(:sum, uid + 1)
+end

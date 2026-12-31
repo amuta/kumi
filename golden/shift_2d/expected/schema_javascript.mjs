@@ -91,8 +91,8 @@ export function _shift_cols_right_zero(input) {
       let t12_j = col_i9 - (1);
       let t12 = t12_j >= 0 && t12_j < t10;
       let t13 = 0;
-      let t1 = t12 ? t11 : t13;
-      arr15.push(t1);
+      let t4 = t12 ? t11 : t13;
+      arr15.push(t4);
     }
     arr14.push(arr15);
   }
@@ -146,8 +146,8 @@ export function _shift_cols_left_zero(input) {
       let t24_j = col_i21 - (-1);
       let t24 = t24_j >= 0 && t24_j < t22;
       let t25 = 0;
-      let t13 = t24 ? t23 : t25;
-      arr27.push(t13);
+      let t16 = t24 ? t23 : t25;
+      arr27.push(t16);
     }
     arr26.push(arr27);
   }
@@ -203,8 +203,8 @@ export function _shift_rows_down_zero(input) {
       let t38_j = rows_i31 - (1);
       let t38 = t38_j >= 0 && t38_j < t35;
       let t39 = 0;
-      let t25 = t38 ? t37 : t39;
-      arr41.push(t25);
+      let t28 = t38 ? t37 : t39;
+      arr41.push(t28);
     }
     arr40.push(arr41);
   }
@@ -264,8 +264,8 @@ export function _shift_rows_up_zero(input) {
       let t50_j = rows_i43 - (-1);
       let t50 = t50_j >= 0 && t50_j < t47;
       let t51 = 0;
-      let t37 = t50 ? t49 : t51;
-      arr53.push(t37);
+      let t40 = t50 ? t49 : t51;
+      arr53.push(t40);
     }
     arr52.push(arr53);
   }

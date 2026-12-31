@@ -1,0 +1,12 @@
+(NAST
+  (VALUE total
+    (Call :add
+    (Call :sum
+      (InputRef [:a, :lines, :line, :x])
+    )
+    (Call :sum
+      (InputRef [:b, :lines, :line, :y])
+    )
+  )
+  )
+)

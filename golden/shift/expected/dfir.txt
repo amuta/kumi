@@ -1,32 +1,32 @@
 function shift_right_zero:
-  %v2 = load_input [key=:cells, chain=[], plan_ref="cells"] [cells] -> integer
-  %v3 = load_field (:v2) [field=:value, plan_ref="cells.value"] [cells] -> integer
-  %v1 = axis_shift (:v3) [axis=:cells, offset=1, policy=:zero] [cells] -> integer
+  %v1 = load_input [key=:cells, chain=[], plan_ref="cells"] One -> array<integer>
+  %v2 = load_field (:v1) [field=:value, plan_ref="cells.value"] cells -> integer
+  %v3 = shift (:v2) [target=cells, offset=1, policy=:zero] cells -> integer
 function shift_left_zero:
-  %v5 = load_input [key=:cells, chain=[], plan_ref="cells"] [cells] -> integer
-  %v6 = load_field (:v5) [field=:value, plan_ref="cells.value"] [cells] -> integer
-  %v4 = axis_shift (:v6) [axis=:cells, offset=-1, policy=:zero] [cells] -> integer
+  %v4 = load_input [key=:cells, chain=[], plan_ref="cells"] One -> array<integer>
+  %v5 = load_field (:v4) [field=:value, plan_ref="cells.value"] cells -> integer
+  %v6 = shift (:v5) [target=cells, offset=-1, policy=:zero] cells -> integer
 function shift_right_clamp:
-  %v8 = load_input [key=:cells, chain=[], plan_ref="cells"] [cells] -> integer
-  %v9 = load_field (:v8) [field=:value, plan_ref="cells.value"] [cells] -> integer
-  %v7 = axis_shift (:v9) [axis=:cells, offset=1, policy=:clamp] [cells] -> integer
+  %v7 = load_input [key=:cells, chain=[], plan_ref="cells"] One -> array<integer>
+  %v8 = load_field (:v7) [field=:value, plan_ref="cells.value"] cells -> integer
+  %v9 = shift (:v8) [target=cells, offset=1, policy=:clamp] cells -> integer
 function shift_left_clamp:
-  %v11 = load_input [key=:cells, chain=[], plan_ref="cells"] [cells] -> integer
-  %v12 = load_field (:v11) [field=:value, plan_ref="cells.value"] [cells] -> integer
-  %v10 = axis_shift (:v12) [axis=:cells, offset=-1, policy=:clamp] [cells] -> integer
+  %v10 = load_input [key=:cells, chain=[], plan_ref="cells"] One -> array<integer>
+  %v11 = load_field (:v10) [field=:value, plan_ref="cells.value"] cells -> integer
+  %v12 = shift (:v11) [target=cells, offset=-1, policy=:clamp] cells -> integer
 function shift_right_wrap:
-  %v14 = load_input [key=:cells, chain=[], plan_ref="cells"] [cells] -> integer
-  %v15 = load_field (:v14) [field=:value, plan_ref="cells.value"] [cells] -> integer
-  %v13 = axis_shift (:v15) [axis=:cells, offset=1, policy=:wrap] [cells] -> integer
+  %v13 = load_input [key=:cells, chain=[], plan_ref="cells"] One -> array<integer>
+  %v14 = load_field (:v13) [field=:value, plan_ref="cells.value"] cells -> integer
+  %v15 = shift (:v14) [target=cells, offset=1, policy=:wrap] cells -> integer
 function shift_left_wrap:
-  %v17 = load_input [key=:cells, chain=[], plan_ref="cells"] [cells] -> integer
-  %v18 = load_field (:v17) [field=:value, plan_ref="cells.value"] [cells] -> integer
-  %v16 = axis_shift (:v18) [axis=:cells, offset=-1, policy=:wrap] [cells] -> integer
+  %v16 = load_input [key=:cells, chain=[], plan_ref="cells"] One -> array<integer>
+  %v17 = load_field (:v16) [field=:value, plan_ref="cells.value"] cells -> integer
+  %v18 = shift (:v17) [target=cells, offset=-1, policy=:wrap] cells -> integer
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:shift_right_zero] [cells] -> integer
-  %joint_value_1 = decl_ref [name=:shift_left_zero] [cells] -> integer
-  %joint_value_2 = decl_ref [name=:shift_right_clamp] [cells] -> integer
-  %joint_value_3 = decl_ref [name=:shift_left_clamp] [cells] -> integer
-  %joint_value_4 = decl_ref [name=:shift_right_wrap] [cells] -> integer
-  %joint_value_5 = decl_ref [name=:shift_left_wrap] [cells] -> integer
-  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5) [keys=[:shift_right_zero, :shift_left_zero, :shift_right_clamp, :shift_left_clamp, :shift_right_wrap, :shift_left_wrap]] [] -> hash
+  %joint_value_0 = decl_ref [name=:shift_right_zero] cells -> integer
+  %joint_value_1 = decl_ref [name=:shift_left_zero] cells -> integer
+  %joint_value_2 = decl_ref [name=:shift_right_clamp] cells -> integer
+  %joint_value_3 = decl_ref [name=:shift_left_clamp] cells -> integer
+  %joint_value_4 = decl_ref [name=:shift_right_wrap] cells -> integer
+  %joint_value_5 = decl_ref [name=:shift_left_wrap] cells -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5) [keys=[:shift_right_zero, :shift_left_zero, :shift_right_clamp, :shift_left_clamp, :shift_right_wrap, :shift_left_wrap]] One -> hash

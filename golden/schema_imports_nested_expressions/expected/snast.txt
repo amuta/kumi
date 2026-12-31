@@ -2,22 +2,22 @@
   (VALUE interest
     (ImportCall :annual_interest
       (principal (Call :core.mul:numeric
-        (InputRef amount key_chain=[]) :: [] -> decimal
-        (Const 1.05) :: [] -> float
-      ) :: [] -> decimal)
-      (rate (InputRef rate key_chain=[]) :: [] -> decimal)
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+        (InputRef amount key_chain=[]) :: One -> decimal
+        (Const 1.05) :: One -> float
+      ) :: One -> decimal)
+      (rate (InputRef rate key_chain=[]) :: One -> decimal)
+    ) :: One -> decimal
+  ) :: One -> decimal
   (VALUE total_over_periods
     (Call :core.mul:numeric
-      (Ref interest) :: [] -> decimal
-      (InputRef periods key_chain=[]) :: [] -> integer
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (Ref interest) :: One -> decimal
+      (InputRef periods key_chain=[]) :: One -> integer
+    ) :: One -> decimal
+  ) :: One -> decimal
   (VALUE doubled
     (Call :core.mul:numeric
-      (Ref total_over_periods) :: [] -> decimal
-      (Const 2) :: [] -> integer
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (Ref total_over_periods) :: One -> decimal
+      (Const 2) :: One -> integer
+    ) :: One -> decimal
+  ) :: One -> decimal
 )

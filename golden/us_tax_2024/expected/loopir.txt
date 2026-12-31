@@ -1,650 +1,654 @@
 function state_tax:
-  %v4 = load_input [key=:income] [] -> float
-  %v5 = load_input [key=:state_rate] [] -> float
-  %v3 = kernel_call (:v4, :v5) [fn=:core.mul:numeric] [] -> float
+  %v4 = load_input [key=:income] One -> float
+  %v5 = load_input [key=:state_rate] One -> float
+  %v3 = kernel_call (:v4, :v5) [fn=:core.mul:numeric] One -> float
 function local_tax:
-  %v7 = load_input [key=:income] [] -> float
-  %v8 = load_input [key=:local_rate] [] -> float
-  %v6 = kernel_call (:v7, :v8) [fn=:core.mul:numeric] [] -> float
+  %v7 = load_input [key=:income] One -> float
+  %v8 = load_input [key=:local_rate] One -> float
+  %v6 = kernel_call (:v7, :v8) [fn=:core.mul:numeric] One -> float
 function taxable:
-  %v14 = load_input [key=:statuses]
-  %arr20 = array_init
-  %statuses_el15 = loop_start (:v14) [axis=:statuses, index=:statuses_i16]
-    %v17 = load_input [key=:income] [] -> float
-    %v18 = load_field (:statuses_el15) [field=:std] [] -> float
-    %v12 = kernel_call (:v17, :v18) [fn=:core.sub] [statuses] -> float
-    %v19 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v12, :v19) [fn=:core.max] [statuses] -> float
-    array_push (:arr20, :acc0)
-  loop_end [axis=:statuses]
+  %v15 = load_input [key=:statuses] One -> "unknown"
+  %arr21 = array_init One -> "unknown"
+  %statuses_el16 = loop_start (:v15) [index=:statuses_i17] statuses -> "unknown"
+    %v18 = load_input [key=:income] One -> float
+    %v19 = load_field (:statuses_el16) [field=:std] One -> float
+    %v12 = kernel_call (:v18, :v19) [fn=:core.sub] statuses -> float
+    %v20 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v12, :v20) [fn=:core.max] statuses -> float
+    array_push (:arr21, :acc0) One -> "unknown"
+  loop_end statuses -> "unknown"
 function lo:
-  %v21 = load_input [key=:statuses]
-  %arr29 = array_init
-  %statuses_el22 = loop_start (:v21) [axis=:statuses, index=:statuses_i23]
-    %v24 = load_field (:statuses_el22) [field=:rates]
-    %arr30 = array_init
-    %rates_el25 = loop_start (:v24) [axis=:rates, index=:rates_i26]
-      %v27 = load_field (:rates_el25) [field=:lo] [] -> float
-      array_push (:arr30, :v27)
-    loop_end [axis=:rates]
-    array_push (:arr29, :arr30)
-  loop_end [axis=:statuses]
+  %v22 = load_input [key=:statuses] One -> "unknown"
+  %arr30 = array_init One -> "unknown"
+  %statuses_el23 = loop_start (:v22) [index=:statuses_i24] statuses -> "unknown"
+    %v25 = load_field (:statuses_el23) [field=:rates] One -> "unknown"
+    %arr31 = array_init One -> "unknown"
+    %rates_el26 = loop_start (:v25) [index=:rates_i27] statuses.status.rates -> "unknown"
+      %v28 = load_field (:rates_el26) [field=:lo] One -> float
+      array_push (:arr31, :v28) One -> "unknown"
+    loop_end statuses.status.rates -> "unknown"
+    array_push (:arr30, :arr31) One -> "unknown"
+  loop_end statuses -> "unknown"
 function hi:
-  %v26 = load_input [key=:statuses]
-  %arr34 = array_init
-  %statuses_el27 = loop_start (:v26) [axis=:statuses, index=:statuses_i28]
-    %v29 = load_field (:statuses_el27) [field=:rates]
-    %arr35 = array_init
-    %rates_el30 = loop_start (:v29) [axis=:rates, index=:rates_i31]
-      %v32 = load_field (:rates_el30) [field=:hi] [] -> float
-      array_push (:arr35, :v32)
-    loop_end [axis=:rates]
-    array_push (:arr34, :arr35)
-  loop_end [axis=:statuses]
+  %v27 = load_input [key=:statuses] One -> "unknown"
+  %arr35 = array_init One -> "unknown"
+  %statuses_el28 = loop_start (:v27) [index=:statuses_i29] statuses -> "unknown"
+    %v30 = load_field (:statuses_el28) [field=:rates] One -> "unknown"
+    %arr36 = array_init One -> "unknown"
+    %rates_el31 = loop_start (:v30) [index=:rates_i32] statuses.status.rates -> "unknown"
+      %v33 = load_field (:rates_el31) [field=:hi] One -> float
+      array_push (:arr36, :v33) One -> "unknown"
+    loop_end statuses.status.rates -> "unknown"
+    array_push (:arr35, :arr36) One -> "unknown"
+  loop_end statuses -> "unknown"
 function rate:
-  %v31 = load_input [key=:statuses]
-  %arr39 = array_init
-  %statuses_el32 = loop_start (:v31) [axis=:statuses, index=:statuses_i33]
-    %v34 = load_field (:statuses_el32) [field=:rates]
-    %arr40 = array_init
-    %rates_el35 = loop_start (:v34) [axis=:rates, index=:rates_i36]
-      %v37 = load_field (:rates_el35) [field=:rate] [] -> float
-      array_push (:arr40, :v37)
-    loop_end [axis=:rates]
-    array_push (:arr39, :arr40)
-  loop_end [axis=:statuses]
+  %v32 = load_input [key=:statuses] One -> "unknown"
+  %arr40 = array_init One -> "unknown"
+  %statuses_el33 = loop_start (:v32) [index=:statuses_i34] statuses -> "unknown"
+    %v35 = load_field (:statuses_el33) [field=:rates] One -> "unknown"
+    %arr41 = array_init One -> "unknown"
+    %rates_el36 = loop_start (:v35) [index=:rates_i37] statuses.status.rates -> "unknown"
+      %v38 = load_field (:rates_el36) [field=:rate] One -> float
+      array_push (:arr41, :v38) One -> "unknown"
+    loop_end statuses.status.rates -> "unknown"
+    array_push (:arr40, :arr41) One -> "unknown"
+  loop_end statuses -> "unknown"
 function big_hi:
-  %v32 = constant [value=100000000000.0] [] -> float
+  %v33 = constant [value=100000000000.0] One -> float
 function hi_eff:
-  %v45 = load_input [key=:statuses]
-  %arr54 = array_init
-  %statuses_el46 = loop_start (:v45) [axis=:statuses, index=:statuses_i47]
-    %v48 = load_field (:statuses_el46) [field=:rates]
-    %arr55 = array_init
-    %rates_el49 = loop_start (:v48) [axis=:rates, index=:rates_i50]
-      %v51 = load_field (:rates_el49) [field=:hi] [] -> float
-      %v52 = constant [value=-1] [] -> integer
-      %v35 = kernel_call (:v51, :v52) [fn=:core.eq] [statuses, rates] -> boolean
-      %v53 = constant [value=100000000000.0] [] -> float
-      %v39 = select (:v35, :v53, :v51) [statuses, rates] -> float
-      array_push (:arr55, :v39)
-    loop_end [axis=:rates]
-    array_push (:arr54, :arr55)
-  loop_end [axis=:statuses]
+  %v46 = load_input [key=:statuses] One -> "unknown"
+  %arr55 = array_init One -> "unknown"
+  %statuses_el47 = loop_start (:v46) [index=:statuses_i48] statuses -> "unknown"
+    %v49 = load_field (:statuses_el47) [field=:rates] One -> "unknown"
+    %arr56 = array_init One -> "unknown"
+    %rates_el50 = loop_start (:v49) [index=:rates_i51] statuses.status.rates -> "unknown"
+      %v52 = load_field (:rates_el50) [field=:hi] One -> float
+      %v53 = constant [value=-1] One -> integer
+      %v36 = kernel_call (:v52, :v53) [fn=:core.eq] statuses.status.rates -> boolean
+      %v54 = constant [value=100000000000.0] One -> float
+      %v40 = select (:v36, :v54, :v52) statuses.status.rates -> float
+      array_push (:arr56, :v40) One -> "unknown"
+    loop_end statuses.status.rates -> "unknown"
+    array_push (:arr55, :arr56) One -> "unknown"
+  loop_end statuses -> "unknown"
 function amt:
-  %v75 = load_input [key=:statuses]
-  %arr89 = array_init
-  %statuses_el76 = loop_start (:v75) [axis=:statuses, index=:statuses_i77]
-    %v78 = load_input [key=:income] [] -> float
-    %v79 = load_field (:statuses_el76) [field=:std] [] -> float
-    %v55 = kernel_call (:v78, :v79) [fn=:core.sub] [statuses] -> float
-    %v80 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v55, :v80) [fn=:core.max] [statuses] -> float
-    %v81 = load_field (:statuses_el76) [field=:rates]
-    %arr90 = array_init
-    %rates_el82 = loop_start (:v81) [axis=:rates, index=:rates_i83]
-      %v84 = load_field (:rates_el82) [field=:lo] [] -> float
-      %v43 = kernel_call (:acc0, :v84) [fn=:core.sub] [statuses, rates] -> float
-      %v85 = load_field (:rates_el82) [field=:hi] [] -> float
-      %v86 = constant [value=-1] [] -> integer
-      %v71 = kernel_call (:v85, :v86) [fn=:core.eq] [statuses, rates] -> boolean
-      %v87 = constant [value=100000000000.0] [] -> float
-      %v74 = select (:v71, :v87, :v85) [statuses, rates] -> float
-      %v48 = kernel_call (:v74, :v84) [fn=:core.sub] [statuses, rates] -> float
-      %v88 = constant [value=0] [] -> integer
-      %v49 = kernel_call (:v43, :v88, :v48) [fn=:core.clamp] [statuses, rates] -> float
-      array_push (:arr90, :v49)
-    loop_end [axis=:rates]
-    array_push (:arr89, :arr90)
-  loop_end [axis=:statuses]
+  %v77 = load_input [key=:statuses] One -> "unknown"
+  %arr91 = array_init One -> "unknown"
+  %statuses_el78 = loop_start (:v77) [index=:statuses_i79] statuses -> "unknown"
+    %v80 = load_input [key=:income] One -> float
+    %v81 = load_field (:statuses_el78) [field=:std] One -> float
+    %v56 = kernel_call (:v80, :v81) [fn=:core.sub] statuses -> float
+    %v82 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v56, :v82) [fn=:core.max] statuses -> float
+    %v83 = load_field (:statuses_el78) [field=:rates] One -> "unknown"
+    %arr92 = array_init One -> "unknown"
+    %rates_el84 = loop_start (:v83) [index=:rates_i85] statuses.status.rates -> "unknown"
+      %v86 = load_field (:rates_el84) [field=:lo] One -> float
+      %v44 = kernel_call (:acc0, :v86) [fn=:core.sub] statuses.status.rates -> float
+      %v87 = load_field (:rates_el84) [field=:hi] One -> float
+      %v88 = constant [value=-1] One -> integer
+      %v73 = kernel_call (:v87, :v88) [fn=:core.eq] statuses.status.rates -> boolean
+      %v89 = constant [value=100000000000.0] One -> float
+      %v76 = select (:v73, :v89, :v87) statuses.status.rates -> float
+      %v49 = kernel_call (:v76, :v86) [fn=:core.sub] statuses.status.rates -> float
+      %v90 = constant [value=0] One -> integer
+      %v50 = kernel_call (:v44, :v90, :v49) [fn=:core.clamp] statuses.status.rates -> float
+      array_push (:arr92, :v50) One -> "unknown"
+    loop_end statuses.status.rates -> "unknown"
+    array_push (:arr91, :arr92) One -> "unknown"
+  loop_end statuses -> "unknown"
 function fed_tax:
-  %v90 = load_input [key=:statuses]
-  %arr106 = array_init
-  %statuses_el91 = loop_start (:v90) [axis=:statuses, index=:statuses_i92]
-    %v93 = load_input [key=:income] [] -> float
-    %v94 = load_field (:statuses_el91) [field=:std] [] -> float
-    %v59 = kernel_call (:v93, :v94) [fn=:core.sub] [statuses] -> float
-    %v95 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v59, :v95) [fn=:core.max] [statuses] -> float
-    %v96 = load_field (:statuses_el91) [field=:rates]
-    %acc105 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %rates_el97 = loop_start (:v96) [axis=:rates, index=:rates_i98]
-      %v99 = load_field (:rates_el97) [field=:lo] [] -> float
-      %v69 = kernel_call (:acc0, :v99) [fn=:core.sub] [statuses, rates] -> float
-      %v100 = load_field (:rates_el97) [field=:hi] [] -> float
-      %v101 = constant [value=-1] [] -> integer
-      %v79 = kernel_call (:v100, :v101) [fn=:core.eq] [statuses, rates] -> boolean
-      %v102 = constant [value=100000000000.0] [] -> float
-      %v82 = select (:v79, :v102, :v100) [statuses, rates] -> float
-      %v83 = kernel_call (:v82, :v99) [fn=:core.sub] [statuses, rates] -> float
-      %v103 = constant [value=0] [] -> integer
-      %v84 = kernel_call (:v69, :v103, :v83) [fn=:core.clamp] [statuses, rates] -> float
-      %v104 = load_field (:rates_el97) [field=:rate] [] -> float
-      %v52 = kernel_call (:v84, :v104) [fn=:core.mul:numeric] [statuses, rates] -> float
-      acc_step (:acc105, :v52) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:rates]
-    array_push (:arr106, :acc105)
-  loop_end [axis=:statuses]
+  %v92 = load_input [key=:statuses] One -> "unknown"
+  %arr108 = array_init One -> "unknown"
+  %statuses_el93 = loop_start (:v92) [index=:statuses_i94] statuses -> "unknown"
+    %v95 = load_input [key=:income] One -> float
+    %v96 = load_field (:statuses_el93) [field=:std] One -> float
+    %v60 = kernel_call (:v95, :v96) [fn=:core.sub] statuses -> float
+    %v97 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v60, :v97) [fn=:core.max] statuses -> float
+    %v98 = load_field (:statuses_el93) [field=:rates] One -> "unknown"
+    %acc107 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %rates_el99 = loop_start (:v98) [index=:rates_i100] statuses.status.rates -> "unknown"
+      %v101 = load_field (:rates_el99) [field=:lo] One -> float
+      %v71 = kernel_call (:acc0, :v101) [fn=:core.sub] statuses.status.rates -> float
+      %v102 = load_field (:rates_el99) [field=:hi] One -> float
+      %v103 = constant [value=-1] One -> integer
+      %v81 = kernel_call (:v102, :v103) [fn=:core.eq] statuses.status.rates -> boolean
+      %v104 = constant [value=100000000000.0] One -> float
+      %v84 = select (:v81, :v104, :v102) statuses.status.rates -> float
+      %v85 = kernel_call (:v84, :v101) [fn=:core.sub] statuses.status.rates -> float
+      %v105 = constant [value=0] One -> integer
+      %v86 = kernel_call (:v71, :v105, :v85) [fn=:core.clamp] statuses.status.rates -> float
+      %v106 = load_field (:rates_el99) [field=:rate] One -> float
+      %v53 = kernel_call (:v86, :v106) [fn=:core.mul:numeric] statuses.status.rates -> float
+      acc_step (:acc107, :v53) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end statuses.status.rates -> "unknown"
+    array_push (:arr108, :acc107) One -> "unknown"
+  loop_end statuses -> "unknown"
 function in_br:
-  %v88 = load_input [key=:statuses]
-  %arr101 = array_init
-  %statuses_el89 = loop_start (:v88) [axis=:statuses, index=:statuses_i90]
-    %v91 = load_input [key=:income] [] -> float
-    %v92 = load_field (:statuses_el89) [field=:std] [] -> float
-    %v68 = kernel_call (:v91, :v92) [fn=:core.sub] [statuses] -> float
-    %v93 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v68, :v93) [fn=:core.max] [statuses] -> float
-    %v94 = load_field (:statuses_el89) [field=:rates]
-    %arr102 = array_init
-    %rates_el95 = loop_start (:v94) [axis=:rates, index=:rates_i96]
-      %v97 = load_field (:rates_el95) [field=:lo] [] -> float
-      %v57 = kernel_call (:acc0, :v97) [fn=:core.gte] [statuses, rates] -> boolean
-      %v98 = load_field (:rates_el95) [field=:hi] [] -> float
-      %v99 = constant [value=-1] [] -> integer
-      %v84 = kernel_call (:v98, :v99) [fn=:core.eq] [statuses, rates] -> boolean
-      %v100 = constant [value=100000000000.0] [] -> float
-      %v87 = select (:v84, :v100, :v98) [statuses, rates] -> float
-      %v61 = kernel_call (:acc0, :v87) [fn=:core.lt] [statuses, rates] -> boolean
-      %v62 = kernel_call (:v57, :v61) [fn=:core.and] [statuses, rates] -> boolean
-      array_push (:arr102, :v62)
-    loop_end [axis=:rates]
-    array_push (:arr101, :arr102)
-  loop_end [axis=:statuses]
+  %v90 = load_input [key=:statuses] One -> "unknown"
+  %arr103 = array_init One -> "unknown"
+  %statuses_el91 = loop_start (:v90) [index=:statuses_i92] statuses -> "unknown"
+    %v93 = load_input [key=:income] One -> float
+    %v94 = load_field (:statuses_el91) [field=:std] One -> float
+    %v69 = kernel_call (:v93, :v94) [fn=:core.sub] statuses -> float
+    %v95 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v69, :v95) [fn=:core.max] statuses -> float
+    %v96 = load_field (:statuses_el91) [field=:rates] One -> "unknown"
+    %arr104 = array_init One -> "unknown"
+    %rates_el97 = loop_start (:v96) [index=:rates_i98] statuses.status.rates -> "unknown"
+      %v99 = load_field (:rates_el97) [field=:lo] One -> float
+      %v58 = kernel_call (:acc0, :v99) [fn=:core.gte] statuses.status.rates -> boolean
+      %v100 = load_field (:rates_el97) [field=:hi] One -> float
+      %v101 = constant [value=-1] One -> integer
+      %v86 = kernel_call (:v100, :v101) [fn=:core.eq] statuses.status.rates -> boolean
+      %v102 = constant [value=100000000000.0] One -> float
+      %v89 = select (:v86, :v102, :v100) statuses.status.rates -> float
+      %v62 = kernel_call (:acc0, :v89) [fn=:core.lt] statuses.status.rates -> boolean
+      %v63 = kernel_call (:v58, :v62) [fn=:core.and] statuses.status.rates -> boolean
+      array_push (:arr104, :v63) One -> "unknown"
+    loop_end statuses.status.rates -> "unknown"
+    array_push (:arr103, :arr104) One -> "unknown"
+  loop_end statuses -> "unknown"
 function fed_marg:
-  %v104 = load_input [key=:statuses]
-  %arr120 = array_init
-  %statuses_el105 = loop_start (:v104) [axis=:statuses, index=:statuses_i106]
-    %v107 = load_input [key=:income] [] -> float
-    %v108 = load_field (:statuses_el105) [field=:std] [] -> float
-    %v74 = kernel_call (:v107, :v108) [fn=:core.sub] [statuses] -> float
-    %v109 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v74, :v109) [fn=:core.max] [statuses] -> float
-    %v110 = load_field (:statuses_el105) [field=:rates]
-    %acc119 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %rates_el111 = loop_start (:v110) [axis=:rates, index=:rates_i112]
-      %v113 = load_field (:rates_el111) [field=:lo] [] -> float
-      %v84 = kernel_call (:acc0, :v113) [fn=:core.gte] [statuses, rates] -> boolean
-      %v114 = load_field (:rates_el111) [field=:hi] [] -> float
-      %v115 = constant [value=-1] [] -> integer
-      %v93 = kernel_call (:v114, :v115) [fn=:core.eq] [statuses, rates] -> boolean
-      %v116 = constant [value=100000000000.0] [] -> float
-      %v96 = select (:v93, :v116, :v114) [statuses, rates] -> float
-      %v97 = kernel_call (:acc0, :v96) [fn=:core.lt] [statuses, rates] -> boolean
-      %v98 = kernel_call (:v84, :v97) [fn=:core.and] [statuses, rates] -> boolean
-      %v117 = load_field (:rates_el111) [field=:rate] [] -> float
-      %v118 = constant [value=0] [] -> integer
-      %v67 = select (:v98, :v117, :v118) [statuses, rates] -> float
-      acc_step (:acc119, :v67) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:rates]
-    array_push (:arr120, :acc119)
-  loop_end [axis=:statuses]
+  %v104 = load_input [key=:statuses] One -> "unknown"
+  %arr119 = array_init One -> "unknown"
+  %statuses_el105 = loop_start (:v104) [index=:statuses_i106] statuses -> "unknown"
+    %v107 = load_input [key=:income] One -> float
+    %v108 = load_field (:statuses_el105) [field=:std] One -> float
+    %v78 = kernel_call (:v107, :v108) [fn=:core.sub] statuses -> float
+    %v109 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v78, :v109) [fn=:core.max] statuses -> float
+    %v110 = load_field (:statuses_el105) [field=:rates] One -> "unknown"
+    %acc118 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %rates_el111 = loop_start (:v110) [index=:rates_i112] statuses.status.rates -> "unknown"
+      %v113 = load_field (:rates_el111) [field=:lo] One -> float
+      %v89 = kernel_call (:acc0, :v113) [fn=:core.gte] statuses.status.rates -> boolean
+      %v114 = load_field (:rates_el111) [field=:hi] One -> float
+      %v115 = constant [value=-1] One -> integer
+      %v98 = kernel_call (:v114, :v115) [fn=:core.eq] statuses.status.rates -> boolean
+      %v116 = constant [value=100000000000.0] One -> float
+      %v101 = select (:v98, :v116, :v114) statuses.status.rates -> float
+      %v102 = kernel_call (:acc0, :v101) [fn=:core.lt] statuses.status.rates -> boolean
+      %v103 = kernel_call (:v89, :v102) [fn=:core.and] statuses.status.rates -> boolean
+      guard_start (:v103) Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))) -> "unknown"
+        %v117 = load_field (:rates_el111) [field=:rate] One -> float
+        acc_step (:acc118, :v117) [fn=:agg.sum, nil_init=false] One -> float
+      guard_end Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))) -> "unknown"
+    loop_end statuses.status.rates -> "unknown"
+    array_push (:arr119, :acc118) One -> "unknown"
+  loop_end statuses -> "unknown"
 function fed_eff:
-  %v114 = load_input [key=:statuses]
-  %v130 = load_input [key=:income] [] -> float
-  %v131 = constant [value=1.0] [] -> float
-  %acc1 = kernel_call (:v130, :v131) [fn=:core.max] [] -> float
-  %arr136 = array_init
-  %statuses_el115 = loop_start (:v114) [axis=:statuses, index=:statuses_i116]
-    %v117 = load_input [key=:income] [] -> float
-    %v118 = load_field (:statuses_el115) [field=:std] [] -> float
-    %v81 = kernel_call (:v117, :v118) [fn=:core.sub] [statuses] -> float
-    %v119 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v81, :v119) [fn=:core.max] [statuses] -> float
-    %v120 = load_field (:statuses_el115) [field=:rates]
-    %acc129 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %rates_el121 = loop_start (:v120) [axis=:rates, index=:rates_i122]
-      %v123 = load_field (:rates_el121) [field=:lo] [] -> float
-      %v91 = kernel_call (:acc0, :v123) [fn=:core.sub] [statuses, rates] -> float
-      %v124 = load_field (:rates_el121) [field=:hi] [] -> float
-      %v125 = constant [value=-1] [] -> integer
-      %v101 = kernel_call (:v124, :v125) [fn=:core.eq] [statuses, rates] -> boolean
-      %v126 = constant [value=100000000000.0] [] -> float
-      %v104 = select (:v101, :v126, :v124) [statuses, rates] -> float
-      %v105 = kernel_call (:v104, :v123) [fn=:core.sub] [statuses, rates] -> float
-      %v127 = constant [value=0] [] -> integer
-      %v106 = kernel_call (:v91, :v127, :v105) [fn=:core.clamp] [statuses, rates] -> float
-      %v128 = load_field (:rates_el121) [field=:rate] [] -> float
-      %v112 = kernel_call (:v106, :v128) [fn=:core.mul:numeric] [statuses, rates] -> float
-      acc_step (:acc129, :v112) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:rates]
-    %v75 = kernel_call (:acc129, :acc1) [fn=:core.div] [statuses] -> float
-    array_push (:arr136, :v75)
-  loop_end [axis=:statuses]
+  %v114 = load_input [key=:statuses] One -> "unknown"
+  %v130 = load_input [key=:income] One -> float
+  %v131 = constant [value=1.0] One -> float
+  %acc1 = kernel_call (:v130, :v131) [fn=:core.max] One -> float
+  %arr136 = array_init One -> "unknown"
+  %statuses_el115 = loop_start (:v114) [index=:statuses_i116] statuses -> "unknown"
+    %v117 = load_input [key=:income] One -> float
+    %v118 = load_field (:statuses_el115) [field=:std] One -> float
+    %v80 = kernel_call (:v117, :v118) [fn=:core.sub] statuses -> float
+    %v119 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v80, :v119) [fn=:core.max] statuses -> float
+    %v120 = load_field (:statuses_el115) [field=:rates] One -> "unknown"
+    %acc129 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %rates_el121 = loop_start (:v120) [index=:rates_i122] statuses.status.rates -> "unknown"
+      %v123 = load_field (:rates_el121) [field=:lo] One -> float
+      %v91 = kernel_call (:acc0, :v123) [fn=:core.sub] statuses.status.rates -> float
+      %v124 = load_field (:rates_el121) [field=:hi] One -> float
+      %v125 = constant [value=-1] One -> integer
+      %v101 = kernel_call (:v124, :v125) [fn=:core.eq] statuses.status.rates -> boolean
+      %v126 = constant [value=100000000000.0] One -> float
+      %v104 = select (:v101, :v126, :v124) statuses.status.rates -> float
+      %v105 = kernel_call (:v104, :v123) [fn=:core.sub] statuses.status.rates -> float
+      %v127 = constant [value=0] One -> integer
+      %v106 = kernel_call (:v91, :v127, :v105) [fn=:core.clamp] statuses.status.rates -> float
+      %v128 = load_field (:rates_el121) [field=:rate] One -> float
+      %v112 = kernel_call (:v106, :v128) [fn=:core.mul:numeric] statuses.status.rates -> float
+      acc_step (:acc129, :v112) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end statuses.status.rates -> "unknown"
+    %v74 = kernel_call (:acc129, :acc1) [fn=:core.div] statuses -> float
+    array_push (:arr136, :v74) One -> "unknown"
+  loop_end statuses -> "unknown"
 function ss_wage_base:
-  %v77 = constant [value=168600.0] [] -> float
+  %v76 = constant [value=168600.0] One -> float
 function ss_rate:
-  %v78 = constant [value=0.062] [] -> float
+  %v77 = constant [value=0.062] One -> float
 function ss_tax:
-  %v84 = load_input [key=:income] [] -> float
-  %v85 = constant [value=168600.0] [] -> float
-  %acc0 = kernel_call (:v84, :v85) [fn=:core.min] [] -> float
-  %v86 = constant [value=0.062] [] -> float
-  %v83 = kernel_call (:acc0, :v86) [fn=:core.mul:numeric] [] -> float
+  %v83 = load_input [key=:income] One -> float
+  %v84 = constant [value=168600.0] One -> float
+  %acc0 = kernel_call (:v83, :v84) [fn=:core.min] One -> float
+  %v85 = constant [value=0.062] One -> float
+  %v82 = kernel_call (:acc0, :v85) [fn=:core.mul:numeric] One -> float
 function med_base_rate:
-  %v85 = constant [value=0.0145] [] -> float
+  %v84 = constant [value=0.0145] One -> float
 function med_tax:
-  %v88 = load_input [key=:income] [] -> float
-  %v89 = constant [value=0.0145] [] -> float
-  %v87 = kernel_call (:v88, :v89) [fn=:core.mul:numeric] [] -> float
+  %v87 = load_input [key=:income] One -> float
+  %v88 = constant [value=0.0145] One -> float
+  %v86 = kernel_call (:v87, :v88) [fn=:core.mul:numeric] One -> float
 function addl_med_rate:
-  %v89 = constant [value=0.009] [] -> float
+  %v88 = constant [value=0.009] One -> float
 function addl_med_tax:
-  %v101 = load_input [key=:statuses]
-  %arr108 = array_init
-  %statuses_el102 = loop_start (:v101) [axis=:statuses, index=:statuses_i103]
-    %v104 = load_input [key=:income] [] -> float
-    %v105 = load_field (:statuses_el102) [field=:addl_threshold] [] -> float
-    %v94 = kernel_call (:v104, :v105) [fn=:core.sub] [statuses] -> float
-    %v106 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v94, :v106) [fn=:core.max] [statuses] -> float
-    %v107 = constant [value=0.009] [] -> float
-    %v100 = kernel_call (:acc0, :v107) [fn=:core.mul:numeric] [statuses] -> float
-    array_push (:arr108, :v100)
-  loop_end [axis=:statuses]
+  %v101 = load_input [key=:statuses] One -> "unknown"
+  %arr108 = array_init One -> "unknown"
+  %statuses_el102 = loop_start (:v101) [index=:statuses_i103] statuses -> "unknown"
+    %v104 = load_input [key=:income] One -> float
+    %v105 = load_field (:statuses_el102) [field=:addl_threshold] One -> float
+    %v93 = kernel_call (:v104, :v105) [fn=:core.sub] statuses -> float
+    %v106 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v93, :v106) [fn=:core.max] statuses -> float
+    %v107 = constant [value=0.009] One -> float
+    %v100 = kernel_call (:acc0, :v107) [fn=:core.mul:numeric] statuses -> float
+    array_push (:arr108, :v100) One -> "unknown"
+  loop_end statuses -> "unknown"
 function fica_tax:
-  %v128 = load_input [key=:income] [] -> float
-  %v129 = constant [value=168600.0] [] -> float
-  %acc0 = kernel_call (:v128, :v129) [fn=:core.min] [] -> float
-  %v130 = constant [value=0.062] [] -> float
-  %v112 = kernel_call (:acc0, :v130) [fn=:core.mul:numeric] [] -> float
-  %v131 = constant [value=0.0145] [] -> float
-  %v115 = kernel_call (:v128, :v131) [fn=:core.mul:numeric] [] -> float
-  %v103 = kernel_call (:v112, :v115) [fn=:core.add] [] -> float
-  %v132 = load_input [key=:statuses]
-  %arr139 = array_init
-  %statuses_el133 = loop_start (:v132) [axis=:statuses, index=:statuses_i134]
-    %v135 = load_input [key=:income] [] -> float
-    %v136 = load_field (:statuses_el133) [field=:addl_threshold] [] -> float
-    %v121 = kernel_call (:v135, :v136) [fn=:core.sub] [statuses] -> float
-    %v137 = constant [value=0] [] -> integer
-    %acc1 = kernel_call (:v121, :v137) [fn=:core.max] [statuses] -> float
-    %v138 = constant [value=0.009] [] -> float
-    %v127 = kernel_call (:acc1, :v138) [fn=:core.mul:numeric] [statuses] -> float
-    %v106 = kernel_call (:v103, :v127) [fn=:core.add] [statuses] -> float
-    array_push (:arr139, :v106)
-  loop_end [axis=:statuses]
+  %v129 = load_input [key=:income] One -> float
+  %v130 = constant [value=168600.0] One -> float
+  %acc0 = kernel_call (:v129, :v130) [fn=:core.min] One -> float
+  %v131 = constant [value=0.062] One -> float
+  %v112 = kernel_call (:acc0, :v131) [fn=:core.mul:numeric] One -> float
+  %v132 = constant [value=0.0145] One -> float
+  %v115 = kernel_call (:v129, :v132) [fn=:core.mul:numeric] One -> float
+  %v103 = kernel_call (:v112, :v115) [fn=:core.add] One -> float
+  %v133 = load_input [key=:statuses] One -> "unknown"
+  %arr140 = array_init One -> "unknown"
+  %statuses_el134 = loop_start (:v133) [index=:statuses_i135] statuses -> "unknown"
+    %v136 = load_input [key=:income] One -> float
+    %v137 = load_field (:statuses_el134) [field=:addl_threshold] One -> float
+    %v121 = kernel_call (:v136, :v137) [fn=:core.sub] statuses -> float
+    %v138 = constant [value=0] One -> integer
+    %acc1 = kernel_call (:v121, :v138) [fn=:core.max] statuses -> float
+    %v139 = constant [value=0.009] One -> float
+    %v128 = kernel_call (:acc1, :v139) [fn=:core.mul:numeric] statuses -> float
+    %v106 = kernel_call (:v103, :v128) [fn=:core.add] statuses -> float
+    array_push (:arr140, :v106) One -> "unknown"
+  loop_end statuses -> "unknown"
 function fica_eff:
-  %v138 = load_input [key=:income] [] -> float
-  %v139 = constant [value=168600.0] [] -> float
-  %acc0 = kernel_call (:v138, :v139) [fn=:core.min] [] -> float
-  %v140 = constant [value=0.062] [] -> float
-  %v119 = kernel_call (:acc0, :v140) [fn=:core.mul:numeric] [] -> float
-  %v141 = constant [value=0.0145] [] -> float
-  %v122 = kernel_call (:v138, :v141) [fn=:core.mul:numeric] [] -> float
-  %v123 = kernel_call (:v119, :v122) [fn=:core.add] [] -> float
-  %v142 = load_input [key=:statuses]
-  %v149 = constant [value=1.0] [] -> float
-  %acc2 = kernel_call (:v138, :v149) [fn=:core.max] [] -> float
-  %arr154 = array_init
-  %statuses_el143 = loop_start (:v142) [axis=:statuses, index=:statuses_i144]
-    %v145 = load_input [key=:income] [] -> float
-    %v146 = load_field (:statuses_el143) [field=:addl_threshold] [] -> float
-    %v130 = kernel_call (:v145, :v146) [fn=:core.sub] [statuses] -> float
-    %v147 = constant [value=0] [] -> integer
-    %acc1 = kernel_call (:v130, :v147) [fn=:core.max] [statuses] -> float
-    %v148 = constant [value=0.009] [] -> float
-    %v136 = kernel_call (:acc1, :v148) [fn=:core.mul:numeric] [statuses] -> float
-    %v137 = kernel_call (:v123, :v136) [fn=:core.add] [statuses] -> float
-    %v113 = kernel_call (:v137, :acc2) [fn=:core.div] [statuses] -> float
-    array_push (:arr154, :v113)
-  loop_end [axis=:statuses]
+  %v139 = load_input [key=:income] One -> float
+  %v140 = constant [value=168600.0] One -> float
+  %acc0 = kernel_call (:v139, :v140) [fn=:core.min] One -> float
+  %v141 = constant [value=0.062] One -> float
+  %v119 = kernel_call (:acc0, :v141) [fn=:core.mul:numeric] One -> float
+  %v142 = constant [value=0.0145] One -> float
+  %v122 = kernel_call (:v139, :v142) [fn=:core.mul:numeric] One -> float
+  %v123 = kernel_call (:v119, :v122) [fn=:core.add] One -> float
+  %v143 = load_input [key=:statuses] One -> "unknown"
+  %v150 = constant [value=1.0] One -> float
+  %acc2 = kernel_call (:v139, :v150) [fn=:core.max] One -> float
+  %arr155 = array_init One -> "unknown"
+  %statuses_el144 = loop_start (:v143) [index=:statuses_i145] statuses -> "unknown"
+    %v146 = load_input [key=:income] One -> float
+    %v147 = load_field (:statuses_el144) [field=:addl_threshold] One -> float
+    %v130 = kernel_call (:v146, :v147) [fn=:core.sub] statuses -> float
+    %v148 = constant [value=0] One -> integer
+    %acc1 = kernel_call (:v130, :v148) [fn=:core.max] statuses -> float
+    %v149 = constant [value=0.009] One -> float
+    %v137 = kernel_call (:acc1, :v149) [fn=:core.mul:numeric] statuses -> float
+    %v138 = kernel_call (:v123, :v137) [fn=:core.add] statuses -> float
+    %v113 = kernel_call (:v138, :acc2) [fn=:core.div] statuses -> float
+    array_push (:arr155, :v113) One -> "unknown"
+  loop_end statuses -> "unknown"
 function total_tax:
-  %v191 = load_input [key=:statuses]
-  %v207 = load_input [key=:income] [] -> float
-  %v208 = constant [value=168600.0] [] -> float
-  %acc1 = kernel_call (:v207, :v208) [fn=:core.min] [] -> float
-  %v209 = constant [value=0.062] [] -> float
-  %v166 = kernel_call (:acc1, :v209) [fn=:core.mul:numeric] [] -> float
-  %v210 = constant [value=0.0145] [] -> float
-  %v169 = kernel_call (:v207, :v210) [fn=:core.mul:numeric] [] -> float
-  %v170 = kernel_call (:v166, :v169) [fn=:core.add] [] -> float
-  %v219 = load_input [key=:state_rate] [] -> float
-  %v187 = kernel_call (:v207, :v219) [fn=:core.mul:numeric] [] -> float
-  %v224 = load_input [key=:local_rate] [] -> float
-  %v190 = kernel_call (:v207, :v224) [fn=:core.mul:numeric] [] -> float
-  %arr229 = array_init
-  %statuses_el192 = loop_start (:v191) [axis=:statuses, index=:statuses_i193]
-    %v194 = load_input [key=:income] [] -> float
-    %v195 = load_field (:statuses_el192) [field=:std] [] -> float
-    %v128 = kernel_call (:v194, :v195) [fn=:core.sub] [statuses] -> float
-    %v196 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v128, :v196) [fn=:core.max] [statuses] -> float
-    %v197 = load_field (:statuses_el192) [field=:rates]
-    %acc206 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %rates_el198 = loop_start (:v197) [axis=:rates, index=:rates_i199]
-      %v200 = load_field (:rates_el198) [field=:lo] [] -> float
-      %v138 = kernel_call (:acc0, :v200) [fn=:core.sub] [statuses, rates] -> float
-      %v201 = load_field (:rates_el198) [field=:hi] [] -> float
-      %v202 = constant [value=-1] [] -> integer
-      %v148 = kernel_call (:v201, :v202) [fn=:core.eq] [statuses, rates] -> boolean
-      %v203 = constant [value=100000000000.0] [] -> float
-      %v151 = select (:v148, :v203, :v201) [statuses, rates] -> float
-      %v152 = kernel_call (:v151, :v200) [fn=:core.sub] [statuses, rates] -> float
-      %v204 = constant [value=0] [] -> integer
-      %v153 = kernel_call (:v138, :v204, :v152) [fn=:core.clamp] [statuses, rates] -> float
-      %v205 = load_field (:rates_el198) [field=:rate] [] -> float
-      %v159 = kernel_call (:v153, :v205) [fn=:core.mul:numeric] [statuses, rates] -> float
-      acc_step (:acc206, :v159) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:rates]
-    %v213 = load_input [key=:income] [] -> float
-    %v214 = load_field (:statuses_el192) [field=:addl_threshold] [] -> float
-    %v177 = kernel_call (:v213, :v214) [fn=:core.sub] [statuses] -> float
-    %v215 = constant [value=0] [] -> integer
-    %acc2 = kernel_call (:v177, :v215) [fn=:core.max] [statuses] -> float
-    %v216 = constant [value=0.009] [] -> float
-    %v183 = kernel_call (:acc2, :v216) [fn=:core.mul:numeric] [statuses] -> float
-    %v184 = kernel_call (:v170, :v183) [fn=:core.add] [statuses] -> float
-    %v116 = kernel_call (:acc206, :v184) [fn=:core.add] [statuses] -> float
-    %v119 = kernel_call (:v116, :v187) [fn=:core.add] [statuses] -> float
-    %v122 = kernel_call (:v119, :v190) [fn=:core.add] [statuses] -> float
-    array_push (:arr229, :v122)
-  loop_end [axis=:statuses]
+  %v193 = load_input [key=:statuses] One -> "unknown"
+  %v209 = load_input [key=:income] One -> float
+  %v210 = constant [value=168600.0] One -> float
+  %acc1 = kernel_call (:v209, :v210) [fn=:core.min] One -> float
+  %v211 = constant [value=0.062] One -> float
+  %v167 = kernel_call (:acc1, :v211) [fn=:core.mul:numeric] One -> float
+  %v212 = constant [value=0.0145] One -> float
+  %v170 = kernel_call (:v209, :v212) [fn=:core.mul:numeric] One -> float
+  %v171 = kernel_call (:v167, :v170) [fn=:core.add] One -> float
+  %v221 = load_input [key=:state_rate] One -> float
+  %v189 = kernel_call (:v209, :v221) [fn=:core.mul:numeric] One -> float
+  %v226 = load_input [key=:local_rate] One -> float
+  %v192 = kernel_call (:v209, :v226) [fn=:core.mul:numeric] One -> float
+  %arr231 = array_init One -> "unknown"
+  %statuses_el194 = loop_start (:v193) [index=:statuses_i195] statuses -> "unknown"
+    %v196 = load_input [key=:income] One -> float
+    %v197 = load_field (:statuses_el194) [field=:std] One -> float
+    %v128 = kernel_call (:v196, :v197) [fn=:core.sub] statuses -> float
+    %v198 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v128, :v198) [fn=:core.max] statuses -> float
+    %v199 = load_field (:statuses_el194) [field=:rates] One -> "unknown"
+    %acc208 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %rates_el200 = loop_start (:v199) [index=:rates_i201] statuses.status.rates -> "unknown"
+      %v202 = load_field (:rates_el200) [field=:lo] One -> float
+      %v139 = kernel_call (:acc0, :v202) [fn=:core.sub] statuses.status.rates -> float
+      %v203 = load_field (:rates_el200) [field=:hi] One -> float
+      %v204 = constant [value=-1] One -> integer
+      %v149 = kernel_call (:v203, :v204) [fn=:core.eq] statuses.status.rates -> boolean
+      %v205 = constant [value=100000000000.0] One -> float
+      %v152 = select (:v149, :v205, :v203) statuses.status.rates -> float
+      %v153 = kernel_call (:v152, :v202) [fn=:core.sub] statuses.status.rates -> float
+      %v206 = constant [value=0] One -> integer
+      %v154 = kernel_call (:v139, :v206, :v153) [fn=:core.clamp] statuses.status.rates -> float
+      %v207 = load_field (:rates_el200) [field=:rate] One -> float
+      %v160 = kernel_call (:v154, :v207) [fn=:core.mul:numeric] statuses.status.rates -> float
+      acc_step (:acc208, :v160) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end statuses.status.rates -> "unknown"
+    %v215 = load_input [key=:income] One -> float
+    %v216 = load_field (:statuses_el194) [field=:addl_threshold] One -> float
+    %v178 = kernel_call (:v215, :v216) [fn=:core.sub] statuses -> float
+    %v217 = constant [value=0] One -> integer
+    %acc2 = kernel_call (:v178, :v217) [fn=:core.max] statuses -> float
+    %v218 = constant [value=0.009] One -> float
+    %v185 = kernel_call (:acc2, :v218) [fn=:core.mul:numeric] statuses -> float
+    %v186 = kernel_call (:v171, :v185) [fn=:core.add] statuses -> float
+    %v116 = kernel_call (:acc208, :v186) [fn=:core.add] statuses -> float
+    %v119 = kernel_call (:v116, :v189) [fn=:core.add] statuses -> float
+    %v122 = kernel_call (:v119, :v192) [fn=:core.add] statuses -> float
+    array_push (:arr231, :v122) One -> "unknown"
+  loop_end statuses -> "unknown"
 function total_eff:
-  %v203 = load_input [key=:statuses]
-  %v219 = load_input [key=:income] [] -> float
-  %v220 = constant [value=168600.0] [] -> float
-  %acc1 = kernel_call (:v219, :v220) [fn=:core.min] [] -> float
-  %v221 = constant [value=0.062] [] -> float
-  %v173 = kernel_call (:acc1, :v221) [fn=:core.mul:numeric] [] -> float
-  %v222 = constant [value=0.0145] [] -> float
-  %v176 = kernel_call (:v219, :v222) [fn=:core.mul:numeric] [] -> float
-  %v177 = kernel_call (:v173, :v176) [fn=:core.add] [] -> float
-  %v231 = load_input [key=:state_rate] [] -> float
-  %v195 = kernel_call (:v219, :v231) [fn=:core.mul:numeric] [] -> float
-  %v236 = load_input [key=:local_rate] [] -> float
-  %v200 = kernel_call (:v219, :v236) [fn=:core.mul:numeric] [] -> float
-  %v241 = constant [value=1.0] [] -> float
-  %acc3 = kernel_call (:v219, :v241) [fn=:core.max] [] -> float
-  %arr246 = array_init
-  %statuses_el204 = loop_start (:v203) [axis=:statuses, index=:statuses_i205]
-    %v206 = load_input [key=:income] [] -> float
-    %v207 = load_field (:statuses_el204) [field=:std] [] -> float
-    %v135 = kernel_call (:v206, :v207) [fn=:core.sub] [statuses] -> float
-    %v208 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v135, :v208) [fn=:core.max] [statuses] -> float
-    %v209 = load_field (:statuses_el204) [field=:rates]
-    %acc218 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %rates_el210 = loop_start (:v209) [axis=:rates, index=:rates_i211]
-      %v212 = load_field (:rates_el210) [field=:lo] [] -> float
-      %v145 = kernel_call (:acc0, :v212) [fn=:core.sub] [statuses, rates] -> float
-      %v213 = load_field (:rates_el210) [field=:hi] [] -> float
-      %v214 = constant [value=-1] [] -> integer
-      %v155 = kernel_call (:v213, :v214) [fn=:core.eq] [statuses, rates] -> boolean
-      %v215 = constant [value=100000000000.0] [] -> float
-      %v158 = select (:v155, :v215, :v213) [statuses, rates] -> float
-      %v159 = kernel_call (:v158, :v212) [fn=:core.sub] [statuses, rates] -> float
-      %v216 = constant [value=0] [] -> integer
-      %v160 = kernel_call (:v145, :v216, :v159) [fn=:core.clamp] [statuses, rates] -> float
-      %v217 = load_field (:rates_el210) [field=:rate] [] -> float
-      %v166 = kernel_call (:v160, :v217) [fn=:core.mul:numeric] [statuses, rates] -> float
-      acc_step (:acc218, :v166) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:rates]
-    %v225 = load_input [key=:income] [] -> float
-    %v226 = load_field (:statuses_el204) [field=:addl_threshold] [] -> float
-    %v184 = kernel_call (:v225, :v226) [fn=:core.sub] [statuses] -> float
-    %v227 = constant [value=0] [] -> integer
-    %acc2 = kernel_call (:v184, :v227) [fn=:core.max] [statuses] -> float
-    %v228 = constant [value=0.009] [] -> float
-    %v190 = kernel_call (:acc2, :v228) [fn=:core.mul:numeric] [statuses] -> float
-    %v191 = kernel_call (:v177, :v190) [fn=:core.add] [statuses] -> float
-    %v192 = kernel_call (:acc218, :v191) [fn=:core.add] [statuses] -> float
-    %v197 = kernel_call (:v192, :v195) [fn=:core.add] [statuses] -> float
-    %v202 = kernel_call (:v197, :v200) [fn=:core.add] [statuses] -> float
-    %v129 = kernel_call (:v202, :acc3) [fn=:core.div] [statuses] -> float
-    array_push (:arr246, :v129)
-  loop_end [axis=:statuses]
+  %v205 = load_input [key=:statuses] One -> "unknown"
+  %v221 = load_input [key=:income] One -> float
+  %v222 = constant [value=168600.0] One -> float
+  %acc1 = kernel_call (:v221, :v222) [fn=:core.min] One -> float
+  %v223 = constant [value=0.062] One -> float
+  %v174 = kernel_call (:acc1, :v223) [fn=:core.mul:numeric] One -> float
+  %v224 = constant [value=0.0145] One -> float
+  %v177 = kernel_call (:v221, :v224) [fn=:core.mul:numeric] One -> float
+  %v178 = kernel_call (:v174, :v177) [fn=:core.add] One -> float
+  %v233 = load_input [key=:state_rate] One -> float
+  %v197 = kernel_call (:v221, :v233) [fn=:core.mul:numeric] One -> float
+  %v238 = load_input [key=:local_rate] One -> float
+  %v202 = kernel_call (:v221, :v238) [fn=:core.mul:numeric] One -> float
+  %v243 = constant [value=1.0] One -> float
+  %acc3 = kernel_call (:v221, :v243) [fn=:core.max] One -> float
+  %arr248 = array_init One -> "unknown"
+  %statuses_el206 = loop_start (:v205) [index=:statuses_i207] statuses -> "unknown"
+    %v208 = load_input [key=:income] One -> float
+    %v209 = load_field (:statuses_el206) [field=:std] One -> float
+    %v135 = kernel_call (:v208, :v209) [fn=:core.sub] statuses -> float
+    %v210 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v135, :v210) [fn=:core.max] statuses -> float
+    %v211 = load_field (:statuses_el206) [field=:rates] One -> "unknown"
+    %acc220 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %rates_el212 = loop_start (:v211) [index=:rates_i213] statuses.status.rates -> "unknown"
+      %v214 = load_field (:rates_el212) [field=:lo] One -> float
+      %v146 = kernel_call (:acc0, :v214) [fn=:core.sub] statuses.status.rates -> float
+      %v215 = load_field (:rates_el212) [field=:hi] One -> float
+      %v216 = constant [value=-1] One -> integer
+      %v156 = kernel_call (:v215, :v216) [fn=:core.eq] statuses.status.rates -> boolean
+      %v217 = constant [value=100000000000.0] One -> float
+      %v159 = select (:v156, :v217, :v215) statuses.status.rates -> float
+      %v160 = kernel_call (:v159, :v214) [fn=:core.sub] statuses.status.rates -> float
+      %v218 = constant [value=0] One -> integer
+      %v161 = kernel_call (:v146, :v218, :v160) [fn=:core.clamp] statuses.status.rates -> float
+      %v219 = load_field (:rates_el212) [field=:rate] One -> float
+      %v167 = kernel_call (:v161, :v219) [fn=:core.mul:numeric] statuses.status.rates -> float
+      acc_step (:acc220, :v167) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end statuses.status.rates -> "unknown"
+    %v227 = load_input [key=:income] One -> float
+    %v228 = load_field (:statuses_el206) [field=:addl_threshold] One -> float
+    %v185 = kernel_call (:v227, :v228) [fn=:core.sub] statuses -> float
+    %v229 = constant [value=0] One -> integer
+    %acc2 = kernel_call (:v185, :v229) [fn=:core.max] statuses -> float
+    %v230 = constant [value=0.009] One -> float
+    %v192 = kernel_call (:acc2, :v230) [fn=:core.mul:numeric] statuses -> float
+    %v193 = kernel_call (:v178, :v192) [fn=:core.add] statuses -> float
+    %v194 = kernel_call (:acc220, :v193) [fn=:core.add] statuses -> float
+    %v199 = kernel_call (:v194, :v197) [fn=:core.add] statuses -> float
+    %v204 = kernel_call (:v199, :v202) [fn=:core.add] statuses -> float
+    %v129 = kernel_call (:v204, :acc3) [fn=:core.div] statuses -> float
+    array_push (:arr248, :v129) One -> "unknown"
+  loop_end statuses -> "unknown"
 function after_tax:
-  %v207 = load_input [key=:statuses]
-  %v223 = load_input [key=:income] [] -> float
-  %v224 = constant [value=168600.0] [] -> float
-  %acc1 = kernel_call (:v223, :v224) [fn=:core.min] [] -> float
-  %v225 = constant [value=0.062] [] -> float
-  %v177 = kernel_call (:acc1, :v225) [fn=:core.mul:numeric] [] -> float
-  %v226 = constant [value=0.0145] [] -> float
-  %v180 = kernel_call (:v223, :v226) [fn=:core.mul:numeric] [] -> float
-  %v181 = kernel_call (:v177, :v180) [fn=:core.add] [] -> float
-  %v235 = load_input [key=:state_rate] [] -> float
-  %v199 = kernel_call (:v223, :v235) [fn=:core.mul:numeric] [] -> float
-  %v240 = load_input [key=:local_rate] [] -> float
-  %v204 = kernel_call (:v223, :v240) [fn=:core.mul:numeric] [] -> float
-  %arr246 = array_init
-  %statuses_el208 = loop_start (:v207) [axis=:statuses, index=:statuses_i209]
-    %v210 = load_input [key=:income] [] -> float
-    %v211 = load_field (:statuses_el208) [field=:std] [] -> float
-    %v139 = kernel_call (:v210, :v211) [fn=:core.sub] [statuses] -> float
-    %v212 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v139, :v212) [fn=:core.max] [statuses] -> float
-    %v213 = load_field (:statuses_el208) [field=:rates]
-    %acc222 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %rates_el214 = loop_start (:v213) [axis=:rates, index=:rates_i215]
-      %v216 = load_field (:rates_el214) [field=:lo] [] -> float
-      %v149 = kernel_call (:acc0, :v216) [fn=:core.sub] [statuses, rates] -> float
-      %v217 = load_field (:rates_el214) [field=:hi] [] -> float
-      %v218 = constant [value=-1] [] -> integer
-      %v159 = kernel_call (:v217, :v218) [fn=:core.eq] [statuses, rates] -> boolean
-      %v219 = constant [value=100000000000.0] [] -> float
-      %v162 = select (:v159, :v219, :v217) [statuses, rates] -> float
-      %v163 = kernel_call (:v162, :v216) [fn=:core.sub] [statuses, rates] -> float
-      %v220 = constant [value=0] [] -> integer
-      %v164 = kernel_call (:v149, :v220, :v163) [fn=:core.clamp] [statuses, rates] -> float
-      %v221 = load_field (:rates_el214) [field=:rate] [] -> float
-      %v170 = kernel_call (:v164, :v221) [fn=:core.mul:numeric] [statuses, rates] -> float
-      acc_step (:acc222, :v170) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:rates]
-    %v229 = load_input [key=:income] [] -> float
-    %v230 = load_field (:statuses_el208) [field=:addl_threshold] [] -> float
-    %v188 = kernel_call (:v229, :v230) [fn=:core.sub] [statuses] -> float
-    %v231 = constant [value=0] [] -> integer
-    %acc2 = kernel_call (:v188, :v231) [fn=:core.max] [statuses] -> float
-    %v232 = constant [value=0.009] [] -> float
-    %v194 = kernel_call (:acc2, :v232) [fn=:core.mul:numeric] [statuses] -> float
-    %v195 = kernel_call (:v181, :v194) [fn=:core.add] [statuses] -> float
-    %v196 = kernel_call (:acc222, :v195) [fn=:core.add] [statuses] -> float
-    %v201 = kernel_call (:v196, :v199) [fn=:core.add] [statuses] -> float
-    %v206 = kernel_call (:v201, :v204) [fn=:core.add] [statuses] -> float
-    %v245 = load_input [key=:income] [] -> float
-    %v133 = kernel_call (:v245, :v206) [fn=:core.sub] [statuses] -> float
-    array_push (:arr246, :v133)
-  loop_end [axis=:statuses]
+  %v209 = load_input [key=:statuses] One -> "unknown"
+  %v225 = load_input [key=:income] One -> float
+  %v226 = constant [value=168600.0] One -> float
+  %acc1 = kernel_call (:v225, :v226) [fn=:core.min] One -> float
+  %v227 = constant [value=0.062] One -> float
+  %v178 = kernel_call (:acc1, :v227) [fn=:core.mul:numeric] One -> float
+  %v228 = constant [value=0.0145] One -> float
+  %v181 = kernel_call (:v225, :v228) [fn=:core.mul:numeric] One -> float
+  %v182 = kernel_call (:v178, :v181) [fn=:core.add] One -> float
+  %v237 = load_input [key=:state_rate] One -> float
+  %v201 = kernel_call (:v225, :v237) [fn=:core.mul:numeric] One -> float
+  %v242 = load_input [key=:local_rate] One -> float
+  %v206 = kernel_call (:v225, :v242) [fn=:core.mul:numeric] One -> float
+  %arr248 = array_init One -> "unknown"
+  %statuses_el210 = loop_start (:v209) [index=:statuses_i211] statuses -> "unknown"
+    %v212 = load_input [key=:income] One -> float
+    %v213 = load_field (:statuses_el210) [field=:std] One -> float
+    %v139 = kernel_call (:v212, :v213) [fn=:core.sub] statuses -> float
+    %v214 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v139, :v214) [fn=:core.max] statuses -> float
+    %v215 = load_field (:statuses_el210) [field=:rates] One -> "unknown"
+    %acc224 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %rates_el216 = loop_start (:v215) [index=:rates_i217] statuses.status.rates -> "unknown"
+      %v218 = load_field (:rates_el216) [field=:lo] One -> float
+      %v150 = kernel_call (:acc0, :v218) [fn=:core.sub] statuses.status.rates -> float
+      %v219 = load_field (:rates_el216) [field=:hi] One -> float
+      %v220 = constant [value=-1] One -> integer
+      %v160 = kernel_call (:v219, :v220) [fn=:core.eq] statuses.status.rates -> boolean
+      %v221 = constant [value=100000000000.0] One -> float
+      %v163 = select (:v160, :v221, :v219) statuses.status.rates -> float
+      %v164 = kernel_call (:v163, :v218) [fn=:core.sub] statuses.status.rates -> float
+      %v222 = constant [value=0] One -> integer
+      %v165 = kernel_call (:v150, :v222, :v164) [fn=:core.clamp] statuses.status.rates -> float
+      %v223 = load_field (:rates_el216) [field=:rate] One -> float
+      %v171 = kernel_call (:v165, :v223) [fn=:core.mul:numeric] statuses.status.rates -> float
+      acc_step (:acc224, :v171) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end statuses.status.rates -> "unknown"
+    %v231 = load_input [key=:income] One -> float
+    %v232 = load_field (:statuses_el210) [field=:addl_threshold] One -> float
+    %v189 = kernel_call (:v231, :v232) [fn=:core.sub] statuses -> float
+    %v233 = constant [value=0] One -> integer
+    %acc2 = kernel_call (:v189, :v233) [fn=:core.max] statuses -> float
+    %v234 = constant [value=0.009] One -> float
+    %v196 = kernel_call (:acc2, :v234) [fn=:core.mul:numeric] statuses -> float
+    %v197 = kernel_call (:v182, :v196) [fn=:core.add] statuses -> float
+    %v198 = kernel_call (:acc224, :v197) [fn=:core.add] statuses -> float
+    %v203 = kernel_call (:v198, :v201) [fn=:core.add] statuses -> float
+    %v208 = kernel_call (:v203, :v206) [fn=:core.add] statuses -> float
+    %v247 = load_input [key=:income] One -> float
+    %v133 = kernel_call (:v247, :v208) [fn=:core.sub] statuses -> float
+    array_push (:arr248, :v133) One -> "unknown"
+  loop_end statuses -> "unknown"
 function take_home:
-  %v214 = load_input [key=:statuses]
-  %v230 = load_input [key=:income] [] -> float
-  %v231 = constant [value=168600.0] [] -> float
-  %acc1 = kernel_call (:v230, :v231) [fn=:core.min] [] -> float
-  %v232 = constant [value=0.062] [] -> float
-  %v183 = kernel_call (:acc1, :v232) [fn=:core.mul:numeric] [] -> float
-  %v233 = constant [value=0.0145] [] -> float
-  %v186 = kernel_call (:v230, :v233) [fn=:core.mul:numeric] [] -> float
-  %v187 = kernel_call (:v183, :v186) [fn=:core.add] [] -> float
-  %v242 = load_input [key=:state_rate] [] -> float
-  %v205 = kernel_call (:v230, :v242) [fn=:core.mul:numeric] [] -> float
-  %v247 = load_input [key=:local_rate] [] -> float
-  %v210 = kernel_call (:v230, :v247) [fn=:core.mul:numeric] [] -> float
-  %arr254 = array_init
-  %statuses_el215 = loop_start (:v214) [axis=:statuses, index=:statuses_i216]
-    %v217 = load_input [key=:income] [] -> float
-    %v218 = load_field (:statuses_el215) [field=:std] [] -> float
-    %v145 = kernel_call (:v217, :v218) [fn=:core.sub] [statuses] -> float
-    %v219 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v145, :v219) [fn=:core.max] [statuses] -> float
-    %v220 = load_field (:statuses_el215) [field=:rates]
-    %acc229 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %rates_el221 = loop_start (:v220) [axis=:rates, index=:rates_i222]
-      %v223 = load_field (:rates_el221) [field=:lo] [] -> float
-      %v155 = kernel_call (:acc0, :v223) [fn=:core.sub] [statuses, rates] -> float
-      %v224 = load_field (:rates_el221) [field=:hi] [] -> float
-      %v225 = constant [value=-1] [] -> integer
-      %v165 = kernel_call (:v224, :v225) [fn=:core.eq] [statuses, rates] -> boolean
-      %v226 = constant [value=100000000000.0] [] -> float
-      %v168 = select (:v165, :v226, :v224) [statuses, rates] -> float
-      %v169 = kernel_call (:v168, :v223) [fn=:core.sub] [statuses, rates] -> float
-      %v227 = constant [value=0] [] -> integer
-      %v170 = kernel_call (:v155, :v227, :v169) [fn=:core.clamp] [statuses, rates] -> float
-      %v228 = load_field (:rates_el221) [field=:rate] [] -> float
-      %v176 = kernel_call (:v170, :v228) [fn=:core.mul:numeric] [statuses, rates] -> float
-      acc_step (:acc229, :v176) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:rates]
-    %v236 = load_input [key=:income] [] -> float
-    %v237 = load_field (:statuses_el215) [field=:addl_threshold] [] -> float
-    %v194 = kernel_call (:v236, :v237) [fn=:core.sub] [statuses] -> float
-    %v238 = constant [value=0] [] -> integer
-    %acc2 = kernel_call (:v194, :v238) [fn=:core.max] [statuses] -> float
-    %v239 = constant [value=0.009] [] -> float
-    %v200 = kernel_call (:acc2, :v239) [fn=:core.mul:numeric] [statuses] -> float
-    %v201 = kernel_call (:v187, :v200) [fn=:core.add] [statuses] -> float
-    %v202 = kernel_call (:acc229, :v201) [fn=:core.add] [statuses] -> float
-    %v207 = kernel_call (:v202, :v205) [fn=:core.add] [statuses] -> float
-    %v212 = kernel_call (:v207, :v210) [fn=:core.add] [statuses] -> float
-    %v252 = load_input [key=:income] [] -> float
-    %v213 = kernel_call (:v252, :v212) [fn=:core.sub] [statuses] -> float
-    %v253 = load_input [key=:retirement_contrib] [] -> float
-    %v137 = kernel_call (:v213, :v253) [fn=:core.sub] [statuses] -> float
-    array_push (:arr254, :v137)
-  loop_end [axis=:statuses]
+  %v216 = load_input [key=:statuses] One -> "unknown"
+  %v232 = load_input [key=:income] One -> float
+  %v233 = constant [value=168600.0] One -> float
+  %acc1 = kernel_call (:v232, :v233) [fn=:core.min] One -> float
+  %v234 = constant [value=0.062] One -> float
+  %v184 = kernel_call (:acc1, :v234) [fn=:core.mul:numeric] One -> float
+  %v235 = constant [value=0.0145] One -> float
+  %v187 = kernel_call (:v232, :v235) [fn=:core.mul:numeric] One -> float
+  %v188 = kernel_call (:v184, :v187) [fn=:core.add] One -> float
+  %v244 = load_input [key=:state_rate] One -> float
+  %v207 = kernel_call (:v232, :v244) [fn=:core.mul:numeric] One -> float
+  %v249 = load_input [key=:local_rate] One -> float
+  %v212 = kernel_call (:v232, :v249) [fn=:core.mul:numeric] One -> float
+  %arr256 = array_init One -> "unknown"
+  %statuses_el217 = loop_start (:v216) [index=:statuses_i218] statuses -> "unknown"
+    %v219 = load_input [key=:income] One -> float
+    %v220 = load_field (:statuses_el217) [field=:std] One -> float
+    %v145 = kernel_call (:v219, :v220) [fn=:core.sub] statuses -> float
+    %v221 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v145, :v221) [fn=:core.max] statuses -> float
+    %v222 = load_field (:statuses_el217) [field=:rates] One -> "unknown"
+    %acc231 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %rates_el223 = loop_start (:v222) [index=:rates_i224] statuses.status.rates -> "unknown"
+      %v225 = load_field (:rates_el223) [field=:lo] One -> float
+      %v156 = kernel_call (:acc0, :v225) [fn=:core.sub] statuses.status.rates -> float
+      %v226 = load_field (:rates_el223) [field=:hi] One -> float
+      %v227 = constant [value=-1] One -> integer
+      %v166 = kernel_call (:v226, :v227) [fn=:core.eq] statuses.status.rates -> boolean
+      %v228 = constant [value=100000000000.0] One -> float
+      %v169 = select (:v166, :v228, :v226) statuses.status.rates -> float
+      %v170 = kernel_call (:v169, :v225) [fn=:core.sub] statuses.status.rates -> float
+      %v229 = constant [value=0] One -> integer
+      %v171 = kernel_call (:v156, :v229, :v170) [fn=:core.clamp] statuses.status.rates -> float
+      %v230 = load_field (:rates_el223) [field=:rate] One -> float
+      %v177 = kernel_call (:v171, :v230) [fn=:core.mul:numeric] statuses.status.rates -> float
+      acc_step (:acc231, :v177) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end statuses.status.rates -> "unknown"
+    %v238 = load_input [key=:income] One -> float
+    %v239 = load_field (:statuses_el217) [field=:addl_threshold] One -> float
+    %v195 = kernel_call (:v238, :v239) [fn=:core.sub] statuses -> float
+    %v240 = constant [value=0] One -> integer
+    %acc2 = kernel_call (:v195, :v240) [fn=:core.max] statuses -> float
+    %v241 = constant [value=0.009] One -> float
+    %v202 = kernel_call (:acc2, :v241) [fn=:core.mul:numeric] statuses -> float
+    %v203 = kernel_call (:v188, :v202) [fn=:core.add] statuses -> float
+    %v204 = kernel_call (:acc231, :v203) [fn=:core.add] statuses -> float
+    %v209 = kernel_call (:v204, :v207) [fn=:core.add] statuses -> float
+    %v214 = kernel_call (:v209, :v212) [fn=:core.add] statuses -> float
+    %v254 = load_input [key=:income] One -> float
+    %v215 = kernel_call (:v254, :v214) [fn=:core.sub] statuses -> float
+    %v255 = load_input [key=:retirement_contrib] One -> float
+    %v137 = kernel_call (:v215, :v255) [fn=:core.sub] statuses -> float
+    array_push (:arr256, :v137) One -> "unknown"
+  loop_end statuses -> "unknown"
 function summary:
-  %v269 = load_input [key=:statuses]
-  %v286 = load_input [key=:income] [] -> float
-  %v287 = constant [value=1.0] [] -> float
-  %acc1 = kernel_call (:v286, :v287) [fn=:core.max] [] -> float
-  %v294 = constant [value=168600.0] [] -> float
-  %acc2 = kernel_call (:v286, :v294) [fn=:core.min] [] -> float
-  %v295 = constant [value=0.062] [] -> float
-  %v221 = kernel_call (:acc2, :v295) [fn=:core.mul:numeric] [] -> float
-  %v296 = constant [value=0.0145] [] -> float
-  %v224 = kernel_call (:v286, :v296) [fn=:core.mul:numeric] [] -> float
-  %v225 = kernel_call (:v221, :v224) [fn=:core.add] [] -> float
-  %v303 = load_input [key=:state_rate] [] -> float
-  %v248 = kernel_call (:v286, :v303) [fn=:core.mul:numeric] [] -> float
-  %v151 = make_object (:v303, :v303, :v248) [keys=[:marginal, :effective, :tax]] [] -> hash
-  %v304 = load_input [key=:local_rate] [] -> float
-  %v251 = kernel_call (:v286, :v304) [fn=:core.mul:numeric] [] -> float
-  %v155 = make_object (:v304, :v304, :v251) [keys=[:marginal, :effective, :tax]] [] -> hash
-  %arr317 = array_init
-  %statuses_el270 = loop_start (:v269) [axis=:statuses, index=:statuses_i271]
-    %v272 = load_input [key=:income] [] -> float
-    %v273 = load_field (:statuses_el270) [field=:std] [] -> float
-    %v168 = kernel_call (:v272, :v273) [fn=:core.sub] [statuses] -> float
-    %v274 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v168, :v274) [fn=:core.max] [statuses] -> float
-    %v275 = load_field (:statuses_el270) [field=:rates]
-    %acc284 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %acc285 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %rates_el276 = loop_start (:v275) [axis=:rates, index=:rates_i277]
-      %v278 = load_field (:rates_el276) [field=:lo] [] -> float
-      %v178 = kernel_call (:acc0, :v278) [fn=:core.gte] [statuses, rates] -> boolean
-      %v279 = load_field (:rates_el276) [field=:hi] [] -> float
-      %v280 = constant [value=-1] [] -> integer
-      %v187 = kernel_call (:v279, :v280) [fn=:core.eq] [statuses, rates] -> boolean
-      %v281 = constant [value=100000000000.0] [] -> float
-      %v190 = select (:v187, :v281, :v279) [statuses, rates] -> float
-      %v191 = kernel_call (:acc0, :v190) [fn=:core.lt] [statuses, rates] -> boolean
-      %v192 = kernel_call (:v178, :v191) [fn=:core.and] [statuses, rates] -> boolean
-      %v282 = load_field (:rates_el276) [field=:rate] [] -> float
-      %v283 = constant [value=0] [] -> integer
-      %v200 = select (:v192, :v282, :v283) [statuses, rates] -> float
-      acc_step (:acc284, :v200) [fn=:agg.sum, nil_init=false] [] -> float
-      %v203 = kernel_call (:acc0, :v278) [fn=:core.sub] [statuses, rates] -> float
-      %v206 = kernel_call (:v190, :v278) [fn=:core.sub] [statuses, rates] -> float
-      %v207 = kernel_call (:v203, :v283, :v206) [fn=:core.clamp] [statuses, rates] -> float
-      %v208 = kernel_call (:v207, :v282) [fn=:core.mul:numeric] [statuses, rates] -> float
-      acc_step (:acc285, :v208) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:rates]
-    %v215 = kernel_call (:acc285, :acc1) [fn=:core.div] [statuses] -> float
-    %v144 = make_object (:acc284, :v215, :acc285) [keys=[:marginal, :effective, :tax]] [statuses] -> hash
-    %v299 = load_input [key=:income] [] -> float
-    %v300 = load_field (:statuses_el270) [field=:addl_threshold] [] -> float
-    %v232 = kernel_call (:v299, :v300) [fn=:core.sub] [statuses] -> float
-    %v301 = constant [value=0] [] -> integer
-    %acc3 = kernel_call (:v232, :v301) [fn=:core.max] [statuses] -> float
-    %v302 = constant [value=0.009] [] -> float
-    %v238 = kernel_call (:acc3, :v302) [fn=:core.mul:numeric] [statuses] -> float
-    %v239 = kernel_call (:v225, :v238) [fn=:core.add] [statuses] -> float
-    %v245 = kernel_call (:v239, :acc1) [fn=:core.div] [statuses] -> float
-    %v147 = make_object (:v245, :v239) [keys=[:effective, :tax]] [statuses] -> hash
-    %v252 = kernel_call (:acc285, :v239) [fn=:core.add] [statuses] -> float
-    %v254 = kernel_call (:v252, :v248) [fn=:core.add] [statuses] -> float
-    %v256 = kernel_call (:v254, :v251) [fn=:core.add] [statuses] -> float
-    %v262 = kernel_call (:v256, :acc1) [fn=:core.div] [statuses] -> float
-    %v158 = make_object (:v262, :v256) [keys=[:effective, :tax]] [statuses] -> hash
-    %v310 = load_input [key=:income] [] -> float
-    %v265 = kernel_call (:v310, :v256) [fn=:core.sub] [statuses] -> float
-    %v311 = load_input [key=:retirement_contrib] [] -> float
-    %v268 = kernel_call (:v265, :v311) [fn=:core.sub] [statuses] -> float
-    %v312 = load_field (:statuses_el270) [field=:name] [] -> string
-    %v162 = make_object (:v312, :v144, :v147, :v151, :v155, :v158, :v265, :v311, :v268) [keys=[:filing_status, :federal, :fica, :state, :local, :total, :after_tax, :retirement_contrib, :take_home]] [statuses] -> hash
-    array_push (:arr317, :v162)
-  loop_end [axis=:statuses]
+  %v272 = load_input [key=:statuses] One -> "unknown"
+  %v290 = load_input [key=:income] One -> float
+  %v291 = constant [value=1.0] One -> float
+  %acc1 = kernel_call (:v290, :v291) [fn=:core.max] One -> float
+  %v298 = constant [value=168600.0] One -> float
+  %acc2 = kernel_call (:v290, :v298) [fn=:core.min] One -> float
+  %v299 = constant [value=0.062] One -> float
+  %v223 = kernel_call (:acc2, :v299) [fn=:core.mul:numeric] One -> float
+  %v300 = constant [value=0.0145] One -> float
+  %v226 = kernel_call (:v290, :v300) [fn=:core.mul:numeric] One -> float
+  %v227 = kernel_call (:v223, :v226) [fn=:core.add] One -> float
+  %v307 = load_input [key=:state_rate] One -> float
+  %v251 = kernel_call (:v290, :v307) [fn=:core.mul:numeric] One -> float
+  %v151 = make_object (:v307, :v307, :v251) [keys=[:marginal, :effective, :tax]] One -> hash
+  %v308 = load_input [key=:local_rate] One -> float
+  %v254 = kernel_call (:v290, :v308) [fn=:core.mul:numeric] One -> float
+  %v156 = make_object (:v308, :v308, :v254) [keys=[:marginal, :effective, :tax]] One -> hash
+  %arr321 = array_init One -> "unknown"
+  %statuses_el273 = loop_start (:v272) [index=:statuses_i274] statuses -> "unknown"
+    %v275 = load_input [key=:income] One -> float
+    %v276 = load_field (:statuses_el273) [field=:std] One -> float
+    %v176 = kernel_call (:v275, :v276) [fn=:core.sub] statuses -> float
+    %v277 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v176, :v277) [fn=:core.max] statuses -> float
+    %v278 = load_field (:statuses_el273) [field=:rates] One -> "unknown"
+    %acc286 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %acc289 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %rates_el279 = loop_start (:v278) [index=:rates_i280] statuses.status.rates -> "unknown"
+      %v281 = load_field (:rates_el279) [field=:lo] One -> float
+      %v187 = kernel_call (:acc0, :v281) [fn=:core.gte] statuses.status.rates -> boolean
+      %v282 = load_field (:rates_el279) [field=:hi] One -> float
+      %v283 = constant [value=-1] One -> integer
+      %v196 = kernel_call (:v282, :v283) [fn=:core.eq] statuses.status.rates -> boolean
+      %v284 = constant [value=100000000000.0] One -> float
+      %v199 = select (:v196, :v284, :v282) statuses.status.rates -> float
+      %v200 = kernel_call (:acc0, :v199) [fn=:core.lt] statuses.status.rates -> boolean
+      %v201 = kernel_call (:v187, :v200) [fn=:core.and] statuses.status.rates -> boolean
+      guard_start (:v201) Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))) -> "unknown"
+        %v285 = load_field (:rates_el279) [field=:rate] One -> float
+        acc_step (:acc286, :v285) [fn=:agg.sum, nil_init=false] One -> float
+      guard_end Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))) -> "unknown"
+      %v205 = kernel_call (:acc0, :v281) [fn=:core.sub] statuses.status.rates -> float
+      %v208 = kernel_call (:v199, :v281) [fn=:core.sub] statuses.status.rates -> float
+      %v287 = constant [value=0] One -> integer
+      %v209 = kernel_call (:v205, :v287, :v208) [fn=:core.clamp] statuses.status.rates -> float
+      %v288 = load_field (:rates_el279) [field=:rate] One -> float
+      %v210 = kernel_call (:v209, :v288) [fn=:core.mul:numeric] statuses.status.rates -> float
+      acc_step (:acc289, :v210) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end statuses.status.rates -> "unknown"
+    %v217 = kernel_call (:acc289, :acc1) [fn=:core.div] statuses -> float
+    %v144 = make_object (:acc286, :v217, :acc289) [keys=[:marginal, :effective, :tax]] statuses -> hash
+    %v303 = load_input [key=:income] One -> float
+    %v304 = load_field (:statuses_el273) [field=:addl_threshold] One -> float
+    %v234 = kernel_call (:v303, :v304) [fn=:core.sub] statuses -> float
+    %v305 = constant [value=0] One -> integer
+    %acc3 = kernel_call (:v234, :v305) [fn=:core.max] statuses -> float
+    %v306 = constant [value=0.009] One -> float
+    %v241 = kernel_call (:acc3, :v306) [fn=:core.mul:numeric] statuses -> float
+    %v242 = kernel_call (:v227, :v241) [fn=:core.add] statuses -> float
+    %v248 = kernel_call (:v242, :acc1) [fn=:core.div] statuses -> float
+    %v147 = make_object (:v248, :v242) [keys=[:effective, :tax]] statuses -> hash
+    %v255 = kernel_call (:acc289, :v242) [fn=:core.add] statuses -> float
+    %v257 = kernel_call (:v255, :v251) [fn=:core.add] statuses -> float
+    %v259 = kernel_call (:v257, :v254) [fn=:core.add] statuses -> float
+    %v265 = kernel_call (:v259, :acc1) [fn=:core.div] statuses -> float
+    %v160 = make_object (:v265, :v259) [keys=[:effective, :tax]] statuses -> hash
+    %v314 = load_input [key=:income] One -> float
+    %v268 = kernel_call (:v314, :v259) [fn=:core.sub] statuses -> float
+    %v315 = load_input [key=:retirement_contrib] One -> float
+    %v271 = kernel_call (:v268, :v315) [fn=:core.sub] statuses -> float
+    %v316 = load_field (:statuses_el273) [field=:name] One -> string
+    %v165 = make_object (:v316, :v144, :v147, :v151, :v156, :v160, :v268, :v315, :v271) [keys=[:filing_status, :federal, :fica, :state, :local, :total, :after_tax, :retirement_contrib, :take_home]] statuses -> hash
+    array_push (:arr321, :v165) One -> "unknown"
+  loop_end statuses -> "unknown"
 function __kumi_evaluate:
-  %v121 = load_input [key=:statuses]
-  %v138 = load_input [key=:income] [] -> float
-  %v139 = constant [value=1.0] [] -> float
-  %acc1 = kernel_call (:v138, :v139) [fn=:core.max] [] -> float
-  %v146 = constant [value=168600.0] [] -> float
-  %acc2 = kernel_call (:v138, :v146) [fn=:core.min] [] -> float
-  %v147 = constant [value=0.062] [] -> float
-  %v63 = kernel_call (:acc2, :v147) [fn=:core.mul:numeric] [] -> float
-  %v148 = constant [value=0.0145] [] -> float
-  %v66 = kernel_call (:v138, :v148) [fn=:core.mul:numeric] [] -> float
-  %v67 = kernel_call (:v63, :v66) [fn=:core.add] [] -> float
-  %v155 = load_input [key=:state_rate] [] -> float
-  %v93 = kernel_call (:v138, :v155) [fn=:core.mul:numeric] [] -> float
-  %v94 = make_object (:v155, :v155, :v93) [keys=[:marginal, :effective, :tax]] [] -> hash
-  %v156 = load_input [key=:local_rate] [] -> float
-  %v99 = kernel_call (:v138, :v156) [fn=:core.mul:numeric] [] -> float
-  %v100 = make_object (:v156, :v156, :v99) [keys=[:marginal, :effective, :tax]] [] -> hash
-  %arr169 = array_init
-  %statuses_el122 = loop_start (:v121) [axis=:statuses, index=:statuses_i123]
-    %v124 = load_input [key=:income] [] -> float
-    %v125 = load_field (:statuses_el122) [field=:std] [] -> float
-    %v9 = kernel_call (:v124, :v125) [fn=:core.sub] [statuses] -> float
-    %v126 = constant [value=0] [] -> integer
-    %acc0 = kernel_call (:v9, :v126) [fn=:core.max] [statuses] -> float
-    %v127 = load_field (:statuses_el122) [field=:rates]
-    %acc136 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %acc137 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %rates_el128 = loop_start (:v127) [axis=:rates, index=:rates_i129]
-      %v130 = load_field (:rates_el128) [field=:lo] [] -> float
-      %v19 = kernel_call (:acc0, :v130) [fn=:core.gte] [statuses, rates] -> boolean
-      %v131 = load_field (:rates_el128) [field=:hi] [] -> float
-      %v132 = constant [value=-1] [] -> integer
-      %v28 = kernel_call (:v131, :v132) [fn=:core.eq] [statuses, rates] -> boolean
-      %v133 = constant [value=100000000000.0] [] -> float
-      %v31 = select (:v28, :v133, :v131) [statuses, rates] -> float
-      %v32 = kernel_call (:acc0, :v31) [fn=:core.lt] [statuses, rates] -> boolean
-      %v33 = kernel_call (:v19, :v32) [fn=:core.and] [statuses, rates] -> boolean
-      %v134 = load_field (:rates_el128) [field=:rate] [] -> float
-      %v135 = constant [value=0] [] -> integer
-      %v41 = select (:v33, :v134, :v135) [statuses, rates] -> float
-      acc_step (:acc136, :v41) [fn=:agg.sum, nil_init=false] [] -> float
-      %v44 = kernel_call (:acc0, :v130) [fn=:core.sub] [statuses, rates] -> float
-      %v47 = kernel_call (:v31, :v130) [fn=:core.sub] [statuses, rates] -> float
-      %v48 = kernel_call (:v44, :v135, :v47) [fn=:core.clamp] [statuses, rates] -> float
-      %v49 = kernel_call (:v48, :v134) [fn=:core.mul:numeric] [statuses, rates] -> float
-      acc_step (:acc137, :v49) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:rates]
-    %v56 = kernel_call (:acc137, :acc1) [fn=:core.div] [statuses] -> float
-    %v57 = make_object (:acc136, :v56, :acc137) [keys=[:marginal, :effective, :tax]] [statuses] -> hash
-    %v151 = load_input [key=:income] [] -> float
-    %v152 = load_field (:statuses_el122) [field=:addl_threshold] [] -> float
-    %v74 = kernel_call (:v151, :v152) [fn=:core.sub] [statuses] -> float
-    %v153 = constant [value=0] [] -> integer
-    %acc3 = kernel_call (:v74, :v153) [fn=:core.max] [statuses] -> float
-    %v154 = constant [value=0.009] [] -> float
-    %v80 = kernel_call (:acc3, :v154) [fn=:core.mul:numeric] [statuses] -> float
-    %v81 = kernel_call (:v67, :v80) [fn=:core.add] [statuses] -> float
-    %v87 = kernel_call (:v81, :acc1) [fn=:core.div] [statuses] -> float
-    %v88 = make_object (:v87, :v81) [keys=[:effective, :tax]] [statuses] -> hash
-    %v101 = kernel_call (:acc137, :v81) [fn=:core.add] [statuses] -> float
-    %v103 = kernel_call (:v101, :v93) [fn=:core.add] [statuses] -> float
-    %v105 = kernel_call (:v103, :v99) [fn=:core.add] [statuses] -> float
-    %v111 = kernel_call (:v105, :acc1) [fn=:core.div] [statuses] -> float
-    %v112 = make_object (:v111, :v105) [keys=[:effective, :tax]] [statuses] -> hash
-    %v162 = load_input [key=:income] [] -> float
-    %v115 = kernel_call (:v162, :v105) [fn=:core.sub] [statuses] -> float
-    %v163 = load_input [key=:retirement_contrib] [] -> float
-    %v119 = kernel_call (:v115, :v163) [fn=:core.sub] [statuses] -> float
-    %v164 = load_field (:statuses_el122) [field=:name] [] -> string
-    %v120 = make_object (:v164, :v57, :v88, :v94, :v100, :v112, :v115, :v163, :v119) [keys=[:filing_status, :federal, :fica, :state, :local, :total, :after_tax, :retirement_contrib, :take_home]] [statuses] -> hash
-    array_push (:arr169, :v120)
-  loop_end [axis=:statuses]
-  %joint_result = make_object (:arr169) [keys=[:summary]] [] -> hash
+  %v124 = load_input [key=:statuses] One -> "unknown"
+  %v142 = load_input [key=:income] One -> float
+  %v143 = constant [value=1.0] One -> float
+  %acc1 = kernel_call (:v142, :v143) [fn=:core.max] One -> float
+  %v150 = constant [value=168600.0] One -> float
+  %acc2 = kernel_call (:v142, :v150) [fn=:core.min] One -> float
+  %v151 = constant [value=0.062] One -> float
+  %v62 = kernel_call (:acc2, :v151) [fn=:core.mul:numeric] One -> float
+  %v152 = constant [value=0.0145] One -> float
+  %v65 = kernel_call (:v142, :v152) [fn=:core.mul:numeric] One -> float
+  %v66 = kernel_call (:v62, :v65) [fn=:core.add] One -> float
+  %v159 = load_input [key=:state_rate] One -> float
+  %v93 = kernel_call (:v142, :v159) [fn=:core.mul:numeric] One -> float
+  %v94 = make_object (:v159, :v159, :v93) [keys=[:marginal, :effective, :tax]] One -> hash
+  %v160 = load_input [key=:local_rate] One -> float
+  %v100 = kernel_call (:v142, :v160) [fn=:core.mul:numeric] One -> float
+  %v101 = make_object (:v160, :v160, :v100) [keys=[:marginal, :effective, :tax]] One -> hash
+  %arr173 = array_init One -> "unknown"
+  %statuses_el125 = loop_start (:v124) [index=:statuses_i126] statuses -> "unknown"
+    %v127 = load_input [key=:income] One -> float
+    %v128 = load_field (:statuses_el125) [field=:std] One -> float
+    %v14 = kernel_call (:v127, :v128) [fn=:core.sub] statuses -> float
+    %v129 = constant [value=0] One -> integer
+    %acc0 = kernel_call (:v14, :v129) [fn=:core.max] statuses -> float
+    %v130 = load_field (:statuses_el125) [field=:rates] One -> "unknown"
+    %acc138 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %acc141 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %rates_el131 = loop_start (:v130) [index=:rates_i132] statuses.status.rates -> "unknown"
+      %v133 = load_field (:rates_el131) [field=:lo] One -> float
+      %v25 = kernel_call (:acc0, :v133) [fn=:core.gte] statuses.status.rates -> boolean
+      %v134 = load_field (:rates_el131) [field=:hi] One -> float
+      %v135 = constant [value=-1] One -> integer
+      %v34 = kernel_call (:v134, :v135) [fn=:core.eq] statuses.status.rates -> boolean
+      %v136 = constant [value=100000000000.0] One -> float
+      %v37 = select (:v34, :v136, :v134) statuses.status.rates -> float
+      %v38 = kernel_call (:acc0, :v37) [fn=:core.lt] statuses.status.rates -> boolean
+      %v39 = kernel_call (:v25, :v38) [fn=:core.and] statuses.status.rates -> boolean
+      guard_start (:v39) Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))) -> "unknown"
+        %v137 = load_field (:rates_el131) [field=:rate] One -> float
+        acc_step (:acc138, :v137) [fn=:agg.sum, nil_init=false] One -> float
+      guard_end Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))) -> "unknown"
+      %v43 = kernel_call (:acc0, :v133) [fn=:core.sub] statuses.status.rates -> float
+      %v46 = kernel_call (:v37, :v133) [fn=:core.sub] statuses.status.rates -> float
+      %v139 = constant [value=0] One -> integer
+      %v47 = kernel_call (:v43, :v139, :v46) [fn=:core.clamp] statuses.status.rates -> float
+      %v140 = load_field (:rates_el131) [field=:rate] One -> float
+      %v48 = kernel_call (:v47, :v140) [fn=:core.mul:numeric] statuses.status.rates -> float
+      acc_step (:acc141, :v48) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end statuses.status.rates -> "unknown"
+    %v55 = kernel_call (:acc141, :acc1) [fn=:core.div] statuses -> float
+    %v56 = make_object (:acc138, :v55, :acc141) [keys=[:marginal, :effective, :tax]] statuses -> hash
+    %v155 = load_input [key=:income] One -> float
+    %v156 = load_field (:statuses_el125) [field=:addl_threshold] One -> float
+    %v73 = kernel_call (:v155, :v156) [fn=:core.sub] statuses -> float
+    %v157 = constant [value=0] One -> integer
+    %acc3 = kernel_call (:v73, :v157) [fn=:core.max] statuses -> float
+    %v158 = constant [value=0.009] One -> float
+    %v80 = kernel_call (:acc3, :v158) [fn=:core.mul:numeric] statuses -> float
+    %v81 = kernel_call (:v66, :v80) [fn=:core.add] statuses -> float
+    %v87 = kernel_call (:v81, :acc1) [fn=:core.div] statuses -> float
+    %v88 = make_object (:v87, :v81) [keys=[:effective, :tax]] statuses -> hash
+    %v103 = kernel_call (:acc141, :v81) [fn=:core.add] statuses -> float
+    %v105 = kernel_call (:v103, :v93) [fn=:core.add] statuses -> float
+    %v107 = kernel_call (:v105, :v100) [fn=:core.add] statuses -> float
+    %v113 = kernel_call (:v107, :acc1) [fn=:core.div] statuses -> float
+    %v114 = make_object (:v113, :v107) [keys=[:effective, :tax]] statuses -> hash
+    %v166 = load_input [key=:income] One -> float
+    %v117 = kernel_call (:v166, :v107) [fn=:core.sub] statuses -> float
+    %v167 = load_input [key=:retirement_contrib] One -> float
+    %v122 = kernel_call (:v117, :v167) [fn=:core.sub] statuses -> float
+    %v168 = load_field (:statuses_el125) [field=:name] One -> string
+    %v123 = make_object (:v168, :v56, :v88, :v94, :v101, :v114, :v117, :v167, :v122) [keys=[:filing_status, :federal, :fica, :state, :local, :total, :after_tax, :retirement_contrib, :take_home]] statuses -> hash
+    array_push (:arr173, :v123) One -> "unknown"
+  loop_end statuses -> "unknown"
+  %joint_result = make_object (:arr173) [keys=[:summary]] One -> hash

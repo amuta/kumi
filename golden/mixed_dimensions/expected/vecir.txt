@@ -1,45 +1,45 @@
 function sum_numbers:
-  %v1 = load_input [key=:numbers, chain=[]] [numbers] -> integer
-  %v2 = load_field (:v1) [field=:num] [numbers] -> integer
-  %v3 = load_field (:v2) [field=:value] [numbers] -> integer
-  %v4 = reduce (:v3) [fn=:agg.sum, over_axes=[:numbers]] [] -> integer
+  %v1 = load_input [key=:numbers, chain=[], plan_ref="numbers"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:num, plan_ref="numbers.num"] numbers -> hash
+  %v3 = load_field (:v2) [field=:value, plan_ref="numbers.num.value"] numbers -> integer
+  %v4 = reduce (:v3) [fn=:agg.sum, link=numbers.parent] One -> integer
 function matrix_sums:
-  %v5 = load_input [key=:matrix, chain=[]] [matrix, row] -> float
-  %v6 = load_field (:v5) [field=:m] [matrix, row] -> float
-  %v7 = load_field (:v6) [field=:row] [matrix, row] -> float
-  %v8 = load_field (:v7) [field=:r] [matrix, row] -> float
-  %v9 = load_field (:v8) [field=:cell] [matrix, row] -> float
-  %v10 = reduce (:v9) [fn=:agg.sum, over_axes=[:row]] [matrix] -> float
+  %v5 = load_input [key=:matrix, chain=[], plan_ref="matrix"] One -> array<hash>
+  %v6 = load_field (:v5) [field=:m, plan_ref="matrix.m"] matrix -> hash
+  %v7 = load_field (:v6) [field=:row, plan_ref="matrix.m.row"] matrix -> array<hash>
+  %v8 = load_field (:v7) [field=:r, plan_ref="matrix.m.row.r"] matrix.m.row -> hash
+  %v9 = load_field (:v8) [field=:cell, plan_ref="matrix.m.row.r.cell"] matrix.m.row -> float
+  %v10 = reduce (:v9) [fn=:agg.sum, link=matrix.m.row.parent] matrix -> float
 function mixed_array:
-  %v11 = load_input [key=:scalar_val, chain=[]] [] -> integer
-  %v19 = load_input [key=:numbers, chain=[]] [numbers] -> integer
-  %v20 = load_field (:v19) [field=:num] [numbers] -> integer
-  %v21 = load_field (:v20) [field=:value] [numbers] -> integer
-  %v22 = reduce (:v21) [fn=:agg.sum, over_axes=[:numbers]] [] -> integer
-  %v13 = load_input [key=:matrix, chain=[]] [matrix, row] -> float
-  %v14 = load_field (:v13) [field=:m] [matrix, row] -> float
-  %v15 = load_field (:v14) [field=:row] [matrix, row] -> float
-  %v16 = load_field (:v15) [field=:r] [matrix, row] -> float
-  %v17 = load_field (:v16) [field=:cell] [matrix, row] -> float
-  %vec_tmp1 = axis_broadcast (:v11) [from_axes=[], to_axes=[:matrix, :row]] [matrix, row] -> integer
-  %vec_tmp2 = axis_broadcast (:v22) [from_axes=[], to_axes=[:matrix, :row]] [matrix, row] -> integer
-  %v18 = make_object (:vec_tmp1, :vec_tmp2, :v17) [keys=[:_0, :_1, :_2]] [matrix, row] -> tuple<integer, integer, float>
+  %v11 = load_input [key=:scalar_val, chain=[], plan_ref="scalar_val"] One -> integer
+  %v12 = pull (:v11) [link=matrix.m.row.parent.parent] matrix.m.row -> integer
+  %v21 = load_input [key=:numbers, chain=[], plan_ref="numbers"] One -> array<hash>
+  %v22 = load_field (:v21) [field=:num, plan_ref="numbers.num"] numbers -> hash
+  %v23 = load_field (:v22) [field=:value, plan_ref="numbers.num.value"] numbers -> integer
+  %v24 = reduce (:v23) [fn=:agg.sum, link=numbers.parent] One -> integer
+  %v14 = pull (:v24) [link=matrix.m.row.parent.parent] matrix.m.row -> integer
+  %v15 = load_input [key=:matrix, chain=[], plan_ref="matrix"] One -> array<hash>
+  %v16 = load_field (:v15) [field=:m, plan_ref="matrix.m"] matrix -> hash
+  %v17 = load_field (:v16) [field=:row, plan_ref="matrix.m.row"] matrix -> array<hash>
+  %v18 = load_field (:v17) [field=:r, plan_ref="matrix.m.row.r"] matrix.m.row -> hash
+  %v19 = load_field (:v18) [field=:cell, plan_ref="matrix.m.row.r.cell"] matrix.m.row -> float
+  %v20 = make_object (:v12, :v14, :v19) [keys=[:_0, :_1, :_2]] matrix.m.row -> tuple<integer, integer, float>
 function constant:
-  %v19 = constant [value=42] [] -> integer
+  %v21 = constant [value=42] One -> integer
 function __kumi_evaluate:
-  %v1 = load_input [key=:numbers, chain=[]] [numbers] -> integer
-  %v2 = load_field (:v1) [field=:num] [numbers] -> integer
-  %v3 = load_field (:v2) [field=:value] [numbers] -> integer
-  %v4 = reduce (:v3) [fn=:agg.sum, over_axes=[:numbers]] [] -> integer
-  %v5 = load_input [key=:matrix, chain=[]] [matrix, row] -> float
-  %v6 = load_field (:v5) [field=:m] [matrix, row] -> float
-  %v7 = load_field (:v6) [field=:row] [matrix, row] -> float
-  %v8 = load_field (:v7) [field=:r] [matrix, row] -> float
-  %v9 = load_field (:v8) [field=:cell] [matrix, row] -> float
-  %v10 = reduce (:v9) [fn=:agg.sum, over_axes=[:row]] [matrix] -> float
-  %v11 = load_input [key=:scalar_val, chain=[]] [] -> integer
-  %vec_tmp3 = axis_broadcast (:v11) [from_axes=[], to_axes=[:matrix, :row]] [matrix, row] -> integer
-  %vec_tmp4 = axis_broadcast (:v4) [from_axes=[], to_axes=[:matrix, :row]] [matrix, row] -> integer
-  %v17 = make_object (:vec_tmp3, :vec_tmp4, :v9) [keys=[:_0, :_1, :_2]] [matrix, row] -> tuple<integer, integer, float>
-  %v18 = constant [value=42] [] -> integer
-  %joint_result = make_object (:v4, :v10, :v17, :v18) [keys=[:sum_numbers, :matrix_sums, :mixed_array, :constant]] [] -> hash
+  %v1 = load_input [key=:numbers, chain=[], plan_ref="numbers"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:num, plan_ref="numbers.num"] numbers -> hash
+  %v3 = load_field (:v2) [field=:value, plan_ref="numbers.num.value"] numbers -> integer
+  %v4 = reduce (:v3) [fn=:agg.sum, link=numbers.parent] One -> integer
+  %v5 = load_input [key=:matrix, chain=[], plan_ref="matrix"] One -> array<hash>
+  %v6 = load_field (:v5) [field=:m, plan_ref="matrix.m"] matrix -> hash
+  %v7 = load_field (:v6) [field=:row, plan_ref="matrix.m.row"] matrix -> array<hash>
+  %v8 = load_field (:v7) [field=:r, plan_ref="matrix.m.row.r"] matrix.m.row -> hash
+  %v9 = load_field (:v8) [field=:cell, plan_ref="matrix.m.row.r.cell"] matrix.m.row -> float
+  %v10 = reduce (:v9) [fn=:agg.sum, link=matrix.m.row.parent] matrix -> float
+  %v11 = load_input [key=:scalar_val, chain=[], plan_ref="scalar_val"] One -> integer
+  %v12 = pull (:v11) [link=matrix.m.row.parent.parent] matrix.m.row -> integer
+  %v13 = pull (:v4) [link=matrix.m.row.parent.parent] matrix.m.row -> integer
+  %v19 = make_object (:v12, :v13, :v9) [keys=[:_0, :_1, :_2]] matrix.m.row -> tuple<integer, integer, float>
+  %v20 = constant [value=42] One -> integer
+  %joint_result = make_object (:v4, :v10, :v19, :v20) [keys=[:sum_numbers, :matrix_sums, :mixed_array, :constant]] One -> hash

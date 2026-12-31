@@ -1,0 +1,1 @@
+{"users": [{"name": "root", "uid": 0, "gid": 0}, {"name": "ada", "uid": 1000, "gid": 7}, {"name": "lin", "uid": 1001, "gid": 7}], "groups": [{"name": "root", "gid": 0, "members": []}, {"name": "sudo", "gid": 7, "members": [{"name": "ada"}, {"name": "bob"}]}, {"name": "empty", "gid": 9, "members": []}]}

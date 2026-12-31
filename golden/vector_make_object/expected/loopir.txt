@@ -1,19 +1,19 @@
 function price_with_bonus:
-  %v6 = load_input [key=:items]
-  %arr11 = array_init
-  %items_el7 = loop_start (:v6) [axis=:items, index=:items_i8]
-    %v9 = load_field (:items_el7) [field=:price] [] -> integer
-    %v10 = constant [value=10] [] -> integer
-    %v5 = make_object (:v9, :v10) [keys=[:_0, :_1]] [items] -> tuple<integer, integer>
-    array_push (:arr11, :v5)
-  loop_end [axis=:items]
+  %v7 = load_input [key=:items] One -> "unknown"
+  %arr12 = array_init One -> "unknown"
+  %items_el8 = loop_start (:v7) [index=:items_i9] items -> "unknown"
+    %v10 = load_field (:items_el8) [field=:price] One -> integer
+    %v11 = constant [value=10] One -> integer
+    %v6 = make_object (:v10, :v11) [keys=[:_0, :_1]] items -> tuple<integer, integer>
+    array_push (:arr12, :v6) One -> "unknown"
+  loop_end items -> "unknown"
 function __kumi_evaluate:
-  %v6 = load_input [key=:items]
-  %arr11 = array_init
-  %items_el7 = loop_start (:v6) [axis=:items, index=:items_i8]
-    %v9 = load_field (:items_el7) [field=:price] [] -> integer
-    %v10 = constant [value=10] [] -> integer
-    %v5 = make_object (:v9, :v10) [keys=[:_0, :_1]] [items] -> tuple<integer, integer>
-    array_push (:arr11, :v5)
-  loop_end [axis=:items]
-  %joint_result = make_object (:arr11) [keys=[:price_with_bonus]] [] -> hash
+  %v7 = load_input [key=:items] One -> "unknown"
+  %arr12 = array_init One -> "unknown"
+  %items_el8 = loop_start (:v7) [index=:items_i9] items -> "unknown"
+    %v10 = load_field (:items_el8) [field=:price] One -> integer
+    %v11 = constant [value=10] One -> integer
+    %v6 = make_object (:v10, :v11) [keys=[:_0, :_1]] items -> tuple<integer, integer>
+    array_push (:arr12, :v6) One -> "unknown"
+  loop_end items -> "unknown"
+  %joint_result = make_object (:arr12) [keys=[:price_with_bonus]] One -> hash

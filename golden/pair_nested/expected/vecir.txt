@@ -1,0 +1,15 @@
+function paired:
+  %v1 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v3 = load_field (:v2) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v4 = load_field (:v3) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v5 = load_field (:v4) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+  %v6 = pull (:v5) [link=Pair(groups.group.members, groups.group.members, over: groups).right] Pair(groups.group.members, groups.group.members, over: groups) -> string
+function __kumi_evaluate:
+  %v1 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v3 = load_field (:v2) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v4 = load_field (:v3) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v5 = load_field (:v4) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+  %v6 = pull (:v5) [link=Pair(groups.group.members, groups.group.members, over: groups).right] Pair(groups.group.members, groups.group.members, over: groups) -> string
+  %joint_result = make_object (:v6) [keys=[:paired]] One -> hash

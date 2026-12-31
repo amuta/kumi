@@ -1,24 +1,24 @@
 function tax_amount:
-  %v1 = load_input [key=:amount, chain=[], plan_ref="amount"] [] -> decimal
-  %v2 = import_call (:v1) [fn_name=:tax, source_module="Kumi::TestSharedSchemas::Tax", mapping_keys=[:amount]] [] -> decimal
+  %v1 = load_input [key=:amount, chain=[], plan_ref="amount"] One -> decimal
+  %v2 = import_call (:v1) [fn_name=:tax, source_module="Kumi::TestSharedSchemas::Tax", mapping_keys=[:amount], bindings={One => One, input_arguments: {amount: amount}}] One -> decimal
 function price_after_tax:
-  %v3 = load_input [key=:amount, chain=[], plan_ref="amount"] [] -> decimal
-  %v4 = decl_ref [name=:tax_amount] [] -> decimal
-  %v5 = map (:v3, :v4) [fn=:core.add] [] -> decimal
+  %v3 = load_input [key=:amount, chain=[], plan_ref="amount"] One -> decimal
+  %v4 = decl_ref [name=:tax_amount] One -> decimal
+  %v5 = map (:v3, :v4) [fn=:core.add] One -> decimal
 function discounted_price:
-  %v6 = decl_ref [name=:price_after_tax] [] -> decimal
-  %v7 = load_input [key=:discount_rate, chain=[], plan_ref="discount_rate"] [] -> decimal
-  %v8 = import_call (:v6, :v7) [fn_name=:discounted, source_module="Kumi::TestSharedSchemas::Discount", mapping_keys=[:price, :rate]] [] -> decimal
+  %v6 = decl_ref [name=:price_after_tax] One -> decimal
+  %v7 = load_input [key=:discount_rate, chain=[], plan_ref="discount_rate"] One -> decimal
+  %v8 = import_call (:v6, :v7) [fn_name=:discounted, source_module="Kumi::TestSharedSchemas::Discount", mapping_keys=[:price, :rate], bindings={One => One, input_arguments: {price: core.add(amount, core.mul:string_repeat(amount, 0.15)), rate: discount_rate}}] One -> decimal
 function discount_amount:
-  %v9 = decl_ref [name=:price_after_tax] [] -> decimal
-  %v10 = load_input [key=:discount_rate, chain=[], plan_ref="discount_rate"] [] -> decimal
-  %v11 = import_call (:v9, :v10) [fn_name=:savings, source_module="Kumi::TestSharedSchemas::Discount", mapping_keys=[:price, :rate]] [] -> decimal
+  %v9 = decl_ref [name=:price_after_tax] One -> decimal
+  %v10 = load_input [key=:discount_rate, chain=[], plan_ref="discount_rate"] One -> decimal
+  %v11 = import_call (:v9, :v10) [fn_name=:savings, source_module="Kumi::TestSharedSchemas::Discount", mapping_keys=[:price, :rate], bindings={One => One, input_arguments: {price: core.add(amount, core.mul:string_repeat(amount, 0.15)), rate: discount_rate}}] One -> decimal
 function final_price:
-  %v12 = decl_ref [name=:discounted_price] [] -> decimal
+  %v12 = decl_ref [name=:discounted_price] One -> decimal
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:tax_amount] [] -> decimal
-  %joint_value_1 = decl_ref [name=:price_after_tax] [] -> decimal
-  %joint_value_2 = decl_ref [name=:discounted_price] [] -> decimal
-  %joint_value_3 = decl_ref [name=:discount_amount] [] -> decimal
-  %joint_value_4 = decl_ref [name=:final_price] [] -> decimal
-  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4) [keys=[:tax_amount, :price_after_tax, :discounted_price, :discount_amount, :final_price]] [] -> hash
+  %joint_value_0 = decl_ref [name=:tax_amount] One -> decimal
+  %joint_value_1 = decl_ref [name=:price_after_tax] One -> decimal
+  %joint_value_2 = decl_ref [name=:discounted_price] One -> decimal
+  %joint_value_3 = decl_ref [name=:discount_amount] One -> decimal
+  %joint_value_4 = decl_ref [name=:final_price] One -> decimal
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4) [keys=[:tax_amount, :price_after_tax, :discounted_price, :discount_amount, :final_price]] One -> hash

@@ -1,140 +1,112 @@
 function high_performer:
-  %v1 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, offices, teams, employees] -> float
-  %v2 = load_field (:v1) [field=:region, plan_ref="regions.region"] [regions, offices, teams, employees] -> float
-  %v3 = load_field (:v2) [field=:offices, plan_ref="regions.region.offices"] [regions, offices, teams, employees] -> float
-  %v4 = load_field (:v3) [field=:office, plan_ref="regions.region.offices.office"] [regions, offices, teams, employees] -> float
-  %v5 = load_field (:v4) [field=:teams, plan_ref="regions.region.offices.office.teams"] [regions, offices, teams, employees] -> float
-  %v6 = load_field (:v5) [field=:team, plan_ref="regions.region.offices.office.teams.team"] [regions, offices, teams, employees] -> float
-  %v7 = load_field (:v6) [field=:employees, plan_ref="regions.region.offices.office.teams.team.employees"] [regions, offices, teams, employees] -> float
-  %v8 = load_field (:v7) [field=:employee, plan_ref="regions.region.offices.office.teams.team.employees.employee"] [regions, offices, teams, employees] -> float
-  %v9 = load_field (:v8) [field=:rating, plan_ref="regions.region.offices.office.teams.team.employees.employee.rating"] [regions, offices, teams, employees] -> float
-  %v10 = constant [value=4.5] [] -> float
-  %v11 = axis_broadcast (:v10) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
-  %v12 = map (:v9, :v11) [fn=:core.gte] [regions, offices, teams, employees] -> boolean
+  %v1 = load_input [key=:regions, chain=[], plan_ref="regions"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:region, plan_ref="regions.region"] regions -> hash
+  %v3 = load_field (:v2) [field=:offices, plan_ref="regions.region.offices"] regions -> array<hash>
+  %v4 = load_field (:v3) [field=:office, plan_ref="regions.region.offices.office"] regions.region.offices -> hash
+  %v5 = load_field (:v4) [field=:teams, plan_ref="regions.region.offices.office.teams"] regions.region.offices -> array<hash>
+  %v6 = load_field (:v5) [field=:team, plan_ref="regions.region.offices.office.teams.team"] regions.region.offices.office.teams -> hash
+  %v7 = load_field (:v6) [field=:employees, plan_ref="regions.region.offices.office.teams.team.employees"] regions.region.offices.office.teams -> array<hash>
+  %v8 = load_field (:v7) [field=:employee, plan_ref="regions.region.offices.office.teams.team.employees.employee"] regions.region.offices.office.teams.team.employees -> hash
+  %v9 = load_field (:v8) [field=:rating, plan_ref="regions.region.offices.office.teams.team.employees.employee.rating"] regions.region.offices.office.teams.team.employees -> float
+  %v10 = constant [value=4.5] One -> float
+  %v11 = pull (:v10) [link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent] regions.region.offices.office.teams.team.employees -> float
+  %v12 = map (:v9, :v11) [fn=:core.gte] regions.region.offices.office.teams.team.employees -> boolean
 function senior_level:
-  %v13 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, offices, teams, employees] -> string
-  %v14 = load_field (:v13) [field=:region, plan_ref="regions.region"] [regions, offices, teams, employees] -> string
-  %v15 = load_field (:v14) [field=:offices, plan_ref="regions.region.offices"] [regions, offices, teams, employees] -> string
-  %v16 = load_field (:v15) [field=:office, plan_ref="regions.region.offices.office"] [regions, offices, teams, employees] -> string
-  %v17 = load_field (:v16) [field=:teams, plan_ref="regions.region.offices.office.teams"] [regions, offices, teams, employees] -> string
-  %v18 = load_field (:v17) [field=:team, plan_ref="regions.region.offices.office.teams.team"] [regions, offices, teams, employees] -> string
-  %v19 = load_field (:v18) [field=:employees, plan_ref="regions.region.offices.office.teams.team.employees"] [regions, offices, teams, employees] -> string
-  %v20 = load_field (:v19) [field=:employee, plan_ref="regions.region.offices.office.teams.team.employees.employee"] [regions, offices, teams, employees] -> string
-  %v21 = load_field (:v20) [field=:level, plan_ref="regions.region.offices.office.teams.team.employees.employee.level"] [regions, offices, teams, employees] -> string
-  %v22 = constant [value="senior"] [] -> string
-  %v23 = axis_broadcast (:v22) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> string
-  %v24 = map (:v21, :v23) [fn=:core.eq] [regions, offices, teams, employees] -> boolean
+  %v13 = load_input [key=:regions, chain=[], plan_ref="regions"] One -> array<hash>
+  %v14 = load_field (:v13) [field=:region, plan_ref="regions.region"] regions -> hash
+  %v15 = load_field (:v14) [field=:offices, plan_ref="regions.region.offices"] regions -> array<hash>
+  %v16 = load_field (:v15) [field=:office, plan_ref="regions.region.offices.office"] regions.region.offices -> hash
+  %v17 = load_field (:v16) [field=:teams, plan_ref="regions.region.offices.office.teams"] regions.region.offices -> array<hash>
+  %v18 = load_field (:v17) [field=:team, plan_ref="regions.region.offices.office.teams.team"] regions.region.offices.office.teams -> hash
+  %v19 = load_field (:v18) [field=:employees, plan_ref="regions.region.offices.office.teams.team.employees"] regions.region.offices.office.teams -> array<hash>
+  %v20 = load_field (:v19) [field=:employee, plan_ref="regions.region.offices.office.teams.team.employees.employee"] regions.region.offices.office.teams.team.employees -> hash
+  %v21 = load_field (:v20) [field=:level, plan_ref="regions.region.offices.office.teams.team.employees.employee.level"] regions.region.offices.office.teams.team.employees -> string
+  %v22 = constant [value="senior"] One -> string
+  %v23 = pull (:v22) [link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent] regions.region.offices.office.teams.team.employees -> string
+  %v24 = map (:v21, :v23) [fn=:core.eq] regions.region.offices.office.teams.team.employees -> boolean
 function top_team:
-  %v25 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, offices, teams] -> float
-  %v26 = load_field (:v25) [field=:region, plan_ref="regions.region"] [regions, offices, teams] -> float
-  %v27 = load_field (:v26) [field=:offices, plan_ref="regions.region.offices"] [regions, offices, teams] -> float
-  %v28 = load_field (:v27) [field=:office, plan_ref="regions.region.offices.office"] [regions, offices, teams] -> float
-  %v29 = load_field (:v28) [field=:teams, plan_ref="regions.region.offices.office.teams"] [regions, offices, teams] -> float
-  %v30 = load_field (:v29) [field=:team, plan_ref="regions.region.offices.office.teams.team"] [regions, offices, teams] -> float
-  %v31 = load_field (:v30) [field=:performance_score, plan_ref="regions.region.offices.office.teams.team.performance_score"] [regions, offices, teams] -> float
-  %v32 = constant [value=0.9] [] -> float
-  %v33 = axis_broadcast (:v32) [from_axes=[], to_axes=[:regions, :offices, :teams]] [regions, offices, teams] -> float
-  %v34 = map (:v31, :v33) [fn=:core.gte] [regions, offices, teams] -> boolean
+  %v25 = load_input [key=:regions, chain=[], plan_ref="regions"] One -> array<hash>
+  %v26 = load_field (:v25) [field=:region, plan_ref="regions.region"] regions -> hash
+  %v27 = load_field (:v26) [field=:offices, plan_ref="regions.region.offices"] regions -> array<hash>
+  %v28 = load_field (:v27) [field=:office, plan_ref="regions.region.offices.office"] regions.region.offices -> hash
+  %v29 = load_field (:v28) [field=:teams, plan_ref="regions.region.offices.office.teams"] regions.region.offices -> array<hash>
+  %v30 = load_field (:v29) [field=:team, plan_ref="regions.region.offices.office.teams.team"] regions.region.offices.office.teams -> hash
+  %v31 = load_field (:v30) [field=:performance_score, plan_ref="regions.region.offices.office.teams.team.performance_score"] regions.region.offices.office.teams -> float
+  %v32 = constant [value=0.9] One -> float
+  %v33 = pull (:v32) [link=regions.region.offices.office.teams.parent.parent.parent] regions.region.offices.office.teams -> float
+  %v34 = map (:v31, :v33) [fn=:core.gte] regions.region.offices.office.teams -> boolean
 function employee_bonus:
-  %v83 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, offices, teams, employees] -> float
-  %v84 = load_field (:v83) [field=:region, plan_ref="regions.region"] [regions, offices, teams, employees] -> float
-  %v85 = load_field (:v84) [field=:offices, plan_ref="regions.region.offices"] [regions, offices, teams, employees] -> float
-  %v86 = load_field (:v85) [field=:office, plan_ref="regions.region.offices.office"] [regions, offices, teams, employees] -> float
-  %v87 = load_field (:v86) [field=:teams, plan_ref="regions.region.offices.office.teams"] [regions, offices, teams, employees] -> float
-  %v88 = load_field (:v87) [field=:team, plan_ref="regions.region.offices.office.teams.team"] [regions, offices, teams, employees] -> float
-  %v89 = load_field (:v88) [field=:employees, plan_ref="regions.region.offices.office.teams.team.employees"] [regions, offices, teams, employees] -> float
-  %v90 = load_field (:v89) [field=:employee, plan_ref="regions.region.offices.office.teams.team.employees.employee"] [regions, offices, teams, employees] -> float
-  %v91 = load_field (:v90) [field=:rating, plan_ref="regions.region.offices.office.teams.team.employees.employee.rating"] [regions, offices, teams, employees] -> float
-  %v92 = constant [value=4.5] [] -> float
-  %v93 = axis_broadcast (:v92) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
-  %v94 = map (:v91, :v93) [fn=:core.gte] [regions, offices, teams, employees] -> boolean
-  %v95 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, offices, teams, employees] -> string
-  %v96 = load_field (:v95) [field=:region, plan_ref="regions.region"] [regions, offices, teams, employees] -> string
-  %v97 = load_field (:v96) [field=:offices, plan_ref="regions.region.offices"] [regions, offices, teams, employees] -> string
-  %v98 = load_field (:v97) [field=:office, plan_ref="regions.region.offices.office"] [regions, offices, teams, employees] -> string
-  %v99 = load_field (:v98) [field=:teams, plan_ref="regions.region.offices.office.teams"] [regions, offices, teams, employees] -> string
-  %v100 = load_field (:v99) [field=:team, plan_ref="regions.region.offices.office.teams.team"] [regions, offices, teams, employees] -> string
-  %v101 = load_field (:v100) [field=:employees, plan_ref="regions.region.offices.office.teams.team.employees"] [regions, offices, teams, employees] -> string
-  %v102 = load_field (:v101) [field=:employee, plan_ref="regions.region.offices.office.teams.team.employees.employee"] [regions, offices, teams, employees] -> string
-  %v103 = load_field (:v102) [field=:level, plan_ref="regions.region.offices.office.teams.team.employees.employee.level"] [regions, offices, teams, employees] -> string
-  %v104 = constant [value="senior"] [] -> string
-  %v105 = axis_broadcast (:v104) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> string
-  %v106 = map (:v103, :v105) [fn=:core.eq] [regions, offices, teams, employees] -> boolean
-  %v107 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, offices, teams] -> float
-  %v108 = load_field (:v107) [field=:region, plan_ref="regions.region"] [regions, offices, teams] -> float
-  %v109 = load_field (:v108) [field=:offices, plan_ref="regions.region.offices"] [regions, offices, teams] -> float
-  %v110 = load_field (:v109) [field=:office, plan_ref="regions.region.offices.office"] [regions, offices, teams] -> float
-  %v111 = load_field (:v110) [field=:teams, plan_ref="regions.region.offices.office.teams"] [regions, offices, teams] -> float
-  %v112 = load_field (:v111) [field=:team, plan_ref="regions.region.offices.office.teams.team"] [regions, offices, teams] -> float
-  %v113 = load_field (:v112) [field=:performance_score, plan_ref="regions.region.offices.office.teams.team.performance_score"] [regions, offices, teams] -> float
-  %v114 = constant [value=0.9] [] -> float
-  %v115 = axis_broadcast (:v114) [from_axes=[], to_axes=[:regions, :offices, :teams]] [regions, offices, teams] -> float
-  %v116 = map (:v113, :v115) [fn=:core.gte] [regions, offices, teams] -> boolean
-  %v38 = axis_broadcast (:v116) [from_axes=[:regions, :offices, :teams], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> boolean
-  %v39 = map (:v106, :v38) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-  %v40 = map (:v94, :v39) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-  %v49 = load_field (:v90) [field=:salary, plan_ref="regions.region.offices.office.teams.team.employees.employee.salary"] [regions, offices, teams, employees] -> float
-  %v50 = constant [value=0.3] [] -> float
-  %v51 = axis_broadcast (:v50) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
-  %v52 = map (:v49, :v51) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
-  %v56 = map (:v94, :v38) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-  %v66 = constant [value=0.2] [] -> float
-  %v67 = axis_broadcast (:v66) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
-  %v68 = map (:v49, :v67) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
-  %v78 = constant [value=0.05] [] -> float
-  %v79 = axis_broadcast (:v78) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
-  %v80 = map (:v49, :v79) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
-  %v81 = select (:v56, :v68, :v80) [regions, offices, teams, employees] -> float
-  %v82 = select (:v40, :v52, :v81) [regions, offices, teams, employees] -> float
+  %v83 = load_input [key=:regions, chain=[], plan_ref="regions"] One -> array<hash>
+  %v84 = load_field (:v83) [field=:region, plan_ref="regions.region"] regions -> hash
+  %v85 = load_field (:v84) [field=:offices, plan_ref="regions.region.offices"] regions -> array<hash>
+  %v86 = load_field (:v85) [field=:office, plan_ref="regions.region.offices.office"] regions.region.offices -> hash
+  %v87 = load_field (:v86) [field=:teams, plan_ref="regions.region.offices.office.teams"] regions.region.offices -> array<hash>
+  %v88 = load_field (:v87) [field=:team, plan_ref="regions.region.offices.office.teams.team"] regions.region.offices.office.teams -> hash
+  %v89 = load_field (:v88) [field=:employees, plan_ref="regions.region.offices.office.teams.team.employees"] regions.region.offices.office.teams -> array<hash>
+  %v90 = load_field (:v89) [field=:employee, plan_ref="regions.region.offices.office.teams.team.employees.employee"] regions.region.offices.office.teams.team.employees -> hash
+  %v91 = load_field (:v90) [field=:rating, plan_ref="regions.region.offices.office.teams.team.employees.employee.rating"] regions.region.offices.office.teams.team.employees -> float
+  %v92 = constant [value=4.5] One -> float
+  %v93 = pull (:v92) [link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent] regions.region.offices.office.teams.team.employees -> float
+  %v94 = map (:v91, :v93) [fn=:core.gte] regions.region.offices.office.teams.team.employees -> boolean
+  %v103 = load_field (:v90) [field=:level, plan_ref="regions.region.offices.office.teams.team.employees.employee.level"] regions.region.offices.office.teams.team.employees -> string
+  %v104 = constant [value="senior"] One -> string
+  %v105 = pull (:v104) [link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent] regions.region.offices.office.teams.team.employees -> string
+  %v106 = map (:v103, :v105) [fn=:core.eq] regions.region.offices.office.teams.team.employees -> boolean
+  %v113 = load_field (:v88) [field=:performance_score, plan_ref="regions.region.offices.office.teams.team.performance_score"] regions.region.offices.office.teams -> float
+  %v114 = constant [value=0.9] One -> float
+  %v115 = pull (:v114) [link=regions.region.offices.office.teams.parent.parent.parent] regions.region.offices.office.teams -> float
+  %v116 = map (:v113, :v115) [fn=:core.gte] regions.region.offices.office.teams -> boolean
+  %v38 = pull (:v116) [link=regions.region.offices.office.teams.team.employees.parent] regions.region.offices.office.teams.team.employees -> boolean
+  %v39 = map (:v106, :v38) [fn=:core.and] regions.region.offices.office.teams.team.employees -> boolean
+  %v40 = map (:v94, :v39) [fn=:core.and] regions.region.offices.office.teams.team.employees -> boolean
+  %v49 = load_field (:v90) [field=:salary, plan_ref="regions.region.offices.office.teams.team.employees.employee.salary"] regions.region.offices.office.teams.team.employees -> float
+  %v50 = constant [value=0.3] One -> float
+  %v51 = pull (:v50) [link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent] regions.region.offices.office.teams.team.employees -> float
+  %v52 = map (:v49, :v51) [fn=:core.mul:numeric] regions.region.offices.office.teams.team.employees -> float
+  %v56 = map (:v94, :v38) [fn=:core.and] regions.region.offices.office.teams.team.employees -> boolean
+  %v66 = constant [value=0.2] One -> float
+  %v67 = pull (:v66) [link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent] regions.region.offices.office.teams.team.employees -> float
+  %v68 = map (:v49, :v67) [fn=:core.mul:numeric] regions.region.offices.office.teams.team.employees -> float
+  %v78 = constant [value=0.05] One -> float
+  %v79 = pull (:v78) [link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent] regions.region.offices.office.teams.team.employees -> float
+  %v80 = map (:v49, :v79) [fn=:core.mul:numeric] regions.region.offices.office.teams.team.employees -> float
+  %v81 = select (:v56, :v68, :v80) regions.region.offices.office.teams.team.employees -> float
+  %v82 = select (:v40, :v52, :v81) regions.region.offices.office.teams.team.employees -> float
 function __kumi_evaluate:
-  %v1 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, offices, teams, employees] -> float
-  %v2 = load_field (:v1) [field=:region, plan_ref="regions.region"] [regions, offices, teams, employees] -> float
-  %v3 = load_field (:v2) [field=:offices, plan_ref="regions.region.offices"] [regions, offices, teams, employees] -> float
-  %v4 = load_field (:v3) [field=:office, plan_ref="regions.region.offices.office"] [regions, offices, teams, employees] -> float
-  %v5 = load_field (:v4) [field=:teams, plan_ref="regions.region.offices.office.teams"] [regions, offices, teams, employees] -> float
-  %v6 = load_field (:v5) [field=:team, plan_ref="regions.region.offices.office.teams.team"] [regions, offices, teams, employees] -> float
-  %v7 = load_field (:v6) [field=:employees, plan_ref="regions.region.offices.office.teams.team.employees"] [regions, offices, teams, employees] -> float
-  %v8 = load_field (:v7) [field=:employee, plan_ref="regions.region.offices.office.teams.team.employees.employee"] [regions, offices, teams, employees] -> float
-  %v9 = load_field (:v8) [field=:rating, plan_ref="regions.region.offices.office.teams.team.employees.employee.rating"] [regions, offices, teams, employees] -> float
-  %v10 = constant [value=4.5] [] -> float
-  %v11 = axis_broadcast (:v10) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
-  %v12 = map (:v9, :v11) [fn=:core.gte] [regions, offices, teams, employees] -> boolean
-  %v13 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, offices, teams, employees] -> string
-  %v14 = load_field (:v13) [field=:region, plan_ref="regions.region"] [regions, offices, teams, employees] -> string
-  %v15 = load_field (:v14) [field=:offices, plan_ref="regions.region.offices"] [regions, offices, teams, employees] -> string
-  %v16 = load_field (:v15) [field=:office, plan_ref="regions.region.offices.office"] [regions, offices, teams, employees] -> string
-  %v17 = load_field (:v16) [field=:teams, plan_ref="regions.region.offices.office.teams"] [regions, offices, teams, employees] -> string
-  %v18 = load_field (:v17) [field=:team, plan_ref="regions.region.offices.office.teams.team"] [regions, offices, teams, employees] -> string
-  %v19 = load_field (:v18) [field=:employees, plan_ref="regions.region.offices.office.teams.team.employees"] [regions, offices, teams, employees] -> string
-  %v20 = load_field (:v19) [field=:employee, plan_ref="regions.region.offices.office.teams.team.employees.employee"] [regions, offices, teams, employees] -> string
-  %v21 = load_field (:v20) [field=:level, plan_ref="regions.region.offices.office.teams.team.employees.employee.level"] [regions, offices, teams, employees] -> string
-  %v22 = constant [value="senior"] [] -> string
-  %v23 = axis_broadcast (:v22) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> string
-  %v24 = map (:v21, :v23) [fn=:core.eq] [regions, offices, teams, employees] -> boolean
-  %v25 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, offices, teams] -> float
-  %v26 = load_field (:v25) [field=:region, plan_ref="regions.region"] [regions, offices, teams] -> float
-  %v27 = load_field (:v26) [field=:offices, plan_ref="regions.region.offices"] [regions, offices, teams] -> float
-  %v28 = load_field (:v27) [field=:office, plan_ref="regions.region.offices.office"] [regions, offices, teams] -> float
-  %v29 = load_field (:v28) [field=:teams, plan_ref="regions.region.offices.office.teams"] [regions, offices, teams] -> float
-  %v30 = load_field (:v29) [field=:team, plan_ref="regions.region.offices.office.teams.team"] [regions, offices, teams] -> float
-  %v31 = load_field (:v30) [field=:performance_score, plan_ref="regions.region.offices.office.teams.team.performance_score"] [regions, offices, teams] -> float
-  %v32 = constant [value=0.9] [] -> float
-  %v33 = axis_broadcast (:v32) [from_axes=[], to_axes=[:regions, :offices, :teams]] [regions, offices, teams] -> float
-  %v34 = map (:v31, :v33) [fn=:core.gte] [regions, offices, teams] -> boolean
-  %v35 = axis_broadcast (:v34) [from_axes=[:regions, :offices, :teams], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> boolean
-  %v36 = map (:v24, :v35) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-  %v37 = map (:v12, :v36) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-  %v46 = load_field (:v8) [field=:salary, plan_ref="regions.region.offices.office.teams.team.employees.employee.salary"] [regions, offices, teams, employees] -> float
-  %v47 = constant [value=0.3] [] -> float
-  %v48 = axis_broadcast (:v47) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
-  %v49 = map (:v46, :v48) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
-  %v51 = map (:v12, :v35) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-  %v61 = constant [value=0.2] [] -> float
-  %v62 = axis_broadcast (:v61) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
-  %v63 = map (:v46, :v62) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
-  %v73 = constant [value=0.05] [] -> float
-  %v74 = axis_broadcast (:v73) [from_axes=[], to_axes=[:regions, :offices, :teams, :employees]] [regions, offices, teams, employees] -> float
-  %v75 = map (:v46, :v74) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
-  %v76 = select (:v51, :v63, :v75) [regions, offices, teams, employees] -> float
-  %v77 = select (:v37, :v49, :v76) [regions, offices, teams, employees] -> float
-  %joint_result = make_object (:v77) [keys=[:employee_bonus]] [] -> hash
+  %v1 = load_input [key=:regions, chain=[], plan_ref="regions"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:region, plan_ref="regions.region"] regions -> hash
+  %v3 = load_field (:v2) [field=:offices, plan_ref="regions.region.offices"] regions -> array<hash>
+  %v4 = load_field (:v3) [field=:office, plan_ref="regions.region.offices.office"] regions.region.offices -> hash
+  %v5 = load_field (:v4) [field=:teams, plan_ref="regions.region.offices.office.teams"] regions.region.offices -> array<hash>
+  %v6 = load_field (:v5) [field=:team, plan_ref="regions.region.offices.office.teams.team"] regions.region.offices.office.teams -> hash
+  %v7 = load_field (:v6) [field=:employees, plan_ref="regions.region.offices.office.teams.team.employees"] regions.region.offices.office.teams -> array<hash>
+  %v8 = load_field (:v7) [field=:employee, plan_ref="regions.region.offices.office.teams.team.employees.employee"] regions.region.offices.office.teams.team.employees -> hash
+  %v9 = load_field (:v8) [field=:rating, plan_ref="regions.region.offices.office.teams.team.employees.employee.rating"] regions.region.offices.office.teams.team.employees -> float
+  %v10 = constant [value=4.5] One -> float
+  %v11 = pull (:v10) [link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent] regions.region.offices.office.teams.team.employees -> float
+  %v12 = map (:v9, :v11) [fn=:core.gte] regions.region.offices.office.teams.team.employees -> boolean
+  %v21 = load_field (:v8) [field=:level, plan_ref="regions.region.offices.office.teams.team.employees.employee.level"] regions.region.offices.office.teams.team.employees -> string
+  %v22 = constant [value="senior"] One -> string
+  %v23 = pull (:v22) [link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent] regions.region.offices.office.teams.team.employees -> string
+  %v24 = map (:v21, :v23) [fn=:core.eq] regions.region.offices.office.teams.team.employees -> boolean
+  %v31 = load_field (:v6) [field=:performance_score, plan_ref="regions.region.offices.office.teams.team.performance_score"] regions.region.offices.office.teams -> float
+  %v32 = constant [value=0.9] One -> float
+  %v33 = pull (:v32) [link=regions.region.offices.office.teams.parent.parent.parent] regions.region.offices.office.teams -> float
+  %v34 = map (:v31, :v33) [fn=:core.gte] regions.region.offices.office.teams -> boolean
+  %v35 = pull (:v34) [link=regions.region.offices.office.teams.team.employees.parent] regions.region.offices.office.teams.team.employees -> boolean
+  %v36 = map (:v24, :v35) [fn=:core.and] regions.region.offices.office.teams.team.employees -> boolean
+  %v37 = map (:v12, :v36) [fn=:core.and] regions.region.offices.office.teams.team.employees -> boolean
+  %v46 = load_field (:v8) [field=:salary, plan_ref="regions.region.offices.office.teams.team.employees.employee.salary"] regions.region.offices.office.teams.team.employees -> float
+  %v47 = constant [value=0.3] One -> float
+  %v48 = pull (:v47) [link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent] regions.region.offices.office.teams.team.employees -> float
+  %v49 = map (:v46, :v48) [fn=:core.mul:numeric] regions.region.offices.office.teams.team.employees -> float
+  %v51 = map (:v12, :v35) [fn=:core.and] regions.region.offices.office.teams.team.employees -> boolean
+  %v61 = constant [value=0.2] One -> float
+  %v62 = pull (:v61) [link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent] regions.region.offices.office.teams.team.employees -> float
+  %v63 = map (:v46, :v62) [fn=:core.mul:numeric] regions.region.offices.office.teams.team.employees -> float
+  %v73 = constant [value=0.05] One -> float
+  %v74 = pull (:v73) [link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent] regions.region.offices.office.teams.team.employees -> float
+  %v75 = map (:v46, :v74) [fn=:core.mul:numeric] regions.region.offices.office.teams.team.employees -> float
+  %v76 = select (:v51, :v63, :v75) regions.region.offices.office.teams.team.employees -> float
+  %v77 = select (:v37, :v49, :v76) regions.region.offices.office.teams.team.employees -> float
+  %joint_result = make_object (:v77) [keys=[:employee_bonus]] One -> hash

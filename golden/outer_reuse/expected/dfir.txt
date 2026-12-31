@@ -1,0 +1,44 @@
+function uid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+function offset:
+  %v4 = decl_ref [name=:uid] users -> integer
+  %v5 = constant [value=1] One -> integer
+  %v6 = pull (:v5) [link=users.parent] users -> integer
+  %v7 = map (:v4, :v6) [fn=:core.add] users -> integer
+function per_group:
+  %v8 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v9 = load_field (:v8) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v10 = load_field (:v9) [field=:gid, plan_ref="groups.group.gid"] groups -> integer
+  %v11 = pull (:v10) [link=Pair(groups, users, over: One).left] Pair(groups, users, over: One) -> integer
+  %v12 = decl_ref [name=:offset] users -> integer
+  %v13 = pull (:v12) [link=Pair(groups, users, over: One).right] Pair(groups, users, over: One) -> integer
+  %v14 = map (:v11, :v13) [fn=:core.add] Pair(groups, users, over: One) -> integer
+  %v15 = reduce (:v14) [fn=:agg.sum, link=Pair(groups, users, over: One).left] groups -> integer
+function per_user:
+  %v16 = decl_ref [name=:uid] users -> integer
+  %v17 = pull (:v16) [link=Pair(users, users, over: One).left] Pair(users, users, over: One) -> integer
+  %v18 = decl_ref [name=:offset] users -> integer
+  %v19 = pull (:v18) [link=Pair(users, users, over: One).right] Pair(users, users, over: One) -> integer
+  %v20 = map (:v17, :v19) [fn=:core.add] Pair(users, users, over: One) -> integer
+  %v21 = reduce (:v20) [fn=:agg.sum, link=Pair(users, users, over: One).left] users -> integer
+function total:
+  %v22 = decl_ref [name=:offset] users -> integer
+  %v23 = reduce (:v22) [fn=:agg.sum, link=users.parent] One -> integer
+function imported:
+  %v24 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v25 = load_field (:v24) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v26 = load_field (:v25) [field=:gid, plan_ref="groups.group.gid"] groups -> integer
+  %v27 = pull (:v26) [link=Pair(groups, users, over: One).left] Pair(groups, users, over: One) -> integer
+  %v28 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v29 = import_call (:v28) [fn_name=:offset_uid, source_module="Kumi::TestSharedSchemas::RowProjection", mapping_keys=[:records], bindings={One => One, records => users, input_arguments: {records: users}}] users -> integer
+  %v30 = pull (:v29) [link=Pair(groups, users, over: One).right] Pair(groups, users, over: One) -> integer
+  %v31 = map (:v27, :v30) [fn=:core.add] Pair(groups, users, over: One) -> integer
+  %v32 = reduce (:v31) [fn=:agg.sum, link=Pair(groups, users, over: One).left] groups -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:per_group] groups -> integer
+  %joint_value_1 = decl_ref [name=:per_user] users -> integer
+  %joint_value_2 = decl_ref [name=:total] One -> integer
+  %joint_value_3 = decl_ref [name=:imported] groups -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3) [keys=[:per_group, :per_user, :total, :imported]] One -> hash

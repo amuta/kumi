@@ -1,32 +1,32 @@
 (SNAST
   (VALUE y_positive
     (Call :core.gt
-      (InputRef y key_chain=[]) :: [] -> integer
-      (Const 0) :: [] -> integer
-    ) :: [] -> boolean
-  ) :: [] -> boolean
+      (InputRef y key_chain=[]) :: One -> integer
+      (Const 0) :: One -> integer
+    ) :: One -> boolean
+  ) :: One -> boolean
   (VALUE x_positive
     (Call :core.gt
-      (InputRef x key_chain=[]) :: [] -> integer
-      (Const 0) :: [] -> integer
-    ) :: [] -> boolean
-  ) :: [] -> boolean
+      (InputRef x key_chain=[]) :: One -> integer
+      (Const 0) :: One -> integer
+    ) :: One -> boolean
+  ) :: One -> boolean
   (VALUE status
     (Select
       (Call :core.and
-        (Ref y_positive) :: [] -> boolean
-        (Ref x_positive) :: [] -> boolean
-      ) :: [] -> boolean
-      (Const "both positive") :: [] -> string
+        (Ref y_positive) :: One -> boolean
+        (Ref x_positive) :: One -> boolean
+      ) :: One -> boolean
+      (Const "both positive") :: One -> string
       (Select
-        (Ref x_positive) :: [] -> boolean
-        (Const "x positive") :: [] -> string
+        (Ref x_positive) :: One -> boolean
+        (Const "x positive") :: One -> string
         (Select
-          (Ref y_positive) :: [] -> boolean
-          (Const "y positive") :: [] -> string
-          (Const "neither positive") :: [] -> string
-        ) :: [] -> string
-      ) :: [] -> string
-    ) :: [] -> string
-  ) :: [] -> string
+          (Ref y_positive) :: One -> boolean
+          (Const "y positive") :: One -> string
+          (Const "neither positive") :: One -> string
+        ) :: One -> string
+      ) :: One -> string
+    ) :: One -> string
+  ) :: One -> string
 )

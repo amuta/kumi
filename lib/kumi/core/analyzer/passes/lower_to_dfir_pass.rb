@@ -6,7 +6,7 @@ module Kumi
       module Passes
         class LowerToDFIRPass < PassBase
           reads :snast_module, :input_table, :registry
-          optional_reads :imported_schemas, :precomputed_plan_by_fqn, :hints
+          optional_reads :imported_schemas, :hints
           writes :df_module, :df_module_unoptimized
 
           def run(_errors)
@@ -25,8 +25,7 @@ module Kumi
             context = {
               registry:,
               input_table:,
-              imported_schemas:,
-              input_plans: get_state(:precomputed_plan_by_fqn, required: false) || {}
+              imported_schemas:
             }
             optimized = Kumi::IR::DF::Pipeline.run(graph: lowered, context:)
             guard_joint_size!(optimized.fetch_function(joint_name))
@@ -61,11 +60,11 @@ module Kumi
             refs = outputs.map.with_index do |(name, decl), index|
               stamp = decl.body.meta.fetch(:stamp)
               builder.decl_ref(
-                result: :"joint_value_#{index}", name:, axes: stamp[:axes], dtype: stamp[:dtype], metadata: { joint_output: true }
+                result: :"joint_value_#{index}", name:, rows: stamp.fetch(:rows), dtype: stamp[:dtype], metadata: { joint_output: true }
               )
             end
             builder.make_object(
-              result: :joint_result, inputs: refs, keys: outputs.keys, axes: [],
+              result: :joint_result, inputs: refs, keys: outputs.keys, rows: RowSet.one,
               dtype: Kumi::Core::Types.scalar(:hash), metadata: { joint_root: true }
             )
             graph.add_function(function)

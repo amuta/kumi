@@ -5,11 +5,11 @@ module IRHelpers
   def ir_types = Kumi::Core::Types
   def df_ops = Kumi::IR::DF::Ops
 
-  def build_snast_module(name, axes:, dtype:, **opts, &body)
+  def build_snast_module(name, rows:, dtype:, **opts, &body)
     raise ArgumentError, "block required" unless body
 
     snast_factory.build do |b|
-      b.declaration(name, axes:, dtype:, **opts, &body)
+      b.declaration(name, rows:, dtype:, **opts, &body)
     end
   end
 

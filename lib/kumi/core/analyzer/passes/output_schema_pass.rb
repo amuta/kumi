@@ -34,7 +34,7 @@ module Kumi
             {
               kind: meta[:kind],
               type: stamp[:dtype],
-              axes: stamp[:axes] || []
+              axes: stamp.fetch(:rows).display_axes
             }
           end
         end

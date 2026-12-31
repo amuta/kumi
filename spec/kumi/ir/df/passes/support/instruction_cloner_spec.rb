@@ -9,12 +9,12 @@ require "spec_helper"
 RSpec.describe Kumi::IR::DF::Passes::Support::InstructionCloner do
   # Minimal instruction double carrying just what `clone` reads.
   let(:instr_struct) do
-    Struct.new(:opcode, :uses, :defs, :attributes, :metadata, :dtype, :axes, :result, keyword_init: true)
+    Struct.new(:opcode, :uses, :defs, :attributes, :metadata, :dtype, :rows, :result, keyword_init: true)
   end
 
   def fake_instr(**attrs)
     instr_struct.new(
-      { uses: [], defs: [], attributes: {}, metadata: nil, dtype: nil, axes: [] }.merge(attrs)
+      { uses: [], defs: [], attributes: {}, metadata: nil, dtype: nil, rows: Kumi::RowSet.one }.merge(attrs)
     )
   end
 

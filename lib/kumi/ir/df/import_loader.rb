@@ -52,7 +52,6 @@ module Kumi
           passes = [
             Kumi::IR::DF::Passes::DeclInlining.new,
             Kumi::IR::DF::Passes::LoadDedup.new,
-            Kumi::IR::DF::Passes::BroadcastSimplify.new,
             Kumi::IR::DF::Passes::CSE.new,
             Kumi::IR::DF::Passes::StencilCSE.new
           ]

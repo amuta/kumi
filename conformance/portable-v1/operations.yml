@@ -52,10 +52,13 @@ public:
   core.to_string:float: operations/scalars
   core.upcase: operations/strings_and_structures
   cross: operations/axes
+  distinct: operations/row_sets
   index: operations/stencils
   outer: operations/axes
+  pull: operations/row_sets
   roll: operations/stencils
   shift: operations/stencils
+  where: operations/row_sets
 
 internal:
   # Scalar combiners selected internally by min/max reduction lowering. There

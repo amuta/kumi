@@ -1,0 +1,19 @@
+schema do
+  input do
+    array :groups do
+      hash :group do
+        integer :gid
+        string :name
+        array :members do
+          hash :member do
+            string :name
+          end
+        end
+      end
+    end
+  end
+
+  let :members, input.groups.group.members.member.name
+  let :big_groups, where(input.groups.group.gid, fn(:count, members) > 0)
+  value :sizes, fn(:count, pull(big_groups, outer(members)))
+end

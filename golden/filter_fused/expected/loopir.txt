@@ -1,0 +1,45 @@
+function uid:
+  %v4 = load_input [key=:users] One -> "unknown"
+  %arr9 = array_init One -> "unknown"
+  %users_el5 = loop_start (:v4) [index=:users_i6] users -> "unknown"
+    %v7 = load_field (:users_el5) [field=:uid] One -> integer
+    array_push (:arr9, :v7) One -> "unknown"
+  loop_end users -> "unknown"
+function kept:
+  %v14 = load_input [key=:users] One -> "unknown"
+  %acc20 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+  %users_el15 = loop_start (:v14) [index=:users_i16] users -> "unknown"
+    %v17 = load_field (:users_el15) [field=:uid] One -> integer
+    %v18 = constant [value=1000] One -> integer
+    %v8 = kernel_call (:v17, :v18) [fn=:core.gt] users -> boolean
+    guard_start (:v8) Where(users, core.gt(users.user.uid, 1000)) -> "unknown"
+      %v19 = load_field (:users_el15) [field=:uid] One -> integer
+      acc_step (:acc20, :v19) [fn=:agg.sum, nil_init=false] One -> integer
+    guard_end Where(users, core.gt(users.user.uid, 1000)) -> "unknown"
+  loop_end users -> "unknown"
+function all_users:
+  %v19 = load_input [key=:users] One -> "unknown"
+  %acc24 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+  %users_el20 = loop_start (:v19) [index=:users_i21] users -> "unknown"
+    %v22 = load_field (:users_el20) [field=:uid] One -> integer
+    %v23 = constant [value=1] One -> integer
+    %v14 = kernel_call (:v22, :v23) [fn=:core.add] users -> integer
+    acc_step (:acc24, :v14) [fn=:agg.sum, nil_init=false] One -> integer
+  loop_end users -> "unknown"
+function __kumi_evaluate:
+  %v13 = load_input [key=:users] One -> "unknown"
+  %acc19 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+  %acc21 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+  %users_el14 = loop_start (:v13) [index=:users_i15] users -> "unknown"
+    %v16 = load_field (:users_el14) [field=:uid] One -> integer
+    %v17 = constant [value=1000] One -> integer
+    %v6 = kernel_call (:v16, :v17) [fn=:core.gt] users -> boolean
+    guard_start (:v6) Where(users, core.gt(users.user.uid, 1000)) -> "unknown"
+      %v18 = load_field (:users_el14) [field=:uid] One -> integer
+      acc_step (:acc19, :v18) [fn=:agg.sum, nil_init=false] One -> integer
+    guard_end Where(users, core.gt(users.user.uid, 1000)) -> "unknown"
+    %v20 = constant [value=1] One -> integer
+    %v11 = kernel_call (:v16, :v20) [fn=:core.add] users -> integer
+    acc_step (:acc21, :v11) [fn=:agg.sum, nil_init=false] One -> integer
+  loop_end users -> "unknown"
+  %joint_result = make_object (:acc19, :acc21) [keys=[:kept, :all_users]] One -> hash

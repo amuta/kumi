@@ -132,56 +132,58 @@ export function _big_team(input) {
 }
 
 export function _dept_total_masked(input) {
-  let t40 = input["depts"];
-  let arr50 = [];
-  for (let depts_i42 = 0; depts_i42 < t40.length; depts_i42++) {
-    let depts_el41 = t40[depts_i42];
-    let t43 = depts_el41["teams"];
-    let acc49 = 0;
-    for (let teams_i45 = 0; teams_i45 < t43.length; teams_i45++) {
-      let teams_el44 = t43[teams_i45];
-      let t46 = teams_el44["headcount"];
-      let t47 = 10;
-      let t39 = t46 > t47;
-      let t48 = 0;
-      let t30 = t39 ? t46 : t48;
-      acc49 += t30;
+  let t38 = input["depts"];
+  let arr48 = [];
+  for (let depts_i40 = 0; depts_i40 < t38.length; depts_i40++) {
+    let depts_el39 = t38[depts_i40];
+    let t41 = depts_el39["teams"];
+    let acc47 = 0;
+    for (let teams_i43 = 0; teams_i43 < t41.length; teams_i43++) {
+      let teams_el42 = t41[teams_i43];
+      let t44 = teams_el42["headcount"];
+      let t45 = 10;
+      let t37 = t44 > t45;
+      if (t37) {
+        let t46 = teams_el42["headcount"];
+        acc47 += t46;
+      }
     }
-    arr50.push(acc49);
+    arr48.push(acc47);
   }
-  return arr50;
+  return arr48;
 }
 
 export function evaluate(input, { validate = false } = {}) {
   if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
-  let t31 = input["depts"];
-  let acc39 = 0;
-  let arr46 = [];
-  let arr47 = [];
-  for (let depts_i33 = 0; depts_i33 < t31.length; depts_i33++) {
-    let depts_el32 = t31[depts_i33];
-    let t34 = depts_el32["teams"];
-    let acc38 = 0;
-    for (let teams_i36 = 0; teams_i36 < t34.length; teams_i36++) {
-      let teams_el35 = t34[teams_i36];
-      let t37 = teams_el35["headcount"];
-      acc38 += t37;
+  let t29 = input["depts"];
+  let acc37 = 0;
+  let arr44 = [];
+  let arr45 = [];
+  for (let depts_i31 = 0; depts_i31 < t29.length; depts_i31++) {
+    let depts_el30 = t29[depts_i31];
+    let t32 = depts_el30["teams"];
+    let acc36 = 0;
+    for (let teams_i34 = 0; teams_i34 < t32.length; teams_i34++) {
+      let teams_el33 = t32[teams_i34];
+      let t35 = teams_el33["headcount"];
+      acc36 += t35;
     }
-    arr46.push(acc38);
-    acc39 += acc38;
-    let acc45 = 0;
-    for (let teams_i41 = 0; teams_i41 < t34.length; teams_i41++) {
-      let teams_el40 = t34[teams_i41];
-      let t42 = teams_el40["headcount"];
-      let t43 = 10;
-      let t21 = t42 > t43;
-      let t44 = 0;
-      let t29 = t21 ? t42 : t44;
-      acc45 += t29;
+    arr44.push(acc36);
+    acc37 += acc36;
+    let acc43 = 0;
+    for (let teams_i39 = 0; teams_i39 < t32.length; teams_i39++) {
+      let teams_el38 = t32[teams_i39];
+      let t40 = teams_el38["headcount"];
+      let t41 = 10;
+      let t26 = t40 > t41;
+      if (t26) {
+        let t42 = teams_el38["headcount"];
+        acc43 += t42;
+      }
     }
-    arr47.push(acc45);
+    arr45.push(acc43);
   }
-  let joint_result = { "dept_total": arr46, "company_total": acc39, "dept_total_masked": arr47 };
+  let joint_result = { "dept_total": arr44, "company_total": acc37, "dept_total_masked": arr45 };
   return joint_result;
 }
 

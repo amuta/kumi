@@ -1,5 +1,28 @@
 ## [Unreleased]
 
+### Added
+- Filter rows with `where` and read another field on those rows with `pull`.
+- Group rows with `distinct`. Keys keep their first-seen order within each parent.
+- Use `to:` on reductions to select a grouping, either side of a pair, or
+  an ancestor such as `:one` for a total across nested arrays.
+
+### Changed
+- **Breaking change.** `cross(uid) + outer(uid)` now reads the same right-hand
+  user twice. Three users produce 9 results instead of 27. To keep two
+  independent inner users, use `cross(uid) + cross(cross(uid))`.
+- Unknown reduction options now raise a compile-time error.
+- The compiler uses row sets and explicit paths throughout. Output metadata
+  retains `axes` as display labels. Pair labels now end in `_pair`.
+
+### Fixed
+- Keep nested self-pairs within their parent and distinguish sibling arrays
+  with the same field name by their full input paths.
+
+### Upgrading
+- Rebuild precompiled artifacts with `bin/kumi build` or `rake kumi:compile`
+  before deploying. The artifact format is now 2 and participates in the
+  cache key. JIT users get fresh artifacts automatically.
+
 ## [0.3.0] – 2026-12-21
 
 ### Fixed

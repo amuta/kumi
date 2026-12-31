@@ -26,7 +26,7 @@ module Kumi
           def tag_block(block)
             shifts_by_source = Hash.new { |h, k| h[k] = [] }
             block.instructions.each do |instr|
-              next unless instr.opcode == :axis_shift
+              next unless instr.opcode == :shift
 
               shifts_by_source[instr.uses.first] << instr
             end
@@ -35,7 +35,7 @@ module Kumi
             return block if tagged_sources.empty?
 
             new_instrs = block.instructions.map do |instr|
-              next instr unless instr.opcode == :axis_shift
+              next instr unless instr.opcode == :shift
               next instr unless tagged_sources.include?(instr.uses.first)
 
               metadata = instr.metadata.merge(vec_stencil: true)
@@ -45,7 +45,7 @@ module Kumi
                 attributes: instr.attributes,
                 metadata: metadata,
                 result: instr.defs.first,
-                axes: instr.axes,
+                rows: instr.rows,
                 dtype: instr.dtype
               )
             end

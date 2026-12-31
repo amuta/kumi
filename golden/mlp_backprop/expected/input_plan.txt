@@ -3,7 +3,7 @@ hidden: array (array) access_mode=element
   j: hash (hash)
     └─> w2: property_access
     └─> b1: property_access
-    └─> win: property_access → array_loop
+    └─> win: property_access
     w2: float
     b1: float
     win: array (array) access_mode=element

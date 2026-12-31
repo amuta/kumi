@@ -66,8 +66,8 @@ functions:
     expand:
       fn: sum
       args:
-        - fn: __select__
-          args: ["$2", "$1", { const: 0 }] # $1=source_value, $2=condition
+        - fn: where
+          args: ["$1", "$2"]
 
   - id: agg.count_if
     kind: reduce
@@ -77,14 +77,13 @@ functions:
       kind: integer
     aliases: ["count_if"]
     expand:
-      fn: sum # Summing 1s and 0s is equivalent to a conditional count
+      fn: count
       args:
-        - fn: __select__
+        - fn: where
           args:
+            - { const: 1 }
             - fn: eq
               args: ["$1", "$2"]
-            - { const: 1 }
-            - { const: 0 }
 
   - id: agg.mean_if
     kind: reduce
@@ -98,9 +97,9 @@ functions:
       args:
         - fn: sum
           args:
-            - fn: __select__
-              args: ["$2", "$1", { const: 0 }] # Sum values under the mask
-        - fn: sum
+            - fn: where
+              args: ["$1", "$2"]
+        - fn: count
           args:
-            - fn: __select__
-              args: ["$2", { const: 1 }, { const: 0 }] # Count true mask entries
+            - fn: where
+              args: ["$1", "$2"]

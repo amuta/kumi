@@ -1,217 +1,90 @@
 # frozen_string_literal: true
 
-require "set"
-
 module Kumi
   module Core
     module Analyzer
       module Passes
+        # SNAST is the last place where source declarations and all their
+        # arguments are visible together, before lowering to registers.
         class ContractCheckerPass < PassBase
-          # In:  state[:snast_module], state[:input_table]
-          # Out: validates contracts and reports errors
-          def run(errors)
-            snast_module = get_state(:snast_module, required: true)
-            input_table = get_state(:input_table, required: true)
-            evaluation_order = get_state(:evaluation_order, required: true)
+          reads :snast_module, :input_table
+          writes
 
-            validate_snast_structure(snast_module, errors)
-            validate_input_table(input_table, errors)
-            validate_snast_consistency(snast_module, input_table, errors)
-            validate_evaluation_order_consistency(snast_module, evaluation_order, errors)
-            validate_snast_metadata_requirements(snast_module, errors)
+          def run(_errors)
+            @inputs = input_table.to_h do |plan|
+              raise Errors::CompilerBug, "invalid input plan: #{plan.inspect}" unless plan.is_a?(InputPlan) && plan.rows.is_a?(RowSet)
 
+              [plan.path_fqn, plan]
+            end
+            @validated = {}.compare_by_identity
+            @declarations = snast_module.decls
+            @declarations.each_value { |decl| validate(decl) }
             state
           end
 
           private
 
-          def validate_snast_structure(snast_module, errors)
-            unless snast_module.respond_to?(:decls)
-              errors << "SNAST module missing declarations"
-              return
-            end
+          def validate(node)
+            return @validated[node] if @validated.key?(node)
 
-            unless snast_module.decls.is_a?(Hash)
-              errors << "SNAST module declarations must be a Hash"
-              return
-            end
+            stamp = node.meta.fetch(:stamp)
+            rows = stamp.fetch(:rows)
+            raise Errors::CompilerBug, "invalid stamp on #{node.class}: #{stamp}" unless rows.is_a?(RowSet) && stamp[:dtype]
 
-            errors << "SNAST module must have at least one declaration" if snast_module.decls.empty?
-
-            snast_module.decls.each do |name, decl|
-              validate_snast_declaration(name, decl, errors)
-            end
-          end
-
-          def validate_snast_declaration(name, decl, errors)
-            errors << "SNAST declaration #{name} missing body" unless decl.respond_to?(:body)
-
-            validate_snast_node(name, decl.body, errors) if decl.respond_to?(:body)
-          end
-
-          def validate_snast_node(decl_name, node, errors)
-            return unless node
-
+            operands = node.children.map { |child| validate(child) }
             case node
-            when Kumi::Core::NAST::Const
-              # Constants are always valid
-            when Kumi::Core::NAST::InputRef
-              validate_input_ref(decl_name, node, errors)
-            when Kumi::Core::NAST::Ref
-              validate_declaration_ref(decl_name, node, errors)
-            when Kumi::Core::NAST::Tuple
-              validate_tuple_literal(decl_name, node, errors)
-            when Kumi::Core::NAST::Call
-              validate_call_node(decl_name, node, errors)
+            when NAST::InputRef then check(rows, @inputs.fetch(node.path_fqn).rows, node)
+            when NAST::IndexRef then check(rows, @inputs.fetch(node.input_fqn).rows, node)
+            when NAST::Ref then check(rows, @declarations.fetch(node.name).meta.fetch(:stamp).fetch(:rows), node)
+            when NAST::Const then check(rows, RowSet.one, node)
+            when NAST::Pull
+              check_path(node, rows, operands.first)
+              check_operands(node, node.link, node.given)
+            when NAST::Reduce
+              check_path(node, operands.first, rows)
+              expected = node.link.steps.last == rows ? [rows.source] : []
+              raise Errors::CompilerBug, "reduce to #{rows} has invalid grouping operands" unless operands.drop(1) == expected
+            when NAST::ImportCall
+              context = node.meta.fetch(:bindings).fetch(RowSet.one)
+              operands.take(node.args.length).each { |operand| check(operand, context, node) }
+              check_operands(node, context.path_to(RowSet.one), node.meta.fetch(:given))
+            when NAST::Call
+              if %i[shift roll].include?(node.fn)
+                check(operands.first, rows, node)
+                check(operands.last, RowSet.one, node)
+              else
+                operands.each { |operand| check(operand, rows, node) }
+              end
             else
-              errors << "Declaration #{decl_name} contains unknown SNAST node type: #{node.class}"
+              operands.each { |operand| check(operand, rows, node) }
             end
+            @validated[node] = rows
           end
 
-          def validate_input_ref(decl_name, node, errors)
-            unless node.respond_to?(:path)
-              errors << "Declaration #{decl_name} InputRef missing path"
-              return
-            end
+          def check_operands(node, link, given)
+            domains = link.pull_domains
+            raise Errors::CompilerBug, "#{node.class} on #{link.from} expects #{domains.size} domain operands" if domains.size != given.size
 
-            errors << "Declaration #{decl_name} InputRef path must be Array" unless node.path.is_a?(Array)
-
-            return unless node.path.empty?
-
-            errors << "Declaration #{decl_name} InputRef path cannot be empty"
-          end
-
-          def validate_declaration_ref(decl_name, node, errors)
-            return if node.respond_to?(:name)
-
-            errors << "Declaration #{decl_name} Ref missing name"
-          end
-
-          def validate_tuple_literal(decl_name, node, errors)
-            unless node.respond_to?(:elements)
-              errors << "Declaration #{decl_name} Tuple missing elements"
-              return
-            end
-
-            unless node.elements.is_a?(Array)
-              errors << "Declaration #{decl_name} Tuple elements must be Array"
-              return
-            end
-
-            node.elements.each do |element|
-              validate_snast_node(decl_name, element, errors)
-            end
-          end
-
-          def validate_call_node(decl_name, node, errors)
-            errors << "Declaration #{decl_name} Call missing function name" unless node.respond_to?(:fn)
-
-            unless node.respond_to?(:args)
-              errors << "Declaration #{decl_name} Call missing arguments"
-              return
-            end
-
-            unless node.args.is_a?(Array)
-              errors << "Declaration #{decl_name} Call arguments must be Array"
-              return
-            end
-
-            node.args.each do |arg|
-              validate_snast_node(decl_name, arg, errors)
-            end
-          end
-
-          def validate_input_table(input_table, errors)
-            unless input_table.is_a?(Array)
-              errors << "Input table must be an Array"
-              return
-            end
-
-            input_table.each do |plan|
-              validate_input_table_plans(plan, errors)
-            end
-          end
-
-          def validate_input_table_plans(plan, errors)
-            errors << "Input table path must be Array, got: #{plan.class}" unless plan.is_a?(Kumi::Core::Analyzer::Plans::InputPlan)
-
-            required_keys = %i[axes dtype]
-            required_keys.each do |key|
-              errors << "Input table entry #{plan.inspect} missing key: #{key}" unless plan.respond_to? key
-            end
-
-            return if plan.axes.is_a? Array
-
-            errors << "Input table entry #{plan.inspect} axis must be Array"
-          end
-
-          def validate_snast_consistency(snast_module, input_table, errors)
-            # Collect all input references from SNAST
-            referenced_paths = collect_input_references(snast_module)
-
-            # Check that all referenced paths exist in input table
-            referenced_paths.each do |path|
-              errors << "SNAST references undefined input path: #{path.inspect}" unless input_table.find do |imp|
-                imp.path_fqn == path.join(".")
+            domains.zip(given) do |domain, operand|
+              stamp = operand.meta.fetch(:stamp)
+              check(stamp.fetch(:rows), domain.where? ? domain.source : domain, node)
+              if domain.where? && stamp.fetch(:dtype) != Types.scalar(:boolean)
+                raise Errors::CompilerBug, "#{node.class} on #{link.from} requires a boolean condition"
               end
             end
           end
 
-          def collect_input_references(snast_module)
-            references = Set.new
+          def check_path(node, from, to)
+            link = node.link
+            return if link.is_a?(LinkPath) && !link.identity? && link.from == from && link.to == to
 
-            snast_module.decls.each do |_, decl|
-              collect_input_refs_from_node(decl.body, references) if decl.respond_to?(:body)
-            end
-
-            references
+            raise Errors::CompilerBug, "#{node.class} requires a path from #{from} to #{to}, got #{link.inspect}"
           end
 
-          def collect_input_refs_from_node(node, references)
-            return unless node
+          def check(actual, expected, node)
+            return if actual == expected
 
-            case node
-            when Kumi::Core::NAST::InputRef
-              references.add(node.path) if node.respond_to?(:path)
-            when Kumi::Core::NAST::Tuple
-              node.elements.each { |elem| collect_input_refs_from_node(elem, references) } if node.respond_to?(:elements)
-            when Kumi::Core::NAST::Call
-              node.args.each { |arg| collect_input_refs_from_node(arg, references) } if node.respond_to?(:args)
-            end
-          end
-
-          def validate_evaluation_order_consistency(snast_module, evaluation_order, errors)
-            # Ensure all declarations in evaluation order exist in SNAST module
-            evaluation_order.each do |decl_name|
-              errors << "Declaration #{decl_name} from evaluation order not found in SNAST module" unless snast_module.decls.key?(decl_name)
-            end
-
-            # Ensure all SNAST declarations are included in evaluation order
-            snast_module.decls.keys.each do |decl_name|
-              errors << "Declaration #{decl_name} in SNAST module not found in evaluation order" unless evaluation_order.include?(decl_name)
-            end
-          end
-
-          def validate_snast_metadata_requirements(snast_module, errors)
-            # Validate that all nodes that require plans have them
-            snast_module.decls.each do |decl_name, decl|
-              validate_node_metadata_requirements(decl_name, decl.body, errors) if decl.respond_to?(:body)
-            end
-          end
-
-          def validate_node_metadata_requirements(decl_name, node, errors)
-            return unless node
-
-            case node
-            when Kumi::Core::NAST::Tuple
-              errors << "Declaration #{decl_name} Tuple missing required plan metadata" unless node.meta&.[](:plan)
-              node.elements.each { |elem| validate_node_metadata_requirements(decl_name, elem, errors) } if node.respond_to?(:elements)
-
-            when Kumi::Core::NAST::Call
-              errors << "Declaration #{decl_name} Call #{node.fn} missing required plan metadata" unless node.meta&.[](:plan)
-
-              node.args.each { |arg| validate_node_metadata_requirements(decl_name, arg, errors) } if node.respond_to?(:args)
-            end
+            raise Errors::CompilerBug, "#{node.class} requires rows #{expected}, got #{actual}"
           end
         end
       end

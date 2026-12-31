@@ -1,0 +1,43 @@
+(Root
+  inputs: [
+    (InputDeclaration :a :hash
+      [
+        (InputDeclaration :lines :array
+          [
+            (InputDeclaration :line :hash
+              [
+                (InputDeclaration :x :integer)
+              ]
+            )
+          ]
+        )
+      ]
+    )
+    (InputDeclaration :b :hash
+      [
+        (InputDeclaration :lines :array
+          [
+            (InputDeclaration :line :hash
+              [
+                (InputDeclaration :y :integer)
+              ]
+            )
+          ]
+        )
+      ]
+    )
+  ]
+  values: [
+    (ValueDeclaration :total
+      (CallExpression :add
+        (CallExpression :sum
+          (InputElementReference a.lines.line.x)
+        )
+        (CallExpression :sum
+          (InputElementReference b.lines.line.y)
+        )
+      )
+    )
+  ]
+  traits: []
+)

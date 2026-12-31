@@ -39,11 +39,11 @@ module Kumi
                 new_instructions << cloned
                 if (result = cloned.defs.first)
                   stamp = cloned.stamp
-                  value_info[result] = { dtype: stamp[:dtype], axes: stamp[:axes] }
+                  value_info[result] = { dtype: stamp[:dtype], rows: stamp[:rows] }
                 end
                 array_defs[cloned.defs.first] = {
                   elements: new_inputs.dup,
-                  axes: cloned.axes,
+                  rows: cloned.rows,
                   element_dtype: element_dtype_for(new_inputs, value_info, cloned.dtype),
                   emitted_index: new_instructions.length - 1,
                   exclusive: usage.fetch(cloned.defs.first, 0) == 1
@@ -62,14 +62,14 @@ module Kumi
                 new_instructions << cloned
                 if (result = cloned.defs.first)
                   stamp = cloned.stamp
-                  value_info[result] = { dtype: stamp[:dtype], axes: stamp[:axes] }
+                  value_info[result] = { dtype: stamp[:dtype], rows: stamp[:rows] }
                 end
               else
                 cloned = Support::InstructionCloner.clone(instr, new_inputs)
                 new_instructions << cloned
                 if (result = cloned.defs.first)
                   stamp = cloned.stamp
-                  value_info[result] = { dtype: stamp[:dtype], axes: stamp[:axes] }
+                  value_info[result] = { dtype: stamp[:dtype], rows: stamp[:rows] }
                 end
               end
             end
@@ -88,7 +88,7 @@ module Kumi
             elements = array_info[:elements]
             return nil if elements.empty?
 
-            axes = array_info[:axes] || instr.axes
+            rows = array_info[:rows] || instr.rows
             element_dtype = array_info[:element_dtype] || scalar_from_tuple(instr.dtype)
             return nil unless element_dtype
 
@@ -101,12 +101,12 @@ module Kumi
                 result: temp,
                 fn: combiner,
                 args: [acc, elem],
-                axes: axes,
+                rows: rows,
                 dtype: element_dtype,
-                metadata: instr.metadata.slice(:origins).merge(dtype: element_dtype, axes: axes)
+                metadata: instr.metadata.slice(:origins).merge(dtype: element_dtype, rows: rows)
               )
               new_instructions << new_instr
-              value_info[temp] = { dtype: element_dtype, axes: axes }
+              value_info[temp] = { dtype: element_dtype, rows: rows }
               acc = temp
             end
 

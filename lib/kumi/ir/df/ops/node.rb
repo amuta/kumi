@@ -14,11 +14,12 @@ module Kumi
             end
           end
 
-          def initialize(result:, axes:, dtype:, inputs: [], attributes: {}, metadata: {}, effects: Base::Effects::NONE)
+          def initialize(result:, rows:, dtype:, inputs: [], attributes: {}, metadata: {}, effects: Base::Effects::NONE)
             raise ArgumentError, "dtype required" unless dtype
 
-            axes = Array(axes || []).map(&:to_sym).freeze
-            metadata = metadata.merge(dtype: dtype, axes:)
+            raise ArgumentError, "rows must be a RowSet" unless rows.is_a?(Kumi::RowSet)
+
+            metadata = metadata.merge(dtype: dtype, rows:)
             super(
               opcode: self.class.opcode_symbol || infer_opcode,
               result: result,
@@ -30,7 +31,7 @@ module Kumi
           end
 
           def to_h
-            super.merge(axes:, dtype:)
+            super.merge(rows:, dtype:)
           end
 
           private

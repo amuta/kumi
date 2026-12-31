@@ -1,69 +1,64 @@
 function t:
-  %v1 = load_input [key=:step, chain=[], plan_ref="step"] [] -> integer
-  %v2 = map (:v1) [fn=:core.to_float] [] -> float
-  %v3 = constant [value=0.03] [] -> float
-  %v4 = map (:v2, :v3) [fn=:core.mul:numeric] [] -> float
+  %v1 = load_input [key=:step, chain=[], plan_ref="step"] One -> integer
+  %v2 = map (:v1) [fn=:core.to_float] One -> float
+  %v3 = constant [value=0.03] One -> float
+  %v4 = map (:v2, :v3) [fn=:core.mul:numeric] One -> float
 function px:
-  %v5 = load_input [key=:pixels, chain=[], plan_ref="pixels"] [pixels] -> float
-  %v6 = load_field (:v5) [field=:p, plan_ref="pixels.p"] [pixels] -> float
-  %v7 = load_field (:v6) [field=:px, plan_ref="pixels.p.px"] [pixels] -> float
+  %v5 = load_input [key=:pixels, chain=[], plan_ref="pixels"] One -> array<hash>
+  %v6 = load_field (:v5) [field=:p, plan_ref="pixels.p"] pixels -> hash
+  %v7 = load_field (:v6) [field=:px, plan_ref="pixels.p.px"] pixels -> float
 function lbx:
-  %v9 = load_input [key=:lights, chain=[], plan_ref="lights"] [lights] -> float
-  %v10 = load_field (:v9) [field=:l, plan_ref="lights.l"] [lights] -> float
-  %v11 = load_field (:v10) [field=:bx, plan_ref="lights.l.bx"] [lights] -> float
-  %v8 = axis_outer (:v11) [axis=:lights__o, source_axis=:lights] [lights__o] -> float
+  %v8 = load_input [key=:lights, chain=[], plan_ref="lights"] One -> array<hash>
+  %v9 = load_field (:v8) [field=:l, plan_ref="lights.l"] lights -> hash
+  %v10 = load_field (:v9) [field=:bx, plan_ref="lights.l.bx"] lights -> float
 function lr:
-  %v13 = load_input [key=:lights, chain=[], plan_ref="lights"] [lights] -> float
-  %v14 = load_field (:v13) [field=:l, plan_ref="lights.l"] [lights] -> float
-  %v15 = load_field (:v14) [field=:r, plan_ref="lights.l.r"] [lights] -> float
-  %v12 = axis_outer (:v15) [axis=:lights__o, source_axis=:lights] [lights__o] -> float
+  %v11 = load_input [key=:lights, chain=[], plan_ref="lights"] One -> array<hash>
+  %v12 = load_field (:v11) [field=:l, plan_ref="lights.l"] lights -> hash
+  %v13 = load_field (:v12) [field=:r, plan_ref="lights.l.r"] lights -> float
 function lph:
-  %v17 = load_input [key=:lights, chain=[], plan_ref="lights"] [lights] -> float
-  %v18 = load_field (:v17) [field=:l, plan_ref="lights.l"] [lights] -> float
-  %v19 = load_field (:v18) [field=:ph, plan_ref="lights.l.ph"] [lights] -> float
-  %v16 = axis_outer (:v19) [axis=:lights__o, source_axis=:lights] [lights__o] -> float
+  %v14 = load_input [key=:lights, chain=[], plan_ref="lights"] One -> array<hash>
+  %v15 = load_field (:v14) [field=:l, plan_ref="lights.l"] lights -> hash
+  %v16 = load_field (:v15) [field=:ph, plan_ref="lights.l.ph"] lights -> float
 function lglow:
-  %v21 = load_input [key=:lights, chain=[], plan_ref="lights"] [lights] -> float
-  %v22 = load_field (:v21) [field=:l, plan_ref="lights.l"] [lights] -> float
-  %v23 = load_field (:v22) [field=:glow, plan_ref="lights.l.glow"] [lights] -> float
-  %v20 = axis_outer (:v23) [axis=:lights__o, source_axis=:lights] [lights__o] -> float
+  %v17 = load_input [key=:lights, chain=[], plan_ref="lights"] One -> array<hash>
+  %v18 = load_field (:v17) [field=:l, plan_ref="lights.l"] lights -> hash
+  %v19 = load_field (:v18) [field=:glow, plan_ref="lights.l.glow"] lights -> float
 function lwr:
-  %v25 = load_input [key=:lights, chain=[], plan_ref="lights"] [lights] -> float
-  %v26 = load_field (:v25) [field=:l, plan_ref="lights.l"] [lights] -> float
-  %v27 = load_field (:v26) [field=:wr, plan_ref="lights.l.wr"] [lights] -> float
-  %v24 = axis_outer (:v27) [axis=:lights__o, source_axis=:lights] [lights__o] -> float
+  %v20 = load_input [key=:lights, chain=[], plan_ref="lights"] One -> array<hash>
+  %v21 = load_field (:v20) [field=:l, plan_ref="lights.l"] lights -> hash
+  %v22 = load_field (:v21) [field=:wr, plan_ref="lights.l.wr"] lights -> float
 function lx:
-  %v28 = decl_ref [name=:lbx] [lights__o] -> float
-  %v29 = decl_ref [name=:t] [] -> float
-  %v30 = axis_broadcast (:v29) [from_axes=[], to_axes=[:lights__o]] [lights__o] -> float
-  %v31 = decl_ref [name=:lph] [lights__o] -> float
-  %v32 = map (:v30, :v31) [fn=:core.add] [lights__o] -> float
-  %v33 = map (:v32) [fn=:core.cos] [lights__o] -> float
-  %v34 = decl_ref [name=:lr] [lights__o] -> float
-  %v35 = map (:v33, :v34) [fn=:core.mul:numeric] [lights__o] -> float
-  %v36 = map (:v28, :v35) [fn=:core.add] [lights__o] -> float
+  %v23 = decl_ref [name=:lbx] lights -> float
+  %v24 = decl_ref [name=:t] One -> float
+  %v25 = pull (:v24) [link=lights.parent] lights -> float
+  %v26 = decl_ref [name=:lph] lights -> float
+  %v27 = map (:v25, :v26) [fn=:core.add] lights -> float
+  %v28 = map (:v27) [fn=:core.cos] lights -> float
+  %v29 = decl_ref [name=:lr] lights -> float
+  %v30 = map (:v28, :v29) [fn=:core.mul:numeric] lights -> float
+  %v31 = map (:v23, :v30) [fn=:core.add] lights -> float
 function dx:
-  %v37 = decl_ref [name=:px] [pixels] -> float
-  %v38 = axis_broadcast (:v37) [from_axes=[:pixels], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
-  %v39 = decl_ref [name=:lx] [lights__o] -> float
-  %v40 = axis_broadcast (:v39) [from_axes=[:lights__o], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
-  %v41 = map (:v38, :v40) [fn=:core.sub] [pixels, lights__o] -> float
+  %v32 = decl_ref [name=:px] pixels -> float
+  %v33 = pull (:v32) [link=Pair(pixels, lights, over: One).left] Pair(pixels, lights, over: One) -> float
+  %v34 = decl_ref [name=:lx] lights -> float
+  %v35 = pull (:v34) [link=Pair(pixels, lights, over: One).right] Pair(pixels, lights, over: One) -> float
+  %v36 = map (:v33, :v35) [fn=:core.sub] Pair(pixels, lights, over: One) -> float
 function intensity:
-  %v42 = decl_ref [name=:lglow] [lights__o] -> float
-  %v43 = axis_broadcast (:v42) [from_axes=[:lights__o], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
-  %v44 = decl_ref [name=:dx] [pixels, lights__o] -> float
-  %v45 = decl_ref [name=:dx] [pixels, lights__o] -> float
-  %v46 = map (:v44, :v45) [fn=:core.mul:numeric] [pixels, lights__o] -> float
-  %v47 = constant [value=0.01] [] -> float
-  %v48 = axis_broadcast (:v47) [from_axes=[], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
-  %v49 = map (:v46, :v48) [fn=:core.add] [pixels, lights__o] -> float
-  %v50 = map (:v43, :v49) [fn=:core.div] [pixels, lights__o] -> float
+  %v37 = decl_ref [name=:lglow] lights -> float
+  %v38 = pull (:v37) [link=Pair(pixels, lights, over: One).right] Pair(pixels, lights, over: One) -> float
+  %v39 = decl_ref [name=:dx] Pair(pixels, lights, over: One) -> float
+  %v40 = decl_ref [name=:dx] Pair(pixels, lights, over: One) -> float
+  %v41 = map (:v39, :v40) [fn=:core.mul:numeric] Pair(pixels, lights, over: One) -> float
+  %v42 = constant [value=0.01] One -> float
+  %v43 = pull (:v42) [link=Pair(pixels, lights, over: One).left.parent] Pair(pixels, lights, over: One) -> float
+  %v44 = map (:v41, :v43) [fn=:core.add] Pair(pixels, lights, over: One) -> float
+  %v45 = map (:v38, :v44) [fn=:core.div] Pair(pixels, lights, over: One) -> float
 function brightness:
-  %v51 = decl_ref [name=:intensity] [pixels, lights__o] -> float
-  %v52 = decl_ref [name=:lwr] [lights__o] -> float
-  %v53 = axis_broadcast (:v52) [from_axes=[:lights__o], to_axes=[:pixels, :lights__o]] [pixels, lights__o] -> float
-  %v54 = map (:v51, :v53) [fn=:core.mul:numeric] [pixels, lights__o] -> float
-  %v55 = reduce (:v54) [fn=:agg.sum, over_axes=[:lights__o]] [pixels] -> float
+  %v46 = decl_ref [name=:intensity] Pair(pixels, lights, over: One) -> float
+  %v47 = decl_ref [name=:lwr] lights -> float
+  %v48 = pull (:v47) [link=Pair(pixels, lights, over: One).right] Pair(pixels, lights, over: One) -> float
+  %v49 = map (:v46, :v48) [fn=:core.mul:numeric] Pair(pixels, lights, over: One) -> float
+  %v50 = reduce (:v49) [fn=:agg.sum, link=Pair(pixels, lights, over: One).left] pixels -> float
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:brightness] [pixels] -> float
-  %joint_result = make_object (:joint_value_0) [keys=[:brightness]] [] -> hash
+  %joint_value_0 = decl_ref [name=:brightness] pixels -> float
+  %joint_result = make_object (:joint_value_0) [keys=[:brightness]] One -> hash

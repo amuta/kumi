@@ -1,42 +1,44 @@
 (SNAST
   (VALUE cube
-    (InputRef cube key_chain=[]) :: [] -> array<array<array<integer>>>
-  ) :: [] -> array<array<array<integer>>>
+    (InputRef cube key_chain=[]) :: One -> array<array<array<integer>>>
+  ) :: One -> array<array<array<integer>>>
   (VALUE layer
-    (InputRef cube.layer key_chain=[]) :: [cube] -> array<array<integer>>
-  ) :: [cube] -> array<array<integer>>
+    (InputRef cube.layer key_chain=[]) :: cube -> array<array<integer>>
+  ) :: cube -> array<array<integer>>
   (VALUE row
-    (InputRef cube.layer.row key_chain=[]) :: [cube, layer] -> array<integer>
-  ) :: [cube, layer] -> array<integer>
+    (InputRef cube.layer.row key_chain=[]) :: cube.layer -> array<integer>
+  ) :: cube.layer -> array<integer>
   (VALUE cell
-    (InputRef cube.layer.row.cell key_chain=[]) :: [cube, layer, row] -> integer
-  ) :: [cube, layer, row] -> integer
+    (InputRef cube.layer.row.cell key_chain=[]) :: cube.layer.row -> integer
+  ) :: cube.layer.row -> integer
   (VALUE cell_over_limit
     (Call :core.gt
-      (InputRef cube.layer.row.cell key_chain=[]) :: [cube, layer, row] -> integer
-      (Const 100) :: [] -> integer
-    ) :: [cube, layer, row] -> boolean
-  ) :: [cube, layer, row] -> boolean
+      (InputRef cube.layer.row.cell key_chain=[]) :: cube.layer.row -> integer
+      (Pull link=cube.layer.row.parent.parent.parent
+        (Const 100) :: One -> integer
+      ) :: cube.layer.row -> integer
+    ) :: cube.layer.row -> boolean
+  ) :: cube.layer.row -> boolean
   (VALUE cell_sum
-    (Reduce :agg.sum over [row]
-      (Select
-        (Ref cell_over_limit) :: [cube, layer, row] -> boolean
-        (InputRef cube.layer.row.cell key_chain=[]) :: [cube, layer, row] -> integer
-        (Const 0) :: [] -> integer
-      ) :: [cube, layer, row] -> integer
-    ) :: [cube, layer] -> integer
-  ) :: [cube, layer] -> integer
+    (Reduce :agg.sum link=Where(cube.layer.row, core.gt(cube.layer.row.cell, 100)).source.parent
+      (Pull link=Where(cube.layer.row, core.gt(cube.layer.row.cell, 100)).source
+        (InputRef cube.layer.row.cell key_chain=[]) :: cube.layer.row -> integer
+        (Ref cell_over_limit) :: cube.layer.row -> boolean
+      ) :: Where(cube.layer.row, core.gt(cube.layer.row.cell, 100)) -> integer
+    ) :: cube.layer -> integer
+  ) :: cube.layer -> integer
   (VALUE count_over_limit
-    (Reduce :agg.sum over [cube]
-      (Reduce :agg.sum over [layer]
-        (Reduce :agg.sum over [row]
-          (Select
-            (Ref cell_over_limit) :: [cube, layer, row] -> boolean
-            (Const 1) :: [] -> integer
-            (Const 0) :: [] -> integer
-          ) :: [cube, layer, row] -> integer
-        ) :: [cube, layer] -> integer
-      ) :: [cube] -> integer
-    ) :: [] -> integer
-  ) :: [] -> integer
+    (Reduce :agg.sum link=cube.parent
+      (Reduce :agg.sum link=cube.layer.parent
+        (Reduce :agg.sum link=Where(cube.layer.row, core.gt(cube.layer.row.cell, 100)).source.parent
+          (Pull link=Where(cube.layer.row, core.gt(cube.layer.row.cell, 100)).source
+            (Pull link=cube.layer.row.parent.parent.parent
+              (Const 1) :: One -> integer
+            ) :: cube.layer.row -> integer
+            (Ref cell_over_limit) :: cube.layer.row -> boolean
+          ) :: Where(cube.layer.row, core.gt(cube.layer.row.cell, 100)) -> integer
+        ) :: cube.layer -> integer
+      ) :: cube -> integer
+    ) :: One -> integer
+  ) :: One -> integer
 )
