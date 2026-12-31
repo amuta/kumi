@@ -1,67 +1,67 @@
 function sum_numbers:
-  %v5 = load_input [key=:numbers]
-  %acc9 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-  %numbers_el6 = loop_start (:v5) [axis=:numbers, index=:numbers_i7]
-    %v8 = load_field (:numbers_el6) [field=:value] [] -> integer
-    acc_step (:acc9, :v8) [fn=:agg.sum, nil_init=false] [] -> integer
-  loop_end [axis=:numbers]
+  %v5 = load_input [key=:numbers] One -> "unknown"
+  %acc9 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+  %numbers_el6 = loop_start (:v5) [index=:numbers_i7] numbers -> "unknown"
+    %v8 = load_field (:numbers_el6) [field=:value] One -> integer
+    acc_step (:acc9, :v8) [fn=:agg.sum, nil_init=false] One -> integer
+  loop_end numbers -> "unknown"
 function matrix_sums:
-  %v11 = load_input [key=:matrix]
-  %arr19 = array_init
-  %matrix_el12 = loop_start (:v11) [axis=:matrix, index=:matrix_i13]
-    %v14 = load_field (:matrix_el12) [field=:row]
-    %acc18 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %row_el15 = loop_start (:v14) [axis=:row, index=:row_i16]
-      %v17 = load_field (:row_el15) [field=:cell] [] -> float
-      acc_step (:acc18, :v17) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:row]
-    array_push (:arr19, :acc18)
-  loop_end [axis=:matrix]
+  %v11 = load_input [key=:matrix] One -> "unknown"
+  %arr19 = array_init One -> "unknown"
+  %matrix_el12 = loop_start (:v11) [index=:matrix_i13] matrix -> "unknown"
+    %v14 = load_field (:matrix_el12) [field=:row] One -> "unknown"
+    %acc18 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %row_el15 = loop_start (:v14) [index=:row_i16] matrix.m.row -> "unknown"
+      %v17 = load_field (:row_el15) [field=:cell] One -> float
+      acc_step (:acc18, :v17) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end matrix.m.row -> "unknown"
+    array_push (:arr19, :acc18) One -> "unknown"
+  loop_end matrix -> "unknown"
 function mixed_array:
-  %v23 = load_input [key=:numbers]
-  %acc27 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-  %numbers_el24 = loop_start (:v23) [axis=:numbers, index=:numbers_i25]
-    %v26 = load_field (:numbers_el24) [field=:value] [] -> integer
-    acc_step (:acc27, :v26) [fn=:agg.sum, nil_init=false] [] -> integer
-  loop_end [axis=:numbers]
-  %v28 = load_input [key=:matrix]
-  %arr36 = array_init
-  %matrix_el29 = loop_start (:v28) [axis=:matrix, index=:matrix_i30]
-    %v31 = load_field (:matrix_el29) [field=:row]
-    %arr37 = array_init
-    %row_el32 = loop_start (:v31) [axis=:row, index=:row_i33]
-      %v34 = load_input [key=:scalar_val] [] -> integer
-      %v35 = load_field (:row_el32) [field=:cell] [] -> float
-      %v18 = make_object (:v34, :acc27, :v35) [keys=[:_0, :_1, :_2]] [matrix, row] -> tuple<integer, integer, float>
-      array_push (:arr37, :v18)
-    loop_end [axis=:row]
-    array_push (:arr36, :arr37)
-  loop_end [axis=:matrix]
+  %v25 = load_input [key=:numbers] One -> "unknown"
+  %acc29 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+  %numbers_el26 = loop_start (:v25) [index=:numbers_i27] numbers -> "unknown"
+    %v28 = load_field (:numbers_el26) [field=:value] One -> integer
+    acc_step (:acc29, :v28) [fn=:agg.sum, nil_init=false] One -> integer
+  loop_end numbers -> "unknown"
+  %v30 = load_input [key=:matrix] One -> "unknown"
+  %arr38 = array_init One -> "unknown"
+  %matrix_el31 = loop_start (:v30) [index=:matrix_i32] matrix -> "unknown"
+    %v33 = load_field (:matrix_el31) [field=:row] One -> "unknown"
+    %arr39 = array_init One -> "unknown"
+    %row_el34 = loop_start (:v33) [index=:row_i35] matrix.m.row -> "unknown"
+      %v36 = load_input [key=:scalar_val] One -> integer
+      %v37 = load_field (:row_el34) [field=:cell] One -> float
+      %v20 = make_object (:v36, :acc29, :v37) [keys=[:_0, :_1, :_2]] matrix.m.row -> tuple<integer, integer, float>
+      array_push (:arr39, :v20) One -> "unknown"
+    loop_end matrix.m.row -> "unknown"
+    array_push (:arr38, :arr39) One -> "unknown"
+  loop_end matrix -> "unknown"
 function constant:
-  %v20 = constant [value=42] [] -> integer
+  %v22 = constant [value=42] One -> integer
 function __kumi_evaluate:
-  %v19 = load_input [key=:numbers]
-  %acc23 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-  %numbers_el20 = loop_start (:v19) [axis=:numbers, index=:numbers_i21]
-    %v22 = load_field (:numbers_el20) [field=:value] [] -> integer
-    acc_step (:acc23, :v22) [fn=:agg.sum, nil_init=false] [] -> integer
-  loop_end [axis=:numbers]
-  %v24 = load_input [key=:matrix]
-  %arr33 = array_init
-  %arr34 = array_init
-  %matrix_el25 = loop_start (:v24) [axis=:matrix, index=:matrix_i26]
-    %v27 = load_field (:matrix_el25) [field=:row]
-    %acc31 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %arr35 = array_init
-    %row_el28 = loop_start (:v27) [axis=:row, index=:row_i29]
-      %v30 = load_field (:row_el28) [field=:cell] [] -> float
-      acc_step (:acc31, :v30) [fn=:agg.sum, nil_init=false] [] -> float
-      %v32 = load_input [key=:scalar_val] [] -> integer
-      %v17 = make_object (:v32, :acc23, :v30) [keys=[:_0, :_1, :_2]] [matrix, row] -> tuple<integer, integer, float>
-      array_push (:arr35, :v17)
-    loop_end [axis=:row]
-    array_push (:arr34, :arr35)
-    array_push (:arr33, :acc31)
-  loop_end [axis=:matrix]
-  %v36 = constant [value=42] [] -> integer
-  %joint_result = make_object (:acc23, :arr33, :arr34, :v36) [keys=[:sum_numbers, :matrix_sums, :mixed_array, :constant]] [] -> hash
+  %v21 = load_input [key=:numbers] One -> "unknown"
+  %acc25 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+  %numbers_el22 = loop_start (:v21) [index=:numbers_i23] numbers -> "unknown"
+    %v24 = load_field (:numbers_el22) [field=:value] One -> integer
+    acc_step (:acc25, :v24) [fn=:agg.sum, nil_init=false] One -> integer
+  loop_end numbers -> "unknown"
+  %v26 = load_input [key=:matrix] One -> "unknown"
+  %arr35 = array_init One -> "unknown"
+  %arr36 = array_init One -> "unknown"
+  %matrix_el27 = loop_start (:v26) [index=:matrix_i28] matrix -> "unknown"
+    %v29 = load_field (:matrix_el27) [field=:row] One -> "unknown"
+    %acc33 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %arr37 = array_init One -> "unknown"
+    %row_el30 = loop_start (:v29) [index=:row_i31] matrix.m.row -> "unknown"
+      %v32 = load_field (:row_el30) [field=:cell] One -> float
+      acc_step (:acc33, :v32) [fn=:agg.sum, nil_init=false] One -> float
+      %v34 = load_input [key=:scalar_val] One -> integer
+      %v19 = make_object (:v34, :acc25, :v32) [keys=[:_0, :_1, :_2]] matrix.m.row -> tuple<integer, integer, float>
+      array_push (:arr37, :v19) One -> "unknown"
+    loop_end matrix.m.row -> "unknown"
+    array_push (:arr36, :arr37) One -> "unknown"
+    array_push (:arr35, :acc33) One -> "unknown"
+  loop_end matrix -> "unknown"
+  %v38 = constant [value=42] One -> integer
+  %joint_result = make_object (:acc25, :arr35, :arr36, :v38) [keys=[:sum_numbers, :matrix_sums, :mixed_array, :constant]] One -> hash

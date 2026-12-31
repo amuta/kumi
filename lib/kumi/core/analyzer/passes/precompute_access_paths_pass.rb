@@ -15,7 +15,7 @@ module Kumi
             state.with(:precomputed_plan_by_fqn, out.freeze)
           end
 
-          # JSON artifacts preserve the steps, including axis names. Rebuild
+          # JSON artifacts preserve the physical steps. Rebuild
           # derived indexes here so that non-string hash keys survive loading.
           def self.from_steps(navigation_steps)
             steps = navigation_steps.map do |step|
@@ -47,8 +47,6 @@ module Kumi
             {
               steps: steps,
               loop_ixs: loop_ixs,
-              loop_axes: loop_ixs.map { |i| steps[i][:axis].to_sym }.freeze,
-              axis_to_loop: loop_ixs.map { |i| [steps[i][:axis].to_sym, i] }.to_h.freeze,
               head_path_by_loop: head_path_by_loop.freeze,
               between_loops: between_loops.freeze,
               last_loop_li: last_loop_li,

@@ -9,11 +9,14 @@ RSpec.describe Kumi::IR::DF::Passes::CSE do
   it "removes duplicated map instructions with identical inputs" do
     block = df_block(
       instructions: [
-        ops::Constant.new(result: :v1, value: 1.0, axes: [], dtype: float, metadata: { axes: [], dtype: float }),
-        ops::Constant.new(result: :v2, value: 2.0, axes: [], dtype: float, metadata: { axes: [], dtype: float }),
-        ops::Map.new(result: :v3, fn: :"core.add", args: %i[v1 v2], axes: [], dtype: float, metadata: { axes: [], dtype: float }),
-        ops::Map.new(result: :v4, fn: :"core.add", args: %i[v1 v2], axes: [], dtype: float, metadata: { axes: [], dtype: float }),
-        ops::Map.new(result: :v5, fn: :"core.add", args: %i[v3 v4], axes: [], dtype: float, metadata: { axes: [], dtype: float })
+        ops::Constant.new(result: :v1, value: 1.0, rows: Kumi::RowSet.one, dtype: float, metadata: { rows: Kumi::RowSet.one, dtype: float }),
+        ops::Constant.new(result: :v2, value: 2.0, rows: Kumi::RowSet.one, dtype: float, metadata: { rows: Kumi::RowSet.one, dtype: float }),
+        ops::Map.new(result: :v3, fn: :"core.add", args: %i[v1 v2], rows: Kumi::RowSet.one, dtype: float,
+                     metadata: { rows: Kumi::RowSet.one, dtype: float }),
+        ops::Map.new(result: :v4, fn: :"core.add", args: %i[v1 v2], rows: Kumi::RowSet.one, dtype: float,
+                     metadata: { rows: Kumi::RowSet.one, dtype: float }),
+        ops::Map.new(result: :v5, fn: :"core.add", args: %i[v3 v4], rows: Kumi::RowSet.one, dtype: float,
+                     metadata: { rows: Kumi::RowSet.one, dtype: float })
       ]
     )
     graph = Kumi::IR::DF::Graph.new(name: :demo, functions: [df_function(name: :foo, blocks: [block])])

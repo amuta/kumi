@@ -7,7 +7,7 @@ module Kumi
         class NormalizeToNASTPass < PassBase
           reads :declarations, :evaluation_order, :index_table, :registry
           optional_reads :imported_schemas
-          writes :nast_module
+          writes :nast_module, :unfolded_nast_module, :macro_calls
 
           NAST = Kumi::Core::NAST
           SELECT_ID = Kumi::FunctionRegistry::SELECT_ID
@@ -18,19 +18,33 @@ module Kumi
             @index_table = get_state(:index_table)
             @registry = get_state(:registry)
 
+            calls = {}
             nast_decls = {}
             order.each do |name|
               ast = decls[name] or next
+              @macro_calls = []
               body = normalize_expr(ast.expression, errors)
+              calls[name] = @macro_calls unless @macro_calls.empty?
               nast_decls[name] = NAST::Declaration.new(name: name, body: body, loc: ast.loc, meta: { kind: ast.kind })
             end
 
             nast = NAST::Module.new(decls: nast_decls)
+            builder = ExpressionKey::Builder.new(nast_decls, imported_schemas, @registry)
+            nast_decls.each_value { |decl| capture_keys(decl.body, builder) }
             debug "NAST decl keys: #{nast.decls.keys.inspect}"
-            state.with(:nast_module, nast)
+            state.with(:nast_module, nast).with(:unfolded_nast_module, nast).with(:macro_calls, calls)
           end
 
           private
+
+          def capture_keys(node, builder)
+            if node.is_a?(NAST::Call) && %i[where distinct].include?(node.fn) && node.args.any?
+              node.meta[:key] = builder.key(node.args.last)
+            elsif node.is_a?(NAST::ImportCall)
+              node.meta[:arguments] = builder.arguments(node)
+            end
+            node.children.each { |arg| capture_keys(arg, builder) }
+          end
 
           def normalize_expr(node, errors)
             case node
@@ -81,35 +95,37 @@ module Kumi
           end
 
           def normalize_call_expression(node, errors)
-            begin
-              fn_alias = FnAliases::MAP[node.fn_name] || node.fn_name
+            name = FnAliases::MAP[node.fn_name] || node.fn_name
+            func = @registry.function(name) if @registry.function?(name)
+            if node.opts && !node.opts.empty? && func && !Kumi::FunctionRegistry.builtin_ids.include?(func.id)
+              halt_pass!(errors, "#{name} does not support call options; use explicit arguments", node:, type: :type)
+            end
 
-              # Try to get the function to check if it's expandable
-              # For expandable functions, we need to resolve now
-              # For regular functions, we defer resolution to NASTDimensionalAnalyzerPass
-              func = begin
-                @registry.function(fn_alias)
-              rescue StandardError
-                nil
+            options = node.opts || {}
+            if func&.reduce?
+              unknown = options.keys - (name == :distinct ? [] : [:to])
+              halt_pass!(errors, "unknown reduction option #{unknown.first.inspect}", node:) if unknown.any?
+              if options.key?(:to)
+                target = options[:to]
+                target = target.value if target.is_a?(Kumi::Syntax::Literal)
+                unless target.is_a?(String) || target.is_a?(Symbol)
+                  halt_pass!(errors, "reduction target must be a named grouping or link path", node:)
+                end
+                options = { to: target }
               end
-            rescue StandardError
-              # puts "MISSING_FUNCTION: #{node.fn_name.inspect}"
-              raise
+            elsif options.key?(:to)
+              halt_pass!(errors, "only a row reduction can name a target", node:)
             end
 
-            if func && func.expand
-              # 1. Normalize the arguments FIRST.
-              normalized_args = node.args.map { |arg| normalize_expr(arg, errors) }
+            args = node.args.map { |arg| normalize_expr(arg, errors) }
+            return NAST::Call.new(fn: name.to_sym, args:, opts: options, loc: node.loc) unless func&.expand
 
-              # 2. Pass the normalized NAST arguments to the expander.
-              # The expander will return a fully formed NAST node.
-              MacroExpander.expand(func, normalized_args, node.loc, errors)
-            else
-              # Regular, non-expandable function call.
-              # Keep the alias, don't resolve yet - let NASTDimensionalAnalyzerPass handle overload resolution
-              args = node.args.map { |a| normalize_expr(a, errors) }
-              NAST::Call.new(fn: fn_alias.to_sym, args: args, opts: node.opts, loc: node.loc)
+            if args.size != func.params.size
+              halt_pass!(errors, "#{name} expects #{func.params.size} argument(s), got #{args.size}", node:, type: :type)
             end
+            # Retain constrained arguments even if expansion drops or folds them.
+            @macro_calls << NAST::Call.new(fn: name.to_sym, args:, loc: node.loc) if func.params.any? { |param| param["dtype"] }
+            MacroExpander.expand(func, args, node.loc, errors, target: options[:to], registry: @registry)
           end
 
           def normalize_cascade(cas, errors)

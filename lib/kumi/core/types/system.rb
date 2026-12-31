@@ -71,7 +71,7 @@ module Kumi
           when "tuple" then type.is_a?(TupleType)
           else
             kind = name.to_sym
-            return true unless Registry.kind?(kind)
+            return false unless Registry.kind?(kind)
 
             type.is_a?(ScalarType) && type.kind == kind
           end

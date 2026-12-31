@@ -1,17 +1,17 @@
 function result:
-  %v1 = load_input [key=:vals, chain=[]] [] -> array<hash>
-  %v3 = load_field (:v1) [field=:v] [vals] -> float
-  %v4 = load_field (:v3) [field=:a] [vals] -> float
-  %v5 = axis_cross (:v4) [axis=:vals__x, source_axis=:vals] [vals, vals__x] -> float
-  %v6 = axis_broadcast (:v4) [from_axes=[:vals], to_axes=[:vals, :vals__x]] [vals, vals__x] -> float
-  %v7 = map (:v5, :v6) [fn=:core.sub] [vals, vals__x] -> float
-  %v8 = reduce (:v7) [fn=:agg.sum, over_axes=[:vals__x]] [vals] -> float
+  %v1 = load_input [key=:vals, chain=[], plan_ref="vals"] One -> array<hash>
+  %v3 = load_field (:v1) [field=:v, plan_ref="vals.v"] vals -> hash
+  %v4 = load_field (:v3) [field=:a, plan_ref="vals.v.a"] vals -> float
+  %v5 = pull (:v4) [link=Pair(vals, vals, over: One).right] Pair(vals, vals, over: One) -> float
+  %v6 = pull (:v4) [link=Pair(vals, vals, over: One).left] Pair(vals, vals, over: One) -> float
+  %v7 = map (:v5, :v6) [fn=:core.sub] Pair(vals, vals, over: One) -> float
+  %v8 = reduce (:v7) [fn=:agg.sum, link=Pair(vals, vals, over: One).left] vals -> float
 function __kumi_evaluate:
-  %v1 = load_input [key=:vals, chain=[]] [] -> array<hash>
-  %v3 = load_field (:v1) [field=:v] [vals] -> float
-  %v4 = load_field (:v3) [field=:a] [vals] -> float
-  %v5 = axis_cross (:v4) [axis=:vals__x, source_axis=:vals] [vals, vals__x] -> float
-  %v6 = axis_broadcast (:v4) [from_axes=[:vals], to_axes=[:vals, :vals__x]] [vals, vals__x] -> float
-  %v7 = map (:v5, :v6) [fn=:core.sub] [vals, vals__x] -> float
-  %v8 = reduce (:v7) [fn=:agg.sum, over_axes=[:vals__x]] [vals] -> float
-  %joint_result = make_object (:v8) [keys=[:result]] [] -> hash
+  %v1 = load_input [key=:vals, chain=[], plan_ref="vals"] One -> array<hash>
+  %v3 = load_field (:v1) [field=:v, plan_ref="vals.v"] vals -> hash
+  %v4 = load_field (:v3) [field=:a, plan_ref="vals.v.a"] vals -> float
+  %v5 = pull (:v4) [link=Pair(vals, vals, over: One).right] Pair(vals, vals, over: One) -> float
+  %v6 = pull (:v4) [link=Pair(vals, vals, over: One).left] Pair(vals, vals, over: One) -> float
+  %v7 = map (:v5, :v6) [fn=:core.sub] Pair(vals, vals, over: One) -> float
+  %v8 = reduce (:v7) [fn=:agg.sum, link=Pair(vals, vals, over: One).left] vals -> float
+  %joint_result = make_object (:v8) [keys=[:result]] One -> hash

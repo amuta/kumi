@@ -1,7 +1,7 @@
 config: hash (hash)
   └─> app_name: property_access
-  └─> feature_flags: property_access → array_loop
-  └─> servers: property_access → array_loop
+  └─> feature_flags: property_access
+  └─> servers: property_access
   app_name: string
   feature_flags: array (array) access_mode=element
     └─> flag_name: element_access

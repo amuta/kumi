@@ -16,7 +16,13 @@ module Kumi
 
         def load_marshal(bytes)
           payload = Marshal.load(bytes)
-          ::Kumi::Core::Analyzer::AnalysisState.new(payload[:data])
+          data = payload.fetch(:data)
+          # Marshal normally thaws all objects. Keep the checked programs
+          # read-only without freezing mutable state needed by earlier passes.
+          if (programs = data[:bound_programs])
+            data[:bound_programs] = Marshal.load(Marshal.dump(programs), freeze: true)
+          end
+          ::Kumi::Core::Analyzer::AnalysisState.new(data)
         end
 
         # Human-readable snapshot (best-effort; not guaranteed resumable)
@@ -37,8 +43,6 @@ module Kumi
           when Array then x.map { |v| encode_json_safe(v) }
           when Set   then { "$set" => x.to_a.map { |v| encode_json_safe(v) } }
           when Symbol then { "$sym" => x.to_s }
-          when ::Kumi::Core::IR::Module, ::Kumi::Core::IR::Decl, ::Kumi::Core::IR::Op
-            { "$ir" => x.inspect }
           else x
           end
         end
@@ -49,7 +53,6 @@ module Kumi
             # Check for special encoding markers first (before key transformation)
             if    x.key?("$sym") then x["$sym"].to_sym
             elsif x.key?("$set") then Set.new(x["$set"].map { |item| decode_json_safe(item) })
-            elsif x.key?("$ir")  then x["$ir"] # Keep as string inspection for JSON round-trip
             else
               # Regular hash - transform keys to symbols and recursively decode values
               x.transform_keys(&:to_sym).transform_values { |value| decode_json_safe(value) }

@@ -1,0 +1,7 @@
+(NAST
+  (VALUE paired
+    (Call :cross
+    (InputRef [:groups, :group, :members, :member, :name])
+  )
+  )
+)

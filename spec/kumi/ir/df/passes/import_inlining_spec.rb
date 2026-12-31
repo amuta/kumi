@@ -3,6 +3,9 @@
 require "spec_helper"
 
 RSpec.describe Kumi::IR::DF::Passes::ImportInlining do
+  let(:item_rows) { Kumi::RowSet.input(:items) }
+  let(:order_item_rows) { Kumi::RowSet.input(:order_items) }
+
   let(:ops) { df_ops }
   let(:decimal) { ir_types.scalar(:decimal) }
   let(:float) { ir_types.scalar(:float) }
@@ -20,10 +23,11 @@ RSpec.describe Kumi::IR::DF::Passes::ImportInlining do
   def build_callee_function
     block = df_block(
       instructions: [
-        ops::LoadInput.new(result: :a, key: :amount, chain: ["amount"], plan_ref: "amount", axes: [], dtype: decimal,
-                           metadata: { axes: [], dtype: decimal }),
-        ops::Constant.new(result: :c, value: 0.15, axes: [], dtype: float, metadata: { axes: [], dtype: float }),
-        ops::Map.new(result: :out, fn: :"core.mul:numeric", args: %i[a c], axes: [], dtype: float, metadata: { axes: [], dtype: float })
+        ops::LoadInput.new(result: :a, key: :amount, chain: ["amount"], plan_ref: "amount", rows: Kumi::RowSet.one, dtype: decimal,
+                           metadata: { rows: Kumi::RowSet.one, dtype: decimal }),
+        ops::Constant.new(result: :c, value: 0.15, rows: Kumi::RowSet.one, dtype: float, metadata: { rows: Kumi::RowSet.one, dtype: float }),
+        ops::Map.new(result: :out, fn: :"core.mul:numeric", args: %i[a c], rows: Kumi::RowSet.one, dtype: float,
+                     metadata: { rows: Kumi::RowSet.one, dtype: float })
       ]
     )
     df_function(name: :tax, blocks: [block])
@@ -36,17 +40,18 @@ RSpec.describe Kumi::IR::DF::Passes::ImportInlining do
 
     fn_block = df_block(
       instructions: [
-        ops::LoadInput.new(result: :v1, key: :items, chain: ["amount"], plan_ref: "items", axes: %i[items], dtype: decimal,
-                           metadata: { axes: %i[items], dtype: decimal }),
+        ops::LoadInput.new(result: :v1, key: :items, chain: ["amount"], plan_ref: "items", rows: item_rows, dtype: decimal,
+                           metadata: { rows: item_rows, dtype: decimal }),
         ops::ImportCall.new(
           result: :v2,
           fn_name: :tax,
           source_module: "Tax",
           args: [:v1],
           mapping_keys: [:amount],
-          axes: %i[items],
+          bindings: { Kumi::RowSet.one => item_rows },
+          rows: item_rows,
           dtype: float,
-          metadata: { axes: %i[items], dtype: float }
+          metadata: { rows: item_rows, dtype: float }
         )
       ]
     )
@@ -55,20 +60,22 @@ RSpec.describe Kumi::IR::DF::Passes::ImportInlining do
     optimized = pass.run(graph:, context: {})
     instrs = optimized.fetch_function(:item_taxes).entry_block.instructions
 
-    expect(instrs.map(&:opcode)).to eq(%i[load_input constant map])
-    expect(instrs.last.inputs).to eq(%i[v1 v3])
-    expect(instrs.last.axes).to eq(%i[items])
+    expect(instrs.map(&:opcode)).to eq(%i[load_input constant pull map])
+    expect(instrs[1].rows).to eq(Kumi::RowSet.one)
+    expect(instrs[2].link).to eq(item_rows.reduction_path)
+    expect(instrs.last.inputs).to eq(%i[v1 v4])
+    expect(instrs.last.rows).to eq(item_rows)
   end
 
-  it "canonicalizes callee axes to the caller's plan axis names" do
+  it "canonicalizes callee rows to the caller's input rows" do
     callee_block = df_block(
       instructions: [
-        ops::LoadInput.new(result: :a, key: :items, chain: [], plan_ref: "items", axes: [], dtype: decimal,
-                           metadata: { axes: [], dtype: decimal }),
-        ops::LoadField.new(result: :b, object: :a, field: :price, plan_ref: "items.price", axes: %i[items],
-                           dtype: decimal, metadata: { axes: %i[items], dtype: decimal }),
-        ops::Reduce.new(result: :out, fn: :"agg.sum", arg: :b, over_axes: %i[items], axes: [], dtype: decimal,
-                        metadata: { axes: [], dtype: decimal })
+        ops::LoadInput.new(result: :a, key: :items, chain: [], plan_ref: "items", rows: Kumi::RowSet.one, dtype: decimal,
+                           metadata: { rows: Kumi::RowSet.one, dtype: decimal }),
+        ops::LoadField.new(result: :b, object: :a, field: :price, plan_ref: "items.price", rows: item_rows,
+                           dtype: decimal, metadata: { rows: item_rows, dtype: decimal }),
+        ops::Reduce.new(result: :out, fn: :"agg.sum", arg: :b, link: item_rows.reduction_path, rows: Kumi::RowSet.one, dtype: decimal,
+                        metadata: { rows: Kumi::RowSet.one, dtype: decimal })
       ]
     )
     loader = FakeLoader.new(subtotal: df_function(name: :subtotal, blocks: [callee_block]))
@@ -76,31 +83,31 @@ RSpec.describe Kumi::IR::DF::Passes::ImportInlining do
 
     fn_block = df_block(
       instructions: [
-        ops::LoadInput.new(result: :v1, key: :order_items, chain: [], plan_ref: "order_items", axes: [],
-                           dtype: decimal, metadata: { axes: [], dtype: decimal }),
+        ops::LoadInput.new(result: :v1, key: :order_items, chain: [], plan_ref: "order_items", rows: Kumi::RowSet.one,
+                           dtype: decimal, metadata: { rows: Kumi::RowSet.one, dtype: decimal }),
         ops::ImportCall.new(
           result: :v2,
           fn_name: :subtotal,
           source_module: "Subtotal",
           args: [:v1],
           mapping_keys: [:items],
-          axes: [],
+          bindings: { Kumi::RowSet.one => Kumi::RowSet.one, item_rows => order_item_rows },
+          rows: Kumi::RowSet.one,
           dtype: decimal,
-          metadata: { axes: [], dtype: decimal }
+          metadata: { rows: Kumi::RowSet.one, dtype: decimal }
         )
       ]
     )
     graph = Kumi::IR::DF::Graph.new(name: :demo, functions: [df_function(name: :order_subtotal, blocks: [fn_block])])
 
-    plans = { "order_items.price" => { loop_axes: %i[order_items] } }
-    optimized = pass.run(graph:, context: { input_plans: plans })
+    optimized = pass.run(graph:, context: {})
     instrs = optimized.fetch_function(:order_subtotal).entry_block.instructions
 
     expect(instrs.map(&:opcode)).to eq(%i[load_input load_field reduce])
     field = instrs[1]
-    expect(field.axes).to eq(%i[order_items])
+    expect(field.rows).to eq(order_item_rows)
     expect(field.attributes[:plan_ref]).to eq("order_items.price")
-    expect(instrs.last.attributes[:over_axes]).to eq(%i[order_items])
+    expect(instrs.last.attributes[:link]).to eq(order_item_rows.reduction_path)
   end
 
   it "keeps import_call when loader cannot resolve callee" do
@@ -113,9 +120,10 @@ RSpec.describe Kumi::IR::DF::Passes::ImportInlining do
           source_module: "Tax",
           args: [],
           mapping_keys: [],
-          axes: [],
+          bindings: { Kumi::RowSet.one => Kumi::RowSet.one },
+          rows: Kumi::RowSet.one,
           dtype: float,
-          metadata: { axes: [], dtype: float }
+          metadata: { rows: Kumi::RowSet.one, dtype: float }
         )
       ]
     )

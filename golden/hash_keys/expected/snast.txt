@@ -2,45 +2,45 @@
   (VALUE meta
     (Hash
       (Pair render
-        (Const "grid2d") :: [] -> string
-      ) :: [] -> pair
+        (Const "grid2d") :: One -> string
+      ) :: One -> pair
       (Pair size
         (Hash
           (Pair width
-            (InputRef width key_chain=[]) :: [] -> integer
-          ) :: [] -> pair
+            (InputRef width key_chain=[]) :: One -> integer
+          ) :: One -> pair
           (Pair height
-            (InputRef height key_chain=[]) :: [] -> integer
-          ) :: [] -> pair
-        ) :: [] -> hash
-      ) :: [] -> pair
+            (InputRef height key_chain=[]) :: One -> integer
+          ) :: One -> pair
+        ) :: One -> hash
+      ) :: One -> pair
       (Pair prefill
         (Hash
           (Pair kind
-            (Const "random") :: [] -> string
-          ) :: [] -> pair
+            (Const "random") :: One -> string
+          ) :: One -> pair
           (Pair density
-            (Const 0.3) :: [] -> float
-          ) :: [] -> pair
-        ) :: [] -> hash
-      ) :: [] -> pair
+            (Const 0.3) :: One -> float
+          ) :: One -> pair
+        ) :: One -> hash
+      ) :: One -> pair
       (Pair ui
         (Hash
           (Pair cellSize
-            (Const 10) :: [] -> integer
-          ) :: [] -> pair
+            (Const 10) :: One -> integer
+          ) :: One -> pair
           (Pair palette
             (Hash
               (Pair 0
-                (Const "#0f1219") :: [] -> string
-              ) :: [] -> pair
+                (Const "#0f1219") :: One -> string
+              ) :: One -> pair
               (Pair 1
-                (Const "#10b981") :: [] -> string
-              ) :: [] -> pair
-            ) :: [] -> hash
-          ) :: [] -> pair
-        ) :: [] -> hash
-      ) :: [] -> pair
-    ) :: [] -> hash
-  ) :: [] -> hash
+                (Const "#10b981") :: One -> string
+              ) :: One -> pair
+            ) :: One -> hash
+          ) :: One -> pair
+        ) :: One -> hash
+      ) :: One -> pair
+    ) :: One -> hash
+  ) :: One -> hash
 )

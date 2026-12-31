@@ -1,0 +1,14 @@
+schema do
+  input do
+    array :users do
+      hash :user do
+        integer :uid
+        integer :gid
+      end
+    end
+  end
+
+  let :uid, input.users.user.uid
+  value :grid, cross(uid) + outer(uid)
+  value :totals, fn(:sum, grid)
+end

@@ -1,0 +1,36 @@
+function uid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+function by_gid:
+  %v4 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v5 = load_field (:v4) [field=:user, plan_ref="users.user"] users -> hash
+  %v6 = load_field (:v5) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v7 = reduce (:v6, :v6) [fn=:distinct, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+function by_flag:
+  %v8 = decl_ref [name=:uid] users -> integer
+  %v9 = constant [value=1000] One -> integer
+  %v10 = pull (:v9) [link=users.parent] users -> integer
+  %v11 = map (:v8, :v10) [fn=:core.gt] users -> boolean
+  %v12 = reduce (:v11, :v11) [fn=:distinct, link=users.group(core.gt(users.user.uid, 1000))] Distinct(users, core.gt(users.user.uid, 1000), over: One) -> boolean
+function gid_counts:
+  %v13 = decl_ref [name=:uid] users -> integer
+  %v14 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v15 = load_field (:v14) [field=:user, plan_ref="users.user"] users -> hash
+  %v16 = load_field (:v15) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v17 = reduce (:v13, :v16) [fn=:agg.count, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+function flag_counts:
+  %v18 = decl_ref [name=:uid] users -> integer
+  %v19 = decl_ref [name=:uid] users -> integer
+  %v20 = constant [value=1000] One -> integer
+  %v21 = pull (:v20) [link=users.parent] users -> integer
+  %v22 = map (:v19, :v21) [fn=:core.gt] users -> boolean
+  %v23 = reduce (:v18, :v22) [fn=:agg.count, link=users.group(core.gt(users.user.uid, 1000))] Distinct(users, core.gt(users.user.uid, 1000), over: One) -> integer
+function total:
+  %v24 = decl_ref [name=:uid] users -> integer
+  %v25 = reduce (:v24) [fn=:agg.sum, link=users.parent] One -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:gid_counts] Distinct(users, users.user.gid, over: One) -> integer
+  %joint_value_1 = decl_ref [name=:flag_counts] Distinct(users, core.gt(users.user.uid, 1000), over: One) -> integer
+  %joint_value_2 = decl_ref [name=:total] One -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:gid_counts, :flag_counts, :total]] One -> hash

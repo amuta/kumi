@@ -1,37 +1,37 @@
 function y_positive:
-  %v1 = load_input [key=:y, chain=[], plan_ref="y"] [] -> integer
-  %v2 = constant [value=0] [] -> integer
-  %v3 = map (:v1, :v2) [fn=:core.gt] [] -> boolean
+  %v1 = load_input [key=:y, chain=[], plan_ref="y"] One -> integer
+  %v2 = constant [value=0] One -> integer
+  %v3 = map (:v1, :v2) [fn=:core.gt] One -> boolean
 function x_positive:
-  %v4 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
-  %v5 = constant [value=0] [] -> integer
-  %v6 = map (:v4, :v5) [fn=:core.gt] [] -> boolean
+  %v4 = load_input [key=:x, chain=[], plan_ref="x"] One -> integer
+  %v5 = constant [value=0] One -> integer
+  %v6 = map (:v4, :v5) [fn=:core.gt] One -> boolean
 function status:
-  %v19 = load_input [key=:y, chain=[], plan_ref="y"] [] -> integer
-  %v20 = constant [value=0] [] -> integer
-  %v21 = map (:v19, :v20) [fn=:core.gt] [] -> boolean
-  %v22 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
-  %v24 = map (:v22, :v20) [fn=:core.gt] [] -> boolean
-  %v9 = map (:v21, :v24) [fn=:core.and] [] -> boolean
-  %v10 = constant [value="both positive"] [] -> string
-  %v12 = constant [value="x positive"] [] -> string
-  %v14 = constant [value="y positive"] [] -> string
-  %v15 = constant [value="neither positive"] [] -> string
-  %v16 = select (:v21, :v14, :v15) [] -> string
-  %v17 = select (:v24, :v12, :v16) [] -> string
-  %v18 = select (:v9, :v10, :v17) [] -> string
+  %v19 = load_input [key=:y, chain=[], plan_ref="y"] One -> integer
+  %v20 = constant [value=0] One -> integer
+  %v21 = map (:v19, :v20) [fn=:core.gt] One -> boolean
+  %v22 = load_input [key=:x, chain=[], plan_ref="x"] One -> integer
+  %v24 = map (:v22, :v20) [fn=:core.gt] One -> boolean
+  %v9 = map (:v21, :v24) [fn=:core.and] One -> boolean
+  %v10 = constant [value="both positive"] One -> string
+  %v12 = constant [value="x positive"] One -> string
+  %v14 = constant [value="y positive"] One -> string
+  %v15 = constant [value="neither positive"] One -> string
+  %v16 = select (:v21, :v14, :v15) One -> string
+  %v17 = select (:v24, :v12, :v16) One -> string
+  %v18 = select (:v9, :v10, :v17) One -> string
 function __kumi_evaluate:
-  %v1 = load_input [key=:y, chain=[], plan_ref="y"] [] -> integer
-  %v2 = constant [value=0] [] -> integer
-  %v3 = map (:v1, :v2) [fn=:core.gt] [] -> boolean
-  %v4 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
-  %v6 = map (:v4, :v2) [fn=:core.gt] [] -> boolean
-  %v7 = map (:v3, :v6) [fn=:core.and] [] -> boolean
-  %v8 = constant [value="both positive"] [] -> string
-  %v9 = constant [value="x positive"] [] -> string
-  %v10 = constant [value="y positive"] [] -> string
-  %v11 = constant [value="neither positive"] [] -> string
-  %v12 = select (:v3, :v10, :v11) [] -> string
-  %v13 = select (:v6, :v9, :v12) [] -> string
-  %v14 = select (:v7, :v8, :v13) [] -> string
-  %joint_result = make_object (:v14) [keys=[:status]] [] -> hash
+  %v1 = load_input [key=:y, chain=[], plan_ref="y"] One -> integer
+  %v2 = constant [value=0] One -> integer
+  %v3 = map (:v1, :v2) [fn=:core.gt] One -> boolean
+  %v4 = load_input [key=:x, chain=[], plan_ref="x"] One -> integer
+  %v6 = map (:v4, :v2) [fn=:core.gt] One -> boolean
+  %v7 = map (:v3, :v6) [fn=:core.and] One -> boolean
+  %v8 = constant [value="both positive"] One -> string
+  %v9 = constant [value="x positive"] One -> string
+  %v10 = constant [value="y positive"] One -> string
+  %v11 = constant [value="neither positive"] One -> string
+  %v12 = select (:v3, :v10, :v11) One -> string
+  %v13 = select (:v6, :v9, :v12) One -> string
+  %v14 = select (:v7, :v8, :v13) One -> string
+  %joint_result = make_object (:v14) [keys=[:status]] One -> hash

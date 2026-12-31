@@ -1,73 +1,55 @@
 function total_payroll:
-  %v1 = load_input [key=:departments, chain=[], plan_ref="departments"] [departments, employees] -> integer
-  %v2 = load_field (:v1) [field=:dept, plan_ref="departments.dept"] [departments, employees] -> integer
-  %v3 = load_field (:v2) [field=:employees, plan_ref="departments.dept.employees"] [departments, employees] -> integer
-  %v4 = load_field (:v3) [field=:emp, plan_ref="departments.dept.employees.emp"] [departments, employees] -> integer
-  %v5 = load_field (:v4) [field=:salary, plan_ref="departments.dept.employees.emp.salary"] [departments, employees] -> integer
-  %v6 = reduce (:v5) [fn=:agg.sum, over_axes=[:employees]] [departments] -> integer
+  %v1 = load_input [key=:departments, chain=[], plan_ref="departments"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:dept, plan_ref="departments.dept"] departments -> hash
+  %v3 = load_field (:v2) [field=:employees, plan_ref="departments.dept.employees"] departments -> array<hash>
+  %v4 = load_field (:v3) [field=:emp, plan_ref="departments.dept.employees.emp"] departments.dept.employees -> hash
+  %v5 = load_field (:v4) [field=:salary, plan_ref="departments.dept.employees.emp.salary"] departments.dept.employees -> integer
+  %v6 = reduce (:v5) [fn=:agg.sum, link=departments.dept.employees.parent] departments -> integer
 function manager_count:
-  %v7 = load_input [key=:departments, chain=[], plan_ref="departments"] [departments, employees] -> string
-  %v8 = load_field (:v7) [field=:dept, plan_ref="departments.dept"] [departments, employees] -> string
-  %v9 = load_field (:v8) [field=:employees, plan_ref="departments.dept.employees"] [departments, employees] -> string
-  %v10 = load_field (:v9) [field=:emp, plan_ref="departments.dept.employees.emp"] [departments, employees] -> string
-  %v11 = load_field (:v10) [field=:role, plan_ref="departments.dept.employees.emp.role"] [departments, employees] -> string
-  %v12 = constant [value="manager"] [] -> string
-  %v13 = axis_broadcast (:v12) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> string
-  %v14 = map (:v11, :v13) [fn=:core.eq] [departments, employees] -> boolean
-  %v15 = constant [value=1] [] -> integer
-  %v16 = constant [value=0] [] -> integer
-  %v17 = axis_broadcast (:v15) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> integer
-  %v18 = axis_broadcast (:v16) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> integer
-  %v19 = select (:v14, :v17, :v18) [departments, employees] -> integer
-  %v20 = reduce (:v19) [fn=:agg.sum, over_axes=[:employees]] [departments] -> integer
+  %v7 = constant [value=1] One -> integer
+  %v8 = pull (:v7) [link=departments.dept.employees.parent.parent] departments.dept.employees -> integer
+  %v9 = load_input [key=:departments, chain=[], plan_ref="departments"] One -> array<hash>
+  %v10 = load_field (:v9) [field=:dept, plan_ref="departments.dept"] departments -> hash
+  %v11 = load_field (:v10) [field=:employees, plan_ref="departments.dept.employees"] departments -> array<hash>
+  %v12 = load_field (:v11) [field=:emp, plan_ref="departments.dept.employees.emp"] departments.dept.employees -> hash
+  %v13 = load_field (:v12) [field=:role, plan_ref="departments.dept.employees.emp.role"] departments.dept.employees -> string
+  %v14 = constant [value="manager"] One -> string
+  %v15 = pull (:v14) [link=departments.dept.employees.parent.parent] departments.dept.employees -> string
+  %v16 = map (:v13, :v15) [fn=:core.eq] departments.dept.employees -> boolean
+  %v17 = pull (:v8, :v16) [link=Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")).source] Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")) -> integer
+  %v18 = reduce (:v17) [fn=:agg.count, link=Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")).source.parent] departments -> integer
 function department_summary:
-  %v21 = load_input [key=:departments, chain=[], plan_ref="departments"] [departments] -> string
-  %v22 = load_field (:v21) [field=:dept, plan_ref="departments.dept"] [departments] -> string
-  %v23 = load_field (:v22) [field=:name, plan_ref="departments.dept.name"] [departments] -> string
-  %v27 = load_input [key=:departments, chain=[], plan_ref="departments"] [departments, employees] -> integer
-  %v28 = load_field (:v27) [field=:dept, plan_ref="departments.dept"] [departments, employees] -> integer
-  %v29 = load_field (:v28) [field=:employees, plan_ref="departments.dept.employees"] [departments, employees] -> integer
-  %v30 = load_field (:v29) [field=:emp, plan_ref="departments.dept.employees.emp"] [departments, employees] -> integer
-  %v31 = load_field (:v30) [field=:salary, plan_ref="departments.dept.employees.emp.salary"] [departments, employees] -> integer
-  %v32 = reduce (:v31) [fn=:agg.sum, over_axes=[:employees]] [departments] -> integer
-  %v33 = load_input [key=:departments, chain=[], plan_ref="departments"] [departments, employees] -> string
-  %v34 = load_field (:v33) [field=:dept, plan_ref="departments.dept"] [departments, employees] -> string
-  %v35 = load_field (:v34) [field=:employees, plan_ref="departments.dept.employees"] [departments, employees] -> string
-  %v36 = load_field (:v35) [field=:emp, plan_ref="departments.dept.employees.emp"] [departments, employees] -> string
-  %v37 = load_field (:v36) [field=:role, plan_ref="departments.dept.employees.emp.role"] [departments, employees] -> string
-  %v38 = constant [value="manager"] [] -> string
-  %v39 = axis_broadcast (:v38) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> string
-  %v40 = map (:v37, :v39) [fn=:core.eq] [departments, employees] -> boolean
-  %v41 = constant [value=1] [] -> integer
-  %v42 = constant [value=0] [] -> integer
-  %v43 = axis_broadcast (:v41) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> integer
-  %v44 = axis_broadcast (:v42) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> integer
-  %v45 = select (:v40, :v43, :v44) [departments, employees] -> integer
-  %v46 = reduce (:v45) [fn=:agg.sum, over_axes=[:employees]] [departments] -> integer
-  %v26 = make_object (:v23, :v32, :v46) [keys=[:name, :total_payroll, :manager_count]] [departments] -> hash
+  %v19 = load_input [key=:departments, chain=[], plan_ref="departments"] One -> array<hash>
+  %v20 = load_field (:v19) [field=:dept, plan_ref="departments.dept"] departments -> hash
+  %v21 = load_field (:v20) [field=:name, plan_ref="departments.dept.name"] departments -> string
+  %v27 = load_field (:v20) [field=:employees, plan_ref="departments.dept.employees"] departments -> array<hash>
+  %v28 = load_field (:v27) [field=:emp, plan_ref="departments.dept.employees.emp"] departments.dept.employees -> hash
+  %v29 = load_field (:v28) [field=:salary, plan_ref="departments.dept.employees.emp.salary"] departments.dept.employees -> integer
+  %v30 = reduce (:v29) [fn=:agg.sum, link=departments.dept.employees.parent] departments -> integer
+  %v31 = constant [value=1] One -> integer
+  %v32 = pull (:v31) [link=departments.dept.employees.parent.parent] departments.dept.employees -> integer
+  %v37 = load_field (:v28) [field=:role, plan_ref="departments.dept.employees.emp.role"] departments.dept.employees -> string
+  %v38 = constant [value="manager"] One -> string
+  %v39 = pull (:v38) [link=departments.dept.employees.parent.parent] departments.dept.employees -> string
+  %v40 = map (:v37, :v39) [fn=:core.eq] departments.dept.employees -> boolean
+  %v41 = pull (:v32, :v40) [link=Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")).source] Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")) -> integer
+  %v42 = reduce (:v41) [fn=:agg.count, link=Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")).source.parent] departments -> integer
+  %v24 = make_object (:v21, :v30, :v42) [keys=[:name, :total_payroll, :manager_count]] departments -> hash
 function __kumi_evaluate:
-  %v1 = load_input [key=:departments, chain=[], plan_ref="departments"] [departments, employees] -> integer
-  %v2 = load_field (:v1) [field=:dept, plan_ref="departments.dept"] [departments, employees] -> integer
-  %v3 = load_field (:v2) [field=:employees, plan_ref="departments.dept.employees"] [departments, employees] -> integer
-  %v4 = load_field (:v3) [field=:emp, plan_ref="departments.dept.employees.emp"] [departments, employees] -> integer
-  %v5 = load_field (:v4) [field=:salary, plan_ref="departments.dept.employees.emp.salary"] [departments, employees] -> integer
-  %v6 = reduce (:v5) [fn=:agg.sum, over_axes=[:employees]] [departments] -> integer
-  %v7 = load_input [key=:departments, chain=[], plan_ref="departments"] [departments, employees] -> string
-  %v8 = load_field (:v7) [field=:dept, plan_ref="departments.dept"] [departments, employees] -> string
-  %v9 = load_field (:v8) [field=:employees, plan_ref="departments.dept.employees"] [departments, employees] -> string
-  %v10 = load_field (:v9) [field=:emp, plan_ref="departments.dept.employees.emp"] [departments, employees] -> string
-  %v11 = load_field (:v10) [field=:role, plan_ref="departments.dept.employees.emp.role"] [departments, employees] -> string
-  %v12 = constant [value="manager"] [] -> string
-  %v13 = axis_broadcast (:v12) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> string
-  %v14 = map (:v11, :v13) [fn=:core.eq] [departments, employees] -> boolean
-  %v15 = constant [value=1] [] -> integer
-  %v16 = constant [value=0] [] -> integer
-  %v17 = axis_broadcast (:v15) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> integer
-  %v18 = axis_broadcast (:v16) [from_axes=[], to_axes=[:departments, :employees]] [departments, employees] -> integer
-  %v19 = select (:v14, :v17, :v18) [departments, employees] -> integer
-  %v20 = reduce (:v19) [fn=:agg.sum, over_axes=[:employees]] [departments] -> integer
-  %v21 = load_input [key=:departments, chain=[], plan_ref="departments"] [departments] -> string
-  %v22 = load_field (:v21) [field=:dept, plan_ref="departments.dept"] [departments] -> string
-  %v23 = load_field (:v22) [field=:name, plan_ref="departments.dept.name"] [departments] -> string
-  %v24 = make_object (:v23, :v6, :v20) [keys=[:name, :total_payroll, :manager_count]] [departments] -> hash
-  %joint_result = make_object (:v6, :v20, :v24) [keys=[:total_payroll, :manager_count, :department_summary]] [] -> hash
+  %v1 = load_input [key=:departments, chain=[], plan_ref="departments"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:dept, plan_ref="departments.dept"] departments -> hash
+  %v3 = load_field (:v2) [field=:employees, plan_ref="departments.dept.employees"] departments -> array<hash>
+  %v4 = load_field (:v3) [field=:emp, plan_ref="departments.dept.employees.emp"] departments.dept.employees -> hash
+  %v5 = load_field (:v4) [field=:salary, plan_ref="departments.dept.employees.emp.salary"] departments.dept.employees -> integer
+  %v6 = reduce (:v5) [fn=:agg.sum, link=departments.dept.employees.parent] departments -> integer
+  %v7 = constant [value=1] One -> integer
+  %v8 = pull (:v7) [link=departments.dept.employees.parent.parent] departments.dept.employees -> integer
+  %v13 = load_field (:v4) [field=:role, plan_ref="departments.dept.employees.emp.role"] departments.dept.employees -> string
+  %v14 = constant [value="manager"] One -> string
+  %v15 = pull (:v14) [link=departments.dept.employees.parent.parent] departments.dept.employees -> string
+  %v16 = map (:v13, :v15) [fn=:core.eq] departments.dept.employees -> boolean
+  %v17 = pull (:v8, :v16) [link=Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")).source] Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")) -> integer
+  %v18 = reduce (:v17) [fn=:agg.count, link=Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")).source.parent] departments -> integer
+  %v21 = load_field (:v2) [field=:name, plan_ref="departments.dept.name"] departments -> string
+  %v22 = make_object (:v21, :v6, :v18) [keys=[:name, :total_payroll, :manager_count]] departments -> hash
+  %joint_result = make_object (:v6, :v18, :v22) [keys=[:total_payroll, :manager_count, :department_summary]] One -> hash

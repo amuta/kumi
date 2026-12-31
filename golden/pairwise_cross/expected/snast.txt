@@ -1,46 +1,50 @@
 (SNAST
   (VALUE xi
-    (InputRef bodies.body.x key_chain=[]) :: [bodies] -> float
-  ) :: [bodies] -> float
+    (InputRef bodies.body.x key_chain=[]) :: bodies -> float
+  ) :: bodies -> float
   (VALUE xj
-    (Call :cross
-      (InputRef bodies.body.x key_chain=[]) :: [bodies] -> float
-    ) :: [bodies, bodies__x] -> float
-  ) :: [bodies, bodies__x] -> float
+    (Pull link=Pair(bodies, bodies, over: One).right
+      (InputRef bodies.body.x key_chain=[]) :: bodies -> float
+    ) :: Pair(bodies, bodies, over: One) -> float
+  ) :: Pair(bodies, bodies, over: One) -> float
   (VALUE mj
-    (Call :cross
-      (InputRef bodies.body.m key_chain=[]) :: [bodies] -> float
-    ) :: [bodies, bodies__x] -> float
-  ) :: [bodies, bodies__x] -> float
+    (Pull link=Pair(bodies, bodies, over: One).right
+      (InputRef bodies.body.m key_chain=[]) :: bodies -> float
+    ) :: Pair(bodies, bodies, over: One) -> float
+  ) :: Pair(bodies, bodies, over: One) -> float
   (VALUE dx
     (Call :core.sub
-      (Ref xj) :: [bodies, bodies__x] -> float
-      (Ref xi) :: [bodies] -> float
-    ) :: [bodies, bodies__x] -> float
-  ) :: [bodies, bodies__x] -> float
+      (Ref xj) :: Pair(bodies, bodies, over: One) -> float
+      (Pull link=Pair(bodies, bodies, over: One).left
+        (Ref xi) :: bodies -> float
+      ) :: Pair(bodies, bodies, over: One) -> float
+    ) :: Pair(bodies, bodies, over: One) -> float
+  ) :: Pair(bodies, bodies, over: One) -> float
   (VALUE dist
     (Call :core.add
       (Call :core.abs
-        (Ref dx) :: [bodies, bodies__x] -> float
-      ) :: [bodies, bodies__x] -> float
-      (InputRef eps key_chain=[]) :: [] -> float
-    ) :: [bodies, bodies__x] -> float
-  ) :: [bodies, bodies__x] -> float
+        (Ref dx) :: Pair(bodies, bodies, over: One) -> float
+      ) :: Pair(bodies, bodies, over: One) -> float
+      (Pull link=Pair(bodies, bodies, over: One).left.parent
+        (InputRef eps key_chain=[]) :: One -> float
+      ) :: Pair(bodies, bodies, over: One) -> float
+    ) :: Pair(bodies, bodies, over: One) -> float
+  ) :: Pair(bodies, bodies, over: One) -> float
   (VALUE accel
-    (Reduce :agg.sum over [bodies__x]
+    (Reduce :agg.sum link=Pair(bodies, bodies, over: One).left
       (Call :core.div
         (Call :core.mul:numeric
-          (Ref mj) :: [bodies, bodies__x] -> float
-          (Ref dx) :: [bodies, bodies__x] -> float
-        ) :: [bodies, bodies__x] -> float
+          (Ref mj) :: Pair(bodies, bodies, over: One) -> float
+          (Ref dx) :: Pair(bodies, bodies, over: One) -> float
+        ) :: Pair(bodies, bodies, over: One) -> float
         (Call :core.mul:numeric
           (Call :core.mul:numeric
-            (Ref dist) :: [bodies, bodies__x] -> float
-            (Ref dist) :: [bodies, bodies__x] -> float
-          ) :: [bodies, bodies__x] -> float
-          (Ref dist) :: [bodies, bodies__x] -> float
-        ) :: [bodies, bodies__x] -> float
-      ) :: [bodies, bodies__x] -> float
-    ) :: [bodies] -> float
-  ) :: [bodies] -> float
+            (Ref dist) :: Pair(bodies, bodies, over: One) -> float
+            (Ref dist) :: Pair(bodies, bodies, over: One) -> float
+          ) :: Pair(bodies, bodies, over: One) -> float
+          (Ref dist) :: Pair(bodies, bodies, over: One) -> float
+        ) :: Pair(bodies, bodies, over: One) -> float
+      ) :: Pair(bodies, bodies, over: One) -> float
+    ) :: bodies -> float
+  ) :: bodies -> float
 )

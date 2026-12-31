@@ -1,19 +1,19 @@
 (SNAST
   (VALUE order_subtotal
     (ImportCall :subtotal
-      (items (InputRef order_items key_chain=[]) :: [] -> array<hash>)
-    ) :: [] -> integer
-  ) :: [] -> integer
+      (items (InputRef order_items key_chain=[]) :: One -> array<hash>)
+    ) :: One -> integer
+  ) :: One -> integer
   (VALUE tax_amount
     (Call :core.mul:numeric
-      (Ref order_subtotal) :: [] -> integer
-      (InputRef tax_rate key_chain=[]) :: [] -> integer
-    ) :: [] -> integer
-  ) :: [] -> integer
+      (Ref order_subtotal) :: One -> integer
+      (InputRef tax_rate key_chain=[]) :: One -> integer
+    ) :: One -> integer
+  ) :: One -> integer
   (VALUE total
     (Call :core.add
-      (Ref order_subtotal) :: [] -> integer
-      (Ref tax_amount) :: [] -> integer
-    ) :: [] -> integer
-  ) :: [] -> integer
+      (Ref order_subtotal) :: One -> integer
+      (Ref tax_amount) :: One -> integer
+    ) :: One -> integer
+  ) :: One -> integer
 )

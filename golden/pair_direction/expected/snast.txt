@@ -1,0 +1,39 @@
+(SNAST
+  (VALUE uid
+    (InputRef users.user.uid key_chain=[]) :: users -> integer
+  ) :: users -> integer
+  (VALUE left_weighted
+    (Reduce :agg.sum link=Pair(users, users, over: One).left
+      (Call :core.add
+        (Pull link=Pair(users, users, over: One).left
+          (Call :core.mul:numeric
+            (Pull link=users.parent
+              (Const 10) :: One -> integer
+            ) :: users -> integer
+            (Ref uid) :: users -> integer
+          ) :: users -> integer
+        ) :: Pair(users, users, over: One) -> integer
+        (Pull link=Pair(users, users, over: One).right
+          (Ref uid) :: users -> integer
+        ) :: Pair(users, users, over: One) -> integer
+      ) :: Pair(users, users, over: One) -> integer
+    ) :: users -> integer
+  ) :: users -> integer
+  (VALUE right_weighted
+    (Reduce :agg.sum link=Pair(users, users, over: One).left
+      (Call :core.add
+        (Call :core.mul:numeric
+          (Pull link=Pair(users, users, over: One).left.parent
+            (Const 10) :: One -> integer
+          ) :: Pair(users, users, over: One) -> integer
+          (Pull link=Pair(users, users, over: One).right
+            (Ref uid) :: users -> integer
+          ) :: Pair(users, users, over: One) -> integer
+        ) :: Pair(users, users, over: One) -> integer
+        (Pull link=Pair(users, users, over: One).left
+          (Ref uid) :: users -> integer
+        ) :: Pair(users, users, over: One) -> integer
+      ) :: Pair(users, users, over: One) -> integer
+    ) :: users -> integer
+  ) :: users -> integer
+)

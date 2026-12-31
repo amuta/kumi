@@ -75,16 +75,12 @@ module Kumi
       end
 
       class IndexRef < Node
-        attr_reader :name, :input_fqn, :axes
+        attr_reader :name, :input_fqn
 
         def initialize(name:, input_fqn:, **k)
           super(**k)
           @name = name.to_sym
           @input_fqn = input_fqn
-        end
-
-        def axes
-          meta[:stamp][:axes]
         end
 
         def accept(visitor) = visitor.respond_to?(:visit_index_ref) ? visitor.visit_index_ref(self) : super
@@ -122,7 +118,7 @@ module Kumi
           visitor.respond_to?(:visit_import_call) ? visitor.visit_import_call(self) : super
         end
 
-        def children = args
+        def children = args + meta.fetch(:given, [])
       end
 
       class Tuple < Node
@@ -189,7 +185,7 @@ module Kumi
         def children = [cond, on_true, on_false]
       end
 
-      # Semantic reduction over explicit axes, with kernel id (e.g., :"agg.sum")
+      # Fold a collection within each row.
       class Fold < Node
         attr_reader :fn, :arg
 
@@ -206,22 +202,36 @@ module Kumi
         def children = [arg]
       end
 
-      # Semantic reduction over explicit axes, with kernel id (e.g., :"agg.sum")
-      class Reduce < Node
-        attr_reader :fn, :over, :arg
+      class Pull < Node
+        attr_reader :link, :arg, :given
 
-        def initialize(fn:, over:, arg:, **k)
+        def initialize(link:, arg:, given: [], **k)
+          super(**k)
+          @link = link
+          @given = given.freeze
+          @arg = arg
+        end
+
+        def accept(visitor) = visitor.respond_to?(:visit_pull) ? visitor.visit_pull(self) : super
+        def children = [arg, *given]
+      end
+
+      class Reduce < Node
+        attr_reader :fn, :link, :arg, :given
+
+        def initialize(fn:, link:, arg:, given: [], **k)
           super(**k)
           @fn = fn.to_sym
-          @over  = Array(over).map!(&:to_sym)
-          @arg   = arg
+          @link = link
+          @given = given.freeze
+          @arg = arg
         end
 
         def accept(visitor)
           visitor.respond_to?(:visit_reduce) ? visitor.visit_reduce(self) : super
         end
 
-        def children = [arg]
+        def children = [arg, *given]
       end
 
       class Declaration < Node

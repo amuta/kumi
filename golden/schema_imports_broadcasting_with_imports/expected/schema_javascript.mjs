@@ -238,45 +238,45 @@ function __kumiSerialize(value, reuse = false) {
   return value;
 }
 export function _item_taxes(input) {
-  let t7 = input["items"];
-  let arr12 = [];
-  for (let items_i9 = 0; items_i9 < t7.length; items_i9++) {
-    let items_el8 = t7[items_i9];
-    let t10 = __kumiDecimal(items_el8["amount"]);
-    let t11 = 0.15;
-    let t6 = __kumiDecimalOp("core.mul:numeric", t10, t11);
-    arr12.push(t6);
-  }
-  return __kumiSerialize(arr12);
-}
-
-export function _total_tax(input) {
-  let t13 = input["items"];
-  let acc18 = __kumiDecimal(0);
-  for (let items_i15 = 0; items_i15 < t13.length; items_i15++) {
-    let items_el14 = t13[items_i15];
-    let t16 = __kumiDecimal(items_el14["amount"]);
-    let t17 = 0.15;
-    let t12 = __kumiDecimalOp("core.mul:numeric", t16, t17);
-    acc18 = __kumiDecimalOp("agg.sum", acc18, t12);
-  }
-  return __kumiSerialize(acc18);
-}
-
-export function evaluate(input, { validate = false } = {}) {
-  if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
   let t8 = input["items"];
-  let acc13 = __kumiDecimal(0);
-  let arr14 = [];
+  let arr13 = [];
   for (let items_i10 = 0; items_i10 < t8.length; items_i10++) {
     let items_el9 = t8[items_i10];
     let t11 = __kumiDecimal(items_el9["amount"]);
     let t12 = 0.15;
     let t7 = __kumiDecimalOp("core.mul:numeric", t11, t12);
-    arr14.push(t7);
-    acc13 = __kumiDecimalOp("agg.sum", acc13, t7);
+    arr13.push(t7);
   }
-  let joint_result = { "item_taxes": arr14, "total_tax": acc13 };
+  return __kumiSerialize(arr13);
+}
+
+export function _total_tax(input) {
+  let t14 = input["items"];
+  let acc19 = __kumiDecimal(0);
+  for (let items_i16 = 0; items_i16 < t14.length; items_i16++) {
+    let items_el15 = t14[items_i16];
+    let t17 = __kumiDecimal(items_el15["amount"]);
+    let t18 = 0.15;
+    let t13 = __kumiDecimalOp("core.mul:numeric", t17, t18);
+    acc19 = __kumiDecimalOp("agg.sum", acc19, t13);
+  }
+  return __kumiSerialize(acc19);
+}
+
+export function evaluate(input, { validate = false } = {}) {
+  if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
+  let t9 = input["items"];
+  let acc14 = __kumiDecimal(0);
+  let arr15 = [];
+  for (let items_i11 = 0; items_i11 < t9.length; items_i11++) {
+    let items_el10 = t9[items_i11];
+    let t12 = __kumiDecimal(items_el10["amount"]);
+    let t13 = 0.15;
+    let t8 = __kumiDecimalOp("core.mul:numeric", t12, t13);
+    arr15.push(t8);
+    acc14 = __kumiDecimalOp("agg.sum", acc14, t8);
+  }
+  let joint_result = { "item_taxes": arr15, "total_tax": acc14 };
   return __kumiSerialize(joint_result);
 }
 

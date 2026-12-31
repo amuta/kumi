@@ -79,10 +79,9 @@
   )
   (VALUE fed_marg
     (Call :sum
-    (Call :__select__
-      (Ref in_br)
+    (Call :where
       (Ref rate)
-      (Const 0)
+      (Ref in_br)
     )
   )
   )

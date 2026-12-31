@@ -8,11 +8,13 @@ module Kumi
       class MacroExpander
         NAST = Kumi::Core::NAST
 
-        def self.expand(func, normalized_args, loc, errors)
-          new(func, normalized_args, loc, errors).expand
+        def self.expand(func, normalized_args, loc, errors, **options)
+          new(func, normalized_args, loc, errors, **options).expand
         end
 
-        def initialize(func, normalized_args, loc, errors)
+        def initialize(func, normalized_args, loc, errors, target: nil, registry: nil)
+          @target = target
+          @registry = registry
           @func = func
           @normalized_args = normalized_args
           @loc = loc
@@ -47,8 +49,10 @@ module Kumi
             build_nast_node(arg_template)
           end
 
+          function = template_hash.fetch("fn")
           NAST::Call.new(
-            fn: template_hash.fetch("fn"),
+            fn: function,
+            opts: @target && @registry.reduce?(function) ? { to: @target } : {},
             args: new_args,
             loc: @loc
           )

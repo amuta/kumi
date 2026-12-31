@@ -1,0 +1,26 @@
+(NAST
+  (VALUE members
+    (InputRef [:groups, :group, :members, :member, :name])
+  )
+  (VALUE big_groups
+    (Call :where
+    (InputRef [:groups, :group, :gid])
+    (Call :"core.gt"
+      (Call :count
+        (Ref members)
+      )
+      (Const 0)
+    )
+  )
+  )
+  (VALUE sizes
+    (Call :count
+    (Call :pull
+      (Ref big_groups)
+      (Call :outer
+        (Ref members)
+      )
+    )
+  )
+  )
+)

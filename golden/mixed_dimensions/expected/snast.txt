@@ -1,22 +1,26 @@
 (SNAST
   (VALUE sum_numbers
-    (Reduce :agg.sum over [numbers]
-      (InputRef numbers.num.value key_chain=[]) :: [numbers] -> integer
-    ) :: [] -> integer
-  ) :: [] -> integer
+    (Reduce :agg.sum link=numbers.parent
+      (InputRef numbers.num.value key_chain=[]) :: numbers -> integer
+    ) :: One -> integer
+  ) :: One -> integer
   (VALUE matrix_sums
-    (Reduce :agg.sum over [row]
-      (InputRef matrix.m.row.r.cell key_chain=[]) :: [matrix, row] -> float
-    ) :: [matrix] -> float
-  ) :: [matrix] -> float
+    (Reduce :agg.sum link=matrix.m.row.parent
+      (InputRef matrix.m.row.r.cell key_chain=[]) :: matrix.m.row -> float
+    ) :: matrix -> float
+  ) :: matrix -> float
   (VALUE mixed_array
     (Tuple
-      (InputRef scalar_val key_chain=[]) :: [] -> integer
-      (Ref sum_numbers) :: [] -> integer
-      (InputRef matrix.m.row.r.cell key_chain=[]) :: [matrix, row] -> float
-    ) :: [matrix, row] -> tuple<integer, integer, float>
-  ) :: [matrix, row] -> tuple<integer, integer, float>
+      (Pull link=matrix.m.row.parent.parent
+        (InputRef scalar_val key_chain=[]) :: One -> integer
+      ) :: matrix.m.row -> integer
+      (Pull link=matrix.m.row.parent.parent
+        (Ref sum_numbers) :: One -> integer
+      ) :: matrix.m.row -> integer
+      (InputRef matrix.m.row.r.cell key_chain=[]) :: matrix.m.row -> float
+    ) :: matrix.m.row -> tuple<integer, integer, float>
+  ) :: matrix.m.row -> tuple<integer, integer, float>
   (VALUE constant
-    (Const 42) :: [] -> integer
-  ) :: [] -> integer
+    (Const 42) :: One -> integer
+  ) :: One -> integer
 )

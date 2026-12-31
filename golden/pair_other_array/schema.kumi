@@ -1,0 +1,18 @@
+schema do
+  input do
+    array :users do
+      hash :user do
+        integer :uid
+        integer :gid
+      end
+    end
+    array :groups do
+      hash :group do
+        integer :gid
+      end
+    end
+  end
+
+  let :uid, input.users.user.uid
+  value :matches, fn(:count_if, input.groups.group.gid == outer(input.users.user.gid), true)
+end

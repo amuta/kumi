@@ -90,7 +90,7 @@ module Kumi
 
             push = pushes.first
             host = push.nests.last
-            return nil unless host
+            return nil unless host&.loop?
             return nil unless push.parent_body.equal?(host.body)
 
             reads = []

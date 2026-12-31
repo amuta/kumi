@@ -6,79 +6,75 @@ module Kumi
       module Passes
         class NASTDimensionalAnalyzerPass < PassBase
           reads :nast_module, :input_table, :registry
-          optional_reads :imported_schemas
-          writes :metadata_table, :declaration_table, :cross_axes, :outer_axes
+          optional_reads :imported_schemas, :macro_calls
+          writes :metadata_table, :declaration_table
+
           def run(errors)
-            nast_module  = get_state(:nast_module, required: true)
-            @input_table = get_state(:input_table, required: true)
-            @registry = get_state(:registry, required: true)
-
-            @metadata_table    = {}
-            @declaration_table = {}
-            @cross_axes        = {}
-            @outer_axes        = {}
-
-            debug "Analyzing NAST module with #{nast_module.decls.size} declarations"
-
-            nast_module.decls.each { |name, decl| analyze_declaration(name, decl, errors) }
-
-            debug "Generated metadata_table with #{@metadata_table.size} entries"
-            debug "Generated declaration_table with #{@declaration_table.size} entries"
-
+            declarations = analyze(errors)
             state.with(:metadata_table, @metadata_table.freeze)
-                 .with(:declaration_table, @declaration_table.freeze)
-                 .with(:cross_axes, @cross_axes.freeze)
-                 .with(:outer_axes, @outer_axes.freeze)
+                 .with(:declaration_table, declarations.transform_values { |m| m.except(:request).freeze }.freeze)
+          end
+
+          protected
+
+          # Pending right sides belong to expression analysis only. Importers
+          # analyze source expressions here too, before emitting their SNAST.
+          def analyze(errors)
+            @inputs = input_table.to_h { |plan| [plan.path_fqn, plan] }
+            @registry = registry
+            @metadata_table = {}
+            @declarations = {}
+            @import_signatures = {}
+
+            nast_module.decls.each do |name, decl|
+              @current_decl_loc = decl.loc
+              Array(macro_calls && macro_calls[name]).each do |call|
+                types = call.args.map { |arg| analyze_expression(arg, errors).fetch(:type) }
+                @registry.resolve(call.fn, types)
+              rescue Core::Functions::OverloadResolver::ResolutionError => e
+                halt_pass!(errors, e.message, location: loc_of(call), type: :type)
+              end
+              body = analyze_expression(decl.body, errors)
+              @declarations[name] = body.slice(:rows, :type, :request, :input_path).merge(kind: decl.kind).freeze
+            end
+            @declarations
           end
 
           private
 
-          def analyze_declaration(name, decl, errors)
-            debug "Analyzing #{name}"
-            # Operator-built calls (input.a + input.b) often carry no loc of
-            # their own; keep the enclosing declaration's loc as a fallback so
-            # axis/scope errors still point somewhere real instead of nowhere.
-            @current_decl_loc = decl.loc
-            result_metadata = analyze_expression(decl.body, errors)
-
-            decl_metadata = {
-              kind: decl.kind,
-              result_type: result_metadata[:type],
-              result_scope: result_metadata[:scope],
-              target_name: name
-            }.freeze
-
-            @metadata_table[node_id(decl)] = decl_metadata
-            @declaration_table[name] = decl_metadata
-
-            debug "  #{name}: #{result_metadata[:type]} in scope #{result_metadata[:scope].inspect}"
-          end
-
           def analyze_expression(expr, errors)
-            case expr
-            when Kumi::Core::NAST::Call         then analyze_call_expression(expr, errors)
-            when Kumi::Core::NAST::ImportCall   then analyze_import_call(expr, errors)
-            when Kumi::Core::NAST::Tuple        then analyze_tuple(expr, errors)
-            when Kumi::Core::NAST::InputRef     then analyze_input_ref(expr)
-            when Kumi::Core::NAST::IndexRef     then analyze_index_ref(expr, errors)
-            when Kumi::Core::NAST::Const        then analyze_const(expr)
-            when Kumi::Core::NAST::Pair         then analyze_pair(expr, errors)
-            when Kumi::Core::NAST::Ref          then analyze_declaration_ref(expr)
-            when Kumi::Core::NAST::Hash         then analyze_hash(expr, errors)
+            analysis =
+              case expr
+              when NAST::Call then analyze_call_expression(expr, errors)
+              when NAST::ImportCall then analyze_import_call(expr, errors)
+              when NAST::InputRef
+                entry = @inputs.fetch(expr.path_fqn)
+                { type: entry.dtype, rows: entry.rows, input_path: entry.source_path }
+              when NAST::IndexRef
+                { type: Types.scalar(:integer), rows: @inputs.fetch(expr.input_fqn).rows }
+              when NAST::Const then { type: Types.normalize(expr.value.class), rows: RowSet.one }
+              when NAST::Ref then @declarations.fetch(expr.name)
+              when NAST::Hash, NAST::Tuple
+                values = expr.children.map { |e| analyze_expression(e, errors) }
+                dtype = expr.is_a?(NAST::Tuple) ? Types.tuple(values.map { |v| v[:type] }) : Types.scalar(:hash)
+                combine(values).merge(type: dtype)
+              when NAST::Pair then analyze_expression(expr.value, errors).slice(:rows, :request).merge(type: Types.scalar(:pair))
+              else raise Errors::CompilerBug, "unknown NAST node type: #{expr.class}"
+              end
 
-            else
-              raise Kumi::Core::Errors::CompilerBug, "unknown NAST node type: #{expr.class}"
-            end
+            @metadata_table[node_id(expr)] = analysis.except(:request).freeze
+            analysis
+          rescue ArgumentError => e
+            halt_pass!(errors, e.message, location: loc_of(expr))
           end
 
           def analyze_call_expression(call, errors)
-            return analyze_cross(call, errors) if call.fn == :cross
-            return analyze_outer(call, errors) if call.fn == :outer
+            return analyze_distinct(call, errors) if call.fn == :distinct
+            return analyze_projection(call, errors) if %i[where pull].include?(call.fn)
+            return analyze_pairing(call, errors) if %i[cross outer].include?(call.fn)
 
-            # Step 1: Analyze arguments to get their types and scopes
             arg_metadata = call.args.map { |arg| analyze_expression(arg, errors) }
-            arg_types    = arg_metadata.map { |m| m[:type] }
-            arg_scopes   = arg_metadata.map { |m| m[:scope] }
+            arg_types = arg_metadata.map { |m| m[:type] }
 
             # Ensure all arg_types are Type objects (defensive programming)
             arg_types = arg_types.map do |t|
@@ -98,8 +94,6 @@ module Kumi
                 t
               end
             end
-
-            debug "    Call #{call.fn}: arg_scopes=#{arg_scopes.inspect}, arg_types=#{arg_types.inspect}"
 
             # Step 2: Resolve function using type-aware overload resolution
             begin
@@ -153,232 +147,174 @@ module Kumi
               throw Passes::PassBase::HALT
             end
 
-            over_collection = arg_types.size == 1 && Types.collection?(arg_types[0])
-            # Axis-merge failures originate deep in the scope math without a node
-            # in scope; attach the call's location here and route through the one
-            # reporting channel instead of letting the bare error escape.
-            result_scope =
-              begin
-                compute_result_scope(function_spec, arg_scopes, over_collection)
-              rescue Kumi::Core::Errors::SemanticError => e
-                halt_pass!(errors, e.message, location: loc_of(call))
+            result =
+              if function_spec.kind == :reduce && !Types.collection?(arg_types.fetch(0))
+                reduction(call, arg_metadata.first, errors)
+              elsif function_spec.kind == :reduce && call.opts&.key?(:to)
+                halt_pass!(errors, "a collection fold cannot name a row target", location: loc_of(call))
+              elsif %i[shift roll].include?(function_spec.id.to_sym)
+                # The offset is a literal parameter, not a lifted value.
+                arg_metadata.first.slice(:rows, :request)
+              else
+                combine(arg_metadata)
               end
-
-            @metadata_table[node_id(call)] = {
-              function: function_spec.id,
-              kind: function_spec.kind,
-              params: function_spec.params,
-              result_type: result_type,
-              result_scope: result_scope,
-              arg_types: arg_types,
-              arg_scopes: arg_scopes,
-              last_axis_token: (function_spec.kind == :reduce ? (arg_scopes.first || []).last : nil) # TODO: REMOVE
-            }.freeze
-
-            debug "    Call #{function_spec.id}: (#{arg_types.join(', ')}) -> #{result_type} in #{result_scope.inspect}"
-            { type: result_type, scope: result_scope }
+            result.merge(function: function_spec.id, kind: function_spec.kind, type: result_type)
           end
 
-          # `cross(v)` re-exposes v's carrier under a fresh, independent axis so
-          # the same array can be combined with itself into a rank-2 (A x A')
-          # intermediate. It is the broadcast-dual of a reduction: reduction drops
-          # the innermost axis token, cross appends a new one over the same
-          # carrier. A later `fn(:sum, ...)` over the rank-2 value reduces the new
-          # (innermost) axis back to A.
-          def analyze_cross(call, errors)
-            halt_pass!(errors, "cross expects exactly one argument", location: call.loc) unless call.args.size == 1
-
-            inner = analyze_expression(call.args.first, errors)
-            src_scope = Array(inner[:scope])
-            halt_pass!(errors, "cross requires an array argument (got a scalar)", location: call.loc) if src_scope.empty?
-
-            parent_axis = src_scope.last
-            child_axis  = :"#{parent_axis}__x"
-            result_scope = src_scope + [child_axis]
-
-            @cross_axes[child_axis] = parent_axis
-
-            @metadata_table[node_id(call)] = {
-              function: call.fn,
-              kind: :cross,
-              cross_axis: child_axis,
-              source_axis: parent_axis,
-              result_type: inner[:type],
-              result_scope: result_scope,
-              arg_scopes: [src_scope]
-            }.freeze
-
-            debug "    Cross: #{src_scope.inspect} -> #{result_scope.inspect} (new axis #{child_axis})"
-            { type: inner[:type], scope: result_scope }
+          def analyze_distinct(call, errors)
+            halt_pass!(errors, "distinct expects one key", location: loc_of(call)) unless call.args.size == 1
+            key = analyze_expression(call.args.first, errors)
+            dtype = key.fetch(:type)
+            unless dtype.is_a?(Types::ScalarType) && %i[integer float boolean string].include?(dtype.kind)
+              halt_pass!(errors, "distinct expects a scalar integer, float, boolean or string key", location: loc_of(call), type: :type)
+            end
+            rows = RowSet.distinct(key.fetch(:rows), call.meta.fetch(:key))
+            { kind: :reduce, function: :distinct, type: dtype, rows:, link: rows.group_path }
           end
 
-          # `outer(v)` re-exposes a value from a DIFFERENT array as a fresh inner
-          # axis. Unlike cross (which mints a `__x` alias over the SAME carrier),
-          # outer keeps the source's real axis but tags it as "free": when later
-          # combined with an unrelated outer scope, the free axis attaches as the
-          # innermost axis instead of erroring. That turns `pixel_x - outer(lx)`
-          # into a (pixels x lights) grid, which `fn(:sum, ...)` reduces back.
-          def analyze_outer(call, errors)
-            halt_pass!(errors, "outer expects exactly one argument", location: call.loc) unless call.args.size == 1
+          def reduction(call, value, errors)
+            source = value.fetch(:rows)
+            target = call.opts&.[](:to)
+            grouping = @declarations.dig(target&.to_sym, :rows)
+            if grouping&.distinct?
+              unless source.one? || grouping.source == source
+                halt_pass!(errors, "cannot group #{source} by #{target} on #{grouping.source}. Define distinct on the same rows.",
+                           location: loc_of(call))
+              end
+              return { rows: grouping, link: grouping.group_path, lift: grouping.source.path_to(source) }
+            end
+            halt_pass!(errors, "reduce function called on a non-collection scalar: #{value[:type]}", location: loc_of(call)) if source.one?
+            link = source.reduction_path(target)
+            { rows: link.to, link: link }
+          end
 
-            inner = analyze_expression(call.args.first, errors)
-            src_scope = Array(inner[:scope])
-            halt_pass!(errors, "outer requires an array argument (got a scalar)", location: call.loc) if src_scope.empty?
+          # A declared array names its container. A filter on the array
+          # selects its declared elements, which can be scalars or objects.
+          def projection_value(node, errors)
+            value = analyze_expression(node, errors)
+            return [node, value] unless Types.array?(value[:type]) && value[:input_path]
 
-            # Mint a distinct axis alias for the outer carrier so it never clashes
-            # with a direct use of the same array, and tag it free so the merge
-            # rule appends it as an inner axis against the surrounding scope.
-            source_axis = src_scope.last
-            outer_axis  = :"#{source_axis}__o"
-            result_scope = src_scope[0...-1] + [outer_axis]
-            @outer_axes[outer_axis] = source_axis
+            path = value.fetch(:input_path)
+            child = @inputs.each_value.find do |entry|
+              entry.source_path.length == path.length + 1 && entry.source_path.take(path.length) == path
+            end
+            return [node, value] unless child
 
-            @metadata_table[node_id(call)] = {
-              function: call.fn,
-              kind: :outer,
-              outer_axis: outer_axis,
-              source_axis: source_axis,
-              result_type: inner[:type],
-              result_scope: result_scope,
-              arg_scopes: [src_scope]
-            }.freeze
+            element = NAST::InputRef.new(path: child.source_path.dup, loc: node.loc)
+            [element, analyze_expression(element, errors)]
+          end
 
-            debug "    Outer: #{src_scope.inspect} -> #{result_scope.inspect} (free axis #{outer_axis} over #{source_axis})"
-            { type: inner[:type], scope: result_scope }
+          def analyze_projection(call, errors)
+            halt_pass!(errors, "#{call.fn} expects two arguments", location: loc_of(call)) unless call.args.size == 2
+            node, source = projection_value(call.args.first, errors)
+            arg = analyze_expression(call.args.last, errors)
+            if call.fn == :pull
+              rows = source.fetch(:rows)
+              requested = arg.fetch(:rows)
+              if arg[:request]
+                rows = RowSet.pair(rows, requested) unless rows.right_path_to(requested)
+                path = rows.right_path_to(requested)
+              else
+                path = rows.path_to(requested)
+              end
+              halt_pass!(errors, "cannot pull #{requested} onto #{rows}", location: loc_of(call)) unless path
+              return { kind: :project, rows:, type: arg[:type], link: path }
+            end
+
+            unless arg[:type] == Types.scalar(:boolean)
+              halt_pass!(errors, "where requires a boolean condition, got #{arg[:type]}", location: loc_of(call), type: :type)
+            end
+            context = combine([source, arg])
+            rows = RowSet.where(context.fetch(:rows), call.meta.fetch(:key))
+            { kind: :where, type: source.fetch(:type), rows:, value: node,
+              links: context.fetch(:links), link: rows.path_to(rows.source) }
+          end
+
+          def analyze_pairing(call, errors)
+            halt_pass!(errors, "#{call.fn} expects exactly one argument", location: loc_of(call)) unless call.args.size == 1
+            value = analyze_expression(call.args.first, errors)
+            source = value.fetch(:rows)
+            halt_pass!(errors, "#{call.fn} requires an array argument (got a scalar)", location: loc_of(call)) if source.one?
+
+            return { type: value[:type], rows: source, request: true, kind: :identity } if call.fn == :outer
+
+            rows = RowSet.pair(source, source, over: source.reduction_path.to)
+            { type: value[:type], rows: rows, link: rows.right_path_to(source), kind: :pull }
+          end
+
+          # Resolve all arguments together. An expression of scalars and
+          # requests on one source is computed there until an ordinary
+          # non-scalar argument supplies its left side.
+          def combine(values)
+            requests, ordinary = values.partition { |m| m[:request] }
+            rows = RowSet.combine(ordinary.map { |m| m.fetch(:rows) })
+            pending = rows.one? && !requests.empty?
+            sources = requests.map { |m| m.fetch(:rows) }.uniq
+            if pending
+              raise ArgumentError, "cannot combine outer requests for #{sources.join(' and ')} without a left side" if sources.size > 1
+
+              rows = sources.first
+            else
+              sources.each { |source| rows = RowSet.pair(rows, source) unless rows.right_path_to(source) }
+            end
+
+            links = values.map do |m|
+              source = m.fetch(:rows)
+              m[:request] && !pending ? rows.right_path_to(source) : rows.path_to(source)
+            end
+            { rows: rows, request: pending, links: links.freeze }
           end
 
           def analyze_import_call(call, errors)
-            # Analyze arguments
-            arg_metadata = call.args.map { |arg| analyze_expression(arg, errors) }
-            arg_types = arg_metadata.map { |m| m[:type] }
-            arg_scopes = arg_metadata.map { |m| m[:scope] }
+            args = call.args.map { |arg| analyze_expression(arg, errors) }
+            context = combine(args)
+            import = imported_schemas&.fetch(call.fn_name, nil)
+            halt_pass!(errors, "imported function `#{call.fn_name}` not found", node: call) unless import
+            child = import.fetch(:analyzed_state)
+            signature = @import_signatures[call.fn_name] ||=
+              self.class.new(import[:source_root], child).analyze(errors).fetch(call.fn_name)
 
-            # Get the imported schemas from state
-            imported_schemas = get_state(:imported_schemas, required: false) || {}
-            import_meta = imported_schemas[call.fn_name]
+            bindings = { RowSet.one => context.fetch(:rows) }
+            actuals = call.input_mapping_keys.zip(args).to_h.transform_keys(&:to_sym)
+            child[:input_table].each do |plan|
+              next unless plan.element_rows
 
-            unless import_meta
-              report_error(errors, "imported function `#{call.fn_name}` not found", location: call.loc)
-              return { type: Types.scalar(:any), scope: [] }
+              root, *tail = plan.source_path
+              actual = actuals[root]
+              next unless actual
+
+              caller_path = actual[:input_path]
+              mapped = caller_path && @inputs[(caller_path + tail).join(".")]&.element_rows
+              halt_pass!(errors, "import `#{call.fn_name}` requires an array input for #{plan.path_fqn}", node: call) unless mapped
+              bindings[plan.element_rows] = mapped
             end
 
-            # Get the analyzed state of the source schema
-            analyzed_state = import_meta[:analyzed_state]
-            src_declaration_table = analyzed_state[:declaration_table] || {}
-
-            # Look up the imported declaration in the source schema
-            src_decl_meta = src_declaration_table[call.fn_name]
-            unless src_decl_meta
-              report_error(errors, "declaration `#{call.fn_name}` not found in imported schema", location: call.loc)
-              return { type: Types.scalar(:any), scope: [] }
+            arguments = call.meta.fetch(:arguments)
+            bindings[:input_arguments] = arguments
+            rows = signature.fetch(:rows).remap(one: context[:rows], arguments:) { |input| bindings.fetch(input) }
+            # A caller-side pull may need a predicate which was computed only
+            # inside the callee. Resolve it on the bound inputs in this scope.
+            conditions = (rows.conditions - context[:rows].conditions).to_h do |where|
+              predicate = where.condition.to_nast(call.loc)
+              result = analyze_expression(predicate, errors)
+              link = result[:request] && where.source.right_path_to(result[:rows])
+              link ||= where.source.path_to(result[:rows])
+              halt_pass!(errors, "cannot project imported condition on #{result[:rows]} onto #{where.source}", node: call) unless link
+              [where, [predicate, link]]
             end
-
-            result_type = src_decl_meta[:result_type] || Types.scalar(:any)
-            # ImportCall broadcasts over argument scopes (like elementwise functions)
-            result_scope = lub_by_prefix(arg_scopes)
-
-            @metadata_table[node_id(call)] = {
-              kind: :import_call,
-              result_type: result_type,
-              result_scope: result_scope,
-              imported_fn: call.fn_name,
-              arg_types: arg_types,
-              arg_scopes: arg_scopes
-            }.freeze
-
-            debug "    ImportCall #{call.fn_name}: -> #{result_type} in #{result_scope.inspect}"
-            { type: result_type, scope: result_scope }
-          end
-
-          def analyze_tuple(node, errors)
-            elems           = node.args.map { |e| analyze_expression(e, errors) }
-            element_types   = elems.map { |m| m[:type] }
-            element_scopes  = elems.map { |m| m[:scope] }
-            result_scope    = lub_by_prefix(element_scopes)
-
-            # Create TupleType from element Types
-            result_type = Types.tuple(element_types)
-
-            @metadata_table[node_id(node)] = {
-              parameter_names: [],
-              result_type: result_type,
-              result_scope: result_scope,
-              arg_types: element_types,
-              arg_scopes: element_scopes,
-              last_axis_token: nil
-            }.freeze
-
-            debug "    Tuple: (#{element_types.join(', ')}) -> #{result_type} in #{result_scope.inspect}"
-            { type: result_type, scope: result_scope }
-          end
-
-          def analyze_hash(node, errors)
-            fields = node.pairs.map { |e| analyze_expression(e, errors) }
-            fields_scopes = fields.map { |m| m[:scope] }
-            scope = lub_by_prefix(fields_scopes)
-            dtype = Types.scalar(:hash)
-
-            @metadata_table[node_id(node)] = {
-              type: dtype,
-              scope: scope
-            }.freeze
-          end
-
-          def analyze_pair(node, errors)
-            value_node = analyze_expression(node.value, errors)
-            dtype = Types.scalar(:pair)
-
-            @metadata_table[node_id(node)] = {
-              type: dtype,
-              scope: value_node[:scope]
-            }.freeze
-          end
-
-          # STRICT: requires entry with :axes and :dtype (no fallbacks)
-          def analyze_input_ref(input_ref)
-            entry = @input_table.find { |imp| imp[:path_fqn] == input_ref.path_fqn }
-            entry or raise Kumi::Core::Errors::CompilerBug, "input path not found in input_table: #{input_ref.path_fqn}"
-
-            axes  = entry.axes
-            dtype = entry.dtype
-
-            { type: dtype, scope: axes }
-          end
-
-          def analyze_const(node)
-            type = Types.normalize(node.value.class)
-            meta = { type: type, scope: [] }
-
-            @metadata_table[node_id(node)] = meta
-          end
-
-          def analyze_index_ref(node, _errors)
-            meta = @input_table.find { _1.path_fqn == node.input_fqn } or
-              raise Kumi::Core::Errors::CompilerBug, "no input plan for index ref #{node.name.inspect} (fqn #{node.input_fqn.inspect})"
-            axes = Array(meta[:axes])
-            type = Types.scalar(:integer)
-
-            debug "    IndexRef #{node.name}: input_fqn=#{node.input_fqn}, axes=#{axes.inspect}"
-
-            @metadata_table[node_id(node)] = { type:, scope: axes }.freeze
-            { type:, scope: axes }
-          end
-
-          def analyze_declaration_ref(ref)
-            meta = @declaration_table.fetch(ref.name)
-            @metadata_table[node_id(ref)] = {
-              kind: :ref,
-              result_type: meta[:result_type],
-              result_scope: meta[:result_scope],
-              referenced_name: ref.name
-            }.freeze
-            { type: meta[:result_type], scope: meta[:result_scope] }
+            groups = (rows.groupings - context[:rows].groupings).to_h do |group|
+              key = group.key.to_nast(call.loc)
+              analyze_expression(key, errors)
+              [group, key]
+            end
+            { rows: rows, request: signature[:request] || context[:request], type: signature[:type],
+              conditions:, groups:, links: context.fetch(:links), bindings: bindings.freeze }
           end
 
           # Best available location for an error about `call`. Prefer the call's
           # own loc; many operator-built calls (input.a + input.b) have none, so
           # fall back to the first argument that carries a loc, then to the
-          # enclosing declaration. This keeps axis/type errors pointing at real
+          # enclosing declaration. This keeps row/type errors pointing at real
           # source even when the operator node itself was never stamped.
           def loc_of(call)
             call.loc || first_arg_loc(call) || @current_decl_loc
@@ -392,82 +328,6 @@ module Kumi
               return loc if loc
             end
             nil
-          end
-
-          def compute_result_scope(function_spec, arg_scopes, over_collection = false)
-            case function_spec.kind
-            when :elementwise, :constructor
-              lub_by_prefix(arg_scopes)
-            when :reduce
-              if over_collection
-                lub_by_prefix(arg_scopes)
-              else
-                child = arg_scopes.first || []
-                child[0...-1]
-              end
-            else
-              []
-            end
-          end
-
-          def lub_by_prefix(list)
-            return [] if list.empty?
-
-            candidate = list.max_by(&:length)
-            mergeable = list.all? do |axes|
-              axes.each_with_index.all? { |tok, i| candidate[i] == tok }
-            end
-            return candidate if mergeable
-
-            # Plain prefix merge failed. If the divergence is purely due to `outer`
-            # (free) axes, build the outer product: the shared bound prefix plus
-            # every free axis encountered, in stable order.
-            merged = merge_with_outer_axes(list)
-            return merged if merged
-
-            raise Kumi::Core::Errors::SemanticError, axis_merge_error(list)
-          end
-
-          # Explain an axis-merge failure in domain terms, distinguishing a plain
-          # tree/prefix mismatch from a case that involved `outer` (so the author
-          # isn't left guessing why two arrays wouldn't combine).
-          def axis_merge_error(list)
-            involved_outer = list.flatten.uniq.any? { |a| @outer_axes&.key?(a) }
-            bound_of = ->(axes) { axes.reject { |a| @outer_axes&.key?(a) } }
-            details = "axes #{list.map(&:inspect).join(' and ')}"
-
-            if involved_outer
-              "cannot combine #{details}: their bound axes #{list.map { |a| bound_of.call(a).inspect }.join(' vs ')} " \
-                "come from different arrays. `outer` only pairs ONE surrounding array with the outer'd one — " \
-                "reduce (e.g. fn(:sum, ...)) one side to a shared level before combining."
-            else
-              "cannot combine #{details}: they come from different/unrelated arrays and neither axis list is a " \
-                "prefix of the other. Reduce one to a shared level (e.g. fn(:sum, ...)) before combining them."
-            end
-          end
-
-          # Combine axis-lists that diverge only on free (outer-introduced) axes.
-          # Each list splits into [bound prefix, free axes]; the bound prefixes
-          # must be prefix-compatible, then we append the union of free axes.
-          # Returns nil if the lists diverge on a BOUND axis (a real error).
-          def merge_with_outer_axes(list)
-            return nil if @outer_axes.nil? || @outer_axes.empty?
-
-            bound_lists = []
-            free_axes   = []
-            list.each do |axes|
-              bound_lists << axes.reject { |a| @outer_axes.key?(a) }
-              axes.each { |a| free_axes << a if @outer_axes.key?(a) && !free_axes.include?(a) }
-            end
-            return nil if free_axes.empty?
-
-            bound_candidate = bound_lists.max_by(&:length) || []
-            ok = bound_lists.all? do |b|
-              b.each_with_index.all? { |tok, i| bound_candidate[i] == tok }
-            end
-            return nil unless ok
-
-            bound_candidate + free_axes
           end
 
           def node_id(node) = "#{node.class}_#{node.id}"

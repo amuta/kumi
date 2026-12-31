@@ -1,74 +1,74 @@
 function double:
-  %v1 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> float
-  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] [items] -> float
-  %v3 = load_field (:v2) [field=:price, plan_ref="items.item.price"] [items] -> float
-  %v4 = constant [value=2.0] [] -> float
-  %v5 = axis_broadcast (:v4) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v6 = map (:v3, :v5) [fn=:core.mul:numeric] [items] -> float
+  %v1 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] items -> hash
+  %v3 = load_field (:v2) [field=:price, plan_ref="items.item.price"] items -> float
+  %v4 = constant [value=2.0] One -> float
+  %v5 = pull (:v4) [link=items.parent] items -> float
+  %v6 = map (:v3, :v5) [fn=:core.mul:numeric] items -> float
 function dj:
-  %v9 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> float
-  %v10 = load_field (:v9) [field=:item, plan_ref="items.item"] [items] -> float
-  %v11 = load_field (:v10) [field=:price, plan_ref="items.item.price"] [items] -> float
-  %v12 = constant [value=2.0] [] -> float
-  %v13 = axis_broadcast (:v12) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v14 = map (:v11, :v13) [fn=:core.mul:numeric] [items] -> float
-  %v7 = axis_cross (:v14) [axis=:items__x, source_axis=:items] [items, items__x] -> float
+  %v9 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v10 = load_field (:v9) [field=:item, plan_ref="items.item"] items -> hash
+  %v11 = load_field (:v10) [field=:price, plan_ref="items.item.price"] items -> float
+  %v12 = constant [value=2.0] One -> float
+  %v13 = pull (:v12) [link=items.parent] items -> float
+  %v14 = map (:v11, :v13) [fn=:core.mul:numeric] items -> float
+  %v8 = pull (:v14) [link=Pair(items, items, over: One).right] Pair(items, items, over: One) -> float
 function pair_total:
-  %v11 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> float
-  %v12 = load_field (:v11) [field=:item, plan_ref="items.item"] [items] -> float
-  %v13 = load_field (:v12) [field=:price, plan_ref="items.item.price"] [items] -> float
-  %v14 = constant [value=2.0] [] -> float
-  %v15 = axis_broadcast (:v14) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v16 = map (:v13, :v15) [fn=:core.mul:numeric] [items] -> float
-  %v17 = axis_cross (:v16) [axis=:items__x, source_axis=:items] [items, items__x] -> float
-  %v10 = reduce (:v17) [fn=:agg.sum, over_axes=[:items__x]] [items] -> float
+  %v11 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v12 = load_field (:v11) [field=:item, plan_ref="items.item"] items -> hash
+  %v13 = load_field (:v12) [field=:price, plan_ref="items.item.price"] items -> float
+  %v14 = constant [value=2.0] One -> float
+  %v15 = pull (:v14) [link=items.parent] items -> float
+  %v16 = map (:v13, :v15) [fn=:core.mul:numeric] items -> float
+  %v17 = pull (:v16) [link=Pair(items, items, over: One).right] Pair(items, items, over: One) -> float
+  %v10 = reduce (:v17) [fn=:agg.sum, link=Pair(items, items, over: One).left] items -> float
 function self_diff:
-  %v16 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> float
-  %v17 = load_field (:v16) [field=:item, plan_ref="items.item"] [items] -> float
-  %v18 = load_field (:v17) [field=:price, plan_ref="items.item.price"] [items] -> float
-  %v19 = constant [value=2.0] [] -> float
-  %v20 = axis_broadcast (:v19) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v21 = map (:v18, :v20) [fn=:core.mul:numeric] [items] -> float
-  %v22 = axis_cross (:v21) [axis=:items__x, source_axis=:items] [items, items__x] -> float
-  %v13 = axis_broadcast (:v21) [from_axes=[:items], to_axes=[:items, :items__x]] [items, items__x] -> float
-  %v14 = map (:v22, :v13) [fn=:core.sub] [items, items__x] -> float
-  %v15 = reduce (:v14) [fn=:agg.sum, over_axes=[:items__x]] [items] -> float
+  %v16 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v17 = load_field (:v16) [field=:item, plan_ref="items.item"] items -> hash
+  %v18 = load_field (:v17) [field=:price, plan_ref="items.item.price"] items -> float
+  %v19 = constant [value=2.0] One -> float
+  %v20 = pull (:v19) [link=items.parent] items -> float
+  %v21 = map (:v18, :v20) [fn=:core.mul:numeric] items -> float
+  %v22 = pull (:v21) [link=Pair(items, items, over: One).right] Pair(items, items, over: One) -> float
+  %v13 = pull (:v21) [link=Pair(items, items, over: One).left] Pair(items, items, over: One) -> float
+  %v14 = map (:v22, :v13) [fn=:core.sub] Pair(items, items, over: One) -> float
+  %v15 = reduce (:v14) [fn=:agg.sum, link=Pair(items, items, over: One).left] items -> float
 function idx_i:
-  %v16 = axis_index [axis=:items] [items] -> integer
+  %v16 = index items -> integer
 function idx_j:
-  %v19 = axis_index [axis=:items] [items] -> integer
-  %v17 = axis_cross (:v19) [axis=:items__x, source_axis=:items] [items, items__x] -> integer
+  %v19 = index items -> integer
+  %v18 = pull (:v19) [link=Pair(items, items, over: One).right] Pair(items, items, over: One) -> integer
 function rank:
-  %v29 = axis_index [axis=:items] [items] -> integer
-  %v30 = axis_cross (:v29) [axis=:items__x, source_axis=:items] [items, items__x] -> integer
-  %v21 = axis_broadcast (:v29) [from_axes=[:items], to_axes=[:items, :items__x]] [items, items__x] -> integer
-  %v22 = map (:v30, :v21) [fn=:core.lt] [items, items__x] -> boolean
-  %v23 = constant [value=1] [] -> integer
-  %v24 = constant [value=0] [] -> integer
-  %v25 = axis_broadcast (:v23) [from_axes=[], to_axes=[:items, :items__x]] [items, items__x] -> integer
-  %v26 = axis_broadcast (:v24) [from_axes=[], to_axes=[:items, :items__x]] [items, items__x] -> integer
-  %v27 = select (:v22, :v25, :v26) [items, items__x] -> integer
-  %v28 = reduce (:v27) [fn=:agg.sum, over_axes=[:items__x]] [items] -> integer
+  %v29 = index items -> integer
+  %v30 = pull (:v29) [link=Pair(items, items, over: One).right] Pair(items, items, over: One) -> integer
+  %v21 = pull (:v29) [link=Pair(items, items, over: One).left] Pair(items, items, over: One) -> integer
+  %v22 = map (:v30, :v21) [fn=:core.lt] Pair(items, items, over: One) -> boolean
+  %v23 = constant [value=1] One -> integer
+  %v24 = pull (:v23) [link=Pair(items, items, over: One).left.parent] Pair(items, items, over: One) -> integer
+  %v25 = constant [value=0] One -> integer
+  %v26 = pull (:v25) [link=Pair(items, items, over: One).left.parent] Pair(items, items, over: One) -> integer
+  %v27 = select (:v22, :v24, :v26) Pair(items, items, over: One) -> integer
+  %v28 = reduce (:v27) [fn=:agg.sum, link=Pair(items, items, over: One).left] items -> integer
 function __kumi_evaluate:
-  %v1 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> float
-  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] [items] -> float
-  %v3 = load_field (:v2) [field=:price, plan_ref="items.item.price"] [items] -> float
-  %v4 = constant [value=2.0] [] -> float
-  %v5 = axis_broadcast (:v4) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v6 = map (:v3, :v5) [fn=:core.mul:numeric] [items] -> float
-  %v7 = axis_cross (:v6) [axis=:items__x, source_axis=:items] [items, items__x] -> float
-  %v8 = reduce (:v7) [fn=:agg.sum, over_axes=[:items__x]] [items] -> float
-  %v9 = axis_broadcast (:v6) [from_axes=[:items], to_axes=[:items, :items__x]] [items, items__x] -> float
-  %v10 = map (:v7, :v9) [fn=:core.sub] [items, items__x] -> float
-  %v11 = reduce (:v10) [fn=:agg.sum, over_axes=[:items__x]] [items] -> float
-  %v12 = axis_index [axis=:items] [items] -> integer
-  %v13 = axis_cross (:v12) [axis=:items__x, source_axis=:items] [items, items__x] -> integer
-  %v14 = axis_broadcast (:v12) [from_axes=[:items], to_axes=[:items, :items__x]] [items, items__x] -> integer
-  %v15 = map (:v13, :v14) [fn=:core.lt] [items, items__x] -> boolean
-  %v16 = constant [value=1] [] -> integer
-  %v17 = constant [value=0] [] -> integer
-  %v18 = axis_broadcast (:v16) [from_axes=[], to_axes=[:items, :items__x]] [items, items__x] -> integer
-  %v19 = axis_broadcast (:v17) [from_axes=[], to_axes=[:items, :items__x]] [items, items__x] -> integer
-  %v20 = select (:v15, :v18, :v19) [items, items__x] -> integer
-  %v21 = reduce (:v20) [fn=:agg.sum, over_axes=[:items__x]] [items] -> integer
-  %joint_result = make_object (:v8, :v11, :v21) [keys=[:pair_total, :self_diff, :rank]] [] -> hash
+  %v1 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] items -> hash
+  %v3 = load_field (:v2) [field=:price, plan_ref="items.item.price"] items -> float
+  %v4 = constant [value=2.0] One -> float
+  %v5 = pull (:v4) [link=items.parent] items -> float
+  %v6 = map (:v3, :v5) [fn=:core.mul:numeric] items -> float
+  %v7 = pull (:v6) [link=Pair(items, items, over: One).right] Pair(items, items, over: One) -> float
+  %v8 = reduce (:v7) [fn=:agg.sum, link=Pair(items, items, over: One).left] items -> float
+  %v9 = pull (:v6) [link=Pair(items, items, over: One).left] Pair(items, items, over: One) -> float
+  %v10 = map (:v7, :v9) [fn=:core.sub] Pair(items, items, over: One) -> float
+  %v11 = reduce (:v10) [fn=:agg.sum, link=Pair(items, items, over: One).left] items -> float
+  %v12 = index items -> integer
+  %v13 = pull (:v12) [link=Pair(items, items, over: One).right] Pair(items, items, over: One) -> integer
+  %v14 = pull (:v12) [link=Pair(items, items, over: One).left] Pair(items, items, over: One) -> integer
+  %v15 = map (:v13, :v14) [fn=:core.lt] Pair(items, items, over: One) -> boolean
+  %v16 = constant [value=1] One -> integer
+  %v17 = pull (:v16) [link=Pair(items, items, over: One).left.parent] Pair(items, items, over: One) -> integer
+  %v18 = constant [value=0] One -> integer
+  %v19 = pull (:v18) [link=Pair(items, items, over: One).left.parent] Pair(items, items, over: One) -> integer
+  %v20 = select (:v15, :v17, :v19) Pair(items, items, over: One) -> integer
+  %v21 = reduce (:v20) [fn=:agg.sum, link=Pair(items, items, over: One).left] items -> integer
+  %joint_result = make_object (:v8, :v11, :v21) [keys=[:pair_total, :self_diff, :rank]] One -> hash

@@ -22,7 +22,7 @@ module DocsPortal
     ["snast",             "SNAST",              "text", "Semantic AST stamped with dimensional and type metadata."],
     ["dfir",              "DFIR",               "text", "First graph-shaped layer: dataflow, access paths, inlined imports."],
     ["dfir_optimized",    "DFIR (optimized)",   "text", "After CSE, dedup, and broadcast cleanup."],
-    ["vecir",             "VecIR",              "text", "Axis-aware value semantics; every value stamped with axes + dtype."],
+    ["vecir",             "VecIR",              "text", "Each value carries its row set and data type."],
     ["loopir",            "LoopIR",             "text", "Execution layer: explicit loop nests, accumulators, indexed reads."],
     ["schema_ruby",       "Emitted Ruby",       "ruby", "Final dependency-free Ruby emitted from LoopIR."],
     ["schema_javascript", "Emitted JavaScript", "javascript", "The same schema emitted as JavaScript with identical semantics."]

@@ -1,0 +1,18 @@
+schema do
+  input do
+    array :items do
+      hash :item do
+        string :name
+        string :category
+        integer :amount
+      end
+    end
+  end
+
+  let :amount, input.items.item.amount
+  let :positive, where(amount, amount > 0)
+  value :names, pull(positive, input.items.item.name)
+  value :positive_total, fn(:sum, positive)
+  value :categories, distinct(input.items.item.category)
+  value :totals, fn(:sum, amount, to: :categories)
+end

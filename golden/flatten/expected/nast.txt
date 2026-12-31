@@ -1,0 +1,12 @@
+(NAST
+  (VALUE total
+    (Call :count
+    (InputRef [:groups, :group, :members, :member, :name])
+  )
+  )
+  (VALUE explicit
+    (Call :count
+    (InputRef [:groups, :group, :members, :member, :name])
+  )
+  )
+)

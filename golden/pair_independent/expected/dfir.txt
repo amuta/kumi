@@ -1,0 +1,19 @@
+function uid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+function grid:
+  %v4 = decl_ref [name=:uid] users -> integer
+  %v5 = pull (:v4) [link=Pair(users, users, over: One).right] Pair(users, users, over: One) -> integer
+  %v6 = pull (:v5) [link=Pair(Pair(users, users, over: One), Pair(users, users, over: One), over: users).left] Pair(Pair(users, users, over: One), Pair(users, users, over: One), over: users) -> integer
+  %v7 = decl_ref [name=:uid] users -> integer
+  %v8 = pull (:v7) [link=Pair(users, users, over: One).right] Pair(users, users, over: One) -> integer
+  %v9 = pull (:v8) [link=Pair(Pair(users, users, over: One), Pair(users, users, over: One), over: users).right] Pair(Pair(users, users, over: One), Pair(users, users, over: One), over: users) -> integer
+  %v10 = map (:v6, :v9) [fn=:core.add] Pair(Pair(users, users, over: One), Pair(users, users, over: One), over: users) -> integer
+function totals:
+  %v11 = decl_ref [name=:grid] Pair(Pair(users, users, over: One), Pair(users, users, over: One), over: users) -> integer
+  %v12 = reduce (:v11) [fn=:agg.sum, link=Pair(Pair(users, users, over: One), Pair(users, users, over: One), over: users).left] Pair(users, users, over: One) -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:grid] Pair(Pair(users, users, over: One), Pair(users, users, over: One), over: users) -> integer
+  %joint_value_1 = decl_ref [name=:totals] Pair(users, users, over: One) -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1) [keys=[:grid, :totals]] One -> hash

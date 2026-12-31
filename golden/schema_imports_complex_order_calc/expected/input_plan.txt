@@ -3,7 +3,7 @@ orders: array (array) access_mode=element
   └─> order: element_access
   order: hash (hash)
     └─> id: property_access
-    └─> items: property_access → array_loop
+    └─> items: property_access
     └─> shipping_cost: property_access
     id: string
     items: array (array) access_mode=element

@@ -1,0 +1,59 @@
+function uid:
+  %v4 = load_input [key=:users] One -> "unknown"
+  %arr9 = array_init One -> "unknown"
+  %users_el5 = loop_start (:v4) [index=:users_i6] users -> "unknown"
+    %v7 = load_field (:users_el5) [field=:uid] One -> integer
+    array_push (:arr9, :v7) One -> "unknown"
+  loop_end users -> "unknown"
+function people:
+  %v13 = load_input [key=:users] One -> "unknown"
+  %arr20 = array_init One -> "unknown"
+  %users_el14 = loop_start (:v13) [index=:users_i15] users -> "unknown"
+    %v16 = load_field (:users_el14) [field=:uid] One -> integer
+    %v17 = constant [value=0] One -> integer
+    %v8 = kernel_call (:v16, :v17) [fn=:core.gt] users -> boolean
+    guard_start (:v8) Where(users, core.gt(users.user.uid, 0)) -> "unknown"
+      %v18 = load_field (:users_el14) [field=:uid] One -> integer
+      array_push (:arr20, :v18) One -> "unknown"
+    guard_end Where(users, core.gt(users.user.uid, 0)) -> "unknown"
+  loop_end users -> "unknown"
+function names:
+  %v21 = load_input [key=:users] One -> "unknown"
+  %arr28 = array_init One -> "unknown"
+  %users_el22 = loop_start (:v21) [index=:users_i23] users -> "unknown"
+    %v24 = load_field (:users_el22) [field=:uid] One -> integer
+    %v25 = constant [value=0] One -> integer
+    %v16 = kernel_call (:v24, :v25) [fn=:core.gt] users -> boolean
+    guard_start (:v16) Where(users, core.gt(users.user.uid, 0)) -> "unknown"
+      %v26 = load_field (:users_el22) [field=:name] One -> string
+      array_push (:arr28, :v26) One -> "unknown"
+    guard_end Where(users, core.gt(users.user.uid, 0)) -> "unknown"
+  loop_end users -> "unknown"
+function lowest:
+  %v27 = load_input [key=:users] One -> "unknown"
+  %acc33 = acc_init [fn=:agg.min, init=nil, nil_init=true] One -> integer
+  %users_el28 = loop_start (:v27) [index=:users_i29] users -> "unknown"
+    %v30 = load_field (:users_el28) [field=:uid] One -> integer
+    %v31 = constant [value=0] One -> integer
+    %v25 = kernel_call (:v30, :v31) [fn=:core.gt] users -> boolean
+    guard_start (:v25) Where(users, core.gt(users.user.uid, 0)) -> "unknown"
+      %v32 = load_field (:users_el28) [field=:uid] One -> integer
+      acc_step (:acc33, :v32) [fn=:agg.min, nil_init=true] One -> integer
+    guard_end Where(users, core.gt(users.user.uid, 0)) -> "unknown"
+  loop_end users -> "unknown"
+function __kumi_evaluate:
+  %v16 = load_input [key=:users] One -> "unknown"
+  %acc22 = acc_init [fn=:agg.min, init=nil, nil_init=true] One -> integer
+  %arr25 = array_init One -> "unknown"
+  %users_el17 = loop_start (:v16) [index=:users_i18] users -> "unknown"
+    %v19 = load_field (:users_el17) [field=:uid] One -> integer
+    %v20 = constant [value=0] One -> integer
+    %v9 = kernel_call (:v19, :v20) [fn=:core.gt] users -> boolean
+    guard_start (:v9) Where(users, core.gt(users.user.uid, 0)) -> "unknown"
+      %v21 = load_field (:users_el17) [field=:uid] One -> integer
+      acc_step (:acc22, :v21) [fn=:agg.min, nil_init=true] One -> integer
+      %v23 = load_field (:users_el17) [field=:name] One -> string
+      array_push (:arr25, :v23) One -> "unknown"
+    guard_end Where(users, core.gt(users.user.uid, 0)) -> "unknown"
+  loop_end users -> "unknown"
+  %joint_result = make_object (:arr25, :acc22) [keys=[:names, :lowest]] One -> hash

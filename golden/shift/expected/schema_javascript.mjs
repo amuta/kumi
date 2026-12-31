@@ -89,8 +89,8 @@ export function _shift_right_zero(input) {
     let t10_j = cells_i6 - (1);
     let t10 = t10_j >= 0 && t10_j < t8;
     let t11 = 0;
-    let t1 = t10 ? t9 : t11;
-    arr12.push(t1);
+    let t3 = t10 ? t9 : t11;
+    arr12.push(t3);
   }
   return arr12;
 }
@@ -106,8 +106,8 @@ export function _shift_left_zero(input) {
     let t13_j = cells_i9 - (-1);
     let t13 = t13_j >= 0 && t13_j < t11;
     let t14 = 0;
-    let t4 = t13 ? t12 : t14;
-    arr15.push(t4);
+    let t6 = t13 ? t12 : t14;
+    arr15.push(t6);
   }
   return arr15;
 }

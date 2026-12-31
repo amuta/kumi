@@ -17,6 +17,7 @@ module Kumi
             plans  = get_state(:input_table, required: true) # Array<InputPlan>
             by_fqn = plans.each_with_object({}) { |p, h| h[p.path_fqn.to_s] = p }
             mod    = get_state(:snast_module, required: true)
+            @annotated = {}.compare_by_identity
             annotate!(mod, by_fqn)
             state
           end
@@ -24,6 +25,9 @@ module Kumi
           private
 
           def annotate!(node, by_fqn)
+            return if @annotated[node]
+
+            @annotated[node] = true
             case node
             when NAST::InputRef
               annotate_input_ref!(node, by_fqn)
@@ -64,7 +68,6 @@ module Kumi
 
             dbg_dump(
               title: "InputRef #{plan.path_fqn}",
-              open_axis: plan.respond_to?(:open_axis) ? plan.open_axis : nil,
               steps: steps,
               tail: tail,
               base_sym: base_sym,
@@ -78,7 +81,7 @@ module Kumi
 
           def normalize_steps(raw)
             Array(raw).map do |s|
-              { kind: (s[:kind] || s["kind"]).to_s, key: s[:key] || s["key"] }
+              { kind: (s[:kind] || s["kind"]).to_s, key: s[:key] || s["key"], path: s[:path] || s["path"] }
             end
           end
 
@@ -130,9 +133,8 @@ module Kumi
           end
 
           # pretty trace
-          def dbg_dump(title:, open_axis:, steps:, tail:, base_sym:, full_chain:, key_chain:, element_terminal:)
+          def dbg_dump(title:, steps:, tail:, base_sym:, full_chain:, key_chain:, element_terminal:)
             puts "[AttachTerminalInfo] #{title}"
-            puts "  open_axis: #{open_axis.inspect}"
             puts "  steps:"
             steps.each_with_index { |s, i| puts "    #{i}: #{fmt_step(s)}" }
             puts "  tail:"
@@ -156,7 +158,7 @@ module Kumi
             case k
             when "property_access" then "property_access(#{s[:key].inspect})"
             when "element_access"  then "element_access"
-            when "array_loop"      then "array_loop(#{s[:key].inspect})"
+            when "array_loop"      then "array_loop(#{s[:path].inspect})"
             else                        "#{k}(#{s[:key].inspect})"
             end
           end

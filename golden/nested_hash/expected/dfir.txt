@@ -1,9 +1,9 @@
 function double:
-  %v1 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
-  %v2 = load_field (:v1) [field=:y, plan_ref="x.y"] [] -> integer
-  %v3 = load_field (:v2) [field=:z, plan_ref="x.y.z"] [] -> integer
-  %v4 = constant [value=2] [] -> integer
-  %v5 = map (:v3, :v4) [fn=:core.mul:numeric] [] -> integer
+  %v1 = load_input [key=:x, chain=[], plan_ref="x"] One -> hash
+  %v2 = load_field (:v1) [field=:y, plan_ref="x.y"] One -> hash
+  %v3 = load_field (:v2) [field=:z, plan_ref="x.y.z"] One -> integer
+  %v4 = constant [value=2] One -> integer
+  %v5 = map (:v3, :v4) [fn=:core.mul:numeric] One -> integer
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:double] [] -> integer
-  %joint_result = make_object (:joint_value_0) [keys=[:double]] [] -> hash
+  %joint_value_0 = decl_ref [name=:double] One -> integer
+  %joint_result = make_object (:joint_value_0) [keys=[:double]] One -> hash

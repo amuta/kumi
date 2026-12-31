@@ -1,0 +1,24 @@
+import :offset_uid, from: Kumi::TestSharedSchemas::RowProjection
+
+schema do
+  input do
+    array :users do
+      hash :user do
+        integer :uid
+        integer :gid
+      end
+    end
+    array :groups do
+      hash :group do
+        integer :gid
+      end
+    end
+  end
+
+  let :uid, input.users.user.uid
+  let :offset, outer(uid) + 1
+  value :per_group, fn(:sum, input.groups.group.gid + offset)
+  value :per_user, fn(:sum, uid + offset)
+  value :total, fn(:sum, offset)
+  value :imported, fn(:sum, input.groups.group.gid + offset_uid(records: input.users))
+end

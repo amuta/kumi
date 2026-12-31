@@ -1,370 +1,370 @@
 function b1:
-  %v4 = load_input [key=:birth_year] [] -> integer
-  %v5 = constant [value=1937] [] -> integer
-  %v3 = kernel_call (:v4, :v5) [fn=:core.lte] [] -> boolean
+  %v4 = load_input [key=:birth_year] One -> integer
+  %v5 = constant [value=1937] One -> integer
+  %v3 = kernel_call (:v4, :v5) [fn=:core.lte] One -> boolean
 function b2:
-  %v11 = load_input [key=:birth_year] [] -> integer
-  %v12 = constant [value=1938] [] -> integer
-  %v6 = kernel_call (:v11, :v12) [fn=:core.gte] [] -> boolean
-  %v13 = constant [value=1942] [] -> integer
-  %v9 = kernel_call (:v11, :v13) [fn=:core.lte] [] -> boolean
-  %v10 = kernel_call (:v6, :v9) [fn=:core.and] [] -> boolean
+  %v11 = load_input [key=:birth_year] One -> integer
+  %v12 = constant [value=1938] One -> integer
+  %v6 = kernel_call (:v11, :v12) [fn=:core.gte] One -> boolean
+  %v13 = constant [value=1942] One -> integer
+  %v9 = kernel_call (:v11, :v13) [fn=:core.lte] One -> boolean
+  %v10 = kernel_call (:v6, :v9) [fn=:core.and] One -> boolean
 function b3:
-  %v18 = load_input [key=:birth_year] [] -> integer
-  %v19 = constant [value=1943] [] -> integer
-  %v13 = kernel_call (:v18, :v19) [fn=:core.gte] [] -> boolean
-  %v20 = constant [value=1954] [] -> integer
-  %v16 = kernel_call (:v18, :v20) [fn=:core.lte] [] -> boolean
-  %v17 = kernel_call (:v13, :v16) [fn=:core.and] [] -> boolean
+  %v18 = load_input [key=:birth_year] One -> integer
+  %v19 = constant [value=1943] One -> integer
+  %v13 = kernel_call (:v18, :v19) [fn=:core.gte] One -> boolean
+  %v20 = constant [value=1954] One -> integer
+  %v16 = kernel_call (:v18, :v20) [fn=:core.lte] One -> boolean
+  %v17 = kernel_call (:v13, :v16) [fn=:core.and] One -> boolean
 function b4:
-  %v25 = load_input [key=:birth_year] [] -> integer
-  %v26 = constant [value=1955] [] -> integer
-  %v20 = kernel_call (:v25, :v26) [fn=:core.gte] [] -> boolean
-  %v27 = constant [value=1959] [] -> integer
-  %v23 = kernel_call (:v25, :v27) [fn=:core.lte] [] -> boolean
-  %v24 = kernel_call (:v20, :v23) [fn=:core.and] [] -> boolean
+  %v25 = load_input [key=:birth_year] One -> integer
+  %v26 = constant [value=1955] One -> integer
+  %v20 = kernel_call (:v25, :v26) [fn=:core.gte] One -> boolean
+  %v27 = constant [value=1959] One -> integer
+  %v23 = kernel_call (:v25, :v27) [fn=:core.lte] One -> boolean
+  %v24 = kernel_call (:v20, :v23) [fn=:core.and] One -> boolean
 function b5:
-  %v28 = load_input [key=:birth_year] [] -> integer
-  %v29 = constant [value=1960] [] -> integer
-  %v27 = kernel_call (:v28, :v29) [fn=:core.gte] [] -> boolean
+  %v28 = load_input [key=:birth_year] One -> integer
+  %v29 = constant [value=1960] One -> integer
+  %v27 = kernel_call (:v28, :v29) [fn=:core.gte] One -> boolean
 function full_retirement_age:
-  %v84 = load_input [key=:birth_year] [] -> integer
-  %v85 = constant [value=1937] [] -> integer
-  %v62 = kernel_call (:v84, :v85) [fn=:core.lte] [] -> boolean
-  %v86 = constant [value=1938] [] -> integer
-  %v65 = kernel_call (:v84, :v86) [fn=:core.gte] [] -> boolean
-  %v87 = constant [value=1942] [] -> integer
-  %v68 = kernel_call (:v84, :v87) [fn=:core.lte] [] -> boolean
-  %v69 = kernel_call (:v65, :v68) [fn=:core.and] [] -> boolean
-  %v34 = kernel_call (:v84, :v85) [fn=:core.sub] [] -> integer
-  %v88 = constant [value=2.0] [] -> float
-  %v89 = constant [value=12.0] [] -> float
-  %v37 = kernel_call (:v88, :v89) [fn=:core.div] [] -> float
-  %v38 = kernel_call (:v34, :v37) [fn=:core.mul:numeric] [] -> float
-  %v90 = constant [value=65.0] [] -> float
-  %v39 = kernel_call (:v90, :v38) [fn=:core.add] [] -> float
-  %v91 = constant [value=1943] [] -> integer
-  %v72 = kernel_call (:v84, :v91) [fn=:core.gte] [] -> boolean
-  %v92 = constant [value=1954] [] -> integer
-  %v75 = kernel_call (:v84, :v92) [fn=:core.lte] [] -> boolean
-  %v76 = kernel_call (:v72, :v75) [fn=:core.and] [] -> boolean
-  %v93 = constant [value=1955] [] -> integer
-  %v79 = kernel_call (:v84, :v93) [fn=:core.gte] [] -> boolean
-  %v94 = constant [value=1959] [] -> integer
-  %v82 = kernel_call (:v84, :v94) [fn=:core.lte] [] -> boolean
-  %v83 = kernel_call (:v79, :v82) [fn=:core.and] [] -> boolean
-  %v46 = kernel_call (:v84, :v92) [fn=:core.sub] [] -> integer
-  %v50 = kernel_call (:v46, :v37) [fn=:core.mul:numeric] [] -> float
-  %v95 = constant [value=66.0] [] -> float
-  %v51 = kernel_call (:v95, :v50) [fn=:core.add] [] -> float
-  %v96 = constant [value=67.0] [] -> float
-  %v56 = select (:v83, :v51, :v96) [] -> float
-  %v57 = select (:v76, :v95, :v56) [] -> float
-  %v58 = select (:v69, :v39, :v57) [] -> float
-  %v59 = select (:v62, :v90, :v58) [] -> float
+  %v84 = load_input [key=:birth_year] One -> integer
+  %v85 = constant [value=1937] One -> integer
+  %v62 = kernel_call (:v84, :v85) [fn=:core.lte] One -> boolean
+  %v86 = constant [value=1938] One -> integer
+  %v65 = kernel_call (:v84, :v86) [fn=:core.gte] One -> boolean
+  %v87 = constant [value=1942] One -> integer
+  %v68 = kernel_call (:v84, :v87) [fn=:core.lte] One -> boolean
+  %v69 = kernel_call (:v65, :v68) [fn=:core.and] One -> boolean
+  %v34 = kernel_call (:v84, :v85) [fn=:core.sub] One -> integer
+  %v88 = constant [value=2.0] One -> float
+  %v89 = constant [value=12.0] One -> float
+  %v37 = kernel_call (:v88, :v89) [fn=:core.div] One -> float
+  %v38 = kernel_call (:v34, :v37) [fn=:core.mul:numeric] One -> float
+  %v90 = constant [value=65.0] One -> float
+  %v39 = kernel_call (:v90, :v38) [fn=:core.add] One -> float
+  %v91 = constant [value=1943] One -> integer
+  %v72 = kernel_call (:v84, :v91) [fn=:core.gte] One -> boolean
+  %v92 = constant [value=1954] One -> integer
+  %v75 = kernel_call (:v84, :v92) [fn=:core.lte] One -> boolean
+  %v76 = kernel_call (:v72, :v75) [fn=:core.and] One -> boolean
+  %v93 = constant [value=1955] One -> integer
+  %v79 = kernel_call (:v84, :v93) [fn=:core.gte] One -> boolean
+  %v94 = constant [value=1959] One -> integer
+  %v82 = kernel_call (:v84, :v94) [fn=:core.lte] One -> boolean
+  %v83 = kernel_call (:v79, :v82) [fn=:core.and] One -> boolean
+  %v46 = kernel_call (:v84, :v92) [fn=:core.sub] One -> integer
+  %v50 = kernel_call (:v46, :v37) [fn=:core.mul:numeric] One -> float
+  %v95 = constant [value=66.0] One -> float
+  %v51 = kernel_call (:v95, :v50) [fn=:core.add] One -> float
+  %v96 = constant [value=67.0] One -> float
+  %v56 = select (:v83, :v51, :v96) One -> float
+  %v57 = select (:v76, :v95, :v56) One -> float
+  %v58 = select (:v69, :v39, :v57) One -> float
+  %v59 = select (:v62, :v90, :v58) One -> float
 function months_delayed:
-  %v122 = load_input [key=:birth_year] [] -> integer
-  %v123 = constant [value=1937] [] -> integer
-  %v70 = kernel_call (:v122, :v123) [fn=:core.lte] [] -> boolean
-  %v124 = constant [value=1938] [] -> integer
-  %v74 = kernel_call (:v122, :v124) [fn=:core.gte] [] -> boolean
-  %v125 = constant [value=1942] [] -> integer
-  %v77 = kernel_call (:v122, :v125) [fn=:core.lte] [] -> boolean
-  %v78 = kernel_call (:v74, :v77) [fn=:core.and] [] -> boolean
-  %v82 = kernel_call (:v122, :v123) [fn=:core.sub] [] -> integer
-  %v126 = constant [value=2.0] [] -> float
-  %v127 = constant [value=12.0] [] -> float
-  %v85 = kernel_call (:v126, :v127) [fn=:core.div] [] -> float
-  %v86 = kernel_call (:v82, :v85) [fn=:core.mul:numeric] [] -> float
-  %v128 = constant [value=65.0] [] -> float
-  %v87 = kernel_call (:v128, :v86) [fn=:core.add] [] -> float
-  %v129 = constant [value=1943] [] -> integer
-  %v90 = kernel_call (:v122, :v129) [fn=:core.gte] [] -> boolean
-  %v130 = constant [value=1954] [] -> integer
-  %v93 = kernel_call (:v122, :v130) [fn=:core.lte] [] -> boolean
-  %v94 = kernel_call (:v90, :v93) [fn=:core.and] [] -> boolean
-  %v131 = constant [value=1955] [] -> integer
-  %v98 = kernel_call (:v122, :v131) [fn=:core.gte] [] -> boolean
-  %v132 = constant [value=1959] [] -> integer
-  %v101 = kernel_call (:v122, :v132) [fn=:core.lte] [] -> boolean
-  %v102 = kernel_call (:v98, :v101) [fn=:core.and] [] -> boolean
-  %v106 = kernel_call (:v122, :v130) [fn=:core.sub] [] -> integer
-  %v110 = kernel_call (:v106, :v85) [fn=:core.mul:numeric] [] -> float
-  %v133 = constant [value=66.0] [] -> float
-  %v111 = kernel_call (:v133, :v110) [fn=:core.add] [] -> float
-  %v134 = constant [value=67.0] [] -> float
-  %v118 = select (:v102, :v111, :v134) [] -> float
-  %v119 = select (:v94, :v133, :v118) [] -> float
-  %v120 = select (:v78, :v87, :v119) [] -> float
-  %v121 = select (:v70, :v128, :v120) [] -> float
-  %v135 = load_input [key=:claiming_age] [] -> integer
-  %v64 = kernel_call (:v135, :v121) [fn=:core.sub] [] -> float
-  %v136 = constant [value=12] [] -> integer
-  %v65 = kernel_call (:v136, :v64) [fn=:core.mul:numeric] [] -> float
-  %v137 = constant [value=0] [] -> integer
-  %acc0 = kernel_call (:v137, :v65) [fn=:core.max] [] -> integer
+  %v122 = load_input [key=:birth_year] One -> integer
+  %v123 = constant [value=1937] One -> integer
+  %v70 = kernel_call (:v122, :v123) [fn=:core.lte] One -> boolean
+  %v124 = constant [value=1938] One -> integer
+  %v74 = kernel_call (:v122, :v124) [fn=:core.gte] One -> boolean
+  %v125 = constant [value=1942] One -> integer
+  %v77 = kernel_call (:v122, :v125) [fn=:core.lte] One -> boolean
+  %v78 = kernel_call (:v74, :v77) [fn=:core.and] One -> boolean
+  %v82 = kernel_call (:v122, :v123) [fn=:core.sub] One -> integer
+  %v126 = constant [value=2.0] One -> float
+  %v127 = constant [value=12.0] One -> float
+  %v85 = kernel_call (:v126, :v127) [fn=:core.div] One -> float
+  %v86 = kernel_call (:v82, :v85) [fn=:core.mul:numeric] One -> float
+  %v128 = constant [value=65.0] One -> float
+  %v87 = kernel_call (:v128, :v86) [fn=:core.add] One -> float
+  %v129 = constant [value=1943] One -> integer
+  %v90 = kernel_call (:v122, :v129) [fn=:core.gte] One -> boolean
+  %v130 = constant [value=1954] One -> integer
+  %v93 = kernel_call (:v122, :v130) [fn=:core.lte] One -> boolean
+  %v94 = kernel_call (:v90, :v93) [fn=:core.and] One -> boolean
+  %v131 = constant [value=1955] One -> integer
+  %v98 = kernel_call (:v122, :v131) [fn=:core.gte] One -> boolean
+  %v132 = constant [value=1959] One -> integer
+  %v101 = kernel_call (:v122, :v132) [fn=:core.lte] One -> boolean
+  %v102 = kernel_call (:v98, :v101) [fn=:core.and] One -> boolean
+  %v106 = kernel_call (:v122, :v130) [fn=:core.sub] One -> integer
+  %v110 = kernel_call (:v106, :v85) [fn=:core.mul:numeric] One -> float
+  %v133 = constant [value=66.0] One -> float
+  %v111 = kernel_call (:v133, :v110) [fn=:core.add] One -> float
+  %v134 = constant [value=67.0] One -> float
+  %v118 = select (:v102, :v111, :v134) One -> float
+  %v119 = select (:v94, :v133, :v118) One -> float
+  %v120 = select (:v78, :v87, :v119) One -> float
+  %v121 = select (:v70, :v128, :v120) One -> float
+  %v135 = load_input [key=:claiming_age] One -> integer
+  %v64 = kernel_call (:v135, :v121) [fn=:core.sub] One -> float
+  %v136 = constant [value=12] One -> integer
+  %v65 = kernel_call (:v136, :v64) [fn=:core.mul:numeric] One -> float
+  %v137 = constant [value=0] One -> integer
+  %acc0 = kernel_call (:v137, :v65) [fn=:core.max] One -> integer
 function months_early:
-  %v130 = load_input [key=:birth_year] [] -> integer
-  %v131 = constant [value=1937] [] -> integer
-  %v78 = kernel_call (:v130, :v131) [fn=:core.lte] [] -> boolean
-  %v132 = constant [value=1938] [] -> integer
-  %v82 = kernel_call (:v130, :v132) [fn=:core.gte] [] -> boolean
-  %v133 = constant [value=1942] [] -> integer
-  %v85 = kernel_call (:v130, :v133) [fn=:core.lte] [] -> boolean
-  %v86 = kernel_call (:v82, :v85) [fn=:core.and] [] -> boolean
-  %v90 = kernel_call (:v130, :v131) [fn=:core.sub] [] -> integer
-  %v134 = constant [value=2.0] [] -> float
-  %v135 = constant [value=12.0] [] -> float
-  %v93 = kernel_call (:v134, :v135) [fn=:core.div] [] -> float
-  %v94 = kernel_call (:v90, :v93) [fn=:core.mul:numeric] [] -> float
-  %v136 = constant [value=65.0] [] -> float
-  %v95 = kernel_call (:v136, :v94) [fn=:core.add] [] -> float
-  %v137 = constant [value=1943] [] -> integer
-  %v98 = kernel_call (:v130, :v137) [fn=:core.gte] [] -> boolean
-  %v138 = constant [value=1954] [] -> integer
-  %v101 = kernel_call (:v130, :v138) [fn=:core.lte] [] -> boolean
-  %v102 = kernel_call (:v98, :v101) [fn=:core.and] [] -> boolean
-  %v139 = constant [value=1955] [] -> integer
-  %v106 = kernel_call (:v130, :v139) [fn=:core.gte] [] -> boolean
-  %v140 = constant [value=1959] [] -> integer
-  %v109 = kernel_call (:v130, :v140) [fn=:core.lte] [] -> boolean
-  %v110 = kernel_call (:v106, :v109) [fn=:core.and] [] -> boolean
-  %v114 = kernel_call (:v130, :v138) [fn=:core.sub] [] -> integer
-  %v118 = kernel_call (:v114, :v93) [fn=:core.mul:numeric] [] -> float
-  %v141 = constant [value=66.0] [] -> float
-  %v119 = kernel_call (:v141, :v118) [fn=:core.add] [] -> float
-  %v142 = constant [value=67.0] [] -> float
-  %v126 = select (:v110, :v119, :v142) [] -> float
-  %v127 = select (:v102, :v141, :v126) [] -> float
-  %v128 = select (:v86, :v95, :v127) [] -> float
-  %v129 = select (:v78, :v136, :v128) [] -> float
-  %v143 = load_input [key=:claiming_age] [] -> integer
-  %v72 = kernel_call (:v129, :v143) [fn=:core.sub] [] -> float
-  %v144 = constant [value=12] [] -> integer
-  %v73 = kernel_call (:v144, :v72) [fn=:core.mul:numeric] [] -> float
-  %v145 = constant [value=0] [] -> integer
-  %acc0 = kernel_call (:v145, :v73) [fn=:core.max] [] -> integer
+  %v130 = load_input [key=:birth_year] One -> integer
+  %v131 = constant [value=1937] One -> integer
+  %v78 = kernel_call (:v130, :v131) [fn=:core.lte] One -> boolean
+  %v132 = constant [value=1938] One -> integer
+  %v82 = kernel_call (:v130, :v132) [fn=:core.gte] One -> boolean
+  %v133 = constant [value=1942] One -> integer
+  %v85 = kernel_call (:v130, :v133) [fn=:core.lte] One -> boolean
+  %v86 = kernel_call (:v82, :v85) [fn=:core.and] One -> boolean
+  %v90 = kernel_call (:v130, :v131) [fn=:core.sub] One -> integer
+  %v134 = constant [value=2.0] One -> float
+  %v135 = constant [value=12.0] One -> float
+  %v93 = kernel_call (:v134, :v135) [fn=:core.div] One -> float
+  %v94 = kernel_call (:v90, :v93) [fn=:core.mul:numeric] One -> float
+  %v136 = constant [value=65.0] One -> float
+  %v95 = kernel_call (:v136, :v94) [fn=:core.add] One -> float
+  %v137 = constant [value=1943] One -> integer
+  %v98 = kernel_call (:v130, :v137) [fn=:core.gte] One -> boolean
+  %v138 = constant [value=1954] One -> integer
+  %v101 = kernel_call (:v130, :v138) [fn=:core.lte] One -> boolean
+  %v102 = kernel_call (:v98, :v101) [fn=:core.and] One -> boolean
+  %v139 = constant [value=1955] One -> integer
+  %v106 = kernel_call (:v130, :v139) [fn=:core.gte] One -> boolean
+  %v140 = constant [value=1959] One -> integer
+  %v109 = kernel_call (:v130, :v140) [fn=:core.lte] One -> boolean
+  %v110 = kernel_call (:v106, :v109) [fn=:core.and] One -> boolean
+  %v114 = kernel_call (:v130, :v138) [fn=:core.sub] One -> integer
+  %v118 = kernel_call (:v114, :v93) [fn=:core.mul:numeric] One -> float
+  %v141 = constant [value=66.0] One -> float
+  %v119 = kernel_call (:v141, :v118) [fn=:core.add] One -> float
+  %v142 = constant [value=67.0] One -> float
+  %v126 = select (:v110, :v119, :v142) One -> float
+  %v127 = select (:v102, :v141, :v126) One -> float
+  %v128 = select (:v86, :v95, :v127) One -> float
+  %v129 = select (:v78, :v136, :v128) One -> float
+  %v143 = load_input [key=:claiming_age] One -> integer
+  %v72 = kernel_call (:v129, :v143) [fn=:core.sub] One -> float
+  %v144 = constant [value=12] One -> integer
+  %v73 = kernel_call (:v144, :v72) [fn=:core.mul:numeric] One -> float
+  %v145 = constant [value=0] One -> integer
+  %acc0 = kernel_call (:v145, :v73) [fn=:core.max] One -> integer
 function months_early_first_36:
-  %v139 = load_input [key=:birth_year] [] -> integer
-  %v140 = constant [value=1937] [] -> integer
-  %v84 = kernel_call (:v139, :v140) [fn=:core.lte] [] -> boolean
-  %v141 = constant [value=1938] [] -> integer
-  %v88 = kernel_call (:v139, :v141) [fn=:core.gte] [] -> boolean
-  %v142 = constant [value=1942] [] -> integer
-  %v91 = kernel_call (:v139, :v142) [fn=:core.lte] [] -> boolean
-  %v92 = kernel_call (:v88, :v91) [fn=:core.and] [] -> boolean
-  %v96 = kernel_call (:v139, :v140) [fn=:core.sub] [] -> integer
-  %v143 = constant [value=2.0] [] -> float
-  %v144 = constant [value=12.0] [] -> float
-  %v99 = kernel_call (:v143, :v144) [fn=:core.div] [] -> float
-  %v100 = kernel_call (:v96, :v99) [fn=:core.mul:numeric] [] -> float
-  %v145 = constant [value=65.0] [] -> float
-  %v101 = kernel_call (:v145, :v100) [fn=:core.add] [] -> float
-  %v146 = constant [value=1943] [] -> integer
-  %v104 = kernel_call (:v139, :v146) [fn=:core.gte] [] -> boolean
-  %v147 = constant [value=1954] [] -> integer
-  %v107 = kernel_call (:v139, :v147) [fn=:core.lte] [] -> boolean
-  %v108 = kernel_call (:v104, :v107) [fn=:core.and] [] -> boolean
-  %v148 = constant [value=1955] [] -> integer
-  %v112 = kernel_call (:v139, :v148) [fn=:core.gte] [] -> boolean
-  %v149 = constant [value=1959] [] -> integer
-  %v115 = kernel_call (:v139, :v149) [fn=:core.lte] [] -> boolean
-  %v116 = kernel_call (:v112, :v115) [fn=:core.and] [] -> boolean
-  %v120 = kernel_call (:v139, :v147) [fn=:core.sub] [] -> integer
-  %v124 = kernel_call (:v120, :v99) [fn=:core.mul:numeric] [] -> float
-  %v150 = constant [value=66.0] [] -> float
-  %v125 = kernel_call (:v150, :v124) [fn=:core.add] [] -> float
-  %v151 = constant [value=67.0] [] -> float
-  %v132 = select (:v116, :v125, :v151) [] -> float
-  %v133 = select (:v108, :v150, :v132) [] -> float
-  %v134 = select (:v92, :v101, :v133) [] -> float
-  %v135 = select (:v84, :v145, :v134) [] -> float
-  %v152 = load_input [key=:claiming_age] [] -> integer
-  %v137 = kernel_call (:v135, :v152) [fn=:core.sub] [] -> float
-  %v153 = constant [value=12] [] -> integer
-  %v138 = kernel_call (:v153, :v137) [fn=:core.mul:numeric] [] -> float
-  %v154 = constant [value=0] [] -> integer
-  %acc0 = kernel_call (:v154, :v138) [fn=:core.max] [] -> integer
-  %v155 = constant [value=36] [] -> integer
-  %acc1 = kernel_call (:v155, :acc0) [fn=:core.min] [] -> integer
+  %v139 = load_input [key=:birth_year] One -> integer
+  %v140 = constant [value=1937] One -> integer
+  %v84 = kernel_call (:v139, :v140) [fn=:core.lte] One -> boolean
+  %v141 = constant [value=1938] One -> integer
+  %v88 = kernel_call (:v139, :v141) [fn=:core.gte] One -> boolean
+  %v142 = constant [value=1942] One -> integer
+  %v91 = kernel_call (:v139, :v142) [fn=:core.lte] One -> boolean
+  %v92 = kernel_call (:v88, :v91) [fn=:core.and] One -> boolean
+  %v96 = kernel_call (:v139, :v140) [fn=:core.sub] One -> integer
+  %v143 = constant [value=2.0] One -> float
+  %v144 = constant [value=12.0] One -> float
+  %v99 = kernel_call (:v143, :v144) [fn=:core.div] One -> float
+  %v100 = kernel_call (:v96, :v99) [fn=:core.mul:numeric] One -> float
+  %v145 = constant [value=65.0] One -> float
+  %v101 = kernel_call (:v145, :v100) [fn=:core.add] One -> float
+  %v146 = constant [value=1943] One -> integer
+  %v104 = kernel_call (:v139, :v146) [fn=:core.gte] One -> boolean
+  %v147 = constant [value=1954] One -> integer
+  %v107 = kernel_call (:v139, :v147) [fn=:core.lte] One -> boolean
+  %v108 = kernel_call (:v104, :v107) [fn=:core.and] One -> boolean
+  %v148 = constant [value=1955] One -> integer
+  %v112 = kernel_call (:v139, :v148) [fn=:core.gte] One -> boolean
+  %v149 = constant [value=1959] One -> integer
+  %v115 = kernel_call (:v139, :v149) [fn=:core.lte] One -> boolean
+  %v116 = kernel_call (:v112, :v115) [fn=:core.and] One -> boolean
+  %v120 = kernel_call (:v139, :v147) [fn=:core.sub] One -> integer
+  %v124 = kernel_call (:v120, :v99) [fn=:core.mul:numeric] One -> float
+  %v150 = constant [value=66.0] One -> float
+  %v125 = kernel_call (:v150, :v124) [fn=:core.add] One -> float
+  %v151 = constant [value=67.0] One -> float
+  %v132 = select (:v116, :v125, :v151) One -> float
+  %v133 = select (:v108, :v150, :v132) One -> float
+  %v134 = select (:v92, :v101, :v133) One -> float
+  %v135 = select (:v84, :v145, :v134) One -> float
+  %v152 = load_input [key=:claiming_age] One -> integer
+  %v137 = kernel_call (:v135, :v152) [fn=:core.sub] One -> float
+  %v153 = constant [value=12] One -> integer
+  %v138 = kernel_call (:v153, :v137) [fn=:core.mul:numeric] One -> float
+  %v154 = constant [value=0] One -> integer
+  %acc0 = kernel_call (:v154, :v138) [fn=:core.max] One -> integer
+  %v155 = constant [value=36] One -> integer
+  %acc1 = kernel_call (:v155, :acc0) [fn=:core.min] One -> integer
 function months_early_additional:
-  %v148 = load_input [key=:birth_year] [] -> integer
-  %v149 = constant [value=1937] [] -> integer
-  %v93 = kernel_call (:v148, :v149) [fn=:core.lte] [] -> boolean
-  %v150 = constant [value=1938] [] -> integer
-  %v97 = kernel_call (:v148, :v150) [fn=:core.gte] [] -> boolean
-  %v151 = constant [value=1942] [] -> integer
-  %v100 = kernel_call (:v148, :v151) [fn=:core.lte] [] -> boolean
-  %v101 = kernel_call (:v97, :v100) [fn=:core.and] [] -> boolean
-  %v105 = kernel_call (:v148, :v149) [fn=:core.sub] [] -> integer
-  %v152 = constant [value=2.0] [] -> float
-  %v153 = constant [value=12.0] [] -> float
-  %v108 = kernel_call (:v152, :v153) [fn=:core.div] [] -> float
-  %v109 = kernel_call (:v105, :v108) [fn=:core.mul:numeric] [] -> float
-  %v154 = constant [value=65.0] [] -> float
-  %v110 = kernel_call (:v154, :v109) [fn=:core.add] [] -> float
-  %v155 = constant [value=1943] [] -> integer
-  %v113 = kernel_call (:v148, :v155) [fn=:core.gte] [] -> boolean
-  %v156 = constant [value=1954] [] -> integer
-  %v116 = kernel_call (:v148, :v156) [fn=:core.lte] [] -> boolean
-  %v117 = kernel_call (:v113, :v116) [fn=:core.and] [] -> boolean
-  %v157 = constant [value=1955] [] -> integer
-  %v121 = kernel_call (:v148, :v157) [fn=:core.gte] [] -> boolean
-  %v158 = constant [value=1959] [] -> integer
-  %v124 = kernel_call (:v148, :v158) [fn=:core.lte] [] -> boolean
-  %v125 = kernel_call (:v121, :v124) [fn=:core.and] [] -> boolean
-  %v129 = kernel_call (:v148, :v156) [fn=:core.sub] [] -> integer
-  %v133 = kernel_call (:v129, :v108) [fn=:core.mul:numeric] [] -> float
-  %v159 = constant [value=66.0] [] -> float
-  %v134 = kernel_call (:v159, :v133) [fn=:core.add] [] -> float
-  %v160 = constant [value=67.0] [] -> float
-  %v141 = select (:v125, :v134, :v160) [] -> float
-  %v142 = select (:v117, :v159, :v141) [] -> float
-  %v143 = select (:v101, :v110, :v142) [] -> float
-  %v144 = select (:v93, :v154, :v143) [] -> float
-  %v161 = load_input [key=:claiming_age] [] -> integer
-  %v146 = kernel_call (:v144, :v161) [fn=:core.sub] [] -> float
-  %v162 = constant [value=12] [] -> integer
-  %v147 = kernel_call (:v162, :v146) [fn=:core.mul:numeric] [] -> float
-  %v163 = constant [value=0] [] -> integer
-  %acc0 = kernel_call (:v163, :v147) [fn=:core.max] [] -> integer
-  %v164 = constant [value=36] [] -> integer
-  %v83 = kernel_call (:acc0, :v164) [fn=:core.sub] [] -> float
-  %acc1 = kernel_call (:v163, :v83) [fn=:core.max] [] -> integer
-  %v165 = constant [value=24] [] -> integer
-  %acc2 = kernel_call (:acc1, :v165) [fn=:core.min] [] -> integer
+  %v148 = load_input [key=:birth_year] One -> integer
+  %v149 = constant [value=1937] One -> integer
+  %v93 = kernel_call (:v148, :v149) [fn=:core.lte] One -> boolean
+  %v150 = constant [value=1938] One -> integer
+  %v97 = kernel_call (:v148, :v150) [fn=:core.gte] One -> boolean
+  %v151 = constant [value=1942] One -> integer
+  %v100 = kernel_call (:v148, :v151) [fn=:core.lte] One -> boolean
+  %v101 = kernel_call (:v97, :v100) [fn=:core.and] One -> boolean
+  %v105 = kernel_call (:v148, :v149) [fn=:core.sub] One -> integer
+  %v152 = constant [value=2.0] One -> float
+  %v153 = constant [value=12.0] One -> float
+  %v108 = kernel_call (:v152, :v153) [fn=:core.div] One -> float
+  %v109 = kernel_call (:v105, :v108) [fn=:core.mul:numeric] One -> float
+  %v154 = constant [value=65.0] One -> float
+  %v110 = kernel_call (:v154, :v109) [fn=:core.add] One -> float
+  %v155 = constant [value=1943] One -> integer
+  %v113 = kernel_call (:v148, :v155) [fn=:core.gte] One -> boolean
+  %v156 = constant [value=1954] One -> integer
+  %v116 = kernel_call (:v148, :v156) [fn=:core.lte] One -> boolean
+  %v117 = kernel_call (:v113, :v116) [fn=:core.and] One -> boolean
+  %v157 = constant [value=1955] One -> integer
+  %v121 = kernel_call (:v148, :v157) [fn=:core.gte] One -> boolean
+  %v158 = constant [value=1959] One -> integer
+  %v124 = kernel_call (:v148, :v158) [fn=:core.lte] One -> boolean
+  %v125 = kernel_call (:v121, :v124) [fn=:core.and] One -> boolean
+  %v129 = kernel_call (:v148, :v156) [fn=:core.sub] One -> integer
+  %v133 = kernel_call (:v129, :v108) [fn=:core.mul:numeric] One -> float
+  %v159 = constant [value=66.0] One -> float
+  %v134 = kernel_call (:v159, :v133) [fn=:core.add] One -> float
+  %v160 = constant [value=67.0] One -> float
+  %v141 = select (:v125, :v134, :v160) One -> float
+  %v142 = select (:v117, :v159, :v141) One -> float
+  %v143 = select (:v101, :v110, :v142) One -> float
+  %v144 = select (:v93, :v154, :v143) One -> float
+  %v161 = load_input [key=:claiming_age] One -> integer
+  %v146 = kernel_call (:v144, :v161) [fn=:core.sub] One -> float
+  %v162 = constant [value=12] One -> integer
+  %v147 = kernel_call (:v162, :v146) [fn=:core.mul:numeric] One -> float
+  %v163 = constant [value=0] One -> integer
+  %acc0 = kernel_call (:v163, :v147) [fn=:core.max] One -> integer
+  %v164 = constant [value=36] One -> integer
+  %v83 = kernel_call (:acc0, :v164) [fn=:core.sub] One -> float
+  %acc1 = kernel_call (:v163, :v83) [fn=:core.max] One -> integer
+  %v165 = constant [value=24] One -> integer
+  %acc2 = kernel_call (:acc1, :v165) [fn=:core.min] One -> integer
 function adj:
-  %v191 = load_input [key=:birth_year] [] -> integer
-  %v192 = constant [value=1937] [] -> integer
-  %v119 = kernel_call (:v191, :v192) [fn=:core.lte] [] -> boolean
-  %v193 = constant [value=1938] [] -> integer
-  %v123 = kernel_call (:v191, :v193) [fn=:core.gte] [] -> boolean
-  %v194 = constant [value=1942] [] -> integer
-  %v126 = kernel_call (:v191, :v194) [fn=:core.lte] [] -> boolean
-  %v127 = kernel_call (:v123, :v126) [fn=:core.and] [] -> boolean
-  %v131 = kernel_call (:v191, :v192) [fn=:core.sub] [] -> integer
-  %v195 = constant [value=2.0] [] -> float
-  %v196 = constant [value=12.0] [] -> float
-  %v134 = kernel_call (:v195, :v196) [fn=:core.div] [] -> float
-  %v135 = kernel_call (:v131, :v134) [fn=:core.mul:numeric] [] -> float
-  %v197 = constant [value=65.0] [] -> float
-  %v136 = kernel_call (:v197, :v135) [fn=:core.add] [] -> float
-  %v198 = constant [value=1943] [] -> integer
-  %v139 = kernel_call (:v191, :v198) [fn=:core.gte] [] -> boolean
-  %v199 = constant [value=1954] [] -> integer
-  %v142 = kernel_call (:v191, :v199) [fn=:core.lte] [] -> boolean
-  %v143 = kernel_call (:v139, :v142) [fn=:core.and] [] -> boolean
-  %v200 = constant [value=1955] [] -> integer
-  %v147 = kernel_call (:v191, :v200) [fn=:core.gte] [] -> boolean
-  %v201 = constant [value=1959] [] -> integer
-  %v150 = kernel_call (:v191, :v201) [fn=:core.lte] [] -> boolean
-  %v151 = kernel_call (:v147, :v150) [fn=:core.and] [] -> boolean
-  %v155 = kernel_call (:v191, :v199) [fn=:core.sub] [] -> integer
-  %v159 = kernel_call (:v155, :v134) [fn=:core.mul:numeric] [] -> float
-  %v202 = constant [value=66.0] [] -> float
-  %v160 = kernel_call (:v202, :v159) [fn=:core.add] [] -> float
-  %v203 = constant [value=67.0] [] -> float
-  %v167 = select (:v151, :v160, :v203) [] -> float
-  %v168 = select (:v143, :v202, :v167) [] -> float
-  %v169 = select (:v127, :v136, :v168) [] -> float
-  %v170 = select (:v119, :v197, :v169) [] -> float
-  %v204 = load_input [key=:claiming_age] [] -> integer
-  %v172 = kernel_call (:v170, :v204) [fn=:core.sub] [] -> float
-  %v205 = constant [value=12] [] -> integer
-  %v173 = kernel_call (:v205, :v172) [fn=:core.mul:numeric] [] -> float
-  %v206 = constant [value=0] [] -> integer
-  %acc0 = kernel_call (:v206, :v173) [fn=:core.max] [] -> integer
-  %v207 = constant [value=36] [] -> integer
-  %acc1 = kernel_call (:v207, :acc0) [fn=:core.min] [] -> integer
-  %v208 = constant [value=-5.0] [] -> float
-  %v209 = constant [value=9.0] [] -> float
-  %v93 = kernel_call (:v208, :v209) [fn=:core.div] [] -> float
-  %v210 = constant [value=0.01] [] -> float
-  %v95 = kernel_call (:v93, :v210) [fn=:core.mul:numeric] [] -> float
-  %v96 = kernel_call (:acc1, :v95) [fn=:core.mul:numeric] [] -> float
-  %v211 = constant [value=1.0] [] -> float
-  %v97 = kernel_call (:v211, :v96) [fn=:core.add] [] -> float
-  %v180 = kernel_call (:acc0, :v207) [fn=:core.sub] [] -> float
-  %acc2 = kernel_call (:v206, :v180) [fn=:core.max] [] -> integer
-  %v212 = constant [value=24] [] -> integer
-  %acc3 = kernel_call (:acc2, :v212) [fn=:core.min] [] -> integer
-  %v101 = kernel_call (:v208, :v196) [fn=:core.div] [] -> float
-  %v103 = kernel_call (:v101, :v210) [fn=:core.mul:numeric] [] -> float
-  %v104 = kernel_call (:acc3, :v103) [fn=:core.mul:numeric] [] -> float
-  %v105 = kernel_call (:v97, :v104) [fn=:core.add] [] -> float
-  %v189 = kernel_call (:v204, :v170) [fn=:core.sub] [] -> float
-  %v190 = kernel_call (:v205, :v189) [fn=:core.mul:numeric] [] -> float
-  %acc4 = kernel_call (:v206, :v190) [fn=:core.max] [] -> integer
-  %v213 = constant [value=3.0] [] -> float
-  %v109 = kernel_call (:v195, :v213) [fn=:core.div] [] -> float
-  %v111 = kernel_call (:v109, :v210) [fn=:core.mul:numeric] [] -> float
-  %v112 = kernel_call (:acc4, :v111) [fn=:core.mul:numeric] [] -> float
-  %v113 = kernel_call (:v105, :v112) [fn=:core.add] [] -> float
+  %v191 = load_input [key=:birth_year] One -> integer
+  %v192 = constant [value=1937] One -> integer
+  %v119 = kernel_call (:v191, :v192) [fn=:core.lte] One -> boolean
+  %v193 = constant [value=1938] One -> integer
+  %v123 = kernel_call (:v191, :v193) [fn=:core.gte] One -> boolean
+  %v194 = constant [value=1942] One -> integer
+  %v126 = kernel_call (:v191, :v194) [fn=:core.lte] One -> boolean
+  %v127 = kernel_call (:v123, :v126) [fn=:core.and] One -> boolean
+  %v131 = kernel_call (:v191, :v192) [fn=:core.sub] One -> integer
+  %v195 = constant [value=2.0] One -> float
+  %v196 = constant [value=12.0] One -> float
+  %v134 = kernel_call (:v195, :v196) [fn=:core.div] One -> float
+  %v135 = kernel_call (:v131, :v134) [fn=:core.mul:numeric] One -> float
+  %v197 = constant [value=65.0] One -> float
+  %v136 = kernel_call (:v197, :v135) [fn=:core.add] One -> float
+  %v198 = constant [value=1943] One -> integer
+  %v139 = kernel_call (:v191, :v198) [fn=:core.gte] One -> boolean
+  %v199 = constant [value=1954] One -> integer
+  %v142 = kernel_call (:v191, :v199) [fn=:core.lte] One -> boolean
+  %v143 = kernel_call (:v139, :v142) [fn=:core.and] One -> boolean
+  %v200 = constant [value=1955] One -> integer
+  %v147 = kernel_call (:v191, :v200) [fn=:core.gte] One -> boolean
+  %v201 = constant [value=1959] One -> integer
+  %v150 = kernel_call (:v191, :v201) [fn=:core.lte] One -> boolean
+  %v151 = kernel_call (:v147, :v150) [fn=:core.and] One -> boolean
+  %v155 = kernel_call (:v191, :v199) [fn=:core.sub] One -> integer
+  %v159 = kernel_call (:v155, :v134) [fn=:core.mul:numeric] One -> float
+  %v202 = constant [value=66.0] One -> float
+  %v160 = kernel_call (:v202, :v159) [fn=:core.add] One -> float
+  %v203 = constant [value=67.0] One -> float
+  %v167 = select (:v151, :v160, :v203) One -> float
+  %v168 = select (:v143, :v202, :v167) One -> float
+  %v169 = select (:v127, :v136, :v168) One -> float
+  %v170 = select (:v119, :v197, :v169) One -> float
+  %v204 = load_input [key=:claiming_age] One -> integer
+  %v172 = kernel_call (:v170, :v204) [fn=:core.sub] One -> float
+  %v205 = constant [value=12] One -> integer
+  %v173 = kernel_call (:v205, :v172) [fn=:core.mul:numeric] One -> float
+  %v206 = constant [value=0] One -> integer
+  %acc0 = kernel_call (:v206, :v173) [fn=:core.max] One -> integer
+  %v207 = constant [value=36] One -> integer
+  %acc1 = kernel_call (:v207, :acc0) [fn=:core.min] One -> integer
+  %v208 = constant [value=-5.0] One -> float
+  %v209 = constant [value=9.0] One -> float
+  %v93 = kernel_call (:v208, :v209) [fn=:core.div] One -> float
+  %v210 = constant [value=0.01] One -> float
+  %v95 = kernel_call (:v93, :v210) [fn=:core.mul:numeric] One -> float
+  %v96 = kernel_call (:acc1, :v95) [fn=:core.mul:numeric] One -> float
+  %v211 = constant [value=1.0] One -> float
+  %v97 = kernel_call (:v211, :v96) [fn=:core.add] One -> float
+  %v180 = kernel_call (:acc0, :v207) [fn=:core.sub] One -> float
+  %acc2 = kernel_call (:v206, :v180) [fn=:core.max] One -> integer
+  %v212 = constant [value=24] One -> integer
+  %acc3 = kernel_call (:acc2, :v212) [fn=:core.min] One -> integer
+  %v101 = kernel_call (:v208, :v196) [fn=:core.div] One -> float
+  %v103 = kernel_call (:v101, :v210) [fn=:core.mul:numeric] One -> float
+  %v104 = kernel_call (:acc3, :v103) [fn=:core.mul:numeric] One -> float
+  %v105 = kernel_call (:v97, :v104) [fn=:core.add] One -> float
+  %v189 = kernel_call (:v204, :v170) [fn=:core.sub] One -> float
+  %v190 = kernel_call (:v205, :v189) [fn=:core.mul:numeric] One -> float
+  %acc4 = kernel_call (:v206, :v190) [fn=:core.max] One -> integer
+  %v213 = constant [value=3.0] One -> float
+  %v109 = kernel_call (:v195, :v213) [fn=:core.div] One -> float
+  %v111 = kernel_call (:v109, :v210) [fn=:core.mul:numeric] One -> float
+  %v112 = kernel_call (:acc4, :v111) [fn=:core.mul:numeric] One -> float
+  %v113 = kernel_call (:v105, :v112) [fn=:core.add] One -> float
 function __kumi_evaluate:
-  %v102 = load_input [key=:birth_year] [] -> integer
-  %v103 = constant [value=1937] [] -> integer
-  %v3 = kernel_call (:v102, :v103) [fn=:core.lte] [] -> boolean
-  %v104 = constant [value=1938] [] -> integer
-  %v7 = kernel_call (:v102, :v104) [fn=:core.gte] [] -> boolean
-  %v105 = constant [value=1942] [] -> integer
-  %v10 = kernel_call (:v102, :v105) [fn=:core.lte] [] -> boolean
-  %v11 = kernel_call (:v7, :v10) [fn=:core.and] [] -> boolean
-  %v15 = kernel_call (:v102, :v103) [fn=:core.sub] [] -> integer
-  %v106 = constant [value=2.0] [] -> float
-  %v107 = constant [value=12.0] [] -> float
-  %v18 = kernel_call (:v106, :v107) [fn=:core.div] [] -> float
-  %v19 = kernel_call (:v15, :v18) [fn=:core.mul:numeric] [] -> float
-  %v108 = constant [value=65.0] [] -> float
-  %v20 = kernel_call (:v108, :v19) [fn=:core.add] [] -> float
-  %v109 = constant [value=1943] [] -> integer
-  %v23 = kernel_call (:v102, :v109) [fn=:core.gte] [] -> boolean
-  %v110 = constant [value=1954] [] -> integer
-  %v26 = kernel_call (:v102, :v110) [fn=:core.lte] [] -> boolean
-  %v27 = kernel_call (:v23, :v26) [fn=:core.and] [] -> boolean
-  %v111 = constant [value=1955] [] -> integer
-  %v31 = kernel_call (:v102, :v111) [fn=:core.gte] [] -> boolean
-  %v112 = constant [value=1959] [] -> integer
-  %v34 = kernel_call (:v102, :v112) [fn=:core.lte] [] -> boolean
-  %v35 = kernel_call (:v31, :v34) [fn=:core.and] [] -> boolean
-  %v39 = kernel_call (:v102, :v110) [fn=:core.sub] [] -> integer
-  %v43 = kernel_call (:v39, :v18) [fn=:core.mul:numeric] [] -> float
-  %v113 = constant [value=66.0] [] -> float
-  %v44 = kernel_call (:v113, :v43) [fn=:core.add] [] -> float
-  %v114 = constant [value=67.0] [] -> float
-  %v51 = select (:v35, :v44, :v114) [] -> float
-  %v52 = select (:v27, :v113, :v51) [] -> float
-  %v53 = select (:v11, :v20, :v52) [] -> float
-  %v54 = select (:v3, :v108, :v53) [] -> float
-  %v115 = load_input [key=:claiming_age] [] -> integer
-  %v58 = kernel_call (:v115, :v54) [fn=:core.sub] [] -> float
-  %v116 = constant [value=12] [] -> integer
-  %v59 = kernel_call (:v116, :v58) [fn=:core.mul:numeric] [] -> float
-  %v117 = constant [value=0] [] -> integer
-  %acc0 = kernel_call (:v117, :v59) [fn=:core.max] [] -> integer
-  %v65 = kernel_call (:v54, :v115) [fn=:core.sub] [] -> float
-  %v66 = kernel_call (:v116, :v65) [fn=:core.mul:numeric] [] -> float
-  %acc1 = kernel_call (:v117, :v66) [fn=:core.max] [] -> integer
-  %v118 = constant [value=36] [] -> integer
-  %acc2 = kernel_call (:v118, :acc1) [fn=:core.min] [] -> integer
-  %v74 = kernel_call (:acc1, :v118) [fn=:core.sub] [] -> float
-  %acc3 = kernel_call (:v117, :v74) [fn=:core.max] [] -> integer
-  %v119 = constant [value=24] [] -> integer
-  %acc4 = kernel_call (:acc3, :v119) [fn=:core.min] [] -> integer
-  %v120 = constant [value=-5.0] [] -> float
-  %v121 = constant [value=9.0] [] -> float
-  %v83 = kernel_call (:v120, :v121) [fn=:core.div] [] -> float
-  %v122 = constant [value=0.01] [] -> float
-  %v85 = kernel_call (:v83, :v122) [fn=:core.mul:numeric] [] -> float
-  %v86 = kernel_call (:acc2, :v85) [fn=:core.mul:numeric] [] -> float
-  %v123 = constant [value=1.0] [] -> float
-  %v87 = kernel_call (:v123, :v86) [fn=:core.add] [] -> float
-  %v90 = kernel_call (:v120, :v107) [fn=:core.div] [] -> float
-  %v92 = kernel_call (:v90, :v122) [fn=:core.mul:numeric] [] -> float
-  %v93 = kernel_call (:acc4, :v92) [fn=:core.mul:numeric] [] -> float
-  %v94 = kernel_call (:v87, :v93) [fn=:core.add] [] -> float
-  %v124 = constant [value=3.0] [] -> float
-  %v97 = kernel_call (:v106, :v124) [fn=:core.div] [] -> float
-  %v99 = kernel_call (:v97, :v122) [fn=:core.mul:numeric] [] -> float
-  %v100 = kernel_call (:acc0, :v99) [fn=:core.mul:numeric] [] -> float
-  %v101 = kernel_call (:v94, :v100) [fn=:core.add] [] -> float
-  %joint_result = make_object (:v54, :acc0, :acc1, :acc2, :acc4, :v101) [keys=[:full_retirement_age, :months_delayed, :months_early, :months_early_first_36, :months_early_additional, :adj]] [] -> hash
+  %v102 = load_input [key=:birth_year] One -> integer
+  %v103 = constant [value=1937] One -> integer
+  %v3 = kernel_call (:v102, :v103) [fn=:core.lte] One -> boolean
+  %v104 = constant [value=1938] One -> integer
+  %v7 = kernel_call (:v102, :v104) [fn=:core.gte] One -> boolean
+  %v105 = constant [value=1942] One -> integer
+  %v10 = kernel_call (:v102, :v105) [fn=:core.lte] One -> boolean
+  %v11 = kernel_call (:v7, :v10) [fn=:core.and] One -> boolean
+  %v15 = kernel_call (:v102, :v103) [fn=:core.sub] One -> integer
+  %v106 = constant [value=2.0] One -> float
+  %v107 = constant [value=12.0] One -> float
+  %v18 = kernel_call (:v106, :v107) [fn=:core.div] One -> float
+  %v19 = kernel_call (:v15, :v18) [fn=:core.mul:numeric] One -> float
+  %v108 = constant [value=65.0] One -> float
+  %v20 = kernel_call (:v108, :v19) [fn=:core.add] One -> float
+  %v109 = constant [value=1943] One -> integer
+  %v23 = kernel_call (:v102, :v109) [fn=:core.gte] One -> boolean
+  %v110 = constant [value=1954] One -> integer
+  %v26 = kernel_call (:v102, :v110) [fn=:core.lte] One -> boolean
+  %v27 = kernel_call (:v23, :v26) [fn=:core.and] One -> boolean
+  %v111 = constant [value=1955] One -> integer
+  %v31 = kernel_call (:v102, :v111) [fn=:core.gte] One -> boolean
+  %v112 = constant [value=1959] One -> integer
+  %v34 = kernel_call (:v102, :v112) [fn=:core.lte] One -> boolean
+  %v35 = kernel_call (:v31, :v34) [fn=:core.and] One -> boolean
+  %v39 = kernel_call (:v102, :v110) [fn=:core.sub] One -> integer
+  %v43 = kernel_call (:v39, :v18) [fn=:core.mul:numeric] One -> float
+  %v113 = constant [value=66.0] One -> float
+  %v44 = kernel_call (:v113, :v43) [fn=:core.add] One -> float
+  %v114 = constant [value=67.0] One -> float
+  %v51 = select (:v35, :v44, :v114) One -> float
+  %v52 = select (:v27, :v113, :v51) One -> float
+  %v53 = select (:v11, :v20, :v52) One -> float
+  %v54 = select (:v3, :v108, :v53) One -> float
+  %v115 = load_input [key=:claiming_age] One -> integer
+  %v58 = kernel_call (:v115, :v54) [fn=:core.sub] One -> float
+  %v116 = constant [value=12] One -> integer
+  %v59 = kernel_call (:v116, :v58) [fn=:core.mul:numeric] One -> float
+  %v117 = constant [value=0] One -> integer
+  %acc0 = kernel_call (:v117, :v59) [fn=:core.max] One -> integer
+  %v65 = kernel_call (:v54, :v115) [fn=:core.sub] One -> float
+  %v66 = kernel_call (:v116, :v65) [fn=:core.mul:numeric] One -> float
+  %acc1 = kernel_call (:v117, :v66) [fn=:core.max] One -> integer
+  %v118 = constant [value=36] One -> integer
+  %acc2 = kernel_call (:v118, :acc1) [fn=:core.min] One -> integer
+  %v74 = kernel_call (:acc1, :v118) [fn=:core.sub] One -> float
+  %acc3 = kernel_call (:v117, :v74) [fn=:core.max] One -> integer
+  %v119 = constant [value=24] One -> integer
+  %acc4 = kernel_call (:acc3, :v119) [fn=:core.min] One -> integer
+  %v120 = constant [value=-5.0] One -> float
+  %v121 = constant [value=9.0] One -> float
+  %v83 = kernel_call (:v120, :v121) [fn=:core.div] One -> float
+  %v122 = constant [value=0.01] One -> float
+  %v85 = kernel_call (:v83, :v122) [fn=:core.mul:numeric] One -> float
+  %v86 = kernel_call (:acc2, :v85) [fn=:core.mul:numeric] One -> float
+  %v123 = constant [value=1.0] One -> float
+  %v87 = kernel_call (:v123, :v86) [fn=:core.add] One -> float
+  %v90 = kernel_call (:v120, :v107) [fn=:core.div] One -> float
+  %v92 = kernel_call (:v90, :v122) [fn=:core.mul:numeric] One -> float
+  %v93 = kernel_call (:acc4, :v92) [fn=:core.mul:numeric] One -> float
+  %v94 = kernel_call (:v87, :v93) [fn=:core.add] One -> float
+  %v124 = constant [value=3.0] One -> float
+  %v97 = kernel_call (:v106, :v124) [fn=:core.div] One -> float
+  %v99 = kernel_call (:v97, :v122) [fn=:core.mul:numeric] One -> float
+  %v100 = kernel_call (:acc0, :v99) [fn=:core.mul:numeric] One -> float
+  %v101 = kernel_call (:v94, :v100) [fn=:core.add] One -> float
+  %joint_result = make_object (:v54, :acc0, :acc1, :acc2, :acc4, :v101) [keys=[:full_retirement_age, :months_delayed, :months_early, :months_early_first_36, :months_early_additional, :adj]] One -> hash

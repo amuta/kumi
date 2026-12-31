@@ -1,0 +1,27 @@
+function uid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+function people:
+  %v4 = decl_ref [name=:uid] users -> integer
+  %v5 = decl_ref [name=:uid] users -> integer
+  %v6 = constant [value=0] One -> integer
+  %v7 = pull (:v6) [link=users.parent] users -> integer
+  %v8 = map (:v5, :v7) [fn=:core.gt] users -> boolean
+  %v9 = pull (:v4, :v8) [link=Where(users, core.gt(users.user.uid, 0)).source] Where(users, core.gt(users.user.uid, 0)) -> integer
+function names:
+  %v10 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v11 = load_field (:v10) [field=:user, plan_ref="users.user"] users -> hash
+  %v12 = load_field (:v11) [field=:name, plan_ref="users.user.name"] users -> string
+  %v13 = decl_ref [name=:uid] users -> integer
+  %v14 = constant [value=0] One -> integer
+  %v15 = pull (:v14) [link=users.parent] users -> integer
+  %v16 = map (:v13, :v15) [fn=:core.gt] users -> boolean
+  %v17 = pull (:v12, :v16) [link=Where(users, core.gt(users.user.uid, 0)).source] Where(users, core.gt(users.user.uid, 0)) -> string
+function lowest:
+  %v18 = decl_ref [name=:people] Where(users, core.gt(users.user.uid, 0)) -> integer
+  %v19 = reduce (:v18) [fn=:agg.min, link=Where(users, core.gt(users.user.uid, 0)).source.parent] One -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:names] Where(users, core.gt(users.user.uid, 0)) -> string
+  %joint_value_1 = decl_ref [name=:lowest] One -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1) [keys=[:names, :lowest]] One -> hash

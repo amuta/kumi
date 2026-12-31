@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../kernel_template"
+
 module Kumi
   module Core
     module Analyzer
@@ -14,36 +16,31 @@ module Kumi
                 # with key-presence checks; :object reads via method calls
                 # (input.x, obj.field) so a kernel can run directly over an object
                 # graph (e.g. an ActiveRecord record and its associations).
-                def initialize(registry, access: :hash)
-                  @registry = registry
-                  @access = access
+                def emit(program)
+                  @program = program
+                  schema_digest = program.schema_digest
+                  @access = program.access
                   @buffer = OutputBuffer.new
                   @helper_kernels = []
-                end
-
-                def emit(loop_module, schema_digest:)
-                  @buffer.reset!
-                  @decimal_used = loop_module.functions.values.any? do |fn|
+                  @helper_names = HelperNames.new
+                  @decimal_used = program.functions.any? do |fn|
                     fn.blocks.any? { |block| block.instructions.any? { |instr| decimal_dtype?(instr.dtype) } }
                   end
                   @buffer.emit_header(schema_digest, require_bigdecimal: @decimal_used)
 
-                  loop_module.each_function do |fn|
+                  program.functions.each do |fn|
                     emit_function(fn)
                   end
 
                   emit_helpers
                   @buffer.emit_footer
-                  @buffer.to_s
+                  Kumi::Compiler::GeneratedFiles.new("codegen.rb" => @buffer.to_s)
                 end
 
                 private
 
                 def emit_function(fn)
                   method_name = fn.joint_evaluator? ? "evaluate" : "_#{fn.name}"
-                  @register_dtypes = fn.entry_block.instructions.each_with_object({}) do |instr, dtypes|
-                    dtypes[instr.result] = instr.dtype if instr.result
-                  end
                   @buffer.write "def self.#{method_name}(input)"
                   @buffer.indented do
                     fn.entry_block.instructions.each do |instr|
@@ -71,7 +68,7 @@ module Kumi
                     @buffer.write "#{reg(instr.result)} = #{expr}"
                   when :kernel_call
                     args = instr.inputs.map { reg(_1) }
-                    @buffer.write "#{reg(instr.result)} = #{kernel_expr(instr.attributes[:fn], args, instr: instr)}"
+                    @buffer.write "#{reg(instr.result)} = #{kernel_expr(args, instr: instr)}"
                   when :select
                     cond, on_true, on_false = instr.inputs.map { reg(_1) }
                     result = reg(instr.result)
@@ -89,7 +86,10 @@ module Kumi
                     idx = reg(instr.attributes[:index])
                     @buffer.write "#{source}.each_with_index do |#{elem}, #{idx}|"
                     @buffer.indent!
-                  when :loop_end
+                  when :guard_start
+                    @buffer.write "if #{reg(instr.inputs.first)}"
+                    @buffer.indent!
+                  when :loop_end, :guard_end
                     @buffer.dedent!
                     @buffer.write "end"
                   when :array_init
@@ -108,6 +108,18 @@ module Kumi
                     offset = instr.attributes[:offset]
                     @buffer.write "#{out}_j = #{index} - (#{offset})"
                     @buffer.write "#{out} = #{out}_j >= 0 && #{out}_j < #{length}"
+                  when :table_init
+                    @buffer.write "#{reg(instr.result)} = {}"
+                  when :table_read, :table_write
+                    table, *keys, value = instr.inputs.map { reg(_1) }
+                    key = keys.one? ? keys.first : "[#{keys.join(', ')}]"
+                    if instr.opcode == :table_read
+                      @buffer.write "#{reg(instr.result)} = #{table}.fetch(#{key}, #{value})"
+                    else
+                      @buffer.write "#{table}[#{key}] = #{value}"
+                    end
+                  when :table_keys
+                    @buffer.write "#{reg(instr.result)} = #{reg(instr.inputs.first)}.keys"
                   when :acc_init
                     init = instr.attributes[:nil_init] ? "nil" : format_literal(instr.attributes[:init])
                     init = decimal_coercion(init) if decimal_dtype?(instr.dtype) && !instr.attributes[:nil_init]
@@ -148,53 +160,35 @@ module Kumi
                 def emit_acc_step(instr)
                   acc = reg(instr.inputs[0])
                   value = reg(instr.inputs[1])
-                  if @decimal_used && decimal_dtype?(instr.dtype)
-                    expression = decimal_kernel_expr(instr.attributes[:fn], [acc, value])
-                    if instr.attributes[:nil_init]
-                      # Nested min/max reductions may pass an empty group's nil.
-                      @buffer.write "#{acc} = (#{acc}.nil? ? #{value} : #{expression}) unless #{value}.nil?"
-                    else
-                      @buffer.write "#{acc} = #{expression}"
-                    end
-                    return
-                  end
-                  kernel = @registry.kernel_for(instr.attributes[:fn], target: :ruby)
-                  template = kernel.inline
-                  if template.nil? || template.strip.empty?
-                    raise Kumi::Core::Errors::UnsupportedFeature, "no Ruby inline template for #{instr.attributes[:fn].inspect}"
-                  end
+                  binding = @program.binding_for(instr)
+                  step = if binding.kind == :inline
+                           "#{acc} #{KernelTemplate.render(binding.kernels.first.inline, [acc, value])}"
+                         else
+                           "#{acc} = #{kernel_expr([acc, value], instr:)}"
+                         end
+                  return @buffer.write(step) unless instr.attributes[:nil_init]
 
-                  @buffer.write "#{acc} ||= #{value}" if instr.attributes[:nil_init]
-                  step = template.strip.gsub("$0", acc).gsub("$1", value)
-                  @buffer.write "#{acc} #{step}"
+                  @buffer.write "if #{acc}.nil?"
+                  @buffer.indented { @buffer.write "#{acc} = #{value}" }
+                  @buffer.write "elsif !#{value}.nil?"
+                  @buffer.indented { @buffer.write step }
+                  @buffer.write "end"
                 end
 
-                def kernel_expr(fn_id, args, instr: nil)
-                  return decimal_kernel_expr(fn_id, args) if @decimal_used && decimal_operation?(fn_id, instr)
+                def kernel_expr(args, instr:)
+                  binding = @program.binding_for(instr)
+                  return decimal_kernel_expr(instr, args) if binding.decimal
 
-                  kernel = @registry.kernel_for(fn_id, target: :ruby)
-                  inline = kernel.inline
-                  return apply_inline(inline, args) if inline && !inline.strip.empty?
+                  kernel = binding.kernels.fetch(0)
+                  return apply_inline(kernel.inline, args) if binding.kind == :inline
 
+                  KernelTemplate.check_helper!(kernel)
                   @helper_kernels << kernel
                   "#{kernel_method_name(kernel.fn_id)}(#{args.join(', ')})"
                 end
 
-                def decimal_operation?(fn_id, instr)
-                  id = fn_id.to_s
-                  return true if %w[core.to_decimal core.decimal_div core.round_decimal].include?(id)
-                  return decimal_inputs?(instr) if %w[core.eq core.neq core.gt core.gte core.lt core.lte core.div core.to_string].include?(id)
-                  return false unless instr && decimal_dtype?(instr.dtype)
-
-                  %w[core.abs core.add core.sub core.mul:numeric core.mod core.max core.min core.pow core.clamp].include?(id)
-                end
-
-                def decimal_inputs?(instr)
-                  instr&.inputs&.any? { |input| decimal_dtype?(@register_dtypes[input]) }
-                end
-
-                def decimal_kernel_expr(fn_id, args)
-                  id = fn_id.to_s
+                def decimal_kernel_expr(instr, args)
+                  id = instr.attributes[:fn].to_s
                   decimal = ->(arg) { decimal_coercion(arg) }
                   case id
                   when "core.to_decimal" then decimal.call(args[0])
@@ -209,14 +203,14 @@ module Kumi
                   when "core.min", "agg.min" then "[#{decimal.call(args[0])}, #{decimal.call(args[1])}].min"
                   when "core.clamp" then "#{decimal.call(args[0])}.clamp(#{decimal.call(args[1])}, #{decimal.call(args[2])})"
                   when "core.pow"
-                    kernel = @registry.kernel_for(fn_id, target: :ruby)
+                    kernel = @program.binding_for(instr).kernels.fetch(0)
                     @helper_kernels << kernel
                     "#{kernel_method_name(kernel.fn_id)}(#{decimal.call(args[0])}, #{args[1]})"
                   when "core.decimal_div", "core.round_decimal"
                     # The Ruby round kernel delegates to the same exact quotient
                     # helper, even when decimal_div isn't called by the schema.
-                    @helper_kernels << @registry.kernel_for("core.decimal_div", target: :ruby) if id == "core.round_decimal"
-                    kernel = @registry.kernel_for(fn_id, target: :ruby)
+                    @helper_kernels.concat(@program.binding_for(instr).dependencies)
+                    kernel = @program.binding_for(instr).kernels.fetch(0)
                     @helper_kernels << kernel
                     "#{kernel_method_name(kernel.fn_id)}(#{args.join(', ')})"
                   when "core.eq" then "#{decimal.call(args[0])} == #{decimal.call(args[1])}"
@@ -226,15 +220,12 @@ module Kumi
                   when "core.lt" then "#{decimal.call(args[0])} < #{decimal.call(args[1])}"
                   when "core.lte" then "#{decimal.call(args[0])} <= #{decimal.call(args[1])}"
                   else
-                    raise Kumi::Core::Errors::UnsupportedFeature, "unsupported Ruby decimal operation #{fn_id.inspect}"
+                    raise Kumi::Core::Errors::UnsupportedFeature, "unsupported Ruby decimal operation #{id.inspect}"
                   end
                 end
 
                 def apply_inline(template, args)
-                  expr = template.strip
-                  expr = expr.sub(/^=\s*/, "")
-                  args.each_with_index { |arg, idx| expr = expr.gsub("$#{idx}", arg) }
-                  expr
+                  KernelTemplate.render(template, args).sub(/^=\s*/, "")
                 end
 
                 def emit_helpers
@@ -270,7 +261,7 @@ module Kumi
                 end
 
                 def kernel_method_name(fn_id)
-                  "__#{fn_id.tr('.', '_')}"
+                  @helper_names.fetch(fn_id)
                 end
 
                 def reg(sym)

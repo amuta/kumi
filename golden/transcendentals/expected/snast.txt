@@ -1,34 +1,40 @@
 (SNAST
   (VALUE e
     (Call :core.exp
-      (InputRef xs.i.v key_chain=[]) :: [xs] -> float
-    ) :: [xs] -> float
-  ) :: [xs] -> float
+      (InputRef xs.i.v key_chain=[]) :: xs -> float
+    ) :: xs -> float
+  ) :: xs -> float
   (VALUE l
     (Call :core.log
-      (InputRef xs.i.v key_chain=[]) :: [xs] -> float
-    ) :: [xs] -> float
-  ) :: [xs] -> float
+      (InputRef xs.i.v key_chain=[]) :: xs -> float
+    ) :: xs -> float
+  ) :: xs -> float
   (VALUE t
     (Call :core.tanh
-      (InputRef xs.i.v key_chain=[]) :: [xs] -> float
-    ) :: [xs] -> float
-  ) :: [xs] -> float
+      (InputRef xs.i.v key_chain=[]) :: xs -> float
+    ) :: xs -> float
+  ) :: xs -> float
   (VALUE neg
     (Call :core.sub
-      (Const 0.0) :: [] -> float
-      (InputRef xs.i.v key_chain=[]) :: [xs] -> float
-    ) :: [xs] -> float
-  ) :: [xs] -> float
+      (Pull link=xs.parent
+        (Const 0.0) :: One -> float
+      ) :: xs -> float
+      (InputRef xs.i.v key_chain=[]) :: xs -> float
+    ) :: xs -> float
+  ) :: xs -> float
   (VALUE sigmoid
     (Call :core.div
-      (Const 1.0) :: [] -> float
+      (Pull link=xs.parent
+        (Const 1.0) :: One -> float
+      ) :: xs -> float
       (Call :core.add
-        (Const 1.0) :: [] -> float
+        (Pull link=xs.parent
+          (Const 1.0) :: One -> float
+        ) :: xs -> float
         (Call :core.exp
-          (Ref neg) :: [xs] -> float
-        ) :: [xs] -> float
-      ) :: [xs] -> float
-    ) :: [xs] -> float
-  ) :: [xs] -> float
+          (Ref neg) :: xs -> float
+        ) :: xs -> float
+      ) :: xs -> float
+    ) :: xs -> float
+  ) :: xs -> float
 )

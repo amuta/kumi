@@ -1,5 +1,5 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "artifact_id": "<sha256>",
   "semantic_profile": "portable-v1",
   "source_digest": "<sha256>",
@@ -8,8 +8,8 @@
   "outputs": {
     "joint": ["self_differences", "pair_sums"],
     "fields": {
-      "self_differences": {"kind": "value", "type": "integer", "axes": ["left", "left__x"]},
-      "pair_sums": {"kind": "value", "type": "integer", "axes": ["left", "right__o"]}
+      "self_differences": {"kind": "value", "type": "integer", "axes": ["left", "left_pair"]},
+      "pair_sums": {"kind": "value", "type": "integer", "axes": ["left", "right_pair"]}
     }
   },
   "targets": {

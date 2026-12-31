@@ -43,11 +43,11 @@ module Kumi
       end
 
       def opens_loop?(instr)
-        instr.respond_to?(:opcode) && instr.opcode == :loop_start
+        instr.respond_to?(:opcode) && %i[loop_start guard_start].include?(instr.opcode)
       end
 
       def closes_loop?(instr)
-        instr.respond_to?(:opcode) && instr.opcode == :loop_end
+        instr.respond_to?(:opcode) && %i[loop_end guard_end].include?(instr.opcode)
       end
     end
   end

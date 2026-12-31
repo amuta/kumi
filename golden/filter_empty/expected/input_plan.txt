@@ -1,0 +1,9 @@
+users: array (array) access_mode=element
+  └─> user: element_access
+  user: hash (hash)
+    └─> name: property_access
+    └─> uid: property_access
+    └─> gid: property_access
+    name: string
+    uid: integer
+    gid: integer

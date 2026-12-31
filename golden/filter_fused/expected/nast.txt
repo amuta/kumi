@@ -1,0 +1,24 @@
+(NAST
+  (VALUE uid
+    (InputRef [:users, :user, :uid])
+  )
+  (VALUE kept
+    (Call :sum
+    (Call :where
+      (Ref uid)
+      (Call :"core.gt"
+        (Ref uid)
+        (Const 1000)
+      )
+    )
+  )
+  )
+  (VALUE all_users
+    (Call :sum
+    (Call :add
+      (Ref uid)
+      (Const 1)
+    )
+  )
+  )
+)

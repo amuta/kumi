@@ -19,6 +19,11 @@ module Kumi
           @plan_refs.fetch(key) do
             raise ArgumentError, "DFIR access contract missing input plan for #{key.inspect}"
           end
+          key
+        end
+
+        def plan_for!(path_segments)
+          @plan_refs[plan_ref_for!(path_segments)]
         end
 
         # DFIR owns path structure explicitly:
@@ -41,7 +46,7 @@ module Kumi
 
             raise ArgumentError, "DFIR access contract has ambiguous input plan for #{ref.inspect}" if refs.key?(ref)
 
-            refs[ref] = ref
+            refs[ref] = entry
           end
 
           refs

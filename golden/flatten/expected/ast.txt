@@ -1,0 +1,36 @@
+(Root
+  inputs: [
+    (InputDeclaration :groups :array
+      [
+        (InputDeclaration :group :hash
+          [
+            (InputDeclaration :gid :integer)
+            (InputDeclaration :name :string)
+            (InputDeclaration :members :array
+              [
+                (InputDeclaration :member :hash
+                  [
+                    (InputDeclaration :name :string)
+                  ]
+                )
+              ]
+            )
+          ]
+        )
+      ]
+    )
+  ]
+  values: [
+    (ValueDeclaration :total
+      (CallExpression :count
+        (InputElementReference groups.group.members.member.name)
+      )
+    )
+    (ValueDeclaration :explicit
+      (CallExpression :count
+        (InputElementReference groups.group.members.member.name)
+      )
+    )
+  ]
+  traits: []
+)

@@ -22,11 +22,14 @@ RSpec.describe "Kumi::Core::NAST children protocol" do
   it "returns operand structure for select, fold, reduce, declaration" do
     select = nast::Select.new(cond: const_a, on_true: const_b, on_false: const_a)
     fold = nast::Fold.new(fn: :sum, arg: const_a)
-    reduce = nast::Reduce.new(fn: :sum, over: [:i], arg: const_b)
+    rows = Kumi::RowSet.input(:i)
+    pull = nast::Pull.new(link: rows.path_to(Kumi::RowSet.one), arg: const_b)
+    reduce = nast::Reduce.new(fn: :sum, link: rows.reduction_path, arg: pull)
     decl = nast::Declaration.new(name: :d, body: const_a)
     expect(select.children).to eq([const_a, const_b, const_a])
     expect(fold.children).to eq([const_a])
-    expect(reduce.children).to eq([const_b])
+    expect(pull.children).to eq([const_b])
+    expect(reduce.children).to eq([pull])
     expect(decl.children).to eq([const_a])
   end
 

@@ -6,16 +6,16 @@ module Kumi
       module Passes
         class TupleFoldCanonicalization < Kumi::IR::Passes::Base
           def run(graph:, context: {})
-            @registry = context[:registry]
-            functions = graph.functions.values.map { rewrite_function(_1) }
+            registry = context[:registry]
+            functions = graph.functions.values.map { rewrite_function(_1, registry) }
             Kumi::IR::DF::Graph.new(name: graph.name, functions:)
           end
 
           private
 
-          def rewrite_function(function)
+          def rewrite_function(function, registry)
             reg_gen = RegGenerator.new(function)
-            new_blocks = function.blocks.map { rewrite_block(_1, reg_gen) }
+            new_blocks = function.blocks.map { rewrite_block(_1, reg_gen, registry) }
             Kumi::IR::DF::Function.new(
               name: function.name,
               parameters: function.parameters,
@@ -23,7 +23,7 @@ module Kumi
             )
           end
 
-          def rewrite_block(block, reg_gen)
+          def rewrite_block(block, reg_gen, registry)
             usage = usage_counts(block)
             replacements = {}
             array_defs = {}
@@ -39,17 +39,21 @@ module Kumi
                 new_instructions << cloned
                 if (result = cloned.defs.first)
                   stamp = cloned.stamp
-                  value_info[result] = { dtype: stamp[:dtype], axes: stamp[:axes] }
+                  value_info[result] = { dtype: stamp[:dtype], rows: stamp[:rows] }
                 end
                 array_defs[cloned.defs.first] = {
                   elements: new_inputs.dup,
-                  axes: cloned.axes,
+                  rows: cloned.rows,
                   element_dtype: element_dtype_for(new_inputs, value_info, cloned.dtype),
                   emitted_index: new_instructions.length - 1,
                   exclusive: usage.fetch(cloned.defs.first, 0) == 1
                 }
               when :fold
-                if (rewritten = rewrite_fold(instr, new_inputs, array_defs, value_info, new_instructions, reg_gen))
+                combiner = tuple_fold_combiner_for(instr.attributes[:fn]&.to_sym, registry)
+                rewritten = rewrite_fold(instr, combiner, new_inputs, array_defs, value_info, new_instructions) do
+                  reg_gen.next(prefix: :acc)
+                end
+                if rewritten
                   replacements[instr.defs.first] = rewritten
                   next
                 end
@@ -58,14 +62,14 @@ module Kumi
                 new_instructions << cloned
                 if (result = cloned.defs.first)
                   stamp = cloned.stamp
-                  value_info[result] = { dtype: stamp[:dtype], axes: stamp[:axes] }
+                  value_info[result] = { dtype: stamp[:dtype], rows: stamp[:rows] }
                 end
               else
                 cloned = Support::InstructionCloner.clone(instr, new_inputs)
                 new_instructions << cloned
                 if (result = cloned.defs.first)
                   stamp = cloned.stamp
-                  value_info[result] = { dtype: stamp[:dtype], axes: stamp[:axes] }
+                  value_info[result] = { dtype: stamp[:dtype], rows: stamp[:rows] }
                 end
               end
             end
@@ -74,9 +78,7 @@ module Kumi
             Kumi::IR::Base::Block.new(name: block.name, instructions: filtered)
           end
 
-          def rewrite_fold(instr, inputs, array_defs, value_info, new_instructions, reg_gen)
-            fn = instr.attributes[:fn]&.to_sym
-            combiner = tuple_fold_combiner_for(fn)
+          def rewrite_fold(instr, combiner, inputs, array_defs, value_info, new_instructions)
             return nil unless combiner
 
             source = inputs.first
@@ -86,7 +88,7 @@ module Kumi
             elements = array_info[:elements]
             return nil if elements.empty?
 
-            axes = array_info[:axes] || instr.axes
+            rows = array_info[:rows] || instr.rows
             element_dtype = array_info[:element_dtype] || scalar_from_tuple(instr.dtype)
             return nil unless element_dtype
 
@@ -94,17 +96,17 @@ module Kumi
             acc = elements.first
 
             elements.drop(1).each do |elem|
-              temp = reg_gen.next(prefix: :acc)
+              temp = yield
               new_instr = Kumi::IR::DF::Ops::Map.new(
                 result: temp,
                 fn: combiner,
                 args: [acc, elem],
-                axes: axes,
+                rows: rows,
                 dtype: element_dtype,
-                metadata: { dtype: element_dtype, axes: axes }
+                metadata: instr.metadata.slice(:origins).merge(dtype: element_dtype, rows: rows)
               )
               new_instructions << new_instr
-              value_info[temp] = { dtype: element_dtype, axes: axes }
+              value_info[temp] = { dtype: element_dtype, rows: rows }
               acc = temp
             end
 
@@ -139,11 +141,11 @@ module Kumi
             counts
           end
 
-          def tuple_fold_combiner_for(fn)
-            return nil unless fn && @registry
+          def tuple_fold_combiner_for(fn, registry)
+            return nil unless fn && registry
 
             function = begin
-              @registry.function(fn.to_s)
+              registry.function(fn.to_s)
             rescue StandardError
               nil
             end

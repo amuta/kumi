@@ -2,77 +2,79 @@
   (VALUE t
     (Call :core.mul:numeric
       (Call :core.to_float
-        (InputRef step key_chain=[]) :: [] -> integer
-      ) :: [] -> float
-      (Const 0.03) :: [] -> float
-    ) :: [] -> float
-  ) :: [] -> float
+        (InputRef step key_chain=[]) :: One -> integer
+      ) :: One -> float
+      (Const 0.03) :: One -> float
+    ) :: One -> float
+  ) :: One -> float
   (VALUE px
-    (InputRef pixels.p.px key_chain=[]) :: [pixels] -> float
-  ) :: [pixels] -> float
+    (InputRef pixels.p.px key_chain=[]) :: pixels -> float
+  ) :: pixels -> float
   (VALUE lbx
-    (Call :outer
-      (InputRef lights.l.bx key_chain=[]) :: [lights] -> float
-    ) :: [lights__o] -> float
-  ) :: [lights__o] -> float
+    (InputRef lights.l.bx key_chain=[]) :: lights -> float
+  ) :: lights -> float
   (VALUE lr
-    (Call :outer
-      (InputRef lights.l.r key_chain=[]) :: [lights] -> float
-    ) :: [lights__o] -> float
-  ) :: [lights__o] -> float
+    (InputRef lights.l.r key_chain=[]) :: lights -> float
+  ) :: lights -> float
   (VALUE lph
-    (Call :outer
-      (InputRef lights.l.ph key_chain=[]) :: [lights] -> float
-    ) :: [lights__o] -> float
-  ) :: [lights__o] -> float
+    (InputRef lights.l.ph key_chain=[]) :: lights -> float
+  ) :: lights -> float
   (VALUE lglow
-    (Call :outer
-      (InputRef lights.l.glow key_chain=[]) :: [lights] -> float
-    ) :: [lights__o] -> float
-  ) :: [lights__o] -> float
+    (InputRef lights.l.glow key_chain=[]) :: lights -> float
+  ) :: lights -> float
   (VALUE lwr
-    (Call :outer
-      (InputRef lights.l.wr key_chain=[]) :: [lights] -> float
-    ) :: [lights__o] -> float
-  ) :: [lights__o] -> float
+    (InputRef lights.l.wr key_chain=[]) :: lights -> float
+  ) :: lights -> float
   (VALUE lx
     (Call :core.add
-      (Ref lbx) :: [lights__o] -> float
+      (Ref lbx) :: lights -> float
       (Call :core.mul:numeric
         (Call :core.cos
           (Call :core.add
-            (Ref t) :: [] -> float
-            (Ref lph) :: [lights__o] -> float
-          ) :: [lights__o] -> float
-        ) :: [lights__o] -> float
-        (Ref lr) :: [lights__o] -> float
-      ) :: [lights__o] -> float
-    ) :: [lights__o] -> float
-  ) :: [lights__o] -> float
+            (Pull link=lights.parent
+              (Ref t) :: One -> float
+            ) :: lights -> float
+            (Ref lph) :: lights -> float
+          ) :: lights -> float
+        ) :: lights -> float
+        (Ref lr) :: lights -> float
+      ) :: lights -> float
+    ) :: lights -> float
+  ) :: lights -> float
   (VALUE dx
     (Call :core.sub
-      (Ref px) :: [pixels] -> float
-      (Ref lx) :: [lights__o] -> float
-    ) :: [pixels, lights__o] -> float
-  ) :: [pixels, lights__o] -> float
+      (Pull link=Pair(pixels, lights, over: One).left
+        (Ref px) :: pixels -> float
+      ) :: Pair(pixels, lights, over: One) -> float
+      (Pull link=Pair(pixels, lights, over: One).right
+        (Ref lx) :: lights -> float
+      ) :: Pair(pixels, lights, over: One) -> float
+    ) :: Pair(pixels, lights, over: One) -> float
+  ) :: Pair(pixels, lights, over: One) -> float
   (VALUE intensity
     (Call :core.div
-      (Ref lglow) :: [lights__o] -> float
+      (Pull link=Pair(pixels, lights, over: One).right
+        (Ref lglow) :: lights -> float
+      ) :: Pair(pixels, lights, over: One) -> float
       (Call :core.add
         (Call :core.mul:numeric
-          (Ref dx) :: [pixels, lights__o] -> float
-          (Ref dx) :: [pixels, lights__o] -> float
-        ) :: [pixels, lights__o] -> float
-        (Const 0.01) :: [] -> float
-      ) :: [pixels, lights__o] -> float
-    ) :: [pixels, lights__o] -> float
-  ) :: [pixels, lights__o] -> float
+          (Ref dx) :: Pair(pixels, lights, over: One) -> float
+          (Ref dx) :: Pair(pixels, lights, over: One) -> float
+        ) :: Pair(pixels, lights, over: One) -> float
+        (Pull link=Pair(pixels, lights, over: One).left.parent
+          (Const 0.01) :: One -> float
+        ) :: Pair(pixels, lights, over: One) -> float
+      ) :: Pair(pixels, lights, over: One) -> float
+    ) :: Pair(pixels, lights, over: One) -> float
+  ) :: Pair(pixels, lights, over: One) -> float
   (VALUE brightness
-    (Reduce :agg.sum over [lights__o]
+    (Reduce :agg.sum link=Pair(pixels, lights, over: One).left
       (Call :core.mul:numeric
-        (Ref intensity) :: [pixels, lights__o] -> float
-        (Ref lwr) :: [lights__o] -> float
-      ) :: [pixels, lights__o] -> float
-    ) :: [pixels] -> float
-  ) :: [pixels] -> float
+        (Ref intensity) :: Pair(pixels, lights, over: One) -> float
+        (Pull link=Pair(pixels, lights, over: One).right
+          (Ref lwr) :: lights -> float
+        ) :: Pair(pixels, lights, over: One) -> float
+      ) :: Pair(pixels, lights, over: One) -> float
+    ) :: pixels -> float
+  ) :: pixels -> float
 )

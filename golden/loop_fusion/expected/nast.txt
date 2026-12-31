@@ -5,14 +5,13 @@
   )
   )
   (VALUE manager_count
-    (Call :sum
-    (Call :__select__
+    (Call :count
+    (Call :where
+      (Const 1)
       (Call :eq
         (InputRef [:departments, :dept, :employees, :emp, :role])
         (Const "manager")
       )
-      (Const 1)
-      (Const 0)
     )
   )
   )

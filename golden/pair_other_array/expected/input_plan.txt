@@ -1,0 +1,12 @@
+users: array (array) access_mode=element
+  └─> user: element_access
+  user: hash (hash)
+    └─> uid: property_access
+    └─> gid: property_access
+    uid: integer
+    gid: integer
+groups: array (array) access_mode=element
+  └─> group: element_access
+  group: hash (hash)
+    └─> gid: property_access
+    gid: integer

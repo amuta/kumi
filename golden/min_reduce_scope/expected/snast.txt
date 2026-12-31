@@ -1,29 +1,30 @@
 (SNAST
   (VALUE dept_total
-    (Reduce :agg.sum over [teams]
-      (InputRef depts.dept.teams.team.headcount key_chain=[]) :: [depts, teams] -> integer
-    ) :: [depts] -> integer
-  ) :: [depts] -> integer
+    (Reduce :agg.sum link=depts.dept.teams.parent
+      (InputRef depts.dept.teams.team.headcount key_chain=[]) :: depts.dept.teams -> integer
+    ) :: depts -> integer
+  ) :: depts -> integer
   (VALUE company_total
-    (Reduce :agg.sum over [depts]
-      (Reduce :agg.sum over [teams]
-        (InputRef depts.dept.teams.team.headcount key_chain=[]) :: [depts, teams] -> integer
-      ) :: [depts] -> integer
-    ) :: [] -> integer
-  ) :: [] -> integer
+    (Reduce :agg.sum link=depts.parent
+      (Reduce :agg.sum link=depts.dept.teams.parent
+        (InputRef depts.dept.teams.team.headcount key_chain=[]) :: depts.dept.teams -> integer
+      ) :: depts -> integer
+    ) :: One -> integer
+  ) :: One -> integer
   (VALUE big_team
     (Call :core.gt
-      (InputRef depts.dept.teams.team.headcount key_chain=[]) :: [depts, teams] -> integer
-      (Const 10) :: [] -> integer
-    ) :: [depts, teams] -> boolean
-  ) :: [depts, teams] -> boolean
+      (InputRef depts.dept.teams.team.headcount key_chain=[]) :: depts.dept.teams -> integer
+      (Pull link=depts.dept.teams.parent.parent
+        (Const 10) :: One -> integer
+      ) :: depts.dept.teams -> integer
+    ) :: depts.dept.teams -> boolean
+  ) :: depts.dept.teams -> boolean
   (VALUE dept_total_masked
-    (Reduce :agg.sum over [teams]
-      (Select
-        (Ref big_team) :: [depts, teams] -> boolean
-        (InputRef depts.dept.teams.team.headcount key_chain=[]) :: [depts, teams] -> integer
-        (Const 0) :: [] -> integer
-      ) :: [depts, teams] -> integer
-    ) :: [depts] -> integer
-  ) :: [depts] -> integer
+    (Reduce :agg.sum link=Where(depts.dept.teams, core.gt(depts.dept.teams.team.headcount, 10)).source.parent
+      (Pull link=Where(depts.dept.teams, core.gt(depts.dept.teams.team.headcount, 10)).source
+        (InputRef depts.dept.teams.team.headcount key_chain=[]) :: depts.dept.teams -> integer
+        (Ref big_team) :: depts.dept.teams -> boolean
+      ) :: Where(depts.dept.teams, core.gt(depts.dept.teams.team.headcount, 10)) -> integer
+    ) :: depts -> integer
+  ) :: depts -> integer
 )

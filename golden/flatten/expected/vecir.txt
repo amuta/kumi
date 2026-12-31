@@ -1,0 +1,22 @@
+function total:
+  %v1 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v3 = load_field (:v2) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v4 = load_field (:v3) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v5 = load_field (:v4) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+  %v6 = reduce (:v5) [fn=:agg.count, link=groups.group.members.parent.parent] One -> integer
+function explicit:
+  %v7 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v8 = load_field (:v7) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v9 = load_field (:v8) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v10 = load_field (:v9) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v11 = load_field (:v10) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+  %v12 = reduce (:v11) [fn=:agg.count, link=groups.group.members.parent.parent] One -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v3 = load_field (:v2) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v4 = load_field (:v3) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v5 = load_field (:v4) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+  %v6 = reduce (:v5) [fn=:agg.count, link=groups.group.members.parent.parent] One -> integer
+  %joint_result = make_object (:v6, :v6) [keys=[:total, :explicit]] One -> hash

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# TODO: -> WE SHOUDNT COMPILE AGAIN - for now we could just get the memoized state
-
 module Kumi
   module IR
     module DF
@@ -32,6 +30,9 @@ module Kumi
           return nil unless meta
 
           analyzed_state = meta[:analyzed_state] || {}
+          # Older checkpoints and custom pipelines may still need to lower SNAST.
+          return analyzed_state[:df_module] if !pipeline && analyzed_state[:df_module]
+
           snast = analyzed_state[:snast_module]
           registry = analyzed_state[:registry]
           input_table = analyzed_state[:input_table]
@@ -51,7 +52,6 @@ module Kumi
           passes = [
             Kumi::IR::DF::Passes::DeclInlining.new,
             Kumi::IR::DF::Passes::LoadDedup.new,
-            Kumi::IR::DF::Passes::BroadcastSimplify.new,
             Kumi::IR::DF::Passes::CSE.new,
             Kumi::IR::DF::Passes::StencilCSE.new
           ]

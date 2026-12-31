@@ -1,29 +1,29 @@
 function x_sq:
-  %v1 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
-  %v3 = map (:v1, :v1) [fn=:core.mul:numeric] [] -> integer
+  %v1 = load_input [key=:x, chain=[], plan_ref="x"] One -> integer
+  %v3 = map (:v1, :v1) [fn=:core.mul:numeric] One -> integer
 function y_sq:
-  %v4 = load_input [key=:y, chain=[], plan_ref="y"] [] -> integer
-  %v6 = map (:v4, :v4) [fn=:core.mul:numeric] [] -> integer
+  %v4 = load_input [key=:y, chain=[], plan_ref="y"] One -> integer
+  %v6 = map (:v4, :v4) [fn=:core.mul:numeric] One -> integer
 function distance_sq:
-  %v10 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
-  %v12 = map (:v10, :v10) [fn=:core.mul:numeric] [] -> integer
-  %v13 = load_input [key=:y, chain=[], plan_ref="y"] [] -> integer
-  %v15 = map (:v13, :v13) [fn=:core.mul:numeric] [] -> integer
-  %v9 = map (:v12, :v15) [fn=:core.add] [] -> integer
+  %v10 = load_input [key=:x, chain=[], plan_ref="x"] One -> integer
+  %v12 = map (:v10, :v10) [fn=:core.mul:numeric] One -> integer
+  %v13 = load_input [key=:y, chain=[], plan_ref="y"] One -> integer
+  %v15 = map (:v13, :v13) [fn=:core.mul:numeric] One -> integer
+  %v9 = map (:v12, :v15) [fn=:core.add] One -> integer
 function distance:
-  %v13 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
-  %v15 = map (:v13, :v13) [fn=:core.mul:numeric] [] -> integer
-  %v16 = load_input [key=:y, chain=[], plan_ref="y"] [] -> integer
-  %v18 = map (:v16, :v16) [fn=:core.mul:numeric] [] -> integer
-  %v19 = map (:v15, :v18) [fn=:core.add] [] -> integer
-  %v11 = constant [value=0.5] [] -> float
-  %v12 = map (:v19, :v11) [fn=:core.pow] [] -> float
+  %v13 = load_input [key=:x, chain=[], plan_ref="x"] One -> integer
+  %v15 = map (:v13, :v13) [fn=:core.mul:numeric] One -> integer
+  %v16 = load_input [key=:y, chain=[], plan_ref="y"] One -> integer
+  %v18 = map (:v16, :v16) [fn=:core.mul:numeric] One -> integer
+  %v19 = map (:v15, :v18) [fn=:core.add] One -> integer
+  %v11 = constant [value=0.5] One -> float
+  %v12 = map (:v19, :v11) [fn=:core.pow] One -> float
 function __kumi_evaluate:
-  %v1 = load_input [key=:x, chain=[], plan_ref="x"] [] -> integer
-  %v3 = map (:v1, :v1) [fn=:core.mul:numeric] [] -> integer
-  %v4 = load_input [key=:y, chain=[], plan_ref="y"] [] -> integer
-  %v6 = map (:v4, :v4) [fn=:core.mul:numeric] [] -> integer
-  %v7 = map (:v3, :v6) [fn=:core.add] [] -> integer
-  %v8 = constant [value=0.5] [] -> float
-  %v9 = map (:v7, :v8) [fn=:core.pow] [] -> float
-  %joint_result = make_object (:v9) [keys=[:distance]] [] -> hash
+  %v1 = load_input [key=:x, chain=[], plan_ref="x"] One -> integer
+  %v3 = map (:v1, :v1) [fn=:core.mul:numeric] One -> integer
+  %v4 = load_input [key=:y, chain=[], plan_ref="y"] One -> integer
+  %v6 = map (:v4, :v4) [fn=:core.mul:numeric] One -> integer
+  %v7 = map (:v3, :v6) [fn=:core.add] One -> integer
+  %v8 = constant [value=0.5] One -> float
+  %v9 = map (:v7, :v8) [fn=:core.pow] One -> float
+  %joint_result = make_object (:v9) [keys=[:distance]] One -> hash

@@ -1,72 +1,71 @@
 function price:
-  %v1 = load_input [key=:price_text, chain=[]] [] -> string
-  %v2 = map (:v1) [fn=:core.to_decimal] [] -> decimal
+  %v1 = load_input [key=:price_text, chain=[], plan_ref="price_text"] One -> string
+  %v2 = map (:v1) [fn=:core.to_decimal] One -> decimal
 function rate:
-  %v3 = load_input [key=:rate_text, chain=[]] [] -> string
-  %v4 = map (:v3) [fn=:core.to_decimal] [] -> decimal
+  %v3 = load_input [key=:rate_text, chain=[], plan_ref="rate_text"] One -> string
+  %v4 = map (:v3) [fn=:core.to_decimal] One -> decimal
 function int_times_float:
-  %v5 = load_input [key=:count, chain=[]] [] -> integer
-  %v6 = load_input [key=:weight, chain=[]] [] -> float
-  %v7 = map (:v5, :v6) [fn=:core.mul:numeric] [] -> float
+  %v5 = load_input [key=:count, chain=[], plan_ref="count"] One -> integer
+  %v6 = load_input [key=:weight, chain=[], plan_ref="weight"] One -> float
+  %v7 = map (:v5, :v6) [fn=:core.mul:numeric] One -> float
 function decimal_times_int:
-  %v11 = load_input [key=:price_text, chain=[]] [] -> string
-  %v12 = map (:v11) [fn=:core.to_decimal] [] -> decimal
-  %v9 = load_input [key=:count, chain=[]] [] -> integer
-  %v10 = map (:v12, :v9) [fn=:core.mul:numeric] [] -> decimal
+  %v11 = load_input [key=:price_text, chain=[], plan_ref="price_text"] One -> string
+  %v12 = map (:v11) [fn=:core.to_decimal] One -> decimal
+  %v9 = load_input [key=:count, chain=[], plan_ref="count"] One -> integer
+  %v10 = map (:v12, :v9) [fn=:core.mul:numeric] One -> decimal
 function decimal_plus_float:
-  %v14 = load_input [key=:price_text, chain=[]] [] -> string
-  %v15 = map (:v14) [fn=:core.to_decimal] [] -> decimal
-  %v12 = load_input [key=:weight, chain=[]] [] -> float
-  %v13 = map (:v15, :v12) [fn=:core.add] [] -> decimal
+  %v14 = load_input [key=:price_text, chain=[], plan_ref="price_text"] One -> string
+  %v15 = map (:v14) [fn=:core.to_decimal] One -> decimal
+  %v12 = load_input [key=:weight, chain=[], plan_ref="weight"] One -> float
+  %v13 = map (:v15, :v12) [fn=:core.add] One -> decimal
 function float_plus_int:
-  %v14 = load_input [key=:weight, chain=[]] [] -> float
-  %v15 = load_input [key=:count, chain=[]] [] -> integer
-  %v16 = map (:v14, :v15) [fn=:core.add] [] -> float
+  %v14 = load_input [key=:weight, chain=[], plan_ref="weight"] One -> float
+  %v15 = load_input [key=:count, chain=[], plan_ref="count"] One -> integer
+  %v16 = map (:v14, :v15) [fn=:core.add] One -> float
 function amount_values:
-  %v17 = load_input [key=:amounts, chain=[]] [amounts] -> string
-  %v18 = load_field (:v17) [field=:amount] [amounts] -> string
-  %v19 = load_field (:v18) [field=:value] [amounts] -> string
-  %v20 = map (:v19) [fn=:core.to_decimal] [amounts] -> decimal
+  %v17 = load_input [key=:amounts, chain=[], plan_ref="amounts"] One -> array<hash>
+  %v18 = load_field (:v17) [field=:amount, plan_ref="amounts.amount"] amounts -> hash
+  %v19 = load_field (:v18) [field=:value, plan_ref="amounts.amount.value"] amounts -> string
+  %v20 = map (:v19) [fn=:core.to_decimal] amounts -> decimal
 function scaled_amounts:
-  %v25 = load_input [key=:amounts, chain=[]] [amounts] -> string
-  %v26 = load_field (:v25) [field=:amount] [amounts] -> string
-  %v27 = load_field (:v26) [field=:value] [amounts] -> string
-  %v28 = map (:v27) [fn=:core.to_decimal] [amounts] -> decimal
-  %v29 = load_input [key=:rate_text, chain=[]] [] -> string
-  %v30 = map (:v29) [fn=:core.to_decimal] [] -> decimal
-  %v23 = axis_broadcast (:v30) [from_axes=[], to_axes=[:amounts]] [amounts] -> decimal
-  %v24 = map (:v28, :v23) [fn=:core.mul:numeric] [amounts] -> decimal
+  %v25 = load_input [key=:amounts, chain=[], plan_ref="amounts"] One -> array<hash>
+  %v26 = load_field (:v25) [field=:amount, plan_ref="amounts.amount"] amounts -> hash
+  %v27 = load_field (:v26) [field=:value, plan_ref="amounts.amount.value"] amounts -> string
+  %v28 = map (:v27) [fn=:core.to_decimal] amounts -> decimal
+  %v29 = load_input [key=:rate_text, chain=[], plan_ref="rate_text"] One -> string
+  %v30 = map (:v29) [fn=:core.to_decimal] One -> decimal
+  %v23 = pull (:v30) [link=amounts.parent] amounts -> decimal
+  %v24 = map (:v28, :v23) [fn=:core.mul:numeric] amounts -> decimal
 function total_scaled:
-  %v27 = load_input [key=:amounts, chain=[]] [amounts] -> string
-  %v28 = load_field (:v27) [field=:amount] [amounts] -> string
-  %v29 = load_field (:v28) [field=:value] [amounts] -> string
-  %v30 = map (:v29) [fn=:core.to_decimal] [amounts] -> decimal
-  %v31 = load_input [key=:rate_text, chain=[]] [] -> string
-  %v32 = map (:v31) [fn=:core.to_decimal] [] -> decimal
-  %v33 = axis_broadcast (:v32) [from_axes=[], to_axes=[:amounts]] [amounts] -> decimal
-  %v34 = map (:v30, :v33) [fn=:core.mul:numeric] [amounts] -> decimal
-  %v26 = reduce (:v34) [fn=:agg.sum, over_axes=[:amounts]] [] -> decimal
+  %v27 = load_input [key=:amounts, chain=[], plan_ref="amounts"] One -> array<hash>
+  %v28 = load_field (:v27) [field=:amount, plan_ref="amounts.amount"] amounts -> hash
+  %v29 = load_field (:v28) [field=:value, plan_ref="amounts.amount.value"] amounts -> string
+  %v30 = map (:v29) [fn=:core.to_decimal] amounts -> decimal
+  %v31 = load_input [key=:rate_text, chain=[], plan_ref="rate_text"] One -> string
+  %v32 = map (:v31) [fn=:core.to_decimal] One -> decimal
+  %v33 = pull (:v32) [link=amounts.parent] amounts -> decimal
+  %v34 = map (:v30, :v33) [fn=:core.mul:numeric] amounts -> decimal
+  %v26 = reduce (:v34) [fn=:agg.sum, link=amounts.parent] One -> decimal
 function amount_count:
-  %v27 = load_input [key=:amounts, chain=[]] [] -> array<hash>
-  %v28 = map (:v27) [fn=:core.array_size] [] -> integer
+  %v27 = load_input [key=:amounts, chain=[], plan_ref="amounts"] One -> array<hash>
+  %v28 = map (:v27) [fn=:core.array_size] One -> integer
 function __kumi_evaluate:
-  %v1 = load_input [key=:count, chain=[]] [] -> integer
-  %v2 = load_input [key=:weight, chain=[]] [] -> float
-  %v3 = map (:v1, :v2) [fn=:core.mul:numeric] [] -> float
-  %v4 = load_input [key=:price_text, chain=[]] [] -> string
-  %v5 = map (:v4) [fn=:core.to_decimal] [] -> decimal
-  %v7 = map (:v5, :v1) [fn=:core.mul:numeric] [] -> decimal
-  %v9 = map (:v5, :v2) [fn=:core.add] [] -> decimal
-  %v12 = map (:v2, :v1) [fn=:core.add] [] -> float
-  %v13 = load_input [key=:amounts, chain=[]] [amounts] -> string
-  %v14 = load_field (:v13) [field=:amount] [amounts] -> string
-  %v15 = load_field (:v14) [field=:value] [amounts] -> string
-  %v16 = map (:v15) [fn=:core.to_decimal] [amounts] -> decimal
-  %v17 = load_input [key=:rate_text, chain=[]] [] -> string
-  %v18 = map (:v17) [fn=:core.to_decimal] [] -> decimal
-  %v19 = axis_broadcast (:v18) [from_axes=[], to_axes=[:amounts]] [amounts] -> decimal
-  %v20 = map (:v16, :v19) [fn=:core.mul:numeric] [amounts] -> decimal
-  %v21 = reduce (:v20) [fn=:agg.sum, over_axes=[:amounts]] [] -> decimal
-  %v22 = load_input [key=:amounts, chain=[]] [] -> array<hash>
-  %v23 = map (:v22) [fn=:core.array_size] [] -> integer
-  %joint_result = make_object (:v3, :v7, :v9, :v12, :v20, :v21, :v23) [keys=[:int_times_float, :decimal_times_int, :decimal_plus_float, :float_plus_int, :scaled_amounts, :total_scaled, :amount_count]] [] -> hash
+  %v1 = load_input [key=:count, chain=[], plan_ref="count"] One -> integer
+  %v2 = load_input [key=:weight, chain=[], plan_ref="weight"] One -> float
+  %v3 = map (:v1, :v2) [fn=:core.mul:numeric] One -> float
+  %v4 = load_input [key=:price_text, chain=[], plan_ref="price_text"] One -> string
+  %v5 = map (:v4) [fn=:core.to_decimal] One -> decimal
+  %v7 = map (:v5, :v1) [fn=:core.mul:numeric] One -> decimal
+  %v9 = map (:v5, :v2) [fn=:core.add] One -> decimal
+  %v12 = map (:v2, :v1) [fn=:core.add] One -> float
+  %v13 = load_input [key=:amounts, chain=[], plan_ref="amounts"] One -> array<hash>
+  %v14 = load_field (:v13) [field=:amount, plan_ref="amounts.amount"] amounts -> hash
+  %v15 = load_field (:v14) [field=:value, plan_ref="amounts.amount.value"] amounts -> string
+  %v16 = map (:v15) [fn=:core.to_decimal] amounts -> decimal
+  %v17 = load_input [key=:rate_text, chain=[], plan_ref="rate_text"] One -> string
+  %v18 = map (:v17) [fn=:core.to_decimal] One -> decimal
+  %v19 = pull (:v18) [link=amounts.parent] amounts -> decimal
+  %v20 = map (:v16, :v19) [fn=:core.mul:numeric] amounts -> decimal
+  %v21 = reduce (:v20) [fn=:agg.sum, link=amounts.parent] One -> decimal
+  %v23 = map (:v13) [fn=:core.array_size] One -> integer
+  %joint_result = make_object (:v3, :v7, :v9, :v12, :v20, :v21, :v23) [keys=[:int_times_float, :decimal_times_int, :decimal_plus_float, :float_plus_int, :scaled_amounts, :total_scaled, :amount_count]] One -> hash

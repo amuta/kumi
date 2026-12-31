@@ -1,29 +1,31 @@
 function sum_numbers:
-  %v1 = load_input [key=:numbers, chain=[], plan_ref="numbers"] [numbers] -> integer
-  %v2 = load_field (:v1) [field=:num, plan_ref="numbers.num"] [numbers] -> integer
-  %v3 = load_field (:v2) [field=:value, plan_ref="numbers.num.value"] [numbers] -> integer
-  %v4 = reduce (:v3) [fn=:agg.sum, over_axes=[:numbers]] [] -> integer
+  %v1 = load_input [key=:numbers, chain=[], plan_ref="numbers"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:num, plan_ref="numbers.num"] numbers -> hash
+  %v3 = load_field (:v2) [field=:value, plan_ref="numbers.num.value"] numbers -> integer
+  %v4 = reduce (:v3) [fn=:agg.sum, link=numbers.parent] One -> integer
 function matrix_sums:
-  %v5 = load_input [key=:matrix, chain=[], plan_ref="matrix"] [matrix, row] -> float
-  %v6 = load_field (:v5) [field=:m, plan_ref="matrix.m"] [matrix, row] -> float
-  %v7 = load_field (:v6) [field=:row, plan_ref="matrix.m.row"] [matrix, row] -> float
-  %v8 = load_field (:v7) [field=:r, plan_ref="matrix.m.row.r"] [matrix, row] -> float
-  %v9 = load_field (:v8) [field=:cell, plan_ref="matrix.m.row.r.cell"] [matrix, row] -> float
-  %v10 = reduce (:v9) [fn=:agg.sum, over_axes=[:row]] [matrix] -> float
+  %v5 = load_input [key=:matrix, chain=[], plan_ref="matrix"] One -> array<hash>
+  %v6 = load_field (:v5) [field=:m, plan_ref="matrix.m"] matrix -> hash
+  %v7 = load_field (:v6) [field=:row, plan_ref="matrix.m.row"] matrix -> array<hash>
+  %v8 = load_field (:v7) [field=:r, plan_ref="matrix.m.row.r"] matrix.m.row -> hash
+  %v9 = load_field (:v8) [field=:cell, plan_ref="matrix.m.row.r.cell"] matrix.m.row -> float
+  %v10 = reduce (:v9) [fn=:agg.sum, link=matrix.m.row.parent] matrix -> float
 function mixed_array:
-  %v11 = load_input [key=:scalar_val, chain=[], plan_ref="scalar_val"] [] -> integer
-  %v12 = decl_ref [name=:sum_numbers] [] -> integer
-  %v13 = load_input [key=:matrix, chain=[], plan_ref="matrix"] [matrix, row] -> float
-  %v14 = load_field (:v13) [field=:m, plan_ref="matrix.m"] [matrix, row] -> float
-  %v15 = load_field (:v14) [field=:row, plan_ref="matrix.m.row"] [matrix, row] -> float
-  %v16 = load_field (:v15) [field=:r, plan_ref="matrix.m.row.r"] [matrix, row] -> float
-  %v17 = load_field (:v16) [field=:cell, plan_ref="matrix.m.row.r.cell"] [matrix, row] -> float
-  %v18 = array_build (:v11, :v12, :v17) [size=3] [matrix, row] -> tuple<integer, integer, float>
+  %v11 = load_input [key=:scalar_val, chain=[], plan_ref="scalar_val"] One -> integer
+  %v12 = pull (:v11) [link=matrix.m.row.parent.parent] matrix.m.row -> integer
+  %v13 = decl_ref [name=:sum_numbers] One -> integer
+  %v14 = pull (:v13) [link=matrix.m.row.parent.parent] matrix.m.row -> integer
+  %v15 = load_input [key=:matrix, chain=[], plan_ref="matrix"] One -> array<hash>
+  %v16 = load_field (:v15) [field=:m, plan_ref="matrix.m"] matrix -> hash
+  %v17 = load_field (:v16) [field=:row, plan_ref="matrix.m.row"] matrix -> array<hash>
+  %v18 = load_field (:v17) [field=:r, plan_ref="matrix.m.row.r"] matrix.m.row -> hash
+  %v19 = load_field (:v18) [field=:cell, plan_ref="matrix.m.row.r.cell"] matrix.m.row -> float
+  %v20 = array_build (:v12, :v14, :v19) [size=3] matrix.m.row -> tuple<integer, integer, float>
 function constant:
-  %v19 = constant [value=42] [] -> integer
+  %v21 = constant [value=42] One -> integer
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:sum_numbers] [] -> integer
-  %joint_value_1 = decl_ref [name=:matrix_sums] [matrix] -> float
-  %joint_value_2 = decl_ref [name=:mixed_array] [matrix, row] -> tuple<integer, integer, float>
-  %joint_value_3 = decl_ref [name=:constant] [] -> integer
-  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3) [keys=[:sum_numbers, :matrix_sums, :mixed_array, :constant]] [] -> hash
+  %joint_value_0 = decl_ref [name=:sum_numbers] One -> integer
+  %joint_value_1 = decl_ref [name=:matrix_sums] matrix -> float
+  %joint_value_2 = decl_ref [name=:mixed_array] matrix.m.row -> tuple<integer, integer, float>
+  %joint_value_3 = decl_ref [name=:constant] One -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3) [keys=[:sum_numbers, :matrix_sums, :mixed_array, :constant]] One -> hash

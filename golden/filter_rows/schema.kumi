@@ -1,0 +1,16 @@
+schema do
+  input do
+    array :users do
+      hash :user do
+        string :name
+        integer :uid
+        integer :gid
+      end
+    end
+  end
+
+  let :uid, input.users.user.uid
+  let :people, where(uid, uid > 0)
+  value :names, pull(people, input.users.user.name)
+  value :lowest, fn(:min, people)
+end

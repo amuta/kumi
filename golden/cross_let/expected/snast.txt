@@ -1,46 +1,56 @@
 (SNAST
   (VALUE double
     (Call :core.mul:numeric
-      (InputRef items.item.price key_chain=[]) :: [items] -> float
-      (Const 2.0) :: [] -> float
-    ) :: [items] -> float
-  ) :: [items] -> float
+      (InputRef items.item.price key_chain=[]) :: items -> float
+      (Pull link=items.parent
+        (Const 2.0) :: One -> float
+      ) :: items -> float
+    ) :: items -> float
+  ) :: items -> float
   (VALUE dj
-    (Call :cross
-      (Ref double) :: [items] -> float
-    ) :: [items, items__x] -> float
-  ) :: [items, items__x] -> float
+    (Pull link=Pair(items, items, over: One).right
+      (Ref double) :: items -> float
+    ) :: Pair(items, items, over: One) -> float
+  ) :: Pair(items, items, over: One) -> float
   (VALUE pair_total
-    (Reduce :agg.sum over [items__x]
-      (Ref dj) :: [items, items__x] -> float
-    ) :: [items] -> float
-  ) :: [items] -> float
+    (Reduce :agg.sum link=Pair(items, items, over: One).left
+      (Ref dj) :: Pair(items, items, over: One) -> float
+    ) :: items -> float
+  ) :: items -> float
   (VALUE self_diff
-    (Reduce :agg.sum over [items__x]
+    (Reduce :agg.sum link=Pair(items, items, over: One).left
       (Call :core.sub
-        (Ref dj) :: [items, items__x] -> float
-        (Ref double) :: [items] -> float
-      ) :: [items, items__x] -> float
-    ) :: [items] -> float
-  ) :: [items] -> float
+        (Ref dj) :: Pair(items, items, over: One) -> float
+        (Pull link=Pair(items, items, over: One).left
+          (Ref double) :: items -> float
+        ) :: Pair(items, items, over: One) -> float
+      ) :: Pair(items, items, over: One) -> float
+    ) :: items -> float
+  ) :: items -> float
   (VALUE idx_i
-    (IndexRef i input=items.__index(i)) :: [items] -> integer
-  ) :: [items] -> integer
+    (IndexRef i input=items.__index(i)) :: items -> integer
+  ) :: items -> integer
   (VALUE idx_j
-    (Call :cross
-      (Ref idx_i) :: [items] -> integer
-    ) :: [items, items__x] -> integer
-  ) :: [items, items__x] -> integer
+    (Pull link=Pair(items, items, over: One).right
+      (Ref idx_i) :: items -> integer
+    ) :: Pair(items, items, over: One) -> integer
+  ) :: Pair(items, items, over: One) -> integer
   (VALUE rank
-    (Reduce :agg.sum over [items__x]
+    (Reduce :agg.sum link=Pair(items, items, over: One).left
       (Select
         (Call :core.lt
-          (Ref idx_j) :: [items, items__x] -> integer
-          (Ref idx_i) :: [items] -> integer
-        ) :: [items, items__x] -> boolean
-        (Const 1) :: [] -> integer
-        (Const 0) :: [] -> integer
-      ) :: [items, items__x] -> integer
-    ) :: [items] -> integer
-  ) :: [items] -> integer
+          (Ref idx_j) :: Pair(items, items, over: One) -> integer
+          (Pull link=Pair(items, items, over: One).left
+            (Ref idx_i) :: items -> integer
+          ) :: Pair(items, items, over: One) -> integer
+        ) :: Pair(items, items, over: One) -> boolean
+        (Pull link=Pair(items, items, over: One).left.parent
+          (Const 1) :: One -> integer
+        ) :: Pair(items, items, over: One) -> integer
+        (Pull link=Pair(items, items, over: One).left.parent
+          (Const 0) :: One -> integer
+        ) :: Pair(items, items, over: One) -> integer
+      ) :: Pair(items, items, over: One) -> integer
+    ) :: items -> integer
+  ) :: items -> integer
 )

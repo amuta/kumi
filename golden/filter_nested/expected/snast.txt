@@ -1,0 +1,33 @@
+(SNAST
+  (VALUE members
+    (InputRef groups.group.members.member.name key_chain=[]) :: groups.group.members -> string
+  ) :: groups.group.members -> string
+  (VALUE big_groups
+    (Pull link=Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)).source
+      (InputRef groups.group.gid key_chain=[]) :: groups -> integer
+      (Call :core.gt
+        (Reduce :agg.count link=groups.group.members.parent
+          (Ref members) :: groups.group.members -> string
+        ) :: groups -> integer
+        (Pull link=groups.parent
+          (Const 0) :: One -> integer
+        ) :: groups -> integer
+      ) :: groups -> boolean
+    ) :: Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> integer
+  ) :: Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> integer
+  (VALUE sizes
+    (Reduce :agg.count link=Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups).left
+      (Pull link=Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups).right
+        (Ref members) :: groups.group.members -> string
+        (Call :core.gt
+          (Reduce :agg.count link=groups.group.members.parent
+            (Ref members) :: groups.group.members -> string
+          ) :: groups -> integer
+          (Pull link=groups.parent
+            (Const 0) :: One -> integer
+          ) :: groups -> integer
+        ) :: groups -> boolean
+      ) :: Pair(Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)), groups.group.members, over: groups) -> string
+    ) :: Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> integer
+  ) :: Where(groups, core.gt(agg.count(groups.group.members.member.name), 0)) -> integer
+)

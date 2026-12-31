@@ -1,25 +1,29 @@
 (SNAST
   (VALUE total_value
-    (Reduce :agg.sum over [items]
-      (InputRef items.item.value key_chain=[]) :: [items] -> integer
-    ) :: [] -> integer
-  ) :: [] -> integer
+    (Reduce :agg.sum link=items.parent
+      (InputRef items.item.value key_chain=[]) :: items -> integer
+    ) :: One -> integer
+  ) :: One -> integer
   (VALUE half_total
     (Call :core.mul:numeric
-      (Ref total_value) :: [] -> integer
-      (Const 0.5) :: [] -> float
-    ) :: [] -> float
-  ) :: [] -> float
+      (Ref total_value) :: One -> integer
+      (Const 0.5) :: One -> float
+    ) :: One -> float
+  ) :: One -> float
   (VALUE high_value_sum
-    (Reduce :agg.sum over [items]
+    (Reduce :agg.sum link=items.parent
       (Select
         (Call :core.gt
-          (InputRef items.item.value key_chain=[]) :: [items] -> integer
-          (Ref half_total) :: [] -> float
-        ) :: [items] -> boolean
-        (InputRef items.item.value key_chain=[]) :: [items] -> integer
-        (Const 0) :: [] -> integer
-      ) :: [items] -> integer
-    ) :: [] -> integer
-  ) :: [] -> integer
+          (InputRef items.item.value key_chain=[]) :: items -> integer
+          (Pull link=items.parent
+            (Ref half_total) :: One -> float
+          ) :: items -> float
+        ) :: items -> boolean
+        (InputRef items.item.value key_chain=[]) :: items -> integer
+        (Pull link=items.parent
+          (Const 0) :: One -> integer
+        ) :: items -> integer
+      ) :: items -> integer
+    ) :: One -> integer
+  ) :: One -> integer
 )

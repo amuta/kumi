@@ -1,0 +1,73 @@
+function uid:
+  %v4 = load_input [key=:users] One -> "unknown"
+  %arr9 = array_init One -> "unknown"
+  %users_el5 = loop_start (:v4) [index=:users_i6] users -> "unknown"
+    %v7 = load_field (:users_el5) [field=:uid] One -> integer
+    array_push (:arr9, :v7) One -> "unknown"
+  loop_end users -> "unknown"
+function empty:
+  %v13 = load_input [key=:users] One -> "unknown"
+  %arr20 = array_init One -> "unknown"
+  %users_el14 = loop_start (:v13) [index=:users_i15] users -> "unknown"
+    %v16 = load_field (:users_el14) [field=:uid] One -> integer
+    %v17 = constant [value=0] One -> integer
+    %v8 = kernel_call (:v16, :v17) [fn=:core.lt] users -> boolean
+    guard_start (:v8) Where(users, core.lt(users.user.uid, 0)) -> "unknown"
+      %v18 = load_field (:users_el14) [field=:uid] One -> integer
+      array_push (:arr20, :v18) One -> "unknown"
+    guard_end Where(users, core.lt(users.user.uid, 0)) -> "unknown"
+  loop_end users -> "unknown"
+function names:
+  %v21 = load_input [key=:users] One -> "unknown"
+  %arr28 = array_init One -> "unknown"
+  %users_el22 = loop_start (:v21) [index=:users_i23] users -> "unknown"
+    %v24 = load_field (:users_el22) [field=:uid] One -> integer
+    %v25 = constant [value=0] One -> integer
+    %v16 = kernel_call (:v24, :v25) [fn=:core.lt] users -> boolean
+    guard_start (:v16) Where(users, core.lt(users.user.uid, 0)) -> "unknown"
+      %v26 = load_field (:users_el22) [field=:name] One -> string
+      array_push (:arr28, :v26) One -> "unknown"
+    guard_end Where(users, core.lt(users.user.uid, 0)) -> "unknown"
+  loop_end users -> "unknown"
+function total:
+  %v27 = load_input [key=:users] One -> "unknown"
+  %acc33 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+  %users_el28 = loop_start (:v27) [index=:users_i29] users -> "unknown"
+    %v30 = load_field (:users_el28) [field=:uid] One -> integer
+    %v31 = constant [value=0] One -> integer
+    %v25 = kernel_call (:v30, :v31) [fn=:core.lt] users -> boolean
+    guard_start (:v25) Where(users, core.lt(users.user.uid, 0)) -> "unknown"
+      %v32 = load_field (:users_el28) [field=:uid] One -> integer
+      acc_step (:acc33, :v32) [fn=:agg.sum, nil_init=false] One -> integer
+    guard_end Where(users, core.lt(users.user.uid, 0)) -> "unknown"
+  loop_end users -> "unknown"
+function size:
+  %v29 = load_input [key=:users] One -> "unknown"
+  %acc35 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+  %users_el30 = loop_start (:v29) [index=:users_i31] users -> "unknown"
+    %v32 = load_field (:users_el30) [field=:uid] One -> integer
+    %v33 = constant [value=0] One -> integer
+    %v27 = kernel_call (:v32, :v33) [fn=:core.lt] users -> boolean
+    guard_start (:v27) Where(users, core.lt(users.user.uid, 0)) -> "unknown"
+      %v34 = load_field (:users_el30) [field=:uid] One -> integer
+      acc_step (:acc35, :v34) [fn=:agg.count, nil_init=false] One -> integer
+    guard_end Where(users, core.lt(users.user.uid, 0)) -> "unknown"
+  loop_end users -> "unknown"
+function __kumi_evaluate:
+  %v17 = load_input [key=:users] One -> "unknown"
+  %acc23 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+  %acc24 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+  %arr27 = array_init One -> "unknown"
+  %users_el18 = loop_start (:v17) [index=:users_i19] users -> "unknown"
+    %v20 = load_field (:users_el18) [field=:uid] One -> integer
+    %v21 = constant [value=0] One -> integer
+    %v9 = kernel_call (:v20, :v21) [fn=:core.lt] users -> boolean
+    guard_start (:v9) Where(users, core.lt(users.user.uid, 0)) -> "unknown"
+      %v22 = load_field (:users_el18) [field=:uid] One -> integer
+      acc_step (:acc23, :v22) [fn=:agg.sum, nil_init=false] One -> integer
+      acc_step (:acc24, :v22) [fn=:agg.count, nil_init=false] One -> integer
+      %v25 = load_field (:users_el18) [field=:name] One -> string
+      array_push (:arr27, :v25) One -> "unknown"
+    guard_end Where(users, core.lt(users.user.uid, 0)) -> "unknown"
+  loop_end users -> "unknown"
+  %joint_result = make_object (:arr27, :acc23, :acc24) [keys=[:names, :total, :size]] One -> hash

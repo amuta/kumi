@@ -2,7 +2,7 @@ departments: array (array) access_mode=element
   └─> dept: element_access
   dept: hash (hash)
     └─> name: property_access
-    └─> employees: property_access → array_loop
+    └─> employees: property_access
     name: string
     employees: array (array) access_mode=element
       └─> emp: element_access

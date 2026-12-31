@@ -1,0 +1,49 @@
+(SNAST
+  (VALUE uid
+    (InputRef users.user.uid key_chain=[]) :: users -> integer
+  ) :: users -> integer
+  (VALUE by_gid
+    (Reduce :distinct link=users.group(users.user.gid)
+      (InputRef users.user.gid key_chain=[]) :: users -> integer
+      (InputRef users.user.gid key_chain=[]) :: users -> integer
+    ) :: Distinct(users, users.user.gid, over: One) -> integer
+  ) :: Distinct(users, users.user.gid, over: One) -> integer
+  (VALUE by_flag
+    (Reduce :distinct link=users.group(core.gt(users.user.uid, 1000))
+      (Call :core.gt
+        (Ref uid) :: users -> integer
+        (Pull link=users.parent
+          (Const 1000) :: One -> integer
+        ) :: users -> integer
+      ) :: users -> boolean
+      (Call :core.gt
+        (Ref uid) :: users -> integer
+        (Pull link=users.parent
+          (Const 1000) :: One -> integer
+        ) :: users -> integer
+      ) :: users -> boolean
+    ) :: Distinct(users, core.gt(users.user.uid, 1000), over: One) -> boolean
+  ) :: Distinct(users, core.gt(users.user.uid, 1000), over: One) -> boolean
+  (VALUE gid_counts
+    (Reduce :agg.count link=users.group(users.user.gid)
+      (Ref uid) :: users -> integer
+      (InputRef users.user.gid key_chain=[]) :: users -> integer
+    ) :: Distinct(users, users.user.gid, over: One) -> integer
+  ) :: Distinct(users, users.user.gid, over: One) -> integer
+  (VALUE flag_counts
+    (Reduce :agg.count link=users.group(core.gt(users.user.uid, 1000))
+      (Ref uid) :: users -> integer
+      (Call :core.gt
+        (Ref uid) :: users -> integer
+        (Pull link=users.parent
+          (Const 1000) :: One -> integer
+        ) :: users -> integer
+      ) :: users -> boolean
+    ) :: Distinct(users, core.gt(users.user.uid, 1000), over: One) -> integer
+  ) :: Distinct(users, core.gt(users.user.uid, 1000), over: One) -> integer
+  (VALUE total
+    (Reduce :agg.sum link=users.parent
+      (Ref uid) :: users -> integer
+    ) :: One -> integer
+  ) :: One -> integer
+)

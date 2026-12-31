@@ -1,0 +1,48 @@
+function uid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+function by_gid:
+  %v4 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v5 = load_field (:v4) [field=:user, plan_ref="users.user"] users -> hash
+  %v6 = load_field (:v5) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v7 = reduce (:v6, :v6) [fn=:distinct, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+function by_flag:
+  %v13 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v14 = load_field (:v13) [field=:user, plan_ref="users.user"] users -> hash
+  %v15 = load_field (:v14) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v9 = constant [value=1000] One -> integer
+  %v10 = pull (:v9) [link=users.parent] users -> integer
+  %v11 = map (:v15, :v10) [fn=:core.gt] users -> boolean
+  %v12 = reduce (:v11, :v11) [fn=:distinct, link=users.group(core.gt(users.user.uid, 1000))] Distinct(users, core.gt(users.user.uid, 1000), over: One) -> boolean
+function gid_counts:
+  %v18 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v19 = load_field (:v18) [field=:user, plan_ref="users.user"] users -> hash
+  %v20 = load_field (:v19) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v16 = load_field (:v19) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v17 = reduce (:v20, :v16) [fn=:agg.count, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+function flag_counts:
+  %v24 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v25 = load_field (:v24) [field=:user, plan_ref="users.user"] users -> hash
+  %v26 = load_field (:v25) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v20 = constant [value=1000] One -> integer
+  %v21 = pull (:v20) [link=users.parent] users -> integer
+  %v22 = map (:v26, :v21) [fn=:core.gt] users -> boolean
+  %v23 = reduce (:v26, :v22) [fn=:agg.count, link=users.group(core.gt(users.user.uid, 1000))] Distinct(users, core.gt(users.user.uid, 1000), over: One) -> integer
+function total:
+  %v26 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v27 = load_field (:v26) [field=:user, plan_ref="users.user"] users -> hash
+  %v28 = load_field (:v27) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v25 = reduce (:v28) [fn=:agg.sum, link=users.parent] One -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+  %v6 = load_field (:v2) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v7 = reduce (:v3, :v6) [fn=:agg.count, link=users.group(users.user.gid)] Distinct(users, users.user.gid, over: One) -> integer
+  %v8 = constant [value=1000] One -> integer
+  %v9 = pull (:v8) [link=users.parent] users -> integer
+  %v10 = map (:v3, :v9) [fn=:core.gt] users -> boolean
+  %v11 = reduce (:v3, :v10) [fn=:agg.count, link=users.group(core.gt(users.user.uid, 1000))] Distinct(users, core.gt(users.user.uid, 1000), over: One) -> integer
+  %v12 = reduce (:v3) [fn=:agg.sum, link=users.parent] One -> integer
+  %joint_result = make_object (:v7, :v11, :v12) [keys=[:gid_counts, :flag_counts, :total]] One -> hash

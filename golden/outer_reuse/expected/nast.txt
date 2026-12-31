@@ -1,0 +1,44 @@
+(NAST
+  (VALUE uid
+    (InputRef [:users, :user, :uid])
+  )
+  (VALUE offset
+    (Call :add
+    (Call :outer
+      (Ref uid)
+    )
+    (Const 1)
+  )
+  )
+  (VALUE per_group
+    (Call :sum
+    (Call :add
+      (InputRef [:groups, :group, :gid])
+      (Ref offset)
+    )
+  )
+  )
+  (VALUE per_user
+    (Call :sum
+    (Call :add
+      (Ref uid)
+      (Ref offset)
+    )
+  )
+  )
+  (VALUE total
+    (Call :sum
+    (Ref offset)
+  )
+  )
+  (VALUE imported
+    (Call :sum
+    (Call :add
+      (InputRef [:groups, :group, :gid])
+      (ImportCall :offset_uid
+        (records (InputRef [:users]))
+      )
+    )
+  )
+  )
+)

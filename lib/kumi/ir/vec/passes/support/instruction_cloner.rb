@@ -8,42 +8,35 @@ module Kumi
           module InstructionCloner
             module_function
 
-            def clone(instr, inputs, attributes: nil, metadata: nil, result: nil, axes: nil, dtype: nil)
-              metadata ||= instr.metadata || { dtype: instr.dtype, axes: instr.axes }
+            def clone(instr, inputs, attributes: nil, metadata: nil, result: nil, rows: nil, dtype: nil)
+              metadata ||= instr.metadata || { dtype: instr.dtype, rows: instr.rows }
               attrs = attributes || instr.attributes || {}
               result ||= instr.result
-              axes ||= metadata[:axes] || instr.axes
+              rows ||= metadata[:rows] || instr.rows
               dtype ||= metadata[:dtype] || instr.dtype
 
               case instr.opcode
               when :constant
-                Ops::Constant.new(result:, value: attrs[:value], axes:, dtype:, metadata:)
+                Ops::Constant.new(result:, value: attrs[:value], rows:, dtype:, metadata:)
               when :load_input
-                Ops::LoadInput.new(result:, key: attrs[:key], chain: attrs[:chain] || [], axes:, dtype:, metadata:)
+                Ops::LoadInput.new(result:, key: attrs[:key], chain: attrs[:chain] || [], plan_ref: attrs[:plan_ref], rows:, dtype:, metadata:)
               when :load_field
-                Ops::LoadField.new(result:, object: inputs.first, field: attrs[:field], axes:, dtype:, metadata:)
+                Ops::LoadField.new(result:, object: inputs.first, field: attrs[:field], plan_ref: attrs[:plan_ref], rows:, dtype:, metadata:)
               when :map
-                Ops::Map.new(result:, fn: attrs[:fn], args: inputs, axes:, dtype:, metadata:)
+                Ops::Map.new(result:, fn: attrs[:fn], args: inputs, rows:, dtype:, metadata:)
               when :select
-                Ops::Select.new(result:, cond: inputs[0], on_true: inputs[1], on_false: inputs[2], axes:, dtype:, metadata:)
-              when :axis_broadcast
-                Ops::AxisBroadcast.new(result:, value: inputs.first, from_axes: attrs[:from_axes], to_axes: attrs[:to_axes], dtype:,
-                                       metadata:)
-              when :axis_shift
-                Ops::AxisShift.new(result:, source: inputs.first, axis: attrs[:axis], offset: attrs[:offset], policy: attrs[:policy],
-                                   axes:, dtype:, metadata:)
-              when :axis_cross
-                Ops::AxisCross.new(result:, source: inputs.first, axis: attrs[:axis], source_axis: attrs[:source_axis],
-                                   axes:, dtype:, metadata:)
-              when :axis_outer
-                Ops::AxisOuter.new(result:, source: inputs.first, axis: attrs[:axis], source_axis: attrs[:source_axis],
-                                   axes:, dtype:, metadata:)
-              when :axis_index
-                Ops::AxisIndex.new(result:, axis: attrs[:axis], axes:, dtype:, metadata:)
+                Ops::Select.new(result:, cond: inputs[0], on_true: inputs[1], on_false: inputs[2], rows:, dtype:, metadata:)
+              when :pull
+                Ops::Pull.new(result:, value: inputs.first, given: inputs.drop(1), link: attrs.fetch(:link), rows:, dtype:, metadata:)
+              when :index
+                Ops::Index.new(result:, rows:, dtype:, metadata:)
+              when :shift
+                Ops::Shift.new(result:, source: inputs.first, target: attrs.fetch(:target), offset: attrs[:offset],
+                               policy: attrs[:policy], rows:, dtype:, metadata:)
               when :reduce
-                Ops::Reduce.new(result:, fn: attrs[:fn], arg: inputs.first, over_axes: attrs[:over_axes], axes:, dtype:, metadata:)
+                Ops::Reduce.new(result:, fn: attrs[:fn], arg: inputs.first, given: inputs.drop(1), link: attrs.fetch(:link), rows:, dtype:, metadata:)
               when :make_object
-                Ops::MakeObject.new(result:, inputs: inputs, keys: attrs[:keys], axes:, dtype:, metadata:)
+                Ops::MakeObject.new(result:, inputs: inputs, keys: attrs[:keys], rows:, dtype:, metadata:)
               else
                 # No clone branch would silently keep the original inputs/result,
                 # corrupting references when a Vec pass remaps registers. Every

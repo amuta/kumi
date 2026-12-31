@@ -1,0 +1,37 @@
+(SNAST
+  (VALUE uid
+    (InputRef users.user.uid key_chain=[]) :: users -> integer
+  ) :: users -> integer
+  (VALUE empty
+    (Pull link=Where(users, core.lt(users.user.uid, 0)).source
+      (Ref uid) :: users -> integer
+      (Call :core.lt
+        (Ref uid) :: users -> integer
+        (Pull link=users.parent
+          (Const 0) :: One -> integer
+        ) :: users -> integer
+      ) :: users -> boolean
+    ) :: Where(users, core.lt(users.user.uid, 0)) -> integer
+  ) :: Where(users, core.lt(users.user.uid, 0)) -> integer
+  (VALUE names
+    (Pull link=Where(users, core.lt(users.user.uid, 0)).source
+      (InputRef users.user.name key_chain=[]) :: users -> string
+      (Call :core.lt
+        (Ref uid) :: users -> integer
+        (Pull link=users.parent
+          (Const 0) :: One -> integer
+        ) :: users -> integer
+      ) :: users -> boolean
+    ) :: Where(users, core.lt(users.user.uid, 0)) -> string
+  ) :: Where(users, core.lt(users.user.uid, 0)) -> string
+  (VALUE total
+    (Reduce :agg.sum link=Where(users, core.lt(users.user.uid, 0)).source.parent
+      (Ref empty) :: Where(users, core.lt(users.user.uid, 0)) -> integer
+    ) :: One -> integer
+  ) :: One -> integer
+  (VALUE size
+    (Reduce :agg.count link=Where(users, core.lt(users.user.uid, 0)).source.parent
+      (Ref empty) :: Where(users, core.lt(users.user.uid, 0)) -> integer
+    ) :: One -> integer
+  ) :: One -> integer
+)

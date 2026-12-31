@@ -1,0 +1,38 @@
+function names:
+  %v1 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v3 = load_field (:v2) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v4 = load_field (:v3) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v5 = load_field (:v4) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+function members_by_name:
+  %v8 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v9 = load_field (:v8) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v10 = load_field (:v9) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v11 = load_field (:v10) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v12 = load_field (:v11) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+  %v7 = reduce (:v12, :v12) [fn=:distinct, link=groups.group.members.group(groups.group.members.member.name)] Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> string
+function sizes:
+  %v11 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v12 = load_field (:v11) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v13 = load_field (:v12) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v14 = load_field (:v13) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v15 = load_field (:v14) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+  %v10 = reduce (:v15, :v15) [fn=:agg.count, link=groups.group.members.group(groups.group.members.member.name)] Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> integer
+function totals:
+  %v13 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v14 = load_field (:v13) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v15 = load_field (:v14) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v16 = load_field (:v15) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v17 = load_field (:v16) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+  %v18 = reduce (:v17, :v17) [fn=:agg.count, link=groups.group.members.group(groups.group.members.member.name)] Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> integer
+  %v12 = reduce (:v18) [fn=:agg.sum, link=Distinct(groups.group.members, groups.group.members.member.name, over: groups).parent] groups -> integer
+function __kumi_evaluate:
+  %v1 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v3 = load_field (:v2) [field=:members, plan_ref="groups.group.members"] groups -> array<hash>
+  %v4 = load_field (:v3) [field=:member, plan_ref="groups.group.members.member"] groups.group.members -> hash
+  %v5 = load_field (:v4) [field=:name, plan_ref="groups.group.members.member.name"] groups.group.members -> string
+  %v6 = reduce (:v5, :v5) [fn=:distinct, link=groups.group.members.group(groups.group.members.member.name)] Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> string
+  %v7 = reduce (:v5, :v5) [fn=:agg.count, link=groups.group.members.group(groups.group.members.member.name)] Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> integer
+  %v8 = reduce (:v7) [fn=:agg.sum, link=Distinct(groups.group.members, groups.group.members.member.name, over: groups).parent] groups -> integer
+  %joint_result = make_object (:v6, :v7, :v8) [keys=[:members_by_name, :sizes, :totals]] One -> hash

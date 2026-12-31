@@ -1,6 +1,6 @@
 function result:
-  %v1 = load_input [key=:vals, chain=[], plan_ref="vals"] [] -> array<hash>
-  %v2 = import_call (:v1) [fn_name=:pairsum, source_module="Kumi::TestSharedSchemas::Pairwise", mapping_keys=[:vals]] [] -> float
+  %v1 = load_input [key=:vals, chain=[], plan_ref="vals"] One -> array<hash>
+  %v2 = import_call (:v1) [fn_name=:pairsum, source_module="Kumi::TestSharedSchemas::Pairwise", mapping_keys=[:vals], bindings={One => One, vals => vals, input_arguments: {vals: vals}}] vals -> float
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:result] [] -> float
-  %joint_result = make_object (:joint_value_0) [keys=[:result]] [] -> hash
+  %joint_value_0 = decl_ref [name=:result] vals -> float
+  %joint_result = make_object (:joint_value_0) [keys=[:result]] One -> hash

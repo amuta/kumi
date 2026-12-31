@@ -5,6 +5,8 @@ module Kumi
     ImportCall = Struct.new(:fn_name, :input_mapping, :loc) do
       include Node
 
+      def loc = @loc || self[:loc]
+
       def children = input_mapping.values
     end
   end

@@ -1,273 +1,316 @@
 (SNAST
   (VALUE state_tax
     (Call :core.mul:numeric
-      (InputRef income key_chain=[]) :: [] -> float
-      (InputRef state_rate key_chain=[]) :: [] -> float
-    ) :: [] -> float
-  ) :: [] -> float
+      (InputRef income key_chain=[]) :: One -> float
+      (InputRef state_rate key_chain=[]) :: One -> float
+    ) :: One -> float
+  ) :: One -> float
   (VALUE local_tax
     (Call :core.mul:numeric
-      (InputRef income key_chain=[]) :: [] -> float
-      (InputRef local_rate key_chain=[]) :: [] -> float
-    ) :: [] -> float
-  ) :: [] -> float
+      (InputRef income key_chain=[]) :: One -> float
+      (InputRef local_rate key_chain=[]) :: One -> float
+    ) :: One -> float
+  ) :: One -> float
   (VALUE taxable
     (Fold :agg.max
       (Tuple
         (Call :core.sub
-          (InputRef income key_chain=[]) :: [] -> float
-          (InputRef statuses.status.std key_chain=[]) :: [statuses] -> float
-        ) :: [statuses] -> float
-        (Const 0) :: [] -> integer
-      ) :: [statuses] -> tuple<float, integer>
-    ) :: [statuses] -> float
-  ) :: [statuses] -> float
+          (Pull link=statuses.parent
+            (InputRef income key_chain=[]) :: One -> float
+          ) :: statuses -> float
+          (InputRef statuses.status.std key_chain=[]) :: statuses -> float
+        ) :: statuses -> float
+        (Pull link=statuses.parent
+          (Const 0) :: One -> integer
+        ) :: statuses -> integer
+      ) :: statuses -> tuple<float, integer>
+    ) :: statuses -> float
+  ) :: statuses -> float
   (VALUE lo
-    (InputRef statuses.status.rates.bracket.lo key_chain=[]) :: [statuses, rates] -> float
-  ) :: [statuses, rates] -> float
+    (InputRef statuses.status.rates.bracket.lo key_chain=[]) :: statuses.status.rates -> float
+  ) :: statuses.status.rates -> float
   (VALUE hi
-    (InputRef statuses.status.rates.bracket.hi key_chain=[]) :: [statuses, rates] -> float
-  ) :: [statuses, rates] -> float
+    (InputRef statuses.status.rates.bracket.hi key_chain=[]) :: statuses.status.rates -> float
+  ) :: statuses.status.rates -> float
   (VALUE rate
-    (InputRef statuses.status.rates.bracket.rate key_chain=[]) :: [statuses, rates] -> float
-  ) :: [statuses, rates] -> float
+    (InputRef statuses.status.rates.bracket.rate key_chain=[]) :: statuses.status.rates -> float
+  ) :: statuses.status.rates -> float
   (VALUE big_hi
-    (Const 100000000000.0) :: [] -> float
-  ) :: [] -> float
+    (Const 100000000000.0) :: One -> float
+  ) :: One -> float
   (VALUE hi_eff
     (Select
       (Call :core.eq
-        (Ref hi) :: [statuses, rates] -> float
-        (Const -1) :: [] -> integer
-      ) :: [statuses, rates] -> boolean
-      (Const 100000000000.0) :: [] -> float
-      (Ref hi) :: [statuses, rates] -> float
-    ) :: [statuses, rates] -> float
-  ) :: [statuses, rates] -> float
+        (Ref hi) :: statuses.status.rates -> float
+        (Pull link=statuses.status.rates.parent.parent
+          (Const -1) :: One -> integer
+        ) :: statuses.status.rates -> integer
+      ) :: statuses.status.rates -> boolean
+      (Pull link=statuses.status.rates.parent.parent
+        (Const 100000000000.0) :: One -> float
+      ) :: statuses.status.rates -> float
+      (Ref hi) :: statuses.status.rates -> float
+    ) :: statuses.status.rates -> float
+  ) :: statuses.status.rates -> float
   (VALUE amt
     (Call :core.clamp
       (Call :core.sub
-        (Ref taxable) :: [statuses] -> float
-        (Ref lo) :: [statuses, rates] -> float
-      ) :: [statuses, rates] -> float
-      (Const 0) :: [] -> integer
+        (Pull link=statuses.status.rates.parent
+          (Ref taxable) :: statuses -> float
+        ) :: statuses.status.rates -> float
+        (Ref lo) :: statuses.status.rates -> float
+      ) :: statuses.status.rates -> float
+      (Pull link=statuses.status.rates.parent.parent
+        (Const 0) :: One -> integer
+      ) :: statuses.status.rates -> integer
       (Call :core.sub
-        (Ref hi_eff) :: [statuses, rates] -> float
-        (Ref lo) :: [statuses, rates] -> float
-      ) :: [statuses, rates] -> float
-    ) :: [statuses, rates] -> float
-  ) :: [statuses, rates] -> float
+        (Ref hi_eff) :: statuses.status.rates -> float
+        (Ref lo) :: statuses.status.rates -> float
+      ) :: statuses.status.rates -> float
+    ) :: statuses.status.rates -> float
+  ) :: statuses.status.rates -> float
   (VALUE fed_tax
-    (Reduce :agg.sum over [rates]
+    (Reduce :agg.sum link=statuses.status.rates.parent
       (Call :core.mul:numeric
-        (Ref amt) :: [statuses, rates] -> float
-        (Ref rate) :: [statuses, rates] -> float
-      ) :: [statuses, rates] -> float
-    ) :: [statuses] -> float
-  ) :: [statuses] -> float
+        (Ref amt) :: statuses.status.rates -> float
+        (Ref rate) :: statuses.status.rates -> float
+      ) :: statuses.status.rates -> float
+    ) :: statuses -> float
+  ) :: statuses -> float
   (VALUE in_br
     (Call :core.and
       (Call :core.gte
-        (Ref taxable) :: [statuses] -> float
-        (Ref lo) :: [statuses, rates] -> float
-      ) :: [statuses, rates] -> boolean
+        (Pull link=statuses.status.rates.parent
+          (Ref taxable) :: statuses -> float
+        ) :: statuses.status.rates -> float
+        (Ref lo) :: statuses.status.rates -> float
+      ) :: statuses.status.rates -> boolean
       (Call :core.lt
-        (Ref taxable) :: [statuses] -> float
-        (Ref hi_eff) :: [statuses, rates] -> float
-      ) :: [statuses, rates] -> boolean
-    ) :: [statuses, rates] -> boolean
-  ) :: [statuses, rates] -> boolean
+        (Pull link=statuses.status.rates.parent
+          (Ref taxable) :: statuses -> float
+        ) :: statuses.status.rates -> float
+        (Ref hi_eff) :: statuses.status.rates -> float
+      ) :: statuses.status.rates -> boolean
+    ) :: statuses.status.rates -> boolean
+  ) :: statuses.status.rates -> boolean
   (VALUE fed_marg
-    (Reduce :agg.sum over [rates]
-      (Select
-        (Ref in_br) :: [statuses, rates] -> boolean
-        (Ref rate) :: [statuses, rates] -> float
-        (Const 0) :: [] -> integer
-      ) :: [statuses, rates] -> float
-    ) :: [statuses] -> float
-  ) :: [statuses] -> float
+    (Reduce :agg.sum link=Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))).source.parent
+      (Pull link=Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))).source
+        (Ref rate) :: statuses.status.rates -> float
+        (Ref in_br) :: statuses.status.rates -> boolean
+      ) :: Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))) -> float
+    ) :: statuses -> float
+  ) :: statuses -> float
   (VALUE fed_eff
     (Call :core.div
-      (Ref fed_tax) :: [statuses] -> float
-      (Fold :agg.max
-        (Tuple
-          (InputRef income key_chain=[]) :: [] -> float
-          (Const 1.0) :: [] -> float
-        ) :: [] -> tuple<float, float>
-      ) :: [] -> float
-    ) :: [statuses] -> float
-  ) :: [statuses] -> float
+      (Ref fed_tax) :: statuses -> float
+      (Pull link=statuses.parent
+        (Fold :agg.max
+          (Tuple
+            (InputRef income key_chain=[]) :: One -> float
+            (Const 1.0) :: One -> float
+          ) :: One -> tuple<float, float>
+        ) :: One -> float
+      ) :: statuses -> float
+    ) :: statuses -> float
+  ) :: statuses -> float
   (VALUE ss_wage_base
-    (Const 168600.0) :: [] -> float
-  ) :: [] -> float
+    (Const 168600.0) :: One -> float
+  ) :: One -> float
   (VALUE ss_rate
-    (Const 0.062) :: [] -> float
-  ) :: [] -> float
+    (Const 0.062) :: One -> float
+  ) :: One -> float
   (VALUE ss_tax
     (Call :core.mul:numeric
       (Fold :agg.min
         (Tuple
-          (InputRef income key_chain=[]) :: [] -> float
-          (Const 168600.0) :: [] -> float
-        ) :: [] -> tuple<float, float>
-      ) :: [] -> float
-      (Const 0.062) :: [] -> float
-    ) :: [] -> float
-  ) :: [] -> float
+          (InputRef income key_chain=[]) :: One -> float
+          (Const 168600.0) :: One -> float
+        ) :: One -> tuple<float, float>
+      ) :: One -> float
+      (Const 0.062) :: One -> float
+    ) :: One -> float
+  ) :: One -> float
   (VALUE med_base_rate
-    (Const 0.0145) :: [] -> float
-  ) :: [] -> float
+    (Const 0.0145) :: One -> float
+  ) :: One -> float
   (VALUE med_tax
     (Call :core.mul:numeric
-      (InputRef income key_chain=[]) :: [] -> float
-      (Const 0.0145) :: [] -> float
-    ) :: [] -> float
-  ) :: [] -> float
+      (InputRef income key_chain=[]) :: One -> float
+      (Const 0.0145) :: One -> float
+    ) :: One -> float
+  ) :: One -> float
   (VALUE addl_med_rate
-    (Const 0.009) :: [] -> float
-  ) :: [] -> float
+    (Const 0.009) :: One -> float
+  ) :: One -> float
   (VALUE addl_med_tax
     (Call :core.mul:numeric
       (Fold :agg.max
         (Tuple
           (Call :core.sub
-            (InputRef income key_chain=[]) :: [] -> float
-            (InputRef statuses.status.addl_threshold key_chain=[]) :: [statuses] -> float
-          ) :: [statuses] -> float
-          (Const 0) :: [] -> integer
-        ) :: [statuses] -> tuple<float, integer>
-      ) :: [statuses] -> float
-      (Const 0.009) :: [] -> float
-    ) :: [statuses] -> float
-  ) :: [statuses] -> float
+            (Pull link=statuses.parent
+              (InputRef income key_chain=[]) :: One -> float
+            ) :: statuses -> float
+            (InputRef statuses.status.addl_threshold key_chain=[]) :: statuses -> float
+          ) :: statuses -> float
+          (Pull link=statuses.parent
+            (Const 0) :: One -> integer
+          ) :: statuses -> integer
+        ) :: statuses -> tuple<float, integer>
+      ) :: statuses -> float
+      (Pull link=statuses.parent
+        (Const 0.009) :: One -> float
+      ) :: statuses -> float
+    ) :: statuses -> float
+  ) :: statuses -> float
   (VALUE fica_tax
     (Call :core.add
-      (Call :core.add
-        (Ref ss_tax) :: [] -> float
-        (Ref med_tax) :: [] -> float
-      ) :: [] -> float
-      (Ref addl_med_tax) :: [statuses] -> float
-    ) :: [statuses] -> float
-  ) :: [statuses] -> float
+      (Pull link=statuses.parent
+        (Call :core.add
+          (Ref ss_tax) :: One -> float
+          (Ref med_tax) :: One -> float
+        ) :: One -> float
+      ) :: statuses -> float
+      (Ref addl_med_tax) :: statuses -> float
+    ) :: statuses -> float
+  ) :: statuses -> float
   (VALUE fica_eff
     (Call :core.div
-      (Ref fica_tax) :: [statuses] -> float
-      (Fold :agg.max
-        (Tuple
-          (InputRef income key_chain=[]) :: [] -> float
-          (Const 1.0) :: [] -> float
-        ) :: [] -> tuple<float, float>
-      ) :: [] -> float
-    ) :: [statuses] -> float
-  ) :: [statuses] -> float
+      (Ref fica_tax) :: statuses -> float
+      (Pull link=statuses.parent
+        (Fold :agg.max
+          (Tuple
+            (InputRef income key_chain=[]) :: One -> float
+            (Const 1.0) :: One -> float
+          ) :: One -> tuple<float, float>
+        ) :: One -> float
+      ) :: statuses -> float
+    ) :: statuses -> float
+  ) :: statuses -> float
   (VALUE total_tax
     (Call :core.add
       (Call :core.add
         (Call :core.add
-          (Ref fed_tax) :: [statuses] -> float
-          (Ref fica_tax) :: [statuses] -> float
-        ) :: [statuses] -> float
-        (Ref state_tax) :: [] -> float
-      ) :: [statuses] -> float
-      (Ref local_tax) :: [] -> float
-    ) :: [statuses] -> float
-  ) :: [statuses] -> float
+          (Ref fed_tax) :: statuses -> float
+          (Ref fica_tax) :: statuses -> float
+        ) :: statuses -> float
+        (Pull link=statuses.parent
+          (Ref state_tax) :: One -> float
+        ) :: statuses -> float
+      ) :: statuses -> float
+      (Pull link=statuses.parent
+        (Ref local_tax) :: One -> float
+      ) :: statuses -> float
+    ) :: statuses -> float
+  ) :: statuses -> float
   (VALUE total_eff
     (Call :core.div
-      (Ref total_tax) :: [statuses] -> float
-      (Fold :agg.max
-        (Tuple
-          (InputRef income key_chain=[]) :: [] -> float
-          (Const 1.0) :: [] -> float
-        ) :: [] -> tuple<float, float>
-      ) :: [] -> float
-    ) :: [statuses] -> float
-  ) :: [statuses] -> float
+      (Ref total_tax) :: statuses -> float
+      (Pull link=statuses.parent
+        (Fold :agg.max
+          (Tuple
+            (InputRef income key_chain=[]) :: One -> float
+            (Const 1.0) :: One -> float
+          ) :: One -> tuple<float, float>
+        ) :: One -> float
+      ) :: statuses -> float
+    ) :: statuses -> float
+  ) :: statuses -> float
   (VALUE after_tax
     (Call :core.sub
-      (InputRef income key_chain=[]) :: [] -> float
-      (Ref total_tax) :: [statuses] -> float
-    ) :: [statuses] -> float
-  ) :: [statuses] -> float
+      (Pull link=statuses.parent
+        (InputRef income key_chain=[]) :: One -> float
+      ) :: statuses -> float
+      (Ref total_tax) :: statuses -> float
+    ) :: statuses -> float
+  ) :: statuses -> float
   (VALUE take_home
     (Call :core.sub
-      (Ref after_tax) :: [statuses] -> float
-      (InputRef retirement_contrib key_chain=[]) :: [] -> float
-    ) :: [statuses] -> float
-  ) :: [statuses] -> float
+      (Ref after_tax) :: statuses -> float
+      (Pull link=statuses.parent
+        (InputRef retirement_contrib key_chain=[]) :: One -> float
+      ) :: statuses -> float
+    ) :: statuses -> float
+  ) :: statuses -> float
   (VALUE summary
     (Hash
       (Pair filing_status
-        (InputRef statuses.status.name key_chain=[]) :: [statuses] -> string
-      ) :: [statuses] -> pair
+        (InputRef statuses.status.name key_chain=[]) :: statuses -> string
+      ) :: statuses -> pair
       (Pair federal
         (Hash
           (Pair marginal
-            (Ref fed_marg) :: [statuses] -> float
-          ) :: [statuses] -> pair
+            (Ref fed_marg) :: statuses -> float
+          ) :: statuses -> pair
           (Pair effective
-            (Ref fed_eff) :: [statuses] -> float
-          ) :: [statuses] -> pair
+            (Ref fed_eff) :: statuses -> float
+          ) :: statuses -> pair
           (Pair tax
-            (Ref fed_tax) :: [statuses] -> float
-          ) :: [statuses] -> pair
-        ) :: [statuses] -> hash
-      ) :: [statuses] -> pair
+            (Ref fed_tax) :: statuses -> float
+          ) :: statuses -> pair
+        ) :: statuses -> hash
+      ) :: statuses -> pair
       (Pair fica
         (Hash
           (Pair effective
-            (Ref fica_eff) :: [statuses] -> float
-          ) :: [statuses] -> pair
+            (Ref fica_eff) :: statuses -> float
+          ) :: statuses -> pair
           (Pair tax
-            (Ref fica_tax) :: [statuses] -> float
-          ) :: [statuses] -> pair
-        ) :: [statuses] -> hash
-      ) :: [statuses] -> pair
+            (Ref fica_tax) :: statuses -> float
+          ) :: statuses -> pair
+        ) :: statuses -> hash
+      ) :: statuses -> pair
       (Pair state
-        (Hash
-          (Pair marginal
-            (InputRef state_rate key_chain=[]) :: [] -> float
-          ) :: [] -> pair
-          (Pair effective
-            (InputRef state_rate key_chain=[]) :: [] -> float
-          ) :: [] -> pair
-          (Pair tax
-            (Ref state_tax) :: [] -> float
-          ) :: [] -> pair
-        ) :: [] -> hash
-      ) :: [] -> pair
+        (Pull link=statuses.parent
+          (Hash
+            (Pair marginal
+              (InputRef state_rate key_chain=[]) :: One -> float
+            ) :: One -> pair
+            (Pair effective
+              (InputRef state_rate key_chain=[]) :: One -> float
+            ) :: One -> pair
+            (Pair tax
+              (Ref state_tax) :: One -> float
+            ) :: One -> pair
+          ) :: One -> hash
+        ) :: statuses -> hash
+      ) :: statuses -> pair
       (Pair local
-        (Hash
-          (Pair marginal
-            (InputRef local_rate key_chain=[]) :: [] -> float
-          ) :: [] -> pair
-          (Pair effective
-            (InputRef local_rate key_chain=[]) :: [] -> float
-          ) :: [] -> pair
-          (Pair tax
-            (Ref local_tax) :: [] -> float
-          ) :: [] -> pair
-        ) :: [] -> hash
-      ) :: [] -> pair
+        (Pull link=statuses.parent
+          (Hash
+            (Pair marginal
+              (InputRef local_rate key_chain=[]) :: One -> float
+            ) :: One -> pair
+            (Pair effective
+              (InputRef local_rate key_chain=[]) :: One -> float
+            ) :: One -> pair
+            (Pair tax
+              (Ref local_tax) :: One -> float
+            ) :: One -> pair
+          ) :: One -> hash
+        ) :: statuses -> hash
+      ) :: statuses -> pair
       (Pair total
         (Hash
           (Pair effective
-            (Ref total_eff) :: [statuses] -> float
-          ) :: [statuses] -> pair
+            (Ref total_eff) :: statuses -> float
+          ) :: statuses -> pair
           (Pair tax
-            (Ref total_tax) :: [statuses] -> float
-          ) :: [statuses] -> pair
-        ) :: [statuses] -> hash
-      ) :: [statuses] -> pair
+            (Ref total_tax) :: statuses -> float
+          ) :: statuses -> pair
+        ) :: statuses -> hash
+      ) :: statuses -> pair
       (Pair after_tax
-        (Ref after_tax) :: [statuses] -> float
-      ) :: [statuses] -> pair
+        (Ref after_tax) :: statuses -> float
+      ) :: statuses -> pair
       (Pair retirement_contrib
-        (InputRef retirement_contrib key_chain=[]) :: [] -> float
-      ) :: [] -> pair
+        (Pull link=statuses.parent
+          (InputRef retirement_contrib key_chain=[]) :: One -> float
+        ) :: statuses -> float
+      ) :: statuses -> pair
       (Pair take_home
-        (Ref take_home) :: [statuses] -> float
-      ) :: [statuses] -> pair
-    ) :: [statuses] -> hash
-  ) :: [statuses] -> hash
+        (Ref take_home) :: statuses -> float
+      ) :: statuses -> pair
+    ) :: statuses -> hash
+  ) :: statuses -> hash
 )

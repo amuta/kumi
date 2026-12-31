@@ -1,39 +1,39 @@
 function total_value:
-  %v1 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> integer
-  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] [items] -> integer
-  %v3 = load_field (:v2) [field=:value, plan_ref="items.item.value"] [items] -> integer
-  %v4 = reduce (:v3) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+  %v1 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] items -> hash
+  %v3 = load_field (:v2) [field=:value, plan_ref="items.item.value"] items -> integer
+  %v4 = reduce (:v3) [fn=:agg.sum, link=items.parent] One -> integer
 function half_total:
-  %v8 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> integer
-  %v9 = load_field (:v8) [field=:item, plan_ref="items.item"] [items] -> integer
-  %v10 = load_field (:v9) [field=:value, plan_ref="items.item.value"] [items] -> integer
-  %v11 = reduce (:v10) [fn=:agg.sum, over_axes=[:items]] [] -> integer
-  %v6 = constant [value=0.5] [] -> float
-  %v7 = map (:v11, :v6) [fn=:core.mul:numeric] [] -> float
+  %v8 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v9 = load_field (:v8) [field=:item, plan_ref="items.item"] items -> hash
+  %v10 = load_field (:v9) [field=:value, plan_ref="items.item.value"] items -> integer
+  %v11 = reduce (:v10) [fn=:agg.sum, link=items.parent] One -> integer
+  %v6 = constant [value=0.5] One -> float
+  %v7 = map (:v11, :v6) [fn=:core.mul:numeric] One -> float
 function high_value_sum:
-  %v8 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> integer
-  %v9 = load_field (:v8) [field=:item, plan_ref="items.item"] [items] -> integer
-  %v10 = load_field (:v9) [field=:value, plan_ref="items.item.value"] [items] -> integer
-  %v24 = reduce (:v10) [fn=:agg.sum, over_axes=[:items]] [] -> integer
-  %v25 = constant [value=0.5] [] -> float
-  %v26 = map (:v24, :v25) [fn=:core.mul:numeric] [] -> float
-  %v12 = axis_broadcast (:v26) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v13 = map (:v10, :v12) [fn=:core.gt] [items] -> boolean
-  %v17 = constant [value=0] [] -> integer
-  %v18 = axis_broadcast (:v17) [from_axes=[], to_axes=[:items]] [items] -> integer
-  %v19 = select (:v13, :v10, :v18) [items] -> integer
-  %v20 = reduce (:v19) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+  %v8 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v9 = load_field (:v8) [field=:item, plan_ref="items.item"] items -> hash
+  %v10 = load_field (:v9) [field=:value, plan_ref="items.item.value"] items -> integer
+  %v24 = reduce (:v10) [fn=:agg.sum, link=items.parent] One -> integer
+  %v25 = constant [value=0.5] One -> float
+  %v26 = map (:v24, :v25) [fn=:core.mul:numeric] One -> float
+  %v12 = pull (:v26) [link=items.parent] items -> float
+  %v13 = map (:v10, :v12) [fn=:core.gt] items -> boolean
+  %v17 = constant [value=0] One -> integer
+  %v18 = pull (:v17) [link=items.parent] items -> integer
+  %v19 = select (:v13, :v10, :v18) items -> integer
+  %v20 = reduce (:v19) [fn=:agg.sum, link=items.parent] One -> integer
 function __kumi_evaluate:
-  %v1 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> integer
-  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] [items] -> integer
-  %v3 = load_field (:v2) [field=:value, plan_ref="items.item.value"] [items] -> integer
-  %v4 = reduce (:v3) [fn=:agg.sum, over_axes=[:items]] [] -> integer
-  %v5 = constant [value=0.5] [] -> float
-  %v6 = map (:v4, :v5) [fn=:core.mul:numeric] [] -> float
-  %v10 = axis_broadcast (:v6) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v11 = map (:v3, :v10) [fn=:core.gt] [items] -> boolean
-  %v15 = constant [value=0] [] -> integer
-  %v16 = axis_broadcast (:v15) [from_axes=[], to_axes=[:items]] [items] -> integer
-  %v17 = select (:v11, :v3, :v16) [items] -> integer
-  %v18 = reduce (:v17) [fn=:agg.sum, over_axes=[:items]] [] -> integer
-  %joint_result = make_object (:v4, :v6, :v18) [keys=[:total_value, :half_total, :high_value_sum]] [] -> hash
+  %v1 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] items -> hash
+  %v3 = load_field (:v2) [field=:value, plan_ref="items.item.value"] items -> integer
+  %v4 = reduce (:v3) [fn=:agg.sum, link=items.parent] One -> integer
+  %v5 = constant [value=0.5] One -> float
+  %v6 = map (:v4, :v5) [fn=:core.mul:numeric] One -> float
+  %v10 = pull (:v6) [link=items.parent] items -> float
+  %v11 = map (:v3, :v10) [fn=:core.gt] items -> boolean
+  %v15 = constant [value=0] One -> integer
+  %v16 = pull (:v15) [link=items.parent] items -> integer
+  %v17 = select (:v11, :v3, :v16) items -> integer
+  %v18 = reduce (:v17) [fn=:agg.sum, link=items.parent] One -> integer
+  %joint_result = make_object (:v4, :v6, :v18) [keys=[:total_value, :half_total, :high_value_sum]] One -> hash

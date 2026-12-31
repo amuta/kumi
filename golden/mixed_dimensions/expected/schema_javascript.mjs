@@ -107,66 +107,66 @@ export function _matrix_sums(input) {
 }
 
 export function _mixed_array(input) {
-  let t23 = input["numbers"];
-  let acc27 = 0;
-  for (let numbers_i25 = 0; numbers_i25 < t23.length; numbers_i25++) {
-    let numbers_el24 = t23[numbers_i25];
-    let t26 = numbers_el24["value"];
-    acc27 += t26;
+  let t25 = input["numbers"];
+  let acc29 = 0;
+  for (let numbers_i27 = 0; numbers_i27 < t25.length; numbers_i27++) {
+    let numbers_el26 = t25[numbers_i27];
+    let t28 = numbers_el26["value"];
+    acc29 += t28;
   }
-  let t28 = input["matrix"];
-  let arr36 = [];
-  for (let matrix_i30 = 0; matrix_i30 < t28.length; matrix_i30++) {
-    let matrix_el29 = t28[matrix_i30];
-    let t31 = matrix_el29["row"];
-    let arr37 = [];
-    for (let row_i33 = 0; row_i33 < t31.length; row_i33++) {
-      let row_el32 = t31[row_i33];
-      let t34 = input["scalar_val"];
-      let t35 = row_el32["cell"];
-      let t18 = [t34, acc27, t35];
-      arr37.push(t18);
+  let t30 = input["matrix"];
+  let arr38 = [];
+  for (let matrix_i32 = 0; matrix_i32 < t30.length; matrix_i32++) {
+    let matrix_el31 = t30[matrix_i32];
+    let t33 = matrix_el31["row"];
+    let arr39 = [];
+    for (let row_i35 = 0; row_i35 < t33.length; row_i35++) {
+      let row_el34 = t33[row_i35];
+      let t36 = input["scalar_val"];
+      let t37 = row_el34["cell"];
+      let t20 = [t36, acc29, t37];
+      arr39.push(t20);
     }
-    arr36.push(arr37);
+    arr38.push(arr39);
   }
-  return arr36;
+  return arr38;
 }
 
 export function _constant(input) {
-  let t20 = 42;
-  return t20;
+  let t22 = 42;
+  return t22;
 }
 
 export function evaluate(input, { validate = false } = {}) {
   if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
-  let t19 = input["numbers"];
-  let acc23 = 0;
-  for (let numbers_i21 = 0; numbers_i21 < t19.length; numbers_i21++) {
-    let numbers_el20 = t19[numbers_i21];
-    let t22 = numbers_el20["value"];
-    acc23 += t22;
+  let t21 = input["numbers"];
+  let acc25 = 0;
+  for (let numbers_i23 = 0; numbers_i23 < t21.length; numbers_i23++) {
+    let numbers_el22 = t21[numbers_i23];
+    let t24 = numbers_el22["value"];
+    acc25 += t24;
   }
-  let t24 = input["matrix"];
-  let arr33 = [];
-  let arr34 = [];
-  for (let matrix_i26 = 0; matrix_i26 < t24.length; matrix_i26++) {
-    let matrix_el25 = t24[matrix_i26];
-    let t27 = matrix_el25["row"];
-    let acc31 = 0.0;
-    let arr35 = [];
-    for (let row_i29 = 0; row_i29 < t27.length; row_i29++) {
-      let row_el28 = t27[row_i29];
-      let t30 = row_el28["cell"];
-      acc31 += t30;
-      let t32 = input["scalar_val"];
-      let t17 = [t32, acc23, t30];
-      arr35.push(t17);
+  let t26 = input["matrix"];
+  let arr35 = [];
+  let arr36 = [];
+  for (let matrix_i28 = 0; matrix_i28 < t26.length; matrix_i28++) {
+    let matrix_el27 = t26[matrix_i28];
+    let t29 = matrix_el27["row"];
+    let acc33 = 0.0;
+    let arr37 = [];
+    for (let row_i31 = 0; row_i31 < t29.length; row_i31++) {
+      let row_el30 = t29[row_i31];
+      let t32 = row_el30["cell"];
+      acc33 += t32;
+      let t34 = input["scalar_val"];
+      let t19 = [t34, acc25, t32];
+      arr37.push(t19);
     }
-    arr34.push(arr35);
-    arr33.push(acc31);
+    arr36.push(arr37);
+    arr35.push(acc33);
   }
-  let t36 = 42;
-  let joint_result = { "sum_numbers": acc23, "matrix_sums": arr33, "mixed_array": arr34, "constant": t36 };
+  let t38 = 42;
+  let joint_result = { "sum_numbers": acc25, "matrix_sums": arr35, "mixed_array": arr36, "constant": t38 };
   return joint_result;
 }
 

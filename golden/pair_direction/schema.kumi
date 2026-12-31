@@ -1,0 +1,14 @@
+schema do
+  input do
+    array :users do
+      hash :user do
+        integer :uid
+        integer :gid
+      end
+    end
+  end
+
+  let :uid, input.users.user.uid
+  value :left_weighted, fn(:sum, 10 * uid + cross(uid))
+  value :right_weighted, fn(:sum, 10 * cross(uid) + uid)
+end

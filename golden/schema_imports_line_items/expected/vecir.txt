@@ -1,37 +1,37 @@
 function order_subtotal:
-  %v1 = load_input [key=:order_items, chain=[]] [] -> array<hash>
-  %v3 = load_field (:v1) [field=:item] [order_items] -> integer
-  %v4 = load_field (:v3) [field=:quantity] [order_items] -> integer
-  %v5 = load_field (:v3) [field=:unit_price] [order_items] -> integer
-  %v6 = map (:v4, :v5) [fn=:core.mul:numeric] [order_items] -> integer
-  %v7 = reduce (:v6) [fn=:agg.sum, over_axes=[:order_items]] [] -> integer
+  %v1 = load_input [key=:order_items, chain=[], plan_ref="order_items"] One -> array<hash>
+  %v3 = load_field (:v1) [field=:item, plan_ref="order_items.item"] order_items -> hash
+  %v4 = load_field (:v3) [field=:quantity, plan_ref="order_items.item.quantity"] order_items -> integer
+  %v5 = load_field (:v3) [field=:unit_price, plan_ref="order_items.item.unit_price"] order_items -> integer
+  %v6 = map (:v4, :v5) [fn=:core.mul:numeric] order_items -> integer
+  %v7 = reduce (:v6) [fn=:agg.sum, link=order_items.parent] One -> integer
 function tax_amount:
-  %v6 = load_input [key=:order_items, chain=[]] [] -> array<hash>
-  %v8 = load_field (:v6) [field=:item] [order_items] -> integer
-  %v9 = load_field (:v8) [field=:quantity] [order_items] -> integer
-  %v10 = load_field (:v8) [field=:unit_price] [order_items] -> integer
-  %v11 = map (:v9, :v10) [fn=:core.mul:numeric] [order_items] -> integer
-  %v12 = reduce (:v11) [fn=:agg.sum, over_axes=[:order_items]] [] -> integer
-  %v4 = load_input [key=:tax_rate, chain=[]] [] -> integer
-  %v5 = map (:v12, :v4) [fn=:core.mul:numeric] [] -> integer
+  %v6 = load_input [key=:order_items, chain=[], plan_ref="order_items"] One -> array<hash>
+  %v8 = load_field (:v6) [field=:item, plan_ref="order_items.item"] order_items -> hash
+  %v9 = load_field (:v8) [field=:quantity, plan_ref="order_items.item.quantity"] order_items -> integer
+  %v10 = load_field (:v8) [field=:unit_price, plan_ref="order_items.item.unit_price"] order_items -> integer
+  %v11 = map (:v9, :v10) [fn=:core.mul:numeric] order_items -> integer
+  %v12 = reduce (:v11) [fn=:agg.sum, link=order_items.parent] One -> integer
+  %v4 = load_input [key=:tax_rate, chain=[], plan_ref="tax_rate"] One -> integer
+  %v5 = map (:v12, :v4) [fn=:core.mul:numeric] One -> integer
 function total:
-  %v9 = load_input [key=:order_items, chain=[]] [] -> array<hash>
-  %v13 = load_field (:v9) [field=:item] [order_items] -> integer
-  %v14 = load_field (:v13) [field=:quantity] [order_items] -> integer
-  %v15 = load_field (:v13) [field=:unit_price] [order_items] -> integer
-  %v16 = map (:v14, :v15) [fn=:core.mul:numeric] [order_items] -> integer
-  %v17 = reduce (:v16) [fn=:agg.sum, over_axes=[:order_items]] [] -> integer
-  %v11 = load_input [key=:tax_rate, chain=[]] [] -> integer
-  %v12 = map (:v17, :v11) [fn=:core.mul:numeric] [] -> integer
-  %v8 = map (:v17, :v12) [fn=:core.add] [] -> integer
+  %v9 = load_input [key=:order_items, chain=[], plan_ref="order_items"] One -> array<hash>
+  %v13 = load_field (:v9) [field=:item, plan_ref="order_items.item"] order_items -> hash
+  %v14 = load_field (:v13) [field=:quantity, plan_ref="order_items.item.quantity"] order_items -> integer
+  %v15 = load_field (:v13) [field=:unit_price, plan_ref="order_items.item.unit_price"] order_items -> integer
+  %v16 = map (:v14, :v15) [fn=:core.mul:numeric] order_items -> integer
+  %v17 = reduce (:v16) [fn=:agg.sum, link=order_items.parent] One -> integer
+  %v11 = load_input [key=:tax_rate, chain=[], plan_ref="tax_rate"] One -> integer
+  %v12 = map (:v17, :v11) [fn=:core.mul:numeric] One -> integer
+  %v8 = map (:v17, :v12) [fn=:core.add] One -> integer
 function __kumi_evaluate:
-  %v1 = load_input [key=:order_items, chain=[]] [] -> array<hash>
-  %v6 = load_field (:v1) [field=:item] [order_items] -> integer
-  %v7 = load_field (:v6) [field=:quantity] [order_items] -> integer
-  %v8 = load_field (:v6) [field=:unit_price] [order_items] -> integer
-  %v9 = map (:v7, :v8) [fn=:core.mul:numeric] [order_items] -> integer
-  %v10 = reduce (:v9) [fn=:agg.sum, over_axes=[:order_items]] [] -> integer
-  %v3 = load_input [key=:tax_rate, chain=[]] [] -> integer
-  %v4 = map (:v10, :v3) [fn=:core.mul:numeric] [] -> integer
-  %v5 = map (:v10, :v4) [fn=:core.add] [] -> integer
-  %joint_result = make_object (:v10, :v4, :v5) [keys=[:order_subtotal, :tax_amount, :total]] [] -> hash
+  %v1 = load_input [key=:order_items, chain=[], plan_ref="order_items"] One -> array<hash>
+  %v6 = load_field (:v1) [field=:item, plan_ref="order_items.item"] order_items -> hash
+  %v7 = load_field (:v6) [field=:quantity, plan_ref="order_items.item.quantity"] order_items -> integer
+  %v8 = load_field (:v6) [field=:unit_price, plan_ref="order_items.item.unit_price"] order_items -> integer
+  %v9 = map (:v7, :v8) [fn=:core.mul:numeric] order_items -> integer
+  %v10 = reduce (:v9) [fn=:agg.sum, link=order_items.parent] One -> integer
+  %v3 = load_input [key=:tax_rate, chain=[], plan_ref="tax_rate"] One -> integer
+  %v4 = map (:v10, :v3) [fn=:core.mul:numeric] One -> integer
+  %v5 = map (:v10, :v4) [fn=:core.add] One -> integer
+  %joint_result = make_object (:v10, :v4, :v5) [keys=[:order_subtotal, :tax_amount, :total]] One -> hash

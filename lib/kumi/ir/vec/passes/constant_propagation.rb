@@ -55,7 +55,7 @@ module Kumi
             when :constant
               constants[result] = instr.attributes[:value] if result
               emit(state, instr)
-            when :axis_broadcast
+            when :pull
               # A broadcast scalar is still that scalar value for an algebraic
               # identity (x * broadcast(1.0) is x * 1.0).
               constants[result] = constants[inputs.first] if result && constants.key?(inputs.first)
@@ -105,8 +105,7 @@ module Kumi
           end
 
           def fold_map(instr, inputs, constants, _reg_gen)
-            axes = Array(instr.axes)
-            return nil unless axes.empty?
+            return nil unless instr.rows.one?
 
             fn = instr.attributes[:fn]
             values = inputs.map { |reg| constants[reg] }
@@ -126,7 +125,7 @@ module Kumi
             Ops::Constant.new(
               result: instr.result,
               value: value,
-              axes: [],
+              rows: RowSet.one,
               dtype: instr.dtype,
               metadata: instr.metadata
             )

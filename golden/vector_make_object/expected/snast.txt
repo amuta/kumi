@@ -1,8 +1,10 @@
 (SNAST
   (VALUE price_with_bonus
     (Tuple
-      (InputRef items.item.price key_chain=[]) :: [items] -> integer
-      (Const 10) :: [] -> integer
-    ) :: [items] -> tuple<integer, integer>
-  ) :: [items] -> tuple<integer, integer>
+      (InputRef items.item.price key_chain=[]) :: items -> integer
+      (Pull link=items.parent
+        (Const 10) :: One -> integer
+      ) :: items -> integer
+    ) :: items -> tuple<integer, integer>
+  ) :: items -> tuple<integer, integer>
 )

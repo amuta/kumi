@@ -1,0 +1,14 @@
+schema do
+  input do
+    array :users do
+      hash :user do
+        integer :uid
+        integer :gid
+      end
+    end
+  end
+
+  let :uid, input.users.user.uid
+  let :gid, input.users.user.gid
+  value :matches, fn(:count_if, cross(gid) == gid, true)
+end

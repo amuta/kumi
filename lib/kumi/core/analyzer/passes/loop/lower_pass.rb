@@ -8,7 +8,7 @@ module Kumi
           class LowerPass < IRLowerPass
             lowers from: :vec_module, to: :loop_module
             reads :registry
-            optional_reads :precomputed_plan_by_fqn, :cross_axes, :outer_axes
+            optional_reads :analysis_context, :precomputed_plan_by_fqn
 
             # The loop lowering can hit a genuine "valid schema, unsupported
             # construct" wall (e.g. cross(...) over a computed value). Those are
@@ -27,8 +27,7 @@ module Kumi
               context = {
                 input_plans: precomputed_plan_by_fqn || {},
                 registry: registry,
-                cross_axes: get_state(:cross_axes, required: false) || {},
-                outer_axes: get_state(:outer_axes, required: false) || {}
+                requirements: analysis_context&.requirements
               }
               loop_module = Kumi::IR::Loop::Module.from_vec(vec_module, context: context)
               Kumi::IR::Loop::Pipeline.run(graph: loop_module, context: context)

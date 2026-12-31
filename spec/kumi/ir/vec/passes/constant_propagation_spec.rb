@@ -7,6 +7,8 @@ require "spec_helper"
 # is exact for the dtype under IEEE 754. It never touches the terminal
 # instruction, which defines the function's result.
 RSpec.describe Kumi::IR::Vec::Passes::ConstantPropagation do
+  let(:item_rows) { Kumi::RowSet.input(:items) }
+
   let(:vec_module) { Kumi::IR::Vec::Module.new(name: :test) }
   let(:function) do
     Kumi::IR::Base::Function.new(name: :compute, blocks: [Kumi::IR::Base::Block.new(name: :entry)])
@@ -25,12 +27,12 @@ RSpec.describe Kumi::IR::Vec::Passes::ConstantPropagation do
 
   # x * 1.0 used downstream: the multiply is gone and the consumer reads x.
   def build_identity(fn_id:, dtype:, const_value:)
-    x = builder.load_input(result: :x, key: :x, axes: %i[items], dtype: dtype)
-    one = builder.constant(result: :one, value: const_value, axes: [], dtype: dtype)
-    b = builder.axis_broadcast(result: :one_b, value: one, from_axes: [], to_axes: %i[items], dtype: dtype)
-    builder.map(result: :ident, fn: fn_id, args: [x, b], axes: %i[items], dtype: dtype)
+    x = builder.load_input(result: :x, key: :x, rows: item_rows, dtype: dtype)
+    one = builder.constant(result: :one, value: const_value, rows: Kumi::RowSet.one, dtype: dtype)
+    b = builder.pull(result: :one_b, value: one, link: item_rows.reduction_path, rows: item_rows, dtype: dtype)
+    builder.map(result: :ident, fn: fn_id, args: [x, b], rows: item_rows, dtype: dtype)
     # downstream consumer so :ident is not the terminal
-    builder.map(result: :out, fn: :"core.add", args: [:ident, x], axes: %i[items], dtype: dtype)
+    builder.map(result: :out, fn: :"core.add", args: [:ident, x], rows: item_rows, dtype: dtype)
   end
 
   it "removes x * 1.0 and rewrites the consumer to read x" do
@@ -89,10 +91,10 @@ RSpec.describe Kumi::IR::Vec::Passes::ConstantPropagation do
   end
 
   it "does not simplify the terminal instruction (it defines the result)" do
-    x = builder.load_input(result: :x, key: :x, axes: %i[items], dtype: float_t)
-    one = builder.constant(result: :one, value: 1.0, axes: [], dtype: float_t)
-    b = builder.axis_broadcast(result: :one_b, value: one, from_axes: [], to_axes: %i[items], dtype: float_t)
-    builder.map(result: :out, fn: :"core.mul:numeric", args: [x, b], axes: %i[items], dtype: float_t)
+    x = builder.load_input(result: :x, key: :x, rows: item_rows, dtype: float_t)
+    one = builder.constant(result: :one, value: 1.0, rows: Kumi::RowSet.one, dtype: float_t)
+    b = builder.pull(result: :one_b, value: one, link: item_rows.reduction_path, rows: item_rows, dtype: float_t)
+    builder.map(result: :out, fn: :"core.mul:numeric", args: [x, b], rows: item_rows, dtype: float_t)
 
     fn = run
     expect(fn.entry_block.instructions.last.attributes[:fn]).to eq(:"core.mul:numeric")

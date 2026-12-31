@@ -1,0 +1,53 @@
+(Root
+  inputs: [
+    (InputDeclaration :users :array
+      [
+        (InputDeclaration :user :hash
+          [
+            (InputDeclaration :name :string)
+            (InputDeclaration :uid :integer)
+            (InputDeclaration :gid :integer)
+          ]
+        )
+      ]
+    )
+    (InputDeclaration :groups :array
+      [
+        (InputDeclaration :group :hash
+          [
+            (InputDeclaration :gid :integer)
+            (InputDeclaration :name :string)
+            (InputDeclaration :members :array
+              [
+                (InputDeclaration :member :hash
+                  [
+                    (InputDeclaration :name :string)
+                  ]
+                )
+              ]
+            )
+          ]
+        )
+      ]
+    )
+  ]
+  values: [
+    (ValueDeclaration :matches
+      (CallExpression :==
+        (InputElementReference users.user.gid)
+        (CallExpression :outer
+          (InputElementReference groups.group.gid)
+        )
+      )
+    )
+    (ValueDeclaration :names
+      (CallExpression :where
+        (CallExpression :outer
+          (InputElementReference groups.group.name)
+        )
+        (DeclarationReference :matches)
+      )
+    )
+  ]
+  traits: []
+)

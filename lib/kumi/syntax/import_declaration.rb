@@ -5,6 +5,8 @@ module Kumi
     ImportDeclaration = Struct.new(:names, :module_ref, :loc) do
       include Node
 
+      def loc = @loc || self[:loc]
+
       def children = []
     end
   end

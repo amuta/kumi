@@ -1,29 +1,29 @@
 function result:
-  %v9 = load_input [key=:vals]
-  %arr18 = array_init
-  %vals_el10 = loop_start (:v9) [axis=:vals, index=:vals_i11]
-    %v12 = load_input [key=:vals]
-    %acc17 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %vals__x_el13 = loop_start (:v12) [axis=:vals__x, index=:vals__x_i14]
-      %v15 = load_field (:vals__x_el13) [field=:a] [] -> float
-      %v16 = load_field (:vals_el10) [field=:a] [] -> float
-      %v7 = kernel_call (:v15, :v16) [fn=:core.sub] [vals, vals__x] -> float
-      acc_step (:acc17, :v7) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:vals__x]
-    array_push (:arr18, :acc17)
-  loop_end [axis=:vals]
+  %v9 = load_input [key=:vals] One -> "unknown"
+  %arr18 = array_init One -> "unknown"
+  %vals_el10 = loop_start (:v9) [index=:vals_i11] vals -> "unknown"
+    %v12 = load_input [key=:vals] One -> "unknown"
+    %acc17 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %vals_pair_el13 = loop_start (:v12) [index=:vals_pair_i14] Pair(vals, vals, over: One) -> "unknown"
+      %v15 = load_field (:vals_pair_el13) [field=:a] One -> float
+      %v16 = load_field (:vals_el10) [field=:a] One -> float
+      %v7 = kernel_call (:v15, :v16) [fn=:core.sub] Pair(vals, vals, over: One) -> float
+      acc_step (:acc17, :v7) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end Pair(vals, vals, over: One) -> "unknown"
+    array_push (:arr18, :acc17) One -> "unknown"
+  loop_end vals -> "unknown"
 function __kumi_evaluate:
-  %v9 = load_input [key=:vals]
-  %arr18 = array_init
-  %vals_el10 = loop_start (:v9) [axis=:vals, index=:vals_i11]
-    %v12 = load_input [key=:vals]
-    %acc17 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %vals__x_el13 = loop_start (:v12) [axis=:vals__x, index=:vals__x_i14]
-      %v15 = load_field (:vals__x_el13) [field=:a] [] -> float
-      %v16 = load_field (:vals_el10) [field=:a] [] -> float
-      %v7 = kernel_call (:v15, :v16) [fn=:core.sub] [vals, vals__x] -> float
-      acc_step (:acc17, :v7) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:vals__x]
-    array_push (:arr18, :acc17)
-  loop_end [axis=:vals]
-  %joint_result = make_object (:arr18) [keys=[:result]] [] -> hash
+  %v9 = load_input [key=:vals] One -> "unknown"
+  %arr18 = array_init One -> "unknown"
+  %vals_el10 = loop_start (:v9) [index=:vals_i11] vals -> "unknown"
+    %v12 = load_input [key=:vals] One -> "unknown"
+    %acc17 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %vals_pair_el13 = loop_start (:v12) [index=:vals_pair_i14] Pair(vals, vals, over: One) -> "unknown"
+      %v15 = load_field (:vals_pair_el13) [field=:a] One -> float
+      %v16 = load_field (:vals_el10) [field=:a] One -> float
+      %v7 = kernel_call (:v15, :v16) [fn=:core.sub] Pair(vals, vals, over: One) -> float
+      acc_step (:acc17, :v7) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end Pair(vals, vals, over: One) -> "unknown"
+    array_push (:arr18, :acc17) One -> "unknown"
+  loop_end vals -> "unknown"
+  %joint_result = make_object (:arr18) [keys=[:result]] One -> hash

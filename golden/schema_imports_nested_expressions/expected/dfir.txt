@@ -1,19 +1,19 @@
 function interest:
-  %v1 = load_input [key=:amount, chain=[], plan_ref="amount"] [] -> decimal
-  %v2 = constant [value=1.05] [] -> float
-  %v3 = map (:v1, :v2) [fn=:core.mul:numeric] [] -> decimal
-  %v4 = load_input [key=:rate, chain=[], plan_ref="rate"] [] -> decimal
-  %v5 = import_call (:v3, :v4) [fn_name=:annual_interest, source_module="Kumi::TestSharedSchemas::Compound", mapping_keys=[:principal, :rate]] [] -> decimal
+  %v1 = load_input [key=:amount, chain=[], plan_ref="amount"] One -> decimal
+  %v2 = constant [value=1.05] One -> float
+  %v3 = map (:v1, :v2) [fn=:core.mul:numeric] One -> decimal
+  %v4 = load_input [key=:rate, chain=[], plan_ref="rate"] One -> decimal
+  %v5 = import_call (:v3, :v4) [fn_name=:annual_interest, source_module="Kumi::TestSharedSchemas::Compound", mapping_keys=[:principal, :rate], bindings={One => One, input_arguments: {principal: core.mul:string_repeat(amount, 1.05), rate: rate}}] One -> decimal
 function total_over_periods:
-  %v6 = decl_ref [name=:interest] [] -> decimal
-  %v7 = load_input [key=:periods, chain=[], plan_ref="periods"] [] -> integer
-  %v8 = map (:v6, :v7) [fn=:core.mul:numeric] [] -> decimal
+  %v6 = decl_ref [name=:interest] One -> decimal
+  %v7 = load_input [key=:periods, chain=[], plan_ref="periods"] One -> integer
+  %v8 = map (:v6, :v7) [fn=:core.mul:numeric] One -> decimal
 function doubled:
-  %v9 = decl_ref [name=:total_over_periods] [] -> decimal
-  %v10 = constant [value=2] [] -> integer
-  %v11 = map (:v9, :v10) [fn=:core.mul:numeric] [] -> decimal
+  %v9 = decl_ref [name=:total_over_periods] One -> decimal
+  %v10 = constant [value=2] One -> integer
+  %v11 = map (:v9, :v10) [fn=:core.mul:numeric] One -> decimal
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:interest] [] -> decimal
-  %joint_value_1 = decl_ref [name=:total_over_periods] [] -> decimal
-  %joint_value_2 = decl_ref [name=:doubled] [] -> decimal
-  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:interest, :total_over_periods, :doubled]] [] -> hash
+  %joint_value_0 = decl_ref [name=:interest] One -> decimal
+  %joint_value_1 = decl_ref [name=:total_over_periods] One -> decimal
+  %joint_value_2 = decl_ref [name=:doubled] One -> decimal
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:interest, :total_over_periods, :doubled]] One -> hash

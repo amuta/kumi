@@ -1,0 +1,22 @@
+(SNAST
+  (VALUE names
+    (InputRef groups.group.members.member.name key_chain=[]) :: groups.group.members -> string
+  ) :: groups.group.members -> string
+  (VALUE members_by_name
+    (Reduce :distinct link=groups.group.members.group(groups.group.members.member.name)
+      (Ref names) :: groups.group.members -> string
+      (Ref names) :: groups.group.members -> string
+    ) :: Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> string
+  ) :: Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> string
+  (VALUE sizes
+    (Reduce :agg.count link=groups.group.members.group(groups.group.members.member.name)
+      (Ref names) :: groups.group.members -> string
+      (Ref names) :: groups.group.members -> string
+    ) :: Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> integer
+  ) :: Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> integer
+  (VALUE totals
+    (Reduce :agg.sum link=Distinct(groups.group.members, groups.group.members.member.name, over: groups).parent
+      (Ref sizes) :: Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> integer
+    ) :: groups -> integer
+  ) :: groups -> integer
+)

@@ -1,184 +1,184 @@
 function high_performer:
-  %v13 = load_input [key=:regions]
-  %arr27 = array_init
-  %regions_el14 = loop_start (:v13) [axis=:regions, index=:regions_i15]
-    %v16 = load_field (:regions_el14) [field=:offices]
-    %arr28 = array_init
-    %offices_el17 = loop_start (:v16) [axis=:offices, index=:offices_i18]
-      %v19 = load_field (:offices_el17) [field=:teams]
-      %arr29 = array_init
-      %teams_el20 = loop_start (:v19) [axis=:teams, index=:teams_i21]
-        %v22 = load_field (:teams_el20) [field=:employees]
-        %arr30 = array_init
-        %employees_el23 = loop_start (:v22) [axis=:employees, index=:employees_i24]
-          %v25 = load_field (:employees_el23) [field=:rating] [] -> float
-          %v26 = constant [value=4.5] [] -> float
-          %v12 = kernel_call (:v25, :v26) [fn=:core.gte] [regions, offices, teams, employees] -> boolean
-          array_push (:arr30, :v12)
-        loop_end [axis=:employees]
-        array_push (:arr29, :arr30)
-      loop_end [axis=:teams]
-      array_push (:arr28, :arr29)
-    loop_end [axis=:offices]
-    array_push (:arr27, :arr28)
-  loop_end [axis=:regions]
+  %v13 = load_input [key=:regions] One -> "unknown"
+  %arr27 = array_init One -> "unknown"
+  %regions_el14 = loop_start (:v13) [index=:regions_i15] regions -> "unknown"
+    %v16 = load_field (:regions_el14) [field=:offices] One -> "unknown"
+    %arr28 = array_init One -> "unknown"
+    %offices_el17 = loop_start (:v16) [index=:offices_i18] regions.region.offices -> "unknown"
+      %v19 = load_field (:offices_el17) [field=:teams] One -> "unknown"
+      %arr29 = array_init One -> "unknown"
+      %teams_el20 = loop_start (:v19) [index=:teams_i21] regions.region.offices.office.teams -> "unknown"
+        %v22 = load_field (:teams_el20) [field=:employees] One -> "unknown"
+        %arr30 = array_init One -> "unknown"
+        %employees_el23 = loop_start (:v22) [index=:employees_i24] regions.region.offices.office.teams.team.employees -> "unknown"
+          %v25 = load_field (:employees_el23) [field=:rating] One -> float
+          %v26 = constant [value=4.5] One -> float
+          %v12 = kernel_call (:v25, :v26) [fn=:core.gte] regions.region.offices.office.teams.team.employees -> boolean
+          array_push (:arr30, :v12) One -> "unknown"
+        loop_end regions.region.offices.office.teams.team.employees -> "unknown"
+        array_push (:arr29, :arr30) One -> "unknown"
+      loop_end regions.region.offices.office.teams -> "unknown"
+      array_push (:arr28, :arr29) One -> "unknown"
+    loop_end regions.region.offices -> "unknown"
+    array_push (:arr27, :arr28) One -> "unknown"
+  loop_end regions -> "unknown"
 function senior_level:
-  %v25 = load_input [key=:regions]
-  %arr39 = array_init
-  %regions_el26 = loop_start (:v25) [axis=:regions, index=:regions_i27]
-    %v28 = load_field (:regions_el26) [field=:offices]
-    %arr40 = array_init
-    %offices_el29 = loop_start (:v28) [axis=:offices, index=:offices_i30]
-      %v31 = load_field (:offices_el29) [field=:teams]
-      %arr41 = array_init
-      %teams_el32 = loop_start (:v31) [axis=:teams, index=:teams_i33]
-        %v34 = load_field (:teams_el32) [field=:employees]
-        %arr42 = array_init
-        %employees_el35 = loop_start (:v34) [axis=:employees, index=:employees_i36]
-          %v37 = load_field (:employees_el35) [field=:level] [] -> string
-          %v38 = constant [value="senior"] [] -> string
-          %v24 = kernel_call (:v37, :v38) [fn=:core.eq] [regions, offices, teams, employees] -> boolean
-          array_push (:arr42, :v24)
-        loop_end [axis=:employees]
-        array_push (:arr41, :arr42)
-      loop_end [axis=:teams]
-      array_push (:arr40, :arr41)
-    loop_end [axis=:offices]
-    array_push (:arr39, :arr40)
-  loop_end [axis=:regions]
+  %v25 = load_input [key=:regions] One -> "unknown"
+  %arr39 = array_init One -> "unknown"
+  %regions_el26 = loop_start (:v25) [index=:regions_i27] regions -> "unknown"
+    %v28 = load_field (:regions_el26) [field=:offices] One -> "unknown"
+    %arr40 = array_init One -> "unknown"
+    %offices_el29 = loop_start (:v28) [index=:offices_i30] regions.region.offices -> "unknown"
+      %v31 = load_field (:offices_el29) [field=:teams] One -> "unknown"
+      %arr41 = array_init One -> "unknown"
+      %teams_el32 = loop_start (:v31) [index=:teams_i33] regions.region.offices.office.teams -> "unknown"
+        %v34 = load_field (:teams_el32) [field=:employees] One -> "unknown"
+        %arr42 = array_init One -> "unknown"
+        %employees_el35 = loop_start (:v34) [index=:employees_i36] regions.region.offices.office.teams.team.employees -> "unknown"
+          %v37 = load_field (:employees_el35) [field=:level] One -> string
+          %v38 = constant [value="senior"] One -> string
+          %v24 = kernel_call (:v37, :v38) [fn=:core.eq] regions.region.offices.office.teams.team.employees -> boolean
+          array_push (:arr42, :v24) One -> "unknown"
+        loop_end regions.region.offices.office.teams.team.employees -> "unknown"
+        array_push (:arr41, :arr42) One -> "unknown"
+      loop_end regions.region.offices.office.teams -> "unknown"
+      array_push (:arr40, :arr41) One -> "unknown"
+    loop_end regions.region.offices -> "unknown"
+    array_push (:arr39, :arr40) One -> "unknown"
+  loop_end regions -> "unknown"
 function top_team:
-  %v35 = load_input [key=:regions]
-  %arr46 = array_init
-  %regions_el36 = loop_start (:v35) [axis=:regions, index=:regions_i37]
-    %v38 = load_field (:regions_el36) [field=:offices]
-    %arr47 = array_init
-    %offices_el39 = loop_start (:v38) [axis=:offices, index=:offices_i40]
-      %v41 = load_field (:offices_el39) [field=:teams]
-      %arr48 = array_init
-      %teams_el42 = loop_start (:v41) [axis=:teams, index=:teams_i43]
-        %v44 = load_field (:teams_el42) [field=:performance_score] [] -> float
-        %v45 = constant [value=0.9] [] -> float
-        %v34 = kernel_call (:v44, :v45) [fn=:core.gte] [regions, offices, teams] -> boolean
-        array_push (:arr48, :v34)
-      loop_end [axis=:teams]
-      array_push (:arr47, :arr48)
-    loop_end [axis=:offices]
-    array_push (:arr46, :arr47)
-  loop_end [axis=:regions]
+  %v35 = load_input [key=:regions] One -> "unknown"
+  %arr46 = array_init One -> "unknown"
+  %regions_el36 = loop_start (:v35) [index=:regions_i37] regions -> "unknown"
+    %v38 = load_field (:regions_el36) [field=:offices] One -> "unknown"
+    %arr47 = array_init One -> "unknown"
+    %offices_el39 = loop_start (:v38) [index=:offices_i40] regions.region.offices -> "unknown"
+      %v41 = load_field (:offices_el39) [field=:teams] One -> "unknown"
+      %arr48 = array_init One -> "unknown"
+      %teams_el42 = loop_start (:v41) [index=:teams_i43] regions.region.offices.office.teams -> "unknown"
+        %v44 = load_field (:teams_el42) [field=:performance_score] One -> float
+        %v45 = constant [value=0.9] One -> float
+        %v34 = kernel_call (:v44, :v45) [fn=:core.gte] regions.region.offices.office.teams -> boolean
+        array_push (:arr48, :v34) One -> "unknown"
+      loop_end regions.region.offices.office.teams -> "unknown"
+      array_push (:arr47, :arr48) One -> "unknown"
+    loop_end regions.region.offices -> "unknown"
+    array_push (:arr46, :arr47) One -> "unknown"
+  loop_end regions -> "unknown"
 function employee_bonus:
-  %v117 = load_input [key=:regions]
-  %arr151 = array_init
-  %regions_el118 = loop_start (:v117) [axis=:regions, index=:regions_i119]
-    %v120 = load_field (:regions_el118) [field=:offices]
-    %arr138 = array_init
-    %arr143 = array_init
-    %arr152 = array_init
-    %offices_el121 = loop_start (:v120) [axis=:offices, index=:offices_i122]
-      %v123 = load_field (:offices_el121) [field=:teams]
-      %arr139 = array_init
-      %arr144 = array_init
-      %arr153 = array_init
-      %teams_el124 = loop_start (:v123) [axis=:teams, index=:teams_i125]
-        %v126 = load_field (:teams_el124) [field=:employees]
-        %arr140 = array_init
-        %arr145 = array_init
-        %employees_el127 = loop_start (:v126) [axis=:employees, index=:employees_i128]
-          %v129 = load_field (:employees_el127) [field=:rating] [] -> float
-          %v130 = constant [value=4.5] [] -> float
-          %v94 = kernel_call (:v129, :v130) [fn=:core.gte] [regions, offices, teams, employees] -> boolean
-          array_push (:arr145, :v94)
-          %v131 = load_field (:employees_el127) [field=:level] [] -> string
-          %v132 = constant [value="senior"] [] -> string
-          %v106 = kernel_call (:v131, :v132) [fn=:core.eq] [regions, offices, teams, employees] -> boolean
-          array_push (:arr140, :v106)
-        loop_end [axis=:employees]
-        array_push (:arr144, :arr145)
-        array_push (:arr139, :arr140)
-        %v133 = load_field (:teams_el124) [field=:performance_score] [] -> float
-        %v134 = constant [value=0.9] [] -> float
-        %v116 = kernel_call (:v133, :v134) [fn=:core.gte] [regions, offices, teams] -> boolean
-        %arr154 = array_init
-        %employees_el135 = loop_start (:v126) [axis=:employees, index=:employees_i136]
-          %v141 = index_read (:arr140, :employees_i136)
-          %v39 = kernel_call (:v141, :v116) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-          %v146 = index_read (:arr145, :employees_i136)
-          %v40 = kernel_call (:v146, :v39) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-          %v147 = load_field (:employees_el135) [field=:salary] [] -> float
-          %v148 = constant [value=0.3] [] -> float
-          %v52 = kernel_call (:v147, :v148) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
-          %v56 = kernel_call (:v146, :v116) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-          %v149 = constant [value=0.2] [] -> float
-          %v68 = kernel_call (:v147, :v149) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
-          %v150 = constant [value=0.05] [] -> float
-          %v80 = kernel_call (:v147, :v150) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
-          %v81 = select (:v56, :v68, :v80) [regions, offices, teams, employees] -> float
-          %v82 = select (:v40, :v52, :v81) [regions, offices, teams, employees] -> float
-          array_push (:arr154, :v82)
-        loop_end [axis=:employees]
-        array_push (:arr153, :arr154)
-      loop_end [axis=:teams]
-      array_push (:arr152, :arr153)
-      array_push (:arr143, :arr144)
-      array_push (:arr138, :arr139)
-    loop_end [axis=:offices]
-    array_push (:arr151, :arr152)
-  loop_end [axis=:regions]
+  %v117 = load_input [key=:regions] One -> "unknown"
+  %arr151 = array_init One -> "unknown"
+  %regions_el118 = loop_start (:v117) [index=:regions_i119] regions -> "unknown"
+    %v120 = load_field (:regions_el118) [field=:offices] One -> "unknown"
+    %arr138 = array_init One -> "unknown"
+    %arr143 = array_init One -> "unknown"
+    %arr152 = array_init One -> "unknown"
+    %offices_el121 = loop_start (:v120) [index=:offices_i122] regions.region.offices -> "unknown"
+      %v123 = load_field (:offices_el121) [field=:teams] One -> "unknown"
+      %arr139 = array_init One -> "unknown"
+      %arr144 = array_init One -> "unknown"
+      %arr153 = array_init One -> "unknown"
+      %teams_el124 = loop_start (:v123) [index=:teams_i125] regions.region.offices.office.teams -> "unknown"
+        %v126 = load_field (:teams_el124) [field=:employees] One -> "unknown"
+        %arr140 = array_init One -> "unknown"
+        %arr145 = array_init One -> "unknown"
+        %employees_el127 = loop_start (:v126) [index=:employees_i128] regions.region.offices.office.teams.team.employees -> "unknown"
+          %v129 = load_field (:employees_el127) [field=:rating] One -> float
+          %v130 = constant [value=4.5] One -> float
+          %v94 = kernel_call (:v129, :v130) [fn=:core.gte] regions.region.offices.office.teams.team.employees -> boolean
+          array_push (:arr145, :v94) One -> "unknown"
+          %v131 = load_field (:employees_el127) [field=:level] One -> string
+          %v132 = constant [value="senior"] One -> string
+          %v106 = kernel_call (:v131, :v132) [fn=:core.eq] regions.region.offices.office.teams.team.employees -> boolean
+          array_push (:arr140, :v106) One -> "unknown"
+        loop_end regions.region.offices.office.teams.team.employees -> "unknown"
+        array_push (:arr144, :arr145) One -> "unknown"
+        array_push (:arr139, :arr140) One -> "unknown"
+        %v133 = load_field (:teams_el124) [field=:performance_score] One -> float
+        %v134 = constant [value=0.9] One -> float
+        %v116 = kernel_call (:v133, :v134) [fn=:core.gte] regions.region.offices.office.teams -> boolean
+        %arr154 = array_init One -> "unknown"
+        %employees_el135 = loop_start (:v126) [index=:employees_i136] regions.region.offices.office.teams.team.employees -> "unknown"
+          %v141 = index_read (:arr140, :employees_i136) One -> "unknown"
+          %v39 = kernel_call (:v141, :v116) [fn=:core.and] regions.region.offices.office.teams.team.employees -> boolean
+          %v146 = index_read (:arr145, :employees_i136) One -> "unknown"
+          %v40 = kernel_call (:v146, :v39) [fn=:core.and] regions.region.offices.office.teams.team.employees -> boolean
+          %v147 = load_field (:employees_el135) [field=:salary] One -> float
+          %v148 = constant [value=0.3] One -> float
+          %v52 = kernel_call (:v147, :v148) [fn=:core.mul:numeric] regions.region.offices.office.teams.team.employees -> float
+          %v56 = kernel_call (:v146, :v116) [fn=:core.and] regions.region.offices.office.teams.team.employees -> boolean
+          %v149 = constant [value=0.2] One -> float
+          %v68 = kernel_call (:v147, :v149) [fn=:core.mul:numeric] regions.region.offices.office.teams.team.employees -> float
+          %v150 = constant [value=0.05] One -> float
+          %v80 = kernel_call (:v147, :v150) [fn=:core.mul:numeric] regions.region.offices.office.teams.team.employees -> float
+          %v81 = select (:v56, :v68, :v80) regions.region.offices.office.teams.team.employees -> float
+          %v82 = select (:v40, :v52, :v81) regions.region.offices.office.teams.team.employees -> float
+          array_push (:arr154, :v82) One -> "unknown"
+        loop_end regions.region.offices.office.teams.team.employees -> "unknown"
+        array_push (:arr153, :arr154) One -> "unknown"
+      loop_end regions.region.offices.office.teams -> "unknown"
+      array_push (:arr152, :arr153) One -> "unknown"
+      array_push (:arr143, :arr144) One -> "unknown"
+      array_push (:arr138, :arr139) One -> "unknown"
+    loop_end regions.region.offices -> "unknown"
+    array_push (:arr151, :arr152) One -> "unknown"
+  loop_end regions -> "unknown"
 function __kumi_evaluate:
-  %v78 = load_input [key=:regions]
-  %arr112 = array_init
-  %regions_el79 = loop_start (:v78) [axis=:regions, index=:regions_i80]
-    %v81 = load_field (:regions_el79) [field=:offices]
-    %arr99 = array_init
-    %arr104 = array_init
-    %arr113 = array_init
-    %offices_el82 = loop_start (:v81) [axis=:offices, index=:offices_i83]
-      %v84 = load_field (:offices_el82) [field=:teams]
-      %arr100 = array_init
-      %arr105 = array_init
-      %arr114 = array_init
-      %teams_el85 = loop_start (:v84) [axis=:teams, index=:teams_i86]
-        %v87 = load_field (:teams_el85) [field=:employees]
-        %arr101 = array_init
-        %arr106 = array_init
-        %employees_el88 = loop_start (:v87) [axis=:employees, index=:employees_i89]
-          %v90 = load_field (:employees_el88) [field=:rating] [] -> float
-          %v91 = constant [value=4.5] [] -> float
-          %v12 = kernel_call (:v90, :v91) [fn=:core.gte] [regions, offices, teams, employees] -> boolean
-          array_push (:arr106, :v12)
-          %v92 = load_field (:employees_el88) [field=:level] [] -> string
-          %v93 = constant [value="senior"] [] -> string
-          %v24 = kernel_call (:v92, :v93) [fn=:core.eq] [regions, offices, teams, employees] -> boolean
-          array_push (:arr101, :v24)
-        loop_end [axis=:employees]
-        array_push (:arr105, :arr106)
-        array_push (:arr100, :arr101)
-        %v94 = load_field (:teams_el85) [field=:performance_score] [] -> float
-        %v95 = constant [value=0.9] [] -> float
-        %v34 = kernel_call (:v94, :v95) [fn=:core.gte] [regions, offices, teams] -> boolean
-        %arr115 = array_init
-        %employees_el96 = loop_start (:v87) [axis=:employees, index=:employees_i97]
-          %v102 = index_read (:arr101, :employees_i97)
-          %v36 = kernel_call (:v102, :v34) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-          %v107 = index_read (:arr106, :employees_i97)
-          %v37 = kernel_call (:v107, :v36) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-          %v108 = load_field (:employees_el96) [field=:salary] [] -> float
-          %v109 = constant [value=0.3] [] -> float
-          %v49 = kernel_call (:v108, :v109) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
-          %v51 = kernel_call (:v107, :v34) [fn=:core.and] [regions, offices, teams, employees] -> boolean
-          %v110 = constant [value=0.2] [] -> float
-          %v63 = kernel_call (:v108, :v110) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
-          %v111 = constant [value=0.05] [] -> float
-          %v75 = kernel_call (:v108, :v111) [fn=:core.mul:numeric] [regions, offices, teams, employees] -> float
-          %v76 = select (:v51, :v63, :v75) [regions, offices, teams, employees] -> float
-          %v77 = select (:v37, :v49, :v76) [regions, offices, teams, employees] -> float
-          array_push (:arr115, :v77)
-        loop_end [axis=:employees]
-        array_push (:arr114, :arr115)
-      loop_end [axis=:teams]
-      array_push (:arr113, :arr114)
-      array_push (:arr104, :arr105)
-      array_push (:arr99, :arr100)
-    loop_end [axis=:offices]
-    array_push (:arr112, :arr113)
-  loop_end [axis=:regions]
-  %joint_result = make_object (:arr112) [keys=[:employee_bonus]] [] -> hash
+  %v78 = load_input [key=:regions] One -> "unknown"
+  %arr112 = array_init One -> "unknown"
+  %regions_el79 = loop_start (:v78) [index=:regions_i80] regions -> "unknown"
+    %v81 = load_field (:regions_el79) [field=:offices] One -> "unknown"
+    %arr99 = array_init One -> "unknown"
+    %arr104 = array_init One -> "unknown"
+    %arr113 = array_init One -> "unknown"
+    %offices_el82 = loop_start (:v81) [index=:offices_i83] regions.region.offices -> "unknown"
+      %v84 = load_field (:offices_el82) [field=:teams] One -> "unknown"
+      %arr100 = array_init One -> "unknown"
+      %arr105 = array_init One -> "unknown"
+      %arr114 = array_init One -> "unknown"
+      %teams_el85 = loop_start (:v84) [index=:teams_i86] regions.region.offices.office.teams -> "unknown"
+        %v87 = load_field (:teams_el85) [field=:employees] One -> "unknown"
+        %arr101 = array_init One -> "unknown"
+        %arr106 = array_init One -> "unknown"
+        %employees_el88 = loop_start (:v87) [index=:employees_i89] regions.region.offices.office.teams.team.employees -> "unknown"
+          %v90 = load_field (:employees_el88) [field=:rating] One -> float
+          %v91 = constant [value=4.5] One -> float
+          %v12 = kernel_call (:v90, :v91) [fn=:core.gte] regions.region.offices.office.teams.team.employees -> boolean
+          array_push (:arr106, :v12) One -> "unknown"
+          %v92 = load_field (:employees_el88) [field=:level] One -> string
+          %v93 = constant [value="senior"] One -> string
+          %v24 = kernel_call (:v92, :v93) [fn=:core.eq] regions.region.offices.office.teams.team.employees -> boolean
+          array_push (:arr101, :v24) One -> "unknown"
+        loop_end regions.region.offices.office.teams.team.employees -> "unknown"
+        array_push (:arr105, :arr106) One -> "unknown"
+        array_push (:arr100, :arr101) One -> "unknown"
+        %v94 = load_field (:teams_el85) [field=:performance_score] One -> float
+        %v95 = constant [value=0.9] One -> float
+        %v34 = kernel_call (:v94, :v95) [fn=:core.gte] regions.region.offices.office.teams -> boolean
+        %arr115 = array_init One -> "unknown"
+        %employees_el96 = loop_start (:v87) [index=:employees_i97] regions.region.offices.office.teams.team.employees -> "unknown"
+          %v102 = index_read (:arr101, :employees_i97) One -> "unknown"
+          %v36 = kernel_call (:v102, :v34) [fn=:core.and] regions.region.offices.office.teams.team.employees -> boolean
+          %v107 = index_read (:arr106, :employees_i97) One -> "unknown"
+          %v37 = kernel_call (:v107, :v36) [fn=:core.and] regions.region.offices.office.teams.team.employees -> boolean
+          %v108 = load_field (:employees_el96) [field=:salary] One -> float
+          %v109 = constant [value=0.3] One -> float
+          %v49 = kernel_call (:v108, :v109) [fn=:core.mul:numeric] regions.region.offices.office.teams.team.employees -> float
+          %v51 = kernel_call (:v107, :v34) [fn=:core.and] regions.region.offices.office.teams.team.employees -> boolean
+          %v110 = constant [value=0.2] One -> float
+          %v63 = kernel_call (:v108, :v110) [fn=:core.mul:numeric] regions.region.offices.office.teams.team.employees -> float
+          %v111 = constant [value=0.05] One -> float
+          %v75 = kernel_call (:v108, :v111) [fn=:core.mul:numeric] regions.region.offices.office.teams.team.employees -> float
+          %v76 = select (:v51, :v63, :v75) regions.region.offices.office.teams.team.employees -> float
+          %v77 = select (:v37, :v49, :v76) regions.region.offices.office.teams.team.employees -> float
+          array_push (:arr115, :v77) One -> "unknown"
+        loop_end regions.region.offices.office.teams.team.employees -> "unknown"
+        array_push (:arr114, :arr115) One -> "unknown"
+      loop_end regions.region.offices.office.teams -> "unknown"
+      array_push (:arr113, :arr114) One -> "unknown"
+      array_push (:arr104, :arr105) One -> "unknown"
+      array_push (:arr99, :arr100) One -> "unknown"
+    loop_end regions.region.offices -> "unknown"
+    array_push (:arr112, :arr113) One -> "unknown"
+  loop_end regions -> "unknown"
+  %joint_result = make_object (:arr112) [keys=[:employee_bonus]] One -> hash

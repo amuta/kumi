@@ -1,0 +1,15 @@
+function total:
+  %v1 = load_input [key=:a, chain=[], plan_ref="a"] One -> hash
+  %v2 = load_field (:v1) [field=:lines, plan_ref="a.lines"] One -> array<hash>
+  %v3 = load_field (:v2) [field=:line, plan_ref="a.lines.line"] a.lines -> hash
+  %v4 = load_field (:v3) [field=:x, plan_ref="a.lines.line.x"] a.lines -> integer
+  %v5 = reduce (:v4) [fn=:agg.sum, link=a.lines.parent] One -> integer
+  %v6 = load_input [key=:b, chain=[], plan_ref="b"] One -> hash
+  %v7 = load_field (:v6) [field=:lines, plan_ref="b.lines"] One -> array<hash>
+  %v8 = load_field (:v7) [field=:line, plan_ref="b.lines.line"] b.lines -> hash
+  %v9 = load_field (:v8) [field=:y, plan_ref="b.lines.line.y"] b.lines -> integer
+  %v10 = reduce (:v9) [fn=:agg.sum, link=b.lines.parent] One -> integer
+  %v11 = map (:v5, :v10) [fn=:core.add] One -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:total] One -> integer
+  %joint_result = make_object (:joint_value_0) [keys=[:total]] One -> hash

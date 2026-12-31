@@ -1,0 +1,68 @@
+(Root
+  inputs: [
+    (InputDeclaration :users :array
+      [
+        (InputDeclaration :user :hash
+          [
+            (InputDeclaration :uid :integer)
+            (InputDeclaration :gid :integer)
+          ]
+        )
+      ]
+    )
+    (InputDeclaration :groups :array
+      [
+        (InputDeclaration :group :hash
+          [
+            (InputDeclaration :gid :integer)
+          ]
+        )
+      ]
+    )
+  ]
+  values: [
+    (ValueDeclaration :uid
+      (InputElementReference users.user.uid)
+    )
+    (ValueDeclaration :offset
+      (CallExpression :add
+        (CallExpression :outer
+          (DeclarationReference :uid)
+        )
+        (Literal 1)
+      )
+    )
+    (ValueDeclaration :per_group
+      (CallExpression :sum
+        (CallExpression :add
+          (InputElementReference groups.group.gid)
+          (DeclarationReference :offset)
+        )
+      )
+    )
+    (ValueDeclaration :per_user
+      (CallExpression :sum
+        (CallExpression :add
+          (DeclarationReference :uid)
+          (DeclarationReference :offset)
+        )
+      )
+    )
+    (ValueDeclaration :total
+      (CallExpression :sum
+        (DeclarationReference :offset)
+      )
+    )
+    (ValueDeclaration :imported
+      (CallExpression :sum
+        (CallExpression :add
+          (InputElementReference groups.group.gid)
+          (ImportCall :offset_uid
+            (records (InputReference :users))
+          )
+        )
+      )
+    )
+  ]
+  traits: []
+)

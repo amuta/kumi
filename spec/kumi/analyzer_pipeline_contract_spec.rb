@@ -4,7 +4,8 @@ RSpec.describe "analyzer pipeline contracts" do
   let(:pipeline) do
     Kumi::Analyzer::DEFAULT_PASSES +
       Kumi::Analyzer::LOWERING_PASSES +
-      Kumi::Analyzer::TARGET_PASSES
+      [Kumi::Analyzer::Passes::Codegen::BindPass] +
+      Kumi::Analyzer::TARGET_PASSES + [Kumi::Analyzer::Passes::Codegen::EmitPass]
   end
 
   let(:initial_keys) { %i[registry schema_digest] }

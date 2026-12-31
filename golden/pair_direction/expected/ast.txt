@@ -1,0 +1,46 @@
+(Root
+  inputs: [
+    (InputDeclaration :users :array
+      [
+        (InputDeclaration :user :hash
+          [
+            (InputDeclaration :uid :integer)
+            (InputDeclaration :gid :integer)
+          ]
+        )
+      ]
+    )
+  ]
+  values: [
+    (ValueDeclaration :uid
+      (InputElementReference users.user.uid)
+    )
+    (ValueDeclaration :left_weighted
+      (CallExpression :sum
+        (CallExpression :add
+          (CallExpression :multiply
+            (Literal 10)
+            (DeclarationReference :uid)
+          )
+          (CallExpression :cross
+            (DeclarationReference :uid)
+          )
+        )
+      )
+    )
+    (ValueDeclaration :right_weighted
+      (CallExpression :sum
+        (CallExpression :add
+          (CallExpression :multiply
+            (Literal 10)
+            (CallExpression :cross
+              (DeclarationReference :uid)
+            )
+          )
+          (DeclarationReference :uid)
+        )
+      )
+    )
+  ]
+  traits: []
+)

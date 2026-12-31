@@ -1,7 +1,7 @@
 cube: array (array) access_mode=element
-  └─> layer: element_access → array_loop
+  └─> layer: element_access
   layer: array (array) access_mode=element
-    └─> row: element_access → array_loop
+    └─> row: element_access
     row: array (array) access_mode=element
       └─> cell: element_access
       cell: integer

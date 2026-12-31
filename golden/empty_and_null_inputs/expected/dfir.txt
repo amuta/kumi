@@ -1,19 +1,19 @@
 function regional_sales:
-  %v1 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, sales] -> integer
-  %v2 = load_field (:v1) [field=:region, plan_ref="regions.region"] [regions, sales] -> integer
-  %v3 = load_field (:v2) [field=:sales, plan_ref="regions.region.sales"] [regions, sales] -> integer
-  %v4 = load_field (:v3) [field=:sale, plan_ref="regions.region.sales.sale"] [regions, sales] -> integer
-  %v5 = load_field (:v4) [field=:amount, plan_ref="regions.region.sales.sale.amount"] [regions, sales] -> integer
-  %v6 = reduce (:v5) [fn=:agg.sum, over_axes=[:sales]] [regions] -> integer
+  %v1 = load_input [key=:regions, chain=[], plan_ref="regions"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:region, plan_ref="regions.region"] regions -> hash
+  %v3 = load_field (:v2) [field=:sales, plan_ref="regions.region.sales"] regions -> array<hash>
+  %v4 = load_field (:v3) [field=:sale, plan_ref="regions.region.sales.sale"] regions.region.sales -> hash
+  %v5 = load_field (:v4) [field=:amount, plan_ref="regions.region.sales.sale.amount"] regions.region.sales -> integer
+  %v6 = reduce (:v5) [fn=:agg.sum, link=regions.region.sales.parent] regions -> integer
 function total_sales:
-  %v7 = decl_ref [name=:regional_sales] [regions] -> integer
-  %v8 = reduce (:v7) [fn=:agg.sum, over_axes=[:regions]] [] -> integer
+  %v7 = decl_ref [name=:regional_sales] regions -> integer
+  %v8 = reduce (:v7) [fn=:agg.sum, link=regions.parent] One -> integer
 function adjusted_total:
-  %v9 = decl_ref [name=:total_sales] [] -> integer
-  %v10 = load_input [key=:adjustment, chain=[], plan_ref="adjustment"] [] -> integer
-  %v11 = map (:v9, :v10) [fn=:core.add] [] -> integer
+  %v9 = decl_ref [name=:total_sales] One -> integer
+  %v10 = load_input [key=:adjustment, chain=[], plan_ref="adjustment"] One -> integer
+  %v11 = map (:v9, :v10) [fn=:core.add] One -> integer
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:regional_sales] [regions] -> integer
-  %joint_value_1 = decl_ref [name=:total_sales] [] -> integer
-  %joint_value_2 = decl_ref [name=:adjusted_total] [] -> integer
-  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:regional_sales, :total_sales, :adjusted_total]] [] -> hash
+  %joint_value_0 = decl_ref [name=:regional_sales] regions -> integer
+  %joint_value_1 = decl_ref [name=:total_sales] One -> integer
+  %joint_value_2 = decl_ref [name=:adjusted_total] One -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2) [keys=[:regional_sales, :total_sales, :adjusted_total]] One -> hash

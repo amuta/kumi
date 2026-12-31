@@ -1,0 +1,20 @@
+schema do
+  input do
+    array :groups do
+      hash :group do
+        integer :gid
+        string :name
+        array :members do
+          hash :member do
+            string :name
+          end
+        end
+      end
+    end
+  end
+
+  let :names, input.groups.group.members.member.name
+  value :members_by_name, distinct(names)
+  value :sizes, fn(:count, names, to: :members_by_name)
+  value :totals, fn(:sum, sizes)
+end

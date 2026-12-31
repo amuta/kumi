@@ -4,40 +4,48 @@ module Kumi
   module IR
     module Loop
       class Builder < Base::Builder
-        def constant(result:, value:, axes: [], dtype: nil, metadata: {})
-          append Ops::Constant.new(result:, value:, axes:, dtype:, metadata:)
+        def constant(result:, value:, rows: RowSet.one, dtype: nil, metadata: {})
+          append Ops::Constant.new(result:, value:, rows:, dtype:, metadata:)
         end
 
-        def load_input(result:, key:, axes: [], dtype: nil, metadata: {})
-          append Ops::LoadInput.new(result:, key:, axes:, dtype:, metadata:)
+        def load_input(result:, key:, rows: RowSet.one, dtype: nil, metadata: {})
+          append Ops::LoadInput.new(result:, key:, rows:, dtype:, metadata:)
         end
 
-        def load_field(result:, object:, field:, axes: [], dtype: nil, metadata: {})
-          append Ops::LoadField.new(result:, object:, field:, axes:, dtype:, metadata:)
+        def load_field(result:, object:, field:, rows: RowSet.one, dtype: nil, metadata: {})
+          append Ops::LoadField.new(result:, object:, field:, rows:, dtype:, metadata:)
         end
 
-        def kernel_call(result:, fn:, args:, axes: [], dtype: nil, metadata: {})
-          append Ops::KernelCall.new(result:, fn:, args:, axes:, dtype:, metadata:)
+        def kernel_call(result:, fn:, args:, rows: RowSet.one, dtype: nil, metadata: {})
+          append Ops::KernelCall.new(result:, fn:, args:, rows:, dtype:, metadata:)
         end
 
-        def select(result:, cond:, on_true:, on_false:, axes: [], dtype: nil, metadata: {})
-          append Ops::Select.new(result:, cond:, on_true:, on_false:, axes:, dtype:, metadata:)
+        def select(result:, cond:, on_true:, on_false:, rows: RowSet.one, dtype: nil, metadata: {})
+          append Ops::Select.new(result:, cond:, on_true:, on_false:, rows:, dtype:, metadata:)
         end
 
-        def make_object(result:, inputs:, keys:, axes: [], dtype: nil, metadata: {})
-          append Ops::MakeObject.new(result:, inputs:, keys:, axes:, dtype:, metadata:)
+        def make_object(result:, inputs:, keys:, rows: RowSet.one, dtype: nil, metadata: {})
+          append Ops::MakeObject.new(result:, inputs:, keys:, rows:, dtype:, metadata:)
         end
 
-        def ref(result:, value:, axes: [], dtype: nil, metadata: {})
-          append Ops::Ref.new(result:, value:, axes:, dtype:, metadata:)
+        def ref(result:, value:, rows: RowSet.one, dtype: nil, metadata: {})
+          append Ops::Ref.new(result:, value:, rows:, dtype:, metadata:)
         end
 
-        def loop_start(result:, source:, axis:, index:, metadata: {})
-          append Ops::LoopStart.new(result:, source:, axis:, index:, metadata:)
+        def loop_start(result:, source:, rows:, index:, metadata: {})
+          append Ops::LoopStart.new(result:, source:, rows:, index:, metadata:)
         end
 
-        def loop_end(axis:, metadata: {})
-          append Ops::LoopEnd.new(axis:, metadata:)
+        def loop_end(rows:, metadata: {})
+          append Ops::LoopEnd.new(rows:, metadata:)
+        end
+
+        def guard_start(condition:, rows:, metadata: {})
+          append Ops::GuardStart.new(condition:, rows:, metadata:)
+        end
+
+        def guard_end(rows:, metadata: {})
+          append Ops::GuardEnd.new(rows:, metadata:)
         end
 
         def array_init(result:, metadata: {})
@@ -52,12 +60,12 @@ module Kumi
           append Ops::ArrayLen.new(result:, array:, metadata:)
         end
 
-        def index_read(result:, array:, index:, axes: [], dtype: nil, metadata: {})
-          append Ops::IndexRead.new(result:, array:, index:, axes:, dtype:, metadata:)
+        def index_read(result:, array:, index:, rows: RowSet.one, dtype: nil, metadata: {})
+          append Ops::IndexRead.new(result:, array:, index:, rows:, dtype:, metadata:)
         end
 
-        def shift_read(result:, array:, index:, length:, offset:, policy:, fill: nil, dtype: nil, metadata: {})
-          append Ops::ShiftRead.new(result:, array:, index:, length:, offset:, policy:, fill:, dtype:, metadata:)
+        def shift_read(result:, array:, index:, length:, offset:, policy:, dtype: nil, metadata: {})
+          append Ops::ShiftRead.new(result:, array:, index:, length:, offset:, policy:, dtype:, metadata:)
         end
 
         def acc_init(result:, fn:, init:, nil_init:, dtype: nil, metadata: {})

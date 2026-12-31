@@ -1,48 +1,54 @@
 (SNAST
   (VALUE items_subtotal
     (Call :core.mul:numeric
-      (InputRef items.item.price key_chain=[]) :: [items] -> float
-      (InputRef items.item.qty key_chain=[]) :: [items] -> integer
-    ) :: [items] -> float
-  ) :: [items] -> float
+      (InputRef items.item.price key_chain=[]) :: items -> float
+      (InputRef items.item.qty key_chain=[]) :: items -> integer
+    ) :: items -> float
+  ) :: items -> float
   (VALUE items_discounted
     (Call :core.mul:numeric
-      (InputRef items.item.price key_chain=[]) :: [items] -> float
-      (Call :core.sub
-        (Const 1.0) :: [] -> float
-        (InputRef discount key_chain=[]) :: [] -> float
-      ) :: [] -> float
-    ) :: [items] -> float
-  ) :: [items] -> float
+      (InputRef items.item.price key_chain=[]) :: items -> float
+      (Pull link=items.parent
+        (Call :core.sub
+          (Const 1.0) :: One -> float
+          (InputRef discount key_chain=[]) :: One -> float
+        ) :: One -> float
+      ) :: items -> float
+    ) :: items -> float
+  ) :: items -> float
   (VALUE items_is_big
     (Call :core.gt
-      (InputRef items.item.price key_chain=[]) :: [items] -> float
-      (Const 100.0) :: [] -> float
-    ) :: [items] -> boolean
-  ) :: [items] -> boolean
+      (InputRef items.item.price key_chain=[]) :: items -> float
+      (Pull link=items.parent
+        (Const 100.0) :: One -> float
+      ) :: items -> float
+    ) :: items -> boolean
+  ) :: items -> boolean
   (VALUE items_effective
     (Select
-      (Ref items_is_big) :: [items] -> boolean
+      (Ref items_is_big) :: items -> boolean
       (Call :core.mul:numeric
-        (Ref items_subtotal) :: [items] -> float
-        (Const 0.9) :: [] -> float
-      ) :: [items] -> float
-      (Ref items_subtotal) :: [items] -> float
-    ) :: [items] -> float
-  ) :: [items] -> float
+        (Ref items_subtotal) :: items -> float
+        (Pull link=items.parent
+          (Const 0.9) :: One -> float
+        ) :: items -> float
+      ) :: items -> float
+      (Ref items_subtotal) :: items -> float
+    ) :: items -> float
+  ) :: items -> float
   (VALUE total_qty
-    (Reduce :agg.sum over [items]
-      (InputRef items.item.qty key_chain=[]) :: [items] -> integer
-    ) :: [] -> integer
-  ) :: [] -> integer
+    (Reduce :agg.sum link=items.parent
+      (InputRef items.item.qty key_chain=[]) :: items -> integer
+    ) :: One -> integer
+  ) :: One -> integer
   (VALUE cart_total
-    (Reduce :agg.sum over [items]
-      (Ref items_subtotal) :: [items] -> float
-    ) :: [] -> float
-  ) :: [] -> float
+    (Reduce :agg.sum link=items.parent
+      (Ref items_subtotal) :: items -> float
+    ) :: One -> float
+  ) :: One -> float
   (VALUE cart_total_effective
-    (Reduce :agg.sum over [items]
-      (Ref items_effective) :: [items] -> float
-    ) :: [] -> float
-  ) :: [] -> float
+    (Reduce :agg.sum link=items.parent
+      (Ref items_effective) :: items -> float
+    ) :: One -> float
+  ) :: One -> float
 )

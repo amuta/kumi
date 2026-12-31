@@ -12,10 +12,10 @@ RSpec.describe Kumi::IR::DF::Passes::TupleToObject do
     graph.add_function(function)
     builder = Kumi::IR::DF::Builder.new(ir_module: graph, function:)
 
-    a = builder.constant(result: :a, value: 1, axes: [], dtype: int_type)
-    b = builder.constant(result: :b, value: 2, axes: [], dtype: int_type)
-    c = builder.constant(result: :c, value: 3, axes: [], dtype: int_type)
-    builder.array_build(result: :tuple, elements: [a, b, c], axes: [], dtype: tuple_type)
+    a = builder.constant(result: :a, value: 1, rows: Kumi::RowSet.one, dtype: int_type)
+    b = builder.constant(result: :b, value: 2, rows: Kumi::RowSet.one, dtype: int_type)
+    c = builder.constant(result: :c, value: 3, rows: Kumi::RowSet.one, dtype: int_type)
+    builder.array_build(result: :tuple, elements: [a, b, c], rows: Kumi::RowSet.one, dtype: tuple_type)
 
     pass = described_class.new
     new_graph = pass.run(graph:, context: {})

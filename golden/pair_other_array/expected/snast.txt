@@ -1,0 +1,27 @@
+(SNAST
+  (VALUE uid
+    (InputRef users.user.uid key_chain=[]) :: users -> integer
+  ) :: users -> integer
+  (VALUE matches
+    (Reduce :agg.count link=Where(Pair(groups, users, over: One), core.eq(core.eq(groups.group.gid, outer(users.user.gid)), true)).source.left
+      (Pull link=Where(Pair(groups, users, over: One), core.eq(core.eq(groups.group.gid, outer(users.user.gid)), true)).source
+        (Pull link=Pair(groups, users, over: One).left.parent
+          (Const 1) :: One -> integer
+        ) :: Pair(groups, users, over: One) -> integer
+        (Call :core.eq
+          (Call :core.eq
+            (Pull link=Pair(groups, users, over: One).left
+              (InputRef groups.group.gid key_chain=[]) :: groups -> integer
+            ) :: Pair(groups, users, over: One) -> integer
+            (Pull link=Pair(groups, users, over: One).right
+              (InputRef users.user.gid key_chain=[]) :: users -> integer
+            ) :: Pair(groups, users, over: One) -> integer
+          ) :: Pair(groups, users, over: One) -> boolean
+          (Pull link=Pair(groups, users, over: One).left.parent
+            (Const true) :: One -> boolean
+          ) :: Pair(groups, users, over: One) -> boolean
+        ) :: Pair(groups, users, over: One) -> boolean
+      ) :: Where(Pair(groups, users, over: One), core.eq(core.eq(groups.group.gid, outer(users.user.gid)), true)) -> integer
+    ) :: groups -> integer
+  ) :: groups -> integer
+)

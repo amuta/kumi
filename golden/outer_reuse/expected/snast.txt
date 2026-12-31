@@ -1,0 +1,56 @@
+(SNAST
+  (VALUE uid
+    (InputRef users.user.uid key_chain=[]) :: users -> integer
+  ) :: users -> integer
+  (VALUE offset
+    (Call :core.add
+      (Ref uid) :: users -> integer
+      (Pull link=users.parent
+        (Const 1) :: One -> integer
+      ) :: users -> integer
+    ) :: users -> integer
+  ) :: users -> integer
+  (VALUE per_group
+    (Reduce :agg.sum link=Pair(groups, users, over: One).left
+      (Call :core.add
+        (Pull link=Pair(groups, users, over: One).left
+          (InputRef groups.group.gid key_chain=[]) :: groups -> integer
+        ) :: Pair(groups, users, over: One) -> integer
+        (Pull link=Pair(groups, users, over: One).right
+          (Ref offset) :: users -> integer
+        ) :: Pair(groups, users, over: One) -> integer
+      ) :: Pair(groups, users, over: One) -> integer
+    ) :: groups -> integer
+  ) :: groups -> integer
+  (VALUE per_user
+    (Reduce :agg.sum link=Pair(users, users, over: One).left
+      (Call :core.add
+        (Pull link=Pair(users, users, over: One).left
+          (Ref uid) :: users -> integer
+        ) :: Pair(users, users, over: One) -> integer
+        (Pull link=Pair(users, users, over: One).right
+          (Ref offset) :: users -> integer
+        ) :: Pair(users, users, over: One) -> integer
+      ) :: Pair(users, users, over: One) -> integer
+    ) :: users -> integer
+  ) :: users -> integer
+  (VALUE total
+    (Reduce :agg.sum link=users.parent
+      (Ref offset) :: users -> integer
+    ) :: One -> integer
+  ) :: One -> integer
+  (VALUE imported
+    (Reduce :agg.sum link=Pair(groups, users, over: One).left
+      (Call :core.add
+        (Pull link=Pair(groups, users, over: One).left
+          (InputRef groups.group.gid key_chain=[]) :: groups -> integer
+        ) :: Pair(groups, users, over: One) -> integer
+        (Pull link=Pair(groups, users, over: One).right
+          (ImportCall :offset_uid
+            (records (InputRef users key_chain=[]) :: One -> array<hash>)
+          ) :: users -> integer
+        ) :: Pair(groups, users, over: One) -> integer
+      ) :: Pair(groups, users, over: One) -> integer
+    ) :: groups -> integer
+  ) :: groups -> integer
+)

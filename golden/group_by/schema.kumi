@@ -1,0 +1,16 @@
+schema do
+  input do
+    array :users do
+      hash :user do
+        string :name
+        integer :uid
+        integer :gid
+      end
+    end
+  end
+
+  value :by_gid, distinct(input.users.user.gid)
+  value :sizes, fn(:count, input.users.user.uid, to: :by_gid)
+  value :totals, fn(:sum, input.users.user.uid, to: :by_gid)
+  value :total_count, fn(:sum, sizes)
+end

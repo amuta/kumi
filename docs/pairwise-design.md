@@ -1,8 +1,8 @@
 # Pairwise / cross-axis design notes
 
-> **Status: implemented.** `cross` ships as a DSL primitive + `axis_cross` IR op.
-> Verified end-to-end on Ruby and JavaScript under `portable-v1`; golden case
-> `golden/pairwise_cross`. The notes below describe the design as built.
+> **Historical design.** The [row sets design](row-sets-design.md) supersedes
+> the original `axis_cross` operation. See [schema syntax](SYNTAX.md#all-pairs-across-two-arrays-outer)
+> for the current rules on sharing a pair between `cross` and `outer`.
 
 
 ## What's already possible (verified)

@@ -67,9 +67,8 @@ module Kumi
 
     # Flat list of every input *leaf*, each an {InputField}: its addressable
     # path, dtype, declared domain, the array axes it sits under, and the key
-    # path into one array element. Navigation (`axes`, `element_path`) is taken
-    # from the analyzer's `precomputed_plan_by_fqn`, not re-derived, so it is
-    # correct through arbitrary nesting and multiple arrays.
+    # path into one array element. Shape labels come from the row set.
+    # Property navigation comes from the physical input plan.
     #
     # @return [Array<InputField>]
     def input_fields
@@ -77,7 +76,12 @@ module Kumi
         leaves = []
         walk_input_nodes(@state[:input_metadata] || {}, [], leaves)
         plans = @state[:precomputed_plan_by_fqn] || {}
-        leaves.map { |leaf| build_input_field(leaf, plans) }
+        labels = if manifest_metadata
+                   manifest_metadata.fetch("inputs").to_h { |field| [field.fetch("address"), field.fetch("axes").map(&:to_sym)] }
+                 else
+                   Array(@state[:input_table]).to_h { |plan| [plan.path_fqn, plan.rows.display_axes] }
+                 end
+        leaves.map { |leaf| build_input_field(leaf, plans, labels) }
       end
     end
 
@@ -279,13 +283,14 @@ module Kumi
       @state[:manifest_metadata]
     end
 
-    def build_input_field(leaf, plans)
-      plan = plans[leaf[:path].join(".")]
+    def build_input_field(leaf, plans, labels)
+      address = leaf[:path].join(".")
+      plan = plans[address]
       InputField.new(
         path: leaf[:path],
         type: leaf[:type],
         domain: leaf[:domain],
-        axes: plan ? Array(plan[:loop_axes]) : [],
+        axes: labels.fetch(address, []),
         element_path: plan ? Array(plan[:tail_keys_after_last_loop]) : leaf[:path]
       )
     end

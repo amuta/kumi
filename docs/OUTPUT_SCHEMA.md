@@ -66,7 +66,7 @@ end
 
 - **kind**: Declaration type (`trait` for boolean conditions, `value` for computed values)
 - **type**: Result data type
-- **axes**: Dimensional context (which input arrays this output iterates over)
+- **axes**: Display labels derived from row nesting. Equal labels alone do not imply aligned positions. Paired, filtered and grouped rows use `_pair`, `_filtered` and `_groups` suffixes.
 
 ## Implementation
 

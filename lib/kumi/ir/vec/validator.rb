@@ -10,11 +10,9 @@ module Kumi
           load_field
           map
           select
-          axis_broadcast
-          axis_shift
-          axis_cross
-          axis_outer
-          axis_index
+          pull
+          shift
+          index
           reduce
           make_object
         ].freeze
@@ -51,7 +49,7 @@ module Kumi
         # offender.
         def validate_no_dangling_uses(function)
           instructions = function.blocks.flat_map(&:instructions)
-          defs = instructions.each_with_object({}) { |instr, h| h[instr.result] = true if instr.result }
+          defs = {}
 
           instructions.each do |instr|
             instr.uses.each do |reg|
@@ -61,6 +59,8 @@ module Kumi
                     "VecIR #{function.name}: #{instr.result.inspect}=#{instr.opcode} uses #{reg.inspect}, " \
                     "which no instruction defines (dangling register)"
             end
+            Base::RowValidation.validate!(instr, defs, "VecIR")
+            defs[instr.result] = instr if instr.result
           end
         end
 
@@ -70,17 +70,10 @@ module Kumi
           dtype = instr.metadata[:dtype] || instr.dtype
           raise ArgumentError, "VecIR disallows tuple dtype (#{dtype})" if dtype.respond_to?(:element_types) && instr.opcode != :make_object
 
-          case instr.opcode
-          when :axis_broadcast
-            expected = Array(instr.attributes[:to_axes]).map(&:to_sym)
-            raise ArgumentError, "AxisBroadcast axes mismatch" unless Array(instr.axes) == expected
-          when :make_object
-            keys = Array(instr.attributes[:keys])
-            raise ArgumentError, "VecIR make_object inputs/keys mismatch" unless keys.size == instr.inputs.size
-          when :reduce
-            over_axes = Array(instr.attributes[:over_axes]).map(&:to_sym)
-            raise ArgumentError, "VecIR reduce missing over_axes" if over_axes.empty?
-          end
+          return unless instr.opcode == :make_object
+
+          keys = Array(instr.attributes[:keys])
+          raise ArgumentError, "VecIR make_object inputs/keys mismatch" unless keys.size == instr.inputs.size
         end
       end
     end

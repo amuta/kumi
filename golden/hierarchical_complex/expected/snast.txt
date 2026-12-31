@@ -1,49 +1,65 @@
 (SNAST
   (VALUE high_performer
     (Call :core.gte
-      (InputRef regions.region.offices.office.teams.team.employees.employee.rating key_chain=[]) :: [regions, offices, teams, employees] -> float
-      (Const 4.5) :: [] -> float
-    ) :: [regions, offices, teams, employees] -> boolean
-  ) :: [regions, offices, teams, employees] -> boolean
+      (InputRef regions.region.offices.office.teams.team.employees.employee.rating key_chain=[]) :: regions.region.offices.office.teams.team.employees -> float
+      (Pull link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent
+        (Const 4.5) :: One -> float
+      ) :: regions.region.offices.office.teams.team.employees -> float
+    ) :: regions.region.offices.office.teams.team.employees -> boolean
+  ) :: regions.region.offices.office.teams.team.employees -> boolean
   (VALUE senior_level
     (Call :core.eq
-      (InputRef regions.region.offices.office.teams.team.employees.employee.level key_chain=[]) :: [regions, offices, teams, employees] -> string
-      (Const "senior") :: [] -> string
-    ) :: [regions, offices, teams, employees] -> boolean
-  ) :: [regions, offices, teams, employees] -> boolean
+      (InputRef regions.region.offices.office.teams.team.employees.employee.level key_chain=[]) :: regions.region.offices.office.teams.team.employees -> string
+      (Pull link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent
+        (Const "senior") :: One -> string
+      ) :: regions.region.offices.office.teams.team.employees -> string
+    ) :: regions.region.offices.office.teams.team.employees -> boolean
+  ) :: regions.region.offices.office.teams.team.employees -> boolean
   (VALUE top_team
     (Call :core.gte
-      (InputRef regions.region.offices.office.teams.team.performance_score key_chain=[]) :: [regions, offices, teams] -> float
-      (Const 0.9) :: [] -> float
-    ) :: [regions, offices, teams] -> boolean
-  ) :: [regions, offices, teams] -> boolean
+      (InputRef regions.region.offices.office.teams.team.performance_score key_chain=[]) :: regions.region.offices.office.teams -> float
+      (Pull link=regions.region.offices.office.teams.parent.parent.parent
+        (Const 0.9) :: One -> float
+      ) :: regions.region.offices.office.teams -> float
+    ) :: regions.region.offices.office.teams -> boolean
+  ) :: regions.region.offices.office.teams -> boolean
   (VALUE employee_bonus
     (Select
       (Call :core.and
-        (Ref high_performer) :: [regions, offices, teams, employees] -> boolean
+        (Ref high_performer) :: regions.region.offices.office.teams.team.employees -> boolean
         (Call :core.and
-          (Ref senior_level) :: [regions, offices, teams, employees] -> boolean
-          (Ref top_team) :: [regions, offices, teams] -> boolean
-        ) :: [regions, offices, teams, employees] -> boolean
-      ) :: [regions, offices, teams, employees] -> boolean
+          (Ref senior_level) :: regions.region.offices.office.teams.team.employees -> boolean
+          (Pull link=regions.region.offices.office.teams.team.employees.parent
+            (Ref top_team) :: regions.region.offices.office.teams -> boolean
+          ) :: regions.region.offices.office.teams.team.employees -> boolean
+        ) :: regions.region.offices.office.teams.team.employees -> boolean
+      ) :: regions.region.offices.office.teams.team.employees -> boolean
       (Call :core.mul:numeric
-        (InputRef regions.region.offices.office.teams.team.employees.employee.salary key_chain=[]) :: [regions, offices, teams, employees] -> float
-        (Const 0.3) :: [] -> float
-      ) :: [regions, offices, teams, employees] -> float
+        (InputRef regions.region.offices.office.teams.team.employees.employee.salary key_chain=[]) :: regions.region.offices.office.teams.team.employees -> float
+        (Pull link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent
+          (Const 0.3) :: One -> float
+        ) :: regions.region.offices.office.teams.team.employees -> float
+      ) :: regions.region.offices.office.teams.team.employees -> float
       (Select
         (Call :core.and
-          (Ref high_performer) :: [regions, offices, teams, employees] -> boolean
-          (Ref top_team) :: [regions, offices, teams] -> boolean
-        ) :: [regions, offices, teams, employees] -> boolean
+          (Ref high_performer) :: regions.region.offices.office.teams.team.employees -> boolean
+          (Pull link=regions.region.offices.office.teams.team.employees.parent
+            (Ref top_team) :: regions.region.offices.office.teams -> boolean
+          ) :: regions.region.offices.office.teams.team.employees -> boolean
+        ) :: regions.region.offices.office.teams.team.employees -> boolean
         (Call :core.mul:numeric
-          (InputRef regions.region.offices.office.teams.team.employees.employee.salary key_chain=[]) :: [regions, offices, teams, employees] -> float
-          (Const 0.2) :: [] -> float
-        ) :: [regions, offices, teams, employees] -> float
+          (InputRef regions.region.offices.office.teams.team.employees.employee.salary key_chain=[]) :: regions.region.offices.office.teams.team.employees -> float
+          (Pull link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent
+            (Const 0.2) :: One -> float
+          ) :: regions.region.offices.office.teams.team.employees -> float
+        ) :: regions.region.offices.office.teams.team.employees -> float
         (Call :core.mul:numeric
-          (InputRef regions.region.offices.office.teams.team.employees.employee.salary key_chain=[]) :: [regions, offices, teams, employees] -> float
-          (Const 0.05) :: [] -> float
-        ) :: [regions, offices, teams, employees] -> float
-      ) :: [regions, offices, teams, employees] -> float
-    ) :: [regions, offices, teams, employees] -> float
-  ) :: [regions, offices, teams, employees] -> float
+          (InputRef regions.region.offices.office.teams.team.employees.employee.salary key_chain=[]) :: regions.region.offices.office.teams.team.employees -> float
+          (Pull link=regions.region.offices.office.teams.team.employees.parent.parent.parent.parent
+            (Const 0.05) :: One -> float
+          ) :: regions.region.offices.office.teams.team.employees -> float
+        ) :: regions.region.offices.office.teams.team.employees -> float
+      ) :: regions.region.offices.office.teams.team.employees -> float
+    ) :: regions.region.offices.office.teams.team.employees -> float
+  ) :: regions.region.offices.office.teams.team.employees -> float
 )

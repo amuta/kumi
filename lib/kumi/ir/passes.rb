@@ -16,6 +16,11 @@ module Kumi
           @passes = passes.dup
         end
 
+        def freeze
+          @passes.freeze
+          super
+        end
+
         def add(pass)
           @passes << pass
           self

@@ -1,0 +1,20 @@
+schema do
+  input do
+    hash :a do
+      array :lines do
+        hash :line do
+          integer :x
+        end
+      end
+    end
+    hash :b do
+      array :lines do
+        hash :line do
+          integer :y
+        end
+      end
+    end
+  end
+
+  value :total, fn(:sum, input.a.lines.line.x) + fn(:sum, input.b.lines.line.y)
+end

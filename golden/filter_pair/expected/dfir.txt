@@ -1,0 +1,20 @@
+function matches:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v4 = pull (:v3) [link=Pair(users, groups, over: One).left] Pair(users, groups, over: One) -> integer
+  %v5 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v6 = load_field (:v5) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v7 = load_field (:v6) [field=:gid, plan_ref="groups.group.gid"] groups -> integer
+  %v8 = pull (:v7) [link=Pair(users, groups, over: One).right] Pair(users, groups, over: One) -> integer
+  %v9 = map (:v4, :v8) [fn=:core.eq] Pair(users, groups, over: One) -> boolean
+function names:
+  %v10 = load_input [key=:groups, chain=[], plan_ref="groups"] One -> array<hash>
+  %v11 = load_field (:v10) [field=:group, plan_ref="groups.group"] groups -> hash
+  %v12 = load_field (:v11) [field=:name, plan_ref="groups.group.name"] groups -> string
+  %v13 = pull (:v12) [link=Pair(users, groups, over: One).right] Pair(users, groups, over: One) -> string
+  %v14 = decl_ref [name=:matches] Pair(users, groups, over: One) -> boolean
+  %v15 = pull (:v13, :v14) [link=Where(Pair(users, groups, over: One), core.eq(users.user.gid, outer(groups.group.gid))).source] Where(Pair(users, groups, over: One), core.eq(users.user.gid, outer(groups.group.gid))) -> string
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:names] Where(Pair(users, groups, over: One), core.eq(users.user.gid, outer(groups.group.gid))) -> string
+  %joint_result = make_object (:joint_value_0) [keys=[:names]] One -> hash

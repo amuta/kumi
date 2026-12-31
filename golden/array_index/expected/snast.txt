@@ -1,33 +1,41 @@
 (SNAST
   (VALUE W
     (Call :core.array_size
-      (InputRef x.y key_chain=[]) :: [x] -> array<integer>
-    ) :: [x] -> integer
-  ) :: [x] -> integer
+      (InputRef x.y key_chain=[]) :: x -> array<integer>
+    ) :: x -> integer
+  ) :: x -> integer
   (VALUE box
     (Call :core.add
-      (Call :core.mul:numeric
-        (IndexRef i input=x.__index(i)) :: [x] -> integer
-        (Ref W) :: [x] -> integer
-      ) :: [x] -> integer
-      (IndexRef j input=x.y.__index(j)) :: [x, y] -> integer
-    ) :: [x, y] -> integer
-  ) :: [x, y] -> integer
+      (Pull link=x.y.parent
+        (Call :core.mul:numeric
+          (IndexRef i input=x.__index(i)) :: x -> integer
+          (Ref W) :: x -> integer
+        ) :: x -> integer
+      ) :: x.y -> integer
+      (IndexRef j input=x.y.__index(j)) :: x.y -> integer
+    ) :: x.y -> integer
+  ) :: x.y -> integer
   (VALUE col_major
     (Call :core.add
       (Call :core.mul:numeric
-        (IndexRef j input=x.y.__index(j)) :: [x, y] -> integer
-        (Call :core.array_size
-          (InputRef x key_chain=[]) :: [] -> array<array<integer>>
-        ) :: [] -> integer
-      ) :: [x, y] -> integer
-      (IndexRef i input=x.__index(i)) :: [x] -> integer
-    ) :: [x, y] -> integer
-  ) :: [x, y] -> integer
+        (IndexRef j input=x.y.__index(j)) :: x.y -> integer
+        (Pull link=x.y.parent.parent
+          (Call :core.array_size
+            (InputRef x key_chain=[]) :: One -> array<array<integer>>
+          ) :: One -> integer
+        ) :: x.y -> integer
+      ) :: x.y -> integer
+      (Pull link=x.y.parent
+        (IndexRef i input=x.__index(i)) :: x -> integer
+      ) :: x.y -> integer
+    ) :: x.y -> integer
+  ) :: x.y -> integer
   (VALUE sum_ij
     (Call :core.add
-      (IndexRef i input=x.__index(i)) :: [x] -> integer
-      (IndexRef j input=x.y.__index(j)) :: [x, y] -> integer
-    ) :: [x, y] -> integer
-  ) :: [x, y] -> integer
+      (Pull link=x.y.parent
+        (IndexRef i input=x.__index(i)) :: x -> integer
+      ) :: x.y -> integer
+      (IndexRef j input=x.y.__index(j)) :: x.y -> integer
+    ) :: x.y -> integer
+  ) :: x.y -> integer
 )

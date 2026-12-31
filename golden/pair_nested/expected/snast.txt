@@ -1,0 +1,7 @@
+(SNAST
+  (VALUE paired
+    (Pull link=Pair(groups.group.members, groups.group.members, over: groups).right
+      (InputRef groups.group.members.member.name key_chain=[]) :: groups.group.members -> string
+    ) :: Pair(groups.group.members, groups.group.members, over: groups) -> string
+  ) :: Pair(groups.group.members, groups.group.members, over: groups) -> string
+)

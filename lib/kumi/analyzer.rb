@@ -5,6 +5,12 @@ module Kumi
   # checkpoint/error handling together.
   # rubocop:disable Metrics/ModuleLength
   module Analyzer
+    Context = Struct.new(:registry, :profile, :requirements, keyword_init: true) do
+      def analyze_import(schema)
+        Analyzer.run_with_context(schema, self, selection: nil, passes: DEFAULT_PASSES)
+      end
+    end
+
     Result = Struct.new(:definitions, :dependency_graph, :leaf_map, :topo_order, :decl_types, :state, keyword_init: true)
     Passes = Core::Analyzer::Passes
     ERROR_THRESHOLD_PASS = Passes::NormalizeToNASTPass
@@ -27,10 +33,10 @@ module Kumi
       Passes::ConstantFoldingPass,
       Passes::NASTDimensionalAnalyzerPass,
       Passes::SNASTPass,
+      Passes::ContractCheckerPass,
       Passes::UnsatDetectorPass,
       Passes::OutputSchemaPass,
       Passes::AttachTerminalInfoPass,
-      Passes::AttachAnchorsPass,
       Passes::PrecomputeAccessPathsPass,
       Passes::LowerToDFIRPass,
       Passes::DFValidatePass,
@@ -45,17 +51,19 @@ module Kumi
       Passes::Codegen::LoopJsPass
     ].freeze
 
-    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
+    # rubocop:disable Metrics/MethodLength
     def self.analyze!(schema, passes: DEFAULT_PASSES, registry: nil, targets: %i[ruby javascript],
                       semantic_profile: Kumi::SemanticProfile::DEFAULT, **opts)
+      Compiler.new(registry: registry || Kumi::FunctionRegistry.load, semantic_profile:).compile(schema, targets:, passes:, **opts)
+    end
+
+    def self.run_with_context(schema, context, selection:, passes:, **opts)
       errors = []
       schema_digest = schema.digest
-      Core::Analyzer::Checkpoint.stop_after
-
-      registry ||= Kumi::FunctionRegistry.load
-      profile = Kumi::SemanticProfile.fetch(semantic_profile)
+      profile = context.profile
       state = Core::Analyzer::AnalysisState.new(opts)
-                                           .with(:registry, registry)
+                                           .with(:registry, context.registry)
+                                           .with(:analysis_context, context)
                                            .with(:schema_digest, schema_digest)
                                            .with(:semantic_profile, profile.fetch("id"))
                                            .with(:semantic_profile_contract, profile)
@@ -69,22 +77,31 @@ module Kumi
 
       handle_analysis_errors(errors) unless errors.empty?
 
-      wanted_targets = Array(targets).map(&:to_sym)
-      unknown_targets = wanted_targets - %i[ruby javascript]
-      raise Kumi::Core::Errors::ConfigurationError, "unknown code generation target(s): #{unknown_targets.join(', ')}" unless unknown_targets.empty?
+      return create_analysis_result(state) unless selection
 
-      target_passes = TARGET_PASSES.select do |pass|
-        (pass == Passes::Codegen::LoopRubyPass && wanted_targets.include?(:ruby)) ||
-          (pass == Passes::Codegen::LoopJsPass && wanted_targets.include?(:javascript))
+      selection.check!
+      unless selection.backends.empty?
+        arguments = { Passes::Codegen::BindPass => { backends: selection.backends } }
+        selection.backends.group_by { |backend| emission_pass(backend.id) }.each do |pass, backends|
+          arguments[pass] = { backends: }
+        end
+        state, = run_analysis_passes(schema, arguments.keys, state, errors, pass_arguments: arguments)
       end
-      state, = run_analysis_passes(schema, target_passes, state, errors)
 
       handle_analysis_errors(errors) unless errors.empty?
       create_analysis_result(state)
     end
-    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
+    # rubocop:enable Metrics/MethodLength
 
-    def self.run_analysis_passes(schema, passes, state, errors)
+    def self.emission_pass(id)
+      case id
+      when :ruby then Passes::Codegen::LoopRubyPass
+      when :javascript then Passes::Codegen::LoopJsPass
+      else Passes::Codegen::EmitPass
+      end
+    end
+
+    def self.run_analysis_passes(schema, passes, state, errors, pass_arguments: {})
       # Resume from a saved state if configured
       state = Core::Analyzer::Checkpoint.load_initial_state(state)
 
@@ -109,6 +126,7 @@ module Kumi
       # Use PassManager for orchestration
       manager = Core::Analyzer::PassManager.new(filtered_passes)
       options = {
+        pass_arguments:,
         checkpoint_enabled: true,
         debug_enabled: debug_on,
         profiling_enabled: true,
@@ -134,7 +152,9 @@ module Kumi
 
       raise Errors::TypeError.new(format_errors(errors), first_error_location) if type_errors.any?
 
-      raise Errors::SemanticError.new(format_errors(errors), first_error_location)
+      error = Errors::SemanticError.new(format_errors(errors), first_error_location)
+      cause = errors.first.context[:cause] if errors.first.respond_to?(:context)
+      raise error, cause: cause
     end
 
     def self.create_analysis_result(state)

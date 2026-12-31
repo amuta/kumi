@@ -7,6 +7,8 @@ require "spec_helper"
 # result-bearing instruction, so dropping the terminal would silently make an
 # earlier instruction (e.g. the condition) the result.
 RSpec.describe Kumi::IR::Vec::Passes::PeepholeSimplify do
+  let(:item_rows) { Kumi::RowSet.input(:items) }
+
   let(:vec_module) { Kumi::IR::Vec::Module.new(name: :test) }
   let(:function) do
     Kumi::IR::Base::Function.new(name: :compute, blocks: [Kumi::IR::Base::Block.new(name: :entry)])
@@ -26,11 +28,11 @@ RSpec.describe Kumi::IR::Vec::Passes::PeepholeSimplify do
   end
 
   it "collapses a NON-terminal select(c, x, x) into x" do
-    x = builder.load_input(result: :x, key: :x, axes: %i[items], dtype: float_t)
-    cond = builder.map(result: :c, fn: :"core.gt", args: [x, x], axes: %i[items], dtype: bool_t)
-    builder.select(result: :picked, cond: cond, on_true: x, on_false: x, axes: %i[items], dtype: float_t)
+    x = builder.load_input(result: :x, key: :x, rows: item_rows, dtype: float_t)
+    cond = builder.map(result: :c, fn: :"core.gt", args: [x, x], rows: item_rows, dtype: bool_t)
+    builder.select(result: :picked, cond: cond, on_true: x, on_false: x, rows: item_rows, dtype: float_t)
     # downstream use so the select is not the terminal
-    builder.map(result: :out, fn: :"core.add", args: [:picked, x], axes: %i[items], dtype: float_t)
+    builder.map(result: :out, fn: :"core.add", args: [:picked, x], rows: item_rows, dtype: float_t)
 
     fn = run
     add = fn.entry_block.instructions.find { |i| i.attributes[:fn] == :"core.add" }
@@ -39,9 +41,9 @@ RSpec.describe Kumi::IR::Vec::Passes::PeepholeSimplify do
   end
 
   it "keeps a TERMINAL select(c, x, x) so the result stays x, not the condition" do
-    x = builder.load_input(result: :x, key: :x, axes: %i[items], dtype: float_t)
-    cond = builder.map(result: :c, fn: :"core.gt", args: [x, x], axes: %i[items], dtype: bool_t)
-    builder.select(result: :same, cond: cond, on_true: x, on_false: x, axes: %i[items], dtype: float_t)
+    x = builder.load_input(result: :x, key: :x, rows: item_rows, dtype: float_t)
+    cond = builder.map(result: :c, fn: :"core.gt", args: [x, x], rows: item_rows, dtype: bool_t)
+    builder.select(result: :same, cond: cond, on_true: x, on_false: x, rows: item_rows, dtype: float_t)
 
     fn = run
     expect(terminal(fn).opcode).to eq(:select)
@@ -49,8 +51,8 @@ RSpec.describe Kumi::IR::Vec::Passes::PeepholeSimplify do
   end
 
   it "keeps a TERMINAL and(x, x) rather than dropping it" do
-    a = builder.load_input(result: :a, key: :a, axes: %i[items], dtype: bool_t)
-    builder.map(result: :both, fn: :"core.and", args: [a, a], axes: %i[items], dtype: bool_t)
+    a = builder.load_input(result: :a, key: :a, rows: item_rows, dtype: bool_t)
+    builder.map(result: :both, fn: :"core.and", args: [a, a], rows: item_rows, dtype: bool_t)
 
     fn = run
     expect(terminal(fn).opcode).to eq(:map)

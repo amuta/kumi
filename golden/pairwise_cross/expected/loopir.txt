@@ -1,107 +1,107 @@
 function xi:
-  %v4 = load_input [key=:bodies]
-  %arr9 = array_init
-  %bodies_el5 = loop_start (:v4) [axis=:bodies, index=:bodies_i6]
-    %v7 = load_field (:bodies_el5) [field=:x] [] -> float
-    array_push (:arr9, :v7)
-  loop_end [axis=:bodies]
+  %v4 = load_input [key=:bodies] One -> "unknown"
+  %arr9 = array_init One -> "unknown"
+  %bodies_el5 = loop_start (:v4) [index=:bodies_i6] bodies -> "unknown"
+    %v7 = load_field (:bodies_el5) [field=:x] One -> float
+    array_push (:arr9, :v7) One -> "unknown"
+  loop_end bodies -> "unknown"
 function xj:
-  %v8 = load_input [key=:bodies]
-  %arr15 = array_init
-  %bodies_el9 = loop_start (:v8) [axis=:bodies, index=:bodies_i10]
-    %v11 = load_input [key=:bodies]
-    %arr16 = array_init
-    %bodies__x_el12 = loop_start (:v11) [axis=:bodies__x, index=:bodies__x_i13]
-      %v14 = load_field (:bodies__x_el12) [field=:x] [] -> float
-      array_push (:arr16, :v14)
-    loop_end [axis=:bodies__x]
-    array_push (:arr15, :arr16)
-  loop_end [axis=:bodies]
+  %v8 = load_input [key=:bodies] One -> "unknown"
+  %arr16 = array_init One -> "unknown"
+  %bodies_el9 = loop_start (:v8) [index=:bodies_i10] bodies -> "unknown"
+    %v11 = load_input [key=:bodies] One -> "unknown"
+    %arr17 = array_init One -> "unknown"
+    %bodies_pair_el12 = loop_start (:v11) [index=:bodies_pair_i13] Pair(bodies, bodies, over: One) -> "unknown"
+      %v14 = load_field (:bodies_pair_el12) [field=:x] One -> float
+      array_push (:arr17, :v14) One -> "unknown"
+    loop_end Pair(bodies, bodies, over: One) -> "unknown"
+    array_push (:arr16, :arr17) One -> "unknown"
+  loop_end bodies -> "unknown"
 function mj:
-  %v12 = load_input [key=:bodies]
-  %arr19 = array_init
-  %bodies_el13 = loop_start (:v12) [axis=:bodies, index=:bodies_i14]
-    %v15 = load_input [key=:bodies]
-    %arr20 = array_init
-    %bodies__x_el16 = loop_start (:v15) [axis=:bodies__x, index=:bodies__x_i17]
-      %v18 = load_field (:bodies__x_el16) [field=:m] [] -> float
-      array_push (:arr20, :v18)
-    loop_end [axis=:bodies__x]
-    array_push (:arr19, :arr20)
-  loop_end [axis=:bodies]
+  %v12 = load_input [key=:bodies] One -> "unknown"
+  %arr20 = array_init One -> "unknown"
+  %bodies_el13 = loop_start (:v12) [index=:bodies_i14] bodies -> "unknown"
+    %v15 = load_input [key=:bodies] One -> "unknown"
+    %arr21 = array_init One -> "unknown"
+    %bodies_pair_el16 = loop_start (:v15) [index=:bodies_pair_i17] Pair(bodies, bodies, over: One) -> "unknown"
+      %v18 = load_field (:bodies_pair_el16) [field=:m] One -> float
+      array_push (:arr21, :v18) One -> "unknown"
+    loop_end Pair(bodies, bodies, over: One) -> "unknown"
+    array_push (:arr20, :arr21) One -> "unknown"
+  loop_end bodies -> "unknown"
 function dx:
-  %v20 = load_input [key=:bodies]
-  %arr28 = array_init
-  %bodies_el21 = loop_start (:v20) [axis=:bodies, index=:bodies_i22]
-    %v23 = load_input [key=:bodies]
-    %arr29 = array_init
-    %bodies__x_el24 = loop_start (:v23) [axis=:bodies__x, index=:bodies__x_i25]
-      %v26 = load_field (:bodies__x_el24) [field=:x] [] -> float
-      %v27 = load_field (:bodies_el21) [field=:x] [] -> float
-      %v15 = kernel_call (:v26, :v27) [fn=:core.sub] [bodies, bodies__x] -> float
-      array_push (:arr29, :v15)
-    loop_end [axis=:bodies__x]
-    array_push (:arr28, :arr29)
-  loop_end [axis=:bodies]
+  %v20 = load_input [key=:bodies] One -> "unknown"
+  %arr28 = array_init One -> "unknown"
+  %bodies_el21 = loop_start (:v20) [index=:bodies_i22] bodies -> "unknown"
+    %v23 = load_input [key=:bodies] One -> "unknown"
+    %arr29 = array_init One -> "unknown"
+    %bodies_pair_el24 = loop_start (:v23) [index=:bodies_pair_i25] Pair(bodies, bodies, over: One) -> "unknown"
+      %v26 = load_field (:bodies_pair_el24) [field=:x] One -> float
+      %v27 = load_field (:bodies_el21) [field=:x] One -> float
+      %v15 = kernel_call (:v26, :v27) [fn=:core.sub] Pair(bodies, bodies, over: One) -> float
+      array_push (:arr29, :v15) One -> "unknown"
+    loop_end Pair(bodies, bodies, over: One) -> "unknown"
+    array_push (:arr28, :arr29) One -> "unknown"
+  loop_end bodies -> "unknown"
 function dist:
-  %v30 = load_input [key=:bodies]
-  %arr39 = array_init
-  %bodies_el31 = loop_start (:v30) [axis=:bodies, index=:bodies_i32]
-    %v33 = load_input [key=:bodies]
-    %arr40 = array_init
-    %bodies__x_el34 = loop_start (:v33) [axis=:bodies__x, index=:bodies__x_i35]
-      %v36 = load_field (:bodies__x_el34) [field=:x] [] -> float
-      %v37 = load_field (:bodies_el31) [field=:x] [] -> float
-      %v29 = kernel_call (:v36, :v37) [fn=:core.sub] [bodies, bodies__x] -> float
-      %v17 = kernel_call (:v29) [fn=:core.abs] [bodies, bodies__x] -> float
-      %v38 = load_input [key=:eps] [] -> float
-      %v20 = kernel_call (:v17, :v38) [fn=:core.add] [bodies, bodies__x] -> float
-      array_push (:arr40, :v20)
-    loop_end [axis=:bodies__x]
-    array_push (:arr39, :arr40)
-  loop_end [axis=:bodies]
+  %v30 = load_input [key=:bodies] One -> "unknown"
+  %arr39 = array_init One -> "unknown"
+  %bodies_el31 = loop_start (:v30) [index=:bodies_i32] bodies -> "unknown"
+    %v33 = load_input [key=:bodies] One -> "unknown"
+    %arr40 = array_init One -> "unknown"
+    %bodies_pair_el34 = loop_start (:v33) [index=:bodies_pair_i35] Pair(bodies, bodies, over: One) -> "unknown"
+      %v36 = load_field (:bodies_pair_el34) [field=:x] One -> float
+      %v37 = load_field (:bodies_el31) [field=:x] One -> float
+      %v29 = kernel_call (:v36, :v37) [fn=:core.sub] Pair(bodies, bodies, over: One) -> float
+      %v17 = kernel_call (:v29) [fn=:core.abs] Pair(bodies, bodies, over: One) -> float
+      %v38 = load_input [key=:eps] One -> float
+      %v20 = kernel_call (:v17, :v38) [fn=:core.add] Pair(bodies, bodies, over: One) -> float
+      array_push (:arr40, :v20) One -> "unknown"
+    loop_end Pair(bodies, bodies, over: One) -> "unknown"
+    array_push (:arr39, :arr40) One -> "unknown"
+  loop_end bodies -> "unknown"
 function accel:
-  %v48 = load_input [key=:bodies]
-  %arr59 = array_init
-  %bodies_el49 = loop_start (:v48) [axis=:bodies, index=:bodies_i50]
-    %v51 = load_input [key=:bodies]
-    %acc58 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %bodies__x_el52 = loop_start (:v51) [axis=:bodies__x, index=:bodies__x_i53]
-      %v54 = load_field (:bodies__x_el52) [field=:m] [] -> float
-      %v55 = load_field (:bodies__x_el52) [field=:x] [] -> float
-      %v56 = load_field (:bodies_el49) [field=:x] [] -> float
-      %v43 = kernel_call (:v55, :v56) [fn=:core.sub] [bodies, bodies__x] -> float
-      %v23 = kernel_call (:v54, :v43) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-      %v44 = kernel_call (:v43) [fn=:core.abs] [bodies, bodies__x] -> float
-      %v57 = load_input [key=:eps] [] -> float
-      %v47 = kernel_call (:v44, :v57) [fn=:core.add] [bodies, bodies__x] -> float
-      %v26 = kernel_call (:v47, :v47) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-      %v28 = kernel_call (:v26, :v47) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-      %v29 = kernel_call (:v23, :v28) [fn=:core.div] [bodies, bodies__x] -> float
-      acc_step (:acc58, :v29) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:bodies__x]
-    array_push (:arr59, :acc58)
-  loop_end [axis=:bodies]
+  %v48 = load_input [key=:bodies] One -> "unknown"
+  %arr59 = array_init One -> "unknown"
+  %bodies_el49 = loop_start (:v48) [index=:bodies_i50] bodies -> "unknown"
+    %v51 = load_input [key=:bodies] One -> "unknown"
+    %acc58 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %bodies_pair_el52 = loop_start (:v51) [index=:bodies_pair_i53] Pair(bodies, bodies, over: One) -> "unknown"
+      %v54 = load_field (:bodies_pair_el52) [field=:x] One -> float
+      %v55 = load_field (:bodies_el49) [field=:x] One -> float
+      %v43 = kernel_call (:v54, :v55) [fn=:core.sub] Pair(bodies, bodies, over: One) -> float
+      %v56 = load_field (:bodies_pair_el52) [field=:m] One -> float
+      %v23 = kernel_call (:v56, :v43) [fn=:core.mul:numeric] Pair(bodies, bodies, over: One) -> float
+      %v44 = kernel_call (:v43) [fn=:core.abs] Pair(bodies, bodies, over: One) -> float
+      %v57 = load_input [key=:eps] One -> float
+      %v47 = kernel_call (:v44, :v57) [fn=:core.add] Pair(bodies, bodies, over: One) -> float
+      %v26 = kernel_call (:v47, :v47) [fn=:core.mul:numeric] Pair(bodies, bodies, over: One) -> float
+      %v28 = kernel_call (:v26, :v47) [fn=:core.mul:numeric] Pair(bodies, bodies, over: One) -> float
+      %v29 = kernel_call (:v23, :v28) [fn=:core.div] Pair(bodies, bodies, over: One) -> float
+      acc_step (:acc58, :v29) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end Pair(bodies, bodies, over: One) -> "unknown"
+    array_push (:arr59, :acc58) One -> "unknown"
+  loop_end bodies -> "unknown"
 function __kumi_evaluate:
-  %v23 = load_input [key=:bodies]
-  %arr34 = array_init
-  %bodies_el24 = loop_start (:v23) [axis=:bodies, index=:bodies_i25]
-    %v26 = load_input [key=:bodies]
-    %acc33 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] [] -> float
-    %bodies__x_el27 = loop_start (:v26) [axis=:bodies__x, index=:bodies__x_i28]
-      %v29 = load_field (:bodies__x_el27) [field=:m] [] -> float
-      %v30 = load_field (:bodies__x_el27) [field=:x] [] -> float
-      %v31 = load_field (:bodies_el24) [field=:x] [] -> float
-      %v13 = kernel_call (:v30, :v31) [fn=:core.sub] [bodies, bodies__x] -> float
-      %v14 = kernel_call (:v29, :v13) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-      %v15 = kernel_call (:v13) [fn=:core.abs] [bodies, bodies__x] -> float
-      %v32 = load_input [key=:eps] [] -> float
-      %v18 = kernel_call (:v15, :v32) [fn=:core.add] [bodies, bodies__x] -> float
-      %v19 = kernel_call (:v18, :v18) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-      %v20 = kernel_call (:v19, :v18) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-      %v21 = kernel_call (:v14, :v20) [fn=:core.div] [bodies, bodies__x] -> float
-      acc_step (:acc33, :v21) [fn=:agg.sum, nil_init=false] [] -> float
-    loop_end [axis=:bodies__x]
-    array_push (:arr34, :acc33)
-  loop_end [axis=:bodies]
-  %joint_result = make_object (:arr34) [keys=[:accel]] [] -> hash
+  %v23 = load_input [key=:bodies] One -> "unknown"
+  %arr34 = array_init One -> "unknown"
+  %bodies_el24 = loop_start (:v23) [index=:bodies_i25] bodies -> "unknown"
+    %v26 = load_input [key=:bodies] One -> "unknown"
+    %acc33 = acc_init [fn=:agg.sum, init=0.0, nil_init=false] One -> float
+    %bodies_pair_el27 = loop_start (:v26) [index=:bodies_pair_i28] Pair(bodies, bodies, over: One) -> "unknown"
+      %v29 = load_field (:bodies_pair_el27) [field=:x] One -> float
+      %v30 = load_field (:bodies_el24) [field=:x] One -> float
+      %v13 = kernel_call (:v29, :v30) [fn=:core.sub] Pair(bodies, bodies, over: One) -> float
+      %v31 = load_field (:bodies_pair_el27) [field=:m] One -> float
+      %v14 = kernel_call (:v31, :v13) [fn=:core.mul:numeric] Pair(bodies, bodies, over: One) -> float
+      %v15 = kernel_call (:v13) [fn=:core.abs] Pair(bodies, bodies, over: One) -> float
+      %v32 = load_input [key=:eps] One -> float
+      %v18 = kernel_call (:v15, :v32) [fn=:core.add] Pair(bodies, bodies, over: One) -> float
+      %v19 = kernel_call (:v18, :v18) [fn=:core.mul:numeric] Pair(bodies, bodies, over: One) -> float
+      %v20 = kernel_call (:v19, :v18) [fn=:core.mul:numeric] Pair(bodies, bodies, over: One) -> float
+      %v21 = kernel_call (:v14, :v20) [fn=:core.div] Pair(bodies, bodies, over: One) -> float
+      acc_step (:acc33, :v21) [fn=:agg.sum, nil_init=false] One -> float
+    loop_end Pair(bodies, bodies, over: One) -> "unknown"
+    array_push (:arr34, :acc33) One -> "unknown"
+  loop_end bodies -> "unknown"
+  %joint_result = make_object (:arr34) [keys=[:accel]] One -> hash

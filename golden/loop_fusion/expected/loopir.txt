@@ -1,78 +1,78 @@
 function total_payroll:
-  %v7 = load_input [key=:departments]
-  %arr15 = array_init
-  %departments_el8 = loop_start (:v7) [axis=:departments, index=:departments_i9]
-    %v10 = load_field (:departments_el8) [field=:employees]
-    %acc14 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-    %employees_el11 = loop_start (:v10) [axis=:employees, index=:employees_i12]
-      %v13 = load_field (:employees_el11) [field=:salary] [] -> integer
-      acc_step (:acc14, :v13) [fn=:agg.sum, nil_init=false] [] -> integer
-    loop_end [axis=:employees]
-    array_push (:arr15, :acc14)
-  loop_end [axis=:departments]
+  %v7 = load_input [key=:departments] One -> "unknown"
+  %arr15 = array_init One -> "unknown"
+  %departments_el8 = loop_start (:v7) [index=:departments_i9] departments -> "unknown"
+    %v10 = load_field (:departments_el8) [field=:employees] One -> "unknown"
+    %acc14 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+    %employees_el11 = loop_start (:v10) [index=:employees_i12] departments.dept.employees -> "unknown"
+      %v13 = load_field (:employees_el11) [field=:salary] One -> integer
+      acc_step (:acc14, :v13) [fn=:agg.sum, nil_init=false] One -> integer
+    loop_end departments.dept.employees -> "unknown"
+    array_push (:arr15, :acc14) One -> "unknown"
+  loop_end departments -> "unknown"
 function manager_count:
-  %v21 = load_input [key=:departments]
-  %arr32 = array_init
-  %departments_el22 = loop_start (:v21) [axis=:departments, index=:departments_i23]
-    %v24 = load_field (:departments_el22) [field=:employees]
-    %acc31 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-    %employees_el25 = loop_start (:v24) [axis=:employees, index=:employees_i26]
-      %v27 = load_field (:employees_el25) [field=:role] [] -> string
-      %v28 = constant [value="manager"] [] -> string
-      %v14 = kernel_call (:v27, :v28) [fn=:core.eq] [departments, employees] -> boolean
-      %v29 = constant [value=1] [] -> integer
-      %v30 = constant [value=0] [] -> integer
-      %v19 = select (:v14, :v29, :v30) [departments, employees] -> integer
-      acc_step (:acc31, :v19) [fn=:agg.sum, nil_init=false] [] -> integer
-    loop_end [axis=:employees]
-    array_push (:arr32, :acc31)
-  loop_end [axis=:departments]
+  %v19 = load_input [key=:departments] One -> "unknown"
+  %arr29 = array_init One -> "unknown"
+  %departments_el20 = loop_start (:v19) [index=:departments_i21] departments -> "unknown"
+    %v22 = load_field (:departments_el20) [field=:employees] One -> "unknown"
+    %acc28 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+    %employees_el23 = loop_start (:v22) [index=:employees_i24] departments.dept.employees -> "unknown"
+      %v25 = load_field (:employees_el23) [field=:role] One -> string
+      %v26 = constant [value="manager"] One -> string
+      %v16 = kernel_call (:v25, :v26) [fn=:core.eq] departments.dept.employees -> boolean
+      guard_start (:v16) Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")) -> "unknown"
+        %v27 = constant [value=1] One -> integer
+        acc_step (:acc28, :v27) [fn=:agg.count, nil_init=false] One -> integer
+      guard_end Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")) -> "unknown"
+    loop_end departments.dept.employees -> "unknown"
+    array_push (:arr29, :acc28) One -> "unknown"
+  loop_end departments -> "unknown"
 function department_summary:
-  %v47 = load_input [key=:departments]
-  %arr61 = array_init
-  %departments_el48 = loop_start (:v47) [axis=:departments, index=:departments_i49]
-    %v50 = load_field (:departments_el48) [field=:employees]
-    %acc54 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-    %acc59 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-    %employees_el51 = loop_start (:v50) [axis=:employees, index=:employees_i52]
-      %v53 = load_field (:employees_el51) [field=:salary] [] -> integer
-      acc_step (:acc54, :v53) [fn=:agg.sum, nil_init=false] [] -> integer
-      %v55 = load_field (:employees_el51) [field=:role] [] -> string
-      %v56 = constant [value="manager"] [] -> string
-      %v40 = kernel_call (:v55, :v56) [fn=:core.eq] [departments, employees] -> boolean
-      %v57 = constant [value=1] [] -> integer
-      %v58 = constant [value=0] [] -> integer
-      %v45 = select (:v40, :v57, :v58) [departments, employees] -> integer
-      acc_step (:acc59, :v45) [fn=:agg.sum, nil_init=false] [] -> integer
-    loop_end [axis=:employees]
-    %v60 = load_field (:departments_el48) [field=:name] [] -> string
-    %v26 = make_object (:v60, :acc54, :acc59) [keys=[:name, :total_payroll, :manager_count]] [departments] -> hash
-    array_push (:arr61, :v26)
-  loop_end [axis=:departments]
+  %v43 = load_input [key=:departments] One -> "unknown"
+  %arr56 = array_init One -> "unknown"
+  %departments_el44 = loop_start (:v43) [index=:departments_i45] departments -> "unknown"
+    %v46 = load_field (:departments_el44) [field=:employees] One -> "unknown"
+    %acc50 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+    %acc54 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+    %employees_el47 = loop_start (:v46) [index=:employees_i48] departments.dept.employees -> "unknown"
+      %v49 = load_field (:employees_el47) [field=:salary] One -> integer
+      acc_step (:acc50, :v49) [fn=:agg.sum, nil_init=false] One -> integer
+      %v51 = load_field (:employees_el47) [field=:role] One -> string
+      %v52 = constant [value="manager"] One -> string
+      %v40 = kernel_call (:v51, :v52) [fn=:core.eq] departments.dept.employees -> boolean
+      guard_start (:v40) Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")) -> "unknown"
+        %v53 = constant [value=1] One -> integer
+        acc_step (:acc54, :v53) [fn=:agg.count, nil_init=false] One -> integer
+      guard_end Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")) -> "unknown"
+    loop_end departments.dept.employees -> "unknown"
+    %v55 = load_field (:departments_el44) [field=:name] One -> string
+    %v24 = make_object (:v55, :acc50, :acc54) [keys=[:name, :total_payroll, :manager_count]] departments -> hash
+    array_push (:arr56, :v24) One -> "unknown"
+  loop_end departments -> "unknown"
 function __kumi_evaluate:
-  %v25 = load_input [key=:departments]
-  %arr39 = array_init
-  %arr40 = array_init
-  %arr41 = array_init
-  %departments_el26 = loop_start (:v25) [axis=:departments, index=:departments_i27]
-    %v28 = load_field (:departments_el26) [field=:employees]
-    %acc32 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-    %acc37 = acc_init [fn=:agg.sum, init=0, nil_init=false] [] -> integer
-    %employees_el29 = loop_start (:v28) [axis=:employees, index=:employees_i30]
-      %v31 = load_field (:employees_el29) [field=:salary] [] -> integer
-      acc_step (:acc32, :v31) [fn=:agg.sum, nil_init=false] [] -> integer
-      %v33 = load_field (:employees_el29) [field=:role] [] -> string
-      %v34 = constant [value="manager"] [] -> string
-      %v14 = kernel_call (:v33, :v34) [fn=:core.eq] [departments, employees] -> boolean
-      %v35 = constant [value=1] [] -> integer
-      %v36 = constant [value=0] [] -> integer
-      %v19 = select (:v14, :v35, :v36) [departments, employees] -> integer
-      acc_step (:acc37, :v19) [fn=:agg.sum, nil_init=false] [] -> integer
-    loop_end [axis=:employees]
-    array_push (:arr39, :acc32)
-    array_push (:arr40, :acc37)
-    %v38 = load_field (:departments_el26) [field=:name] [] -> string
-    %v24 = make_object (:v38, :acc32, :acc37) [keys=[:name, :total_payroll, :manager_count]] [departments] -> hash
-    array_push (:arr41, :v24)
-  loop_end [axis=:departments]
-  %joint_result = make_object (:arr39, :arr40, :arr41) [keys=[:total_payroll, :manager_count, :department_summary]] [] -> hash
+  %v23 = load_input [key=:departments] One -> "unknown"
+  %arr36 = array_init One -> "unknown"
+  %arr37 = array_init One -> "unknown"
+  %arr38 = array_init One -> "unknown"
+  %departments_el24 = loop_start (:v23) [index=:departments_i25] departments -> "unknown"
+    %v26 = load_field (:departments_el24) [field=:employees] One -> "unknown"
+    %acc30 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+    %acc34 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+    %employees_el27 = loop_start (:v26) [index=:employees_i28] departments.dept.employees -> "unknown"
+      %v29 = load_field (:employees_el27) [field=:salary] One -> integer
+      acc_step (:acc30, :v29) [fn=:agg.sum, nil_init=false] One -> integer
+      %v31 = load_field (:employees_el27) [field=:role] One -> string
+      %v32 = constant [value="manager"] One -> string
+      %v16 = kernel_call (:v31, :v32) [fn=:core.eq] departments.dept.employees -> boolean
+      guard_start (:v16) Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")) -> "unknown"
+        %v33 = constant [value=1] One -> integer
+        acc_step (:acc34, :v33) [fn=:agg.count, nil_init=false] One -> integer
+      guard_end Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")) -> "unknown"
+    loop_end departments.dept.employees -> "unknown"
+    array_push (:arr36, :acc30) One -> "unknown"
+    array_push (:arr37, :acc34) One -> "unknown"
+    %v35 = load_field (:departments_el24) [field=:name] One -> string
+    %v22 = make_object (:v35, :acc30, :acc34) [keys=[:name, :total_payroll, :manager_count]] departments -> hash
+    array_push (:arr38, :v22) One -> "unknown"
+  loop_end departments -> "unknown"
+  %joint_result = make_object (:arr36, :arr37, :arr38) [keys=[:total_payroll, :manager_count, :department_summary]] One -> hash

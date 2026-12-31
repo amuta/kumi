@@ -93,222 +93,222 @@ export function _local_tax(input) {
 }
 
 export function _taxable(input) {
-  let t14 = input["statuses"];
-  let arr20 = [];
-  for (let statuses_i16 = 0; statuses_i16 < t14.length; statuses_i16++) {
-    let statuses_el15 = t14[statuses_i16];
-    let t17 = input["income"];
-    let t18 = statuses_el15["std"];
-    let t12 = t17 - t18;
-    let t19 = 0;
-    let acc0 = Math.max(t12, t19);
-    arr20.push(acc0);
+  let t15 = input["statuses"];
+  let arr21 = [];
+  for (let statuses_i17 = 0; statuses_i17 < t15.length; statuses_i17++) {
+    let statuses_el16 = t15[statuses_i17];
+    let t18 = input["income"];
+    let t19 = statuses_el16["std"];
+    let t12 = t18 - t19;
+    let t20 = 0;
+    let acc0 = Math.max(t12, t20);
+    arr21.push(acc0);
   }
-  return arr20;
+  return arr21;
 }
 
 export function _lo(input) {
-  let t21 = input["statuses"];
-  let arr29 = [];
-  for (let statuses_i23 = 0; statuses_i23 < t21.length; statuses_i23++) {
-    let statuses_el22 = t21[statuses_i23];
-    let t24 = statuses_el22["rates"];
-    let arr30 = [];
-    for (let rates_i26 = 0; rates_i26 < t24.length; rates_i26++) {
-      let rates_el25 = t24[rates_i26];
-      let t27 = rates_el25["lo"];
-      arr30.push(t27);
+  let t22 = input["statuses"];
+  let arr30 = [];
+  for (let statuses_i24 = 0; statuses_i24 < t22.length; statuses_i24++) {
+    let statuses_el23 = t22[statuses_i24];
+    let t25 = statuses_el23["rates"];
+    let arr31 = [];
+    for (let rates_i27 = 0; rates_i27 < t25.length; rates_i27++) {
+      let rates_el26 = t25[rates_i27];
+      let t28 = rates_el26["lo"];
+      arr31.push(t28);
     }
-    arr29.push(arr30);
+    arr30.push(arr31);
   }
-  return arr29;
+  return arr30;
 }
 
 export function _hi(input) {
-  let t26 = input["statuses"];
-  let arr34 = [];
-  for (let statuses_i28 = 0; statuses_i28 < t26.length; statuses_i28++) {
-    let statuses_el27 = t26[statuses_i28];
-    let t29 = statuses_el27["rates"];
-    let arr35 = [];
-    for (let rates_i31 = 0; rates_i31 < t29.length; rates_i31++) {
-      let rates_el30 = t29[rates_i31];
-      let t32 = rates_el30["hi"];
-      arr35.push(t32);
+  let t27 = input["statuses"];
+  let arr35 = [];
+  for (let statuses_i29 = 0; statuses_i29 < t27.length; statuses_i29++) {
+    let statuses_el28 = t27[statuses_i29];
+    let t30 = statuses_el28["rates"];
+    let arr36 = [];
+    for (let rates_i32 = 0; rates_i32 < t30.length; rates_i32++) {
+      let rates_el31 = t30[rates_i32];
+      let t33 = rates_el31["hi"];
+      arr36.push(t33);
     }
-    arr34.push(arr35);
+    arr35.push(arr36);
   }
-  return arr34;
+  return arr35;
 }
 
 export function _rate(input) {
-  let t31 = input["statuses"];
-  let arr39 = [];
-  for (let statuses_i33 = 0; statuses_i33 < t31.length; statuses_i33++) {
-    let statuses_el32 = t31[statuses_i33];
-    let t34 = statuses_el32["rates"];
-    let arr40 = [];
-    for (let rates_i36 = 0; rates_i36 < t34.length; rates_i36++) {
-      let rates_el35 = t34[rates_i36];
-      let t37 = rates_el35["rate"];
-      arr40.push(t37);
+  let t32 = input["statuses"];
+  let arr40 = [];
+  for (let statuses_i34 = 0; statuses_i34 < t32.length; statuses_i34++) {
+    let statuses_el33 = t32[statuses_i34];
+    let t35 = statuses_el33["rates"];
+    let arr41 = [];
+    for (let rates_i37 = 0; rates_i37 < t35.length; rates_i37++) {
+      let rates_el36 = t35[rates_i37];
+      let t38 = rates_el36["rate"];
+      arr41.push(t38);
     }
-    arr39.push(arr40);
+    arr40.push(arr41);
   }
-  return arr39;
+  return arr40;
 }
 
 export function _big_hi(input) {
-  let t32 = 100000000000.0;
-  return t32;
+  let t33 = 100000000000.0;
+  return t33;
 }
 
 export function _hi_eff(input) {
-  let t45 = input["statuses"];
-  let arr54 = [];
-  for (let statuses_i47 = 0; statuses_i47 < t45.length; statuses_i47++) {
-    let statuses_el46 = t45[statuses_i47];
-    let t48 = statuses_el46["rates"];
-    let arr55 = [];
-    for (let rates_i50 = 0; rates_i50 < t48.length; rates_i50++) {
-      let rates_el49 = t48[rates_i50];
-      let t51 = rates_el49["hi"];
-      let t52 = -1;
-      let t35 = t51 === t52;
-      let t53 = 100000000000.0;
-      let t39 = t35 ? t53 : t51;
-      arr55.push(t39);
+  let t46 = input["statuses"];
+  let arr55 = [];
+  for (let statuses_i48 = 0; statuses_i48 < t46.length; statuses_i48++) {
+    let statuses_el47 = t46[statuses_i48];
+    let t49 = statuses_el47["rates"];
+    let arr56 = [];
+    for (let rates_i51 = 0; rates_i51 < t49.length; rates_i51++) {
+      let rates_el50 = t49[rates_i51];
+      let t52 = rates_el50["hi"];
+      let t53 = -1;
+      let t36 = t52 === t53;
+      let t54 = 100000000000.0;
+      let t40 = t36 ? t54 : t52;
+      arr56.push(t40);
     }
-    arr54.push(arr55);
+    arr55.push(arr56);
   }
-  return arr54;
+  return arr55;
 }
 
 export function _amt(input) {
-  let t75 = input["statuses"];
-  let arr89 = [];
-  for (let statuses_i77 = 0; statuses_i77 < t75.length; statuses_i77++) {
-    let statuses_el76 = t75[statuses_i77];
-    let t78 = input["income"];
-    let t79 = statuses_el76["std"];
-    let t55 = t78 - t79;
-    let t80 = 0;
-    let acc0 = Math.max(t55, t80);
-    let t81 = statuses_el76["rates"];
-    let arr90 = [];
-    for (let rates_i83 = 0; rates_i83 < t81.length; rates_i83++) {
-      let rates_el82 = t81[rates_i83];
-      let t84 = rates_el82["lo"];
-      let t43 = acc0 - t84;
-      let t85 = rates_el82["hi"];
-      let t86 = -1;
-      let t71 = t85 === t86;
-      let t87 = 100000000000.0;
-      let t74 = t71 ? t87 : t85;
-      let t48 = t74 - t84;
-      let t88 = 0;
-      let t49 = Math.min(Math.max(t43, t88), t48);
-      arr90.push(t49);
+  let t77 = input["statuses"];
+  let arr91 = [];
+  for (let statuses_i79 = 0; statuses_i79 < t77.length; statuses_i79++) {
+    let statuses_el78 = t77[statuses_i79];
+    let t80 = input["income"];
+    let t81 = statuses_el78["std"];
+    let t56 = t80 - t81;
+    let t82 = 0;
+    let acc0 = Math.max(t56, t82);
+    let t83 = statuses_el78["rates"];
+    let arr92 = [];
+    for (let rates_i85 = 0; rates_i85 < t83.length; rates_i85++) {
+      let rates_el84 = t83[rates_i85];
+      let t86 = rates_el84["lo"];
+      let t44 = acc0 - t86;
+      let t87 = rates_el84["hi"];
+      let t88 = -1;
+      let t73 = t87 === t88;
+      let t89 = 100000000000.0;
+      let t76 = t73 ? t89 : t87;
+      let t49 = t76 - t86;
+      let t90 = 0;
+      let t50 = Math.min(Math.max(t44, t90), t49);
+      arr92.push(t50);
     }
-    arr89.push(arr90);
+    arr91.push(arr92);
   }
-  return arr89;
+  return arr91;
 }
 
 export function _fed_tax(input) {
+  let t92 = input["statuses"];
+  let arr108 = [];
+  for (let statuses_i94 = 0; statuses_i94 < t92.length; statuses_i94++) {
+    let statuses_el93 = t92[statuses_i94];
+    let t95 = input["income"];
+    let t96 = statuses_el93["std"];
+    let t60 = t95 - t96;
+    let t97 = 0;
+    let acc0 = Math.max(t60, t97);
+    let t98 = statuses_el93["rates"];
+    let acc107 = 0.0;
+    for (let rates_i100 = 0; rates_i100 < t98.length; rates_i100++) {
+      let rates_el99 = t98[rates_i100];
+      let t101 = rates_el99["lo"];
+      let t71 = acc0 - t101;
+      let t102 = rates_el99["hi"];
+      let t103 = -1;
+      let t81 = t102 === t103;
+      let t104 = 100000000000.0;
+      let t84 = t81 ? t104 : t102;
+      let t85 = t84 - t101;
+      let t105 = 0;
+      let t86 = Math.min(Math.max(t71, t105), t85);
+      let t106 = rates_el99["rate"];
+      let t53 = t86 * t106;
+      acc107 += t53;
+    }
+    arr108.push(acc107);
+  }
+  return arr108;
+}
+
+export function _in_br(input) {
   let t90 = input["statuses"];
-  let arr106 = [];
+  let arr103 = [];
   for (let statuses_i92 = 0; statuses_i92 < t90.length; statuses_i92++) {
     let statuses_el91 = t90[statuses_i92];
     let t93 = input["income"];
     let t94 = statuses_el91["std"];
-    let t59 = t93 - t94;
+    let t69 = t93 - t94;
     let t95 = 0;
-    let acc0 = Math.max(t59, t95);
+    let acc0 = Math.max(t69, t95);
     let t96 = statuses_el91["rates"];
-    let acc105 = 0.0;
+    let arr104 = [];
     for (let rates_i98 = 0; rates_i98 < t96.length; rates_i98++) {
       let rates_el97 = t96[rates_i98];
       let t99 = rates_el97["lo"];
-      let t69 = acc0 - t99;
+      let t58 = acc0 >= t99;
       let t100 = rates_el97["hi"];
       let t101 = -1;
-      let t79 = t100 === t101;
+      let t86 = t100 === t101;
       let t102 = 100000000000.0;
-      let t82 = t79 ? t102 : t100;
-      let t83 = t82 - t99;
-      let t103 = 0;
-      let t84 = Math.min(Math.max(t69, t103), t83);
-      let t104 = rates_el97["rate"];
-      let t52 = t84 * t104;
-      acc105 += t52;
+      let t89 = t86 ? t102 : t100;
+      let t62 = acc0 < t89;
+      let t63 = t58 && t62;
+      arr104.push(t63);
     }
-    arr106.push(acc105);
+    arr103.push(arr104);
   }
-  return arr106;
-}
-
-export function _in_br(input) {
-  let t88 = input["statuses"];
-  let arr101 = [];
-  for (let statuses_i90 = 0; statuses_i90 < t88.length; statuses_i90++) {
-    let statuses_el89 = t88[statuses_i90];
-    let t91 = input["income"];
-    let t92 = statuses_el89["std"];
-    let t68 = t91 - t92;
-    let t93 = 0;
-    let acc0 = Math.max(t68, t93);
-    let t94 = statuses_el89["rates"];
-    let arr102 = [];
-    for (let rates_i96 = 0; rates_i96 < t94.length; rates_i96++) {
-      let rates_el95 = t94[rates_i96];
-      let t97 = rates_el95["lo"];
-      let t57 = acc0 >= t97;
-      let t98 = rates_el95["hi"];
-      let t99 = -1;
-      let t84 = t98 === t99;
-      let t100 = 100000000000.0;
-      let t87 = t84 ? t100 : t98;
-      let t61 = acc0 < t87;
-      let t62 = t57 && t61;
-      arr102.push(t62);
-    }
-    arr101.push(arr102);
-  }
-  return arr101;
+  return arr103;
 }
 
 export function _fed_marg(input) {
   let t104 = input["statuses"];
-  let arr120 = [];
+  let arr119 = [];
   for (let statuses_i106 = 0; statuses_i106 < t104.length; statuses_i106++) {
     let statuses_el105 = t104[statuses_i106];
     let t107 = input["income"];
     let t108 = statuses_el105["std"];
-    let t74 = t107 - t108;
+    let t78 = t107 - t108;
     let t109 = 0;
-    let acc0 = Math.max(t74, t109);
+    let acc0 = Math.max(t78, t109);
     let t110 = statuses_el105["rates"];
-    let acc119 = 0.0;
+    let acc118 = 0.0;
     for (let rates_i112 = 0; rates_i112 < t110.length; rates_i112++) {
       let rates_el111 = t110[rates_i112];
       let t113 = rates_el111["lo"];
-      let t84 = acc0 >= t113;
+      let t89 = acc0 >= t113;
       let t114 = rates_el111["hi"];
       let t115 = -1;
-      let t93 = t114 === t115;
+      let t98 = t114 === t115;
       let t116 = 100000000000.0;
-      let t96 = t93 ? t116 : t114;
-      let t97 = acc0 < t96;
-      let t98 = t84 && t97;
-      let t117 = rates_el111["rate"];
-      let t118 = 0;
-      let t67 = t98 ? t117 : t118;
-      acc119 += t67;
+      let t101 = t98 ? t116 : t114;
+      let t102 = acc0 < t101;
+      let t103 = t89 && t102;
+      if (t103) {
+        let t117 = rates_el111["rate"];
+        acc118 += t117;
+      }
     }
-    arr120.push(acc119);
+    arr119.push(acc118);
   }
-  return arr120;
+  return arr119;
 }
 
 export function _fed_eff(input) {
@@ -321,9 +321,9 @@ export function _fed_eff(input) {
     let statuses_el115 = t114[statuses_i116];
     let t117 = input["income"];
     let t118 = statuses_el115["std"];
-    let t81 = t117 - t118;
+    let t80 = t117 - t118;
     let t119 = 0;
-    let acc0 = Math.max(t81, t119);
+    let acc0 = Math.max(t80, t119);
     let t120 = statuses_el115["rates"];
     let acc129 = 0.0;
     for (let rates_i122 = 0; rates_i122 < t120.length; rates_i122++) {
@@ -342,46 +342,46 @@ export function _fed_eff(input) {
       let t112 = t106 * t128;
       acc129 += t112;
     }
-    let t75 = acc129 / acc1;
-    arr136.push(t75);
+    let t74 = acc129 / acc1;
+    arr136.push(t74);
   }
   return arr136;
 }
 
 export function _ss_wage_base(input) {
-  let t77 = 168600.0;
-  return t77;
+  let t76 = 168600.0;
+  return t76;
 }
 
 export function _ss_rate(input) {
-  let t78 = 0.062;
-  return t78;
+  let t77 = 0.062;
+  return t77;
 }
 
 export function _ss_tax(input) {
-  let t84 = input["income"];
-  let t85 = 168600.0;
-  let acc0 = Math.min(t84, t85);
-  let t86 = 0.062;
-  let t83 = acc0 * t86;
-  return t83;
+  let t83 = input["income"];
+  let t84 = 168600.0;
+  let acc0 = Math.min(t83, t84);
+  let t85 = 0.062;
+  let t82 = acc0 * t85;
+  return t82;
 }
 
 export function _med_base_rate(input) {
-  let t85 = 0.0145;
-  return t85;
+  let t84 = 0.0145;
+  return t84;
 }
 
 export function _med_tax(input) {
-  let t88 = input["income"];
-  let t89 = 0.0145;
-  let t87 = t88 * t89;
-  return t87;
+  let t87 = input["income"];
+  let t88 = 0.0145;
+  let t86 = t87 * t88;
+  return t86;
 }
 
 export function _addl_med_rate(input) {
-  let t89 = 0.009;
-  return t89;
+  let t88 = 0.009;
+  return t88;
 }
 
 export function _addl_med_tax(input) {
@@ -391,9 +391,9 @@ export function _addl_med_tax(input) {
     let statuses_el102 = t101[statuses_i103];
     let t104 = input["income"];
     let t105 = statuses_el102["addl_threshold"];
-    let t94 = t104 - t105;
+    let t93 = t104 - t105;
     let t106 = 0;
-    let acc0 = Math.max(t94, t106);
+    let acc0 = Math.max(t93, t106);
     let t107 = 0.009;
     let t100 = acc0 * t107;
     arr108.push(t100);
@@ -402,448 +402,452 @@ export function _addl_med_tax(input) {
 }
 
 export function _fica_tax(input) {
-  let t128 = input["income"];
-  let t129 = 168600.0;
-  let acc0 = Math.min(t128, t129);
-  let t130 = 0.062;
-  let t112 = acc0 * t130;
-  let t131 = 0.0145;
-  let t115 = t128 * t131;
+  let t129 = input["income"];
+  let t130 = 168600.0;
+  let acc0 = Math.min(t129, t130);
+  let t131 = 0.062;
+  let t112 = acc0 * t131;
+  let t132 = 0.0145;
+  let t115 = t129 * t132;
   let t103 = t112 + t115;
-  let t132 = input["statuses"];
-  let arr139 = [];
-  for (let statuses_i134 = 0; statuses_i134 < t132.length; statuses_i134++) {
-    let statuses_el133 = t132[statuses_i134];
-    let t135 = input["income"];
-    let t136 = statuses_el133["addl_threshold"];
-    let t121 = t135 - t136;
-    let t137 = 0;
-    let acc1 = Math.max(t121, t137);
-    let t138 = 0.009;
-    let t127 = acc1 * t138;
-    let t106 = t103 + t127;
-    arr139.push(t106);
+  let t133 = input["statuses"];
+  let arr140 = [];
+  for (let statuses_i135 = 0; statuses_i135 < t133.length; statuses_i135++) {
+    let statuses_el134 = t133[statuses_i135];
+    let t136 = input["income"];
+    let t137 = statuses_el134["addl_threshold"];
+    let t121 = t136 - t137;
+    let t138 = 0;
+    let acc1 = Math.max(t121, t138);
+    let t139 = 0.009;
+    let t128 = acc1 * t139;
+    let t106 = t103 + t128;
+    arr140.push(t106);
   }
-  return arr139;
+  return arr140;
 }
 
 export function _fica_eff(input) {
-  let t138 = input["income"];
-  let t139 = 168600.0;
-  let acc0 = Math.min(t138, t139);
-  let t140 = 0.062;
-  let t119 = acc0 * t140;
-  let t141 = 0.0145;
-  let t122 = t138 * t141;
+  let t139 = input["income"];
+  let t140 = 168600.0;
+  let acc0 = Math.min(t139, t140);
+  let t141 = 0.062;
+  let t119 = acc0 * t141;
+  let t142 = 0.0145;
+  let t122 = t139 * t142;
   let t123 = t119 + t122;
-  let t142 = input["statuses"];
-  let t149 = 1.0;
-  let acc2 = Math.max(t138, t149);
-  let arr154 = [];
-  for (let statuses_i144 = 0; statuses_i144 < t142.length; statuses_i144++) {
-    let statuses_el143 = t142[statuses_i144];
-    let t145 = input["income"];
-    let t146 = statuses_el143["addl_threshold"];
-    let t130 = t145 - t146;
-    let t147 = 0;
-    let acc1 = Math.max(t130, t147);
-    let t148 = 0.009;
-    let t136 = acc1 * t148;
-    let t137 = t123 + t136;
-    let t113 = t137 / acc2;
-    arr154.push(t113);
+  let t143 = input["statuses"];
+  let t150 = 1.0;
+  let acc2 = Math.max(t139, t150);
+  let arr155 = [];
+  for (let statuses_i145 = 0; statuses_i145 < t143.length; statuses_i145++) {
+    let statuses_el144 = t143[statuses_i145];
+    let t146 = input["income"];
+    let t147 = statuses_el144["addl_threshold"];
+    let t130 = t146 - t147;
+    let t148 = 0;
+    let acc1 = Math.max(t130, t148);
+    let t149 = 0.009;
+    let t137 = acc1 * t149;
+    let t138 = t123 + t137;
+    let t113 = t138 / acc2;
+    arr155.push(t113);
   }
-  return arr154;
+  return arr155;
 }
 
 export function _total_tax(input) {
-  let t191 = input["statuses"];
-  let t207 = input["income"];
-  let t208 = 168600.0;
-  let acc1 = Math.min(t207, t208);
-  let t209 = 0.062;
-  let t166 = acc1 * t209;
-  let t210 = 0.0145;
-  let t169 = t207 * t210;
-  let t170 = t166 + t169;
-  let t219 = input["state_rate"];
-  let t187 = t207 * t219;
-  let t224 = input["local_rate"];
-  let t190 = t207 * t224;
-  let arr229 = [];
-  for (let statuses_i193 = 0; statuses_i193 < t191.length; statuses_i193++) {
-    let statuses_el192 = t191[statuses_i193];
-    let t194 = input["income"];
-    let t195 = statuses_el192["std"];
-    let t128 = t194 - t195;
-    let t196 = 0;
-    let acc0 = Math.max(t128, t196);
-    let t197 = statuses_el192["rates"];
-    let acc206 = 0.0;
-    for (let rates_i199 = 0; rates_i199 < t197.length; rates_i199++) {
-      let rates_el198 = t197[rates_i199];
-      let t200 = rates_el198["lo"];
-      let t138 = acc0 - t200;
-      let t201 = rates_el198["hi"];
-      let t202 = -1;
-      let t148 = t201 === t202;
-      let t203 = 100000000000.0;
-      let t151 = t148 ? t203 : t201;
-      let t152 = t151 - t200;
-      let t204 = 0;
-      let t153 = Math.min(Math.max(t138, t204), t152);
-      let t205 = rates_el198["rate"];
-      let t159 = t153 * t205;
-      acc206 += t159;
+  let t193 = input["statuses"];
+  let t209 = input["income"];
+  let t210 = 168600.0;
+  let acc1 = Math.min(t209, t210);
+  let t211 = 0.062;
+  let t167 = acc1 * t211;
+  let t212 = 0.0145;
+  let t170 = t209 * t212;
+  let t171 = t167 + t170;
+  let t221 = input["state_rate"];
+  let t189 = t209 * t221;
+  let t226 = input["local_rate"];
+  let t192 = t209 * t226;
+  let arr231 = [];
+  for (let statuses_i195 = 0; statuses_i195 < t193.length; statuses_i195++) {
+    let statuses_el194 = t193[statuses_i195];
+    let t196 = input["income"];
+    let t197 = statuses_el194["std"];
+    let t128 = t196 - t197;
+    let t198 = 0;
+    let acc0 = Math.max(t128, t198);
+    let t199 = statuses_el194["rates"];
+    let acc208 = 0.0;
+    for (let rates_i201 = 0; rates_i201 < t199.length; rates_i201++) {
+      let rates_el200 = t199[rates_i201];
+      let t202 = rates_el200["lo"];
+      let t139 = acc0 - t202;
+      let t203 = rates_el200["hi"];
+      let t204 = -1;
+      let t149 = t203 === t204;
+      let t205 = 100000000000.0;
+      let t152 = t149 ? t205 : t203;
+      let t153 = t152 - t202;
+      let t206 = 0;
+      let t154 = Math.min(Math.max(t139, t206), t153);
+      let t207 = rates_el200["rate"];
+      let t160 = t154 * t207;
+      acc208 += t160;
     }
-    let t213 = input["income"];
-    let t214 = statuses_el192["addl_threshold"];
-    let t177 = t213 - t214;
-    let t215 = 0;
-    let acc2 = Math.max(t177, t215);
-    let t216 = 0.009;
-    let t183 = acc2 * t216;
-    let t184 = t170 + t183;
-    let t116 = acc206 + t184;
-    let t119 = t116 + t187;
-    let t122 = t119 + t190;
-    arr229.push(t122);
+    let t215 = input["income"];
+    let t216 = statuses_el194["addl_threshold"];
+    let t178 = t215 - t216;
+    let t217 = 0;
+    let acc2 = Math.max(t178, t217);
+    let t218 = 0.009;
+    let t185 = acc2 * t218;
+    let t186 = t171 + t185;
+    let t116 = acc208 + t186;
+    let t119 = t116 + t189;
+    let t122 = t119 + t192;
+    arr231.push(t122);
   }
-  return arr229;
+  return arr231;
 }
 
 export function _total_eff(input) {
-  let t203 = input["statuses"];
-  let t219 = input["income"];
-  let t220 = 168600.0;
-  let acc1 = Math.min(t219, t220);
-  let t221 = 0.062;
-  let t173 = acc1 * t221;
-  let t222 = 0.0145;
-  let t176 = t219 * t222;
-  let t177 = t173 + t176;
-  let t231 = input["state_rate"];
-  let t195 = t219 * t231;
-  let t236 = input["local_rate"];
-  let t200 = t219 * t236;
-  let t241 = 1.0;
-  let acc3 = Math.max(t219, t241);
-  let arr246 = [];
-  for (let statuses_i205 = 0; statuses_i205 < t203.length; statuses_i205++) {
-    let statuses_el204 = t203[statuses_i205];
-    let t206 = input["income"];
-    let t207 = statuses_el204["std"];
-    let t135 = t206 - t207;
-    let t208 = 0;
-    let acc0 = Math.max(t135, t208);
-    let t209 = statuses_el204["rates"];
-    let acc218 = 0.0;
-    for (let rates_i211 = 0; rates_i211 < t209.length; rates_i211++) {
-      let rates_el210 = t209[rates_i211];
-      let t212 = rates_el210["lo"];
-      let t145 = acc0 - t212;
-      let t213 = rates_el210["hi"];
-      let t214 = -1;
-      let t155 = t213 === t214;
-      let t215 = 100000000000.0;
-      let t158 = t155 ? t215 : t213;
-      let t159 = t158 - t212;
-      let t216 = 0;
-      let t160 = Math.min(Math.max(t145, t216), t159);
-      let t217 = rates_el210["rate"];
-      let t166 = t160 * t217;
-      acc218 += t166;
+  let t205 = input["statuses"];
+  let t221 = input["income"];
+  let t222 = 168600.0;
+  let acc1 = Math.min(t221, t222);
+  let t223 = 0.062;
+  let t174 = acc1 * t223;
+  let t224 = 0.0145;
+  let t177 = t221 * t224;
+  let t178 = t174 + t177;
+  let t233 = input["state_rate"];
+  let t197 = t221 * t233;
+  let t238 = input["local_rate"];
+  let t202 = t221 * t238;
+  let t243 = 1.0;
+  let acc3 = Math.max(t221, t243);
+  let arr248 = [];
+  for (let statuses_i207 = 0; statuses_i207 < t205.length; statuses_i207++) {
+    let statuses_el206 = t205[statuses_i207];
+    let t208 = input["income"];
+    let t209 = statuses_el206["std"];
+    let t135 = t208 - t209;
+    let t210 = 0;
+    let acc0 = Math.max(t135, t210);
+    let t211 = statuses_el206["rates"];
+    let acc220 = 0.0;
+    for (let rates_i213 = 0; rates_i213 < t211.length; rates_i213++) {
+      let rates_el212 = t211[rates_i213];
+      let t214 = rates_el212["lo"];
+      let t146 = acc0 - t214;
+      let t215 = rates_el212["hi"];
+      let t216 = -1;
+      let t156 = t215 === t216;
+      let t217 = 100000000000.0;
+      let t159 = t156 ? t217 : t215;
+      let t160 = t159 - t214;
+      let t218 = 0;
+      let t161 = Math.min(Math.max(t146, t218), t160);
+      let t219 = rates_el212["rate"];
+      let t167 = t161 * t219;
+      acc220 += t167;
     }
-    let t225 = input["income"];
-    let t226 = statuses_el204["addl_threshold"];
-    let t184 = t225 - t226;
-    let t227 = 0;
-    let acc2 = Math.max(t184, t227);
-    let t228 = 0.009;
-    let t190 = acc2 * t228;
-    let t191 = t177 + t190;
-    let t192 = acc218 + t191;
-    let t197 = t192 + t195;
-    let t202 = t197 + t200;
-    let t129 = t202 / acc3;
-    arr246.push(t129);
+    let t227 = input["income"];
+    let t228 = statuses_el206["addl_threshold"];
+    let t185 = t227 - t228;
+    let t229 = 0;
+    let acc2 = Math.max(t185, t229);
+    let t230 = 0.009;
+    let t192 = acc2 * t230;
+    let t193 = t178 + t192;
+    let t194 = acc220 + t193;
+    let t199 = t194 + t197;
+    let t204 = t199 + t202;
+    let t129 = t204 / acc3;
+    arr248.push(t129);
   }
-  return arr246;
+  return arr248;
 }
 
 export function _after_tax(input) {
-  let t207 = input["statuses"];
-  let t223 = input["income"];
-  let t224 = 168600.0;
-  let acc1 = Math.min(t223, t224);
-  let t225 = 0.062;
-  let t177 = acc1 * t225;
-  let t226 = 0.0145;
-  let t180 = t223 * t226;
-  let t181 = t177 + t180;
-  let t235 = input["state_rate"];
-  let t199 = t223 * t235;
-  let t240 = input["local_rate"];
-  let t204 = t223 * t240;
-  let arr246 = [];
-  for (let statuses_i209 = 0; statuses_i209 < t207.length; statuses_i209++) {
-    let statuses_el208 = t207[statuses_i209];
-    let t210 = input["income"];
-    let t211 = statuses_el208["std"];
-    let t139 = t210 - t211;
-    let t212 = 0;
-    let acc0 = Math.max(t139, t212);
-    let t213 = statuses_el208["rates"];
-    let acc222 = 0.0;
-    for (let rates_i215 = 0; rates_i215 < t213.length; rates_i215++) {
-      let rates_el214 = t213[rates_i215];
-      let t216 = rates_el214["lo"];
-      let t149 = acc0 - t216;
-      let t217 = rates_el214["hi"];
-      let t218 = -1;
-      let t159 = t217 === t218;
-      let t219 = 100000000000.0;
-      let t162 = t159 ? t219 : t217;
-      let t163 = t162 - t216;
-      let t220 = 0;
-      let t164 = Math.min(Math.max(t149, t220), t163);
-      let t221 = rates_el214["rate"];
-      let t170 = t164 * t221;
-      acc222 += t170;
+  let t209 = input["statuses"];
+  let t225 = input["income"];
+  let t226 = 168600.0;
+  let acc1 = Math.min(t225, t226);
+  let t227 = 0.062;
+  let t178 = acc1 * t227;
+  let t228 = 0.0145;
+  let t181 = t225 * t228;
+  let t182 = t178 + t181;
+  let t237 = input["state_rate"];
+  let t201 = t225 * t237;
+  let t242 = input["local_rate"];
+  let t206 = t225 * t242;
+  let arr248 = [];
+  for (let statuses_i211 = 0; statuses_i211 < t209.length; statuses_i211++) {
+    let statuses_el210 = t209[statuses_i211];
+    let t212 = input["income"];
+    let t213 = statuses_el210["std"];
+    let t139 = t212 - t213;
+    let t214 = 0;
+    let acc0 = Math.max(t139, t214);
+    let t215 = statuses_el210["rates"];
+    let acc224 = 0.0;
+    for (let rates_i217 = 0; rates_i217 < t215.length; rates_i217++) {
+      let rates_el216 = t215[rates_i217];
+      let t218 = rates_el216["lo"];
+      let t150 = acc0 - t218;
+      let t219 = rates_el216["hi"];
+      let t220 = -1;
+      let t160 = t219 === t220;
+      let t221 = 100000000000.0;
+      let t163 = t160 ? t221 : t219;
+      let t164 = t163 - t218;
+      let t222 = 0;
+      let t165 = Math.min(Math.max(t150, t222), t164);
+      let t223 = rates_el216["rate"];
+      let t171 = t165 * t223;
+      acc224 += t171;
     }
-    let t229 = input["income"];
-    let t230 = statuses_el208["addl_threshold"];
-    let t188 = t229 - t230;
-    let t231 = 0;
-    let acc2 = Math.max(t188, t231);
-    let t232 = 0.009;
-    let t194 = acc2 * t232;
-    let t195 = t181 + t194;
-    let t196 = acc222 + t195;
-    let t201 = t196 + t199;
-    let t206 = t201 + t204;
-    let t245 = input["income"];
-    let t133 = t245 - t206;
-    arr246.push(t133);
+    let t231 = input["income"];
+    let t232 = statuses_el210["addl_threshold"];
+    let t189 = t231 - t232;
+    let t233 = 0;
+    let acc2 = Math.max(t189, t233);
+    let t234 = 0.009;
+    let t196 = acc2 * t234;
+    let t197 = t182 + t196;
+    let t198 = acc224 + t197;
+    let t203 = t198 + t201;
+    let t208 = t203 + t206;
+    let t247 = input["income"];
+    let t133 = t247 - t208;
+    arr248.push(t133);
   }
-  return arr246;
+  return arr248;
 }
 
 export function _take_home(input) {
-  let t214 = input["statuses"];
-  let t230 = input["income"];
-  let t231 = 168600.0;
-  let acc1 = Math.min(t230, t231);
-  let t232 = 0.062;
-  let t183 = acc1 * t232;
-  let t233 = 0.0145;
-  let t186 = t230 * t233;
-  let t187 = t183 + t186;
-  let t242 = input["state_rate"];
-  let t205 = t230 * t242;
-  let t247 = input["local_rate"];
-  let t210 = t230 * t247;
-  let arr254 = [];
-  for (let statuses_i216 = 0; statuses_i216 < t214.length; statuses_i216++) {
-    let statuses_el215 = t214[statuses_i216];
-    let t217 = input["income"];
-    let t218 = statuses_el215["std"];
-    let t145 = t217 - t218;
-    let t219 = 0;
-    let acc0 = Math.max(t145, t219);
-    let t220 = statuses_el215["rates"];
-    let acc229 = 0.0;
-    for (let rates_i222 = 0; rates_i222 < t220.length; rates_i222++) {
-      let rates_el221 = t220[rates_i222];
-      let t223 = rates_el221["lo"];
-      let t155 = acc0 - t223;
-      let t224 = rates_el221["hi"];
-      let t225 = -1;
-      let t165 = t224 === t225;
-      let t226 = 100000000000.0;
-      let t168 = t165 ? t226 : t224;
-      let t169 = t168 - t223;
-      let t227 = 0;
-      let t170 = Math.min(Math.max(t155, t227), t169);
-      let t228 = rates_el221["rate"];
-      let t176 = t170 * t228;
-      acc229 += t176;
+  let t216 = input["statuses"];
+  let t232 = input["income"];
+  let t233 = 168600.0;
+  let acc1 = Math.min(t232, t233);
+  let t234 = 0.062;
+  let t184 = acc1 * t234;
+  let t235 = 0.0145;
+  let t187 = t232 * t235;
+  let t188 = t184 + t187;
+  let t244 = input["state_rate"];
+  let t207 = t232 * t244;
+  let t249 = input["local_rate"];
+  let t212 = t232 * t249;
+  let arr256 = [];
+  for (let statuses_i218 = 0; statuses_i218 < t216.length; statuses_i218++) {
+    let statuses_el217 = t216[statuses_i218];
+    let t219 = input["income"];
+    let t220 = statuses_el217["std"];
+    let t145 = t219 - t220;
+    let t221 = 0;
+    let acc0 = Math.max(t145, t221);
+    let t222 = statuses_el217["rates"];
+    let acc231 = 0.0;
+    for (let rates_i224 = 0; rates_i224 < t222.length; rates_i224++) {
+      let rates_el223 = t222[rates_i224];
+      let t225 = rates_el223["lo"];
+      let t156 = acc0 - t225;
+      let t226 = rates_el223["hi"];
+      let t227 = -1;
+      let t166 = t226 === t227;
+      let t228 = 100000000000.0;
+      let t169 = t166 ? t228 : t226;
+      let t170 = t169 - t225;
+      let t229 = 0;
+      let t171 = Math.min(Math.max(t156, t229), t170);
+      let t230 = rates_el223["rate"];
+      let t177 = t171 * t230;
+      acc231 += t177;
     }
-    let t236 = input["income"];
-    let t237 = statuses_el215["addl_threshold"];
-    let t194 = t236 - t237;
-    let t238 = 0;
-    let acc2 = Math.max(t194, t238);
-    let t239 = 0.009;
-    let t200 = acc2 * t239;
-    let t201 = t187 + t200;
-    let t202 = acc229 + t201;
-    let t207 = t202 + t205;
-    let t212 = t207 + t210;
-    let t252 = input["income"];
-    let t213 = t252 - t212;
-    let t253 = input["retirement_contrib"];
-    let t137 = t213 - t253;
-    arr254.push(t137);
+    let t238 = input["income"];
+    let t239 = statuses_el217["addl_threshold"];
+    let t195 = t238 - t239;
+    let t240 = 0;
+    let acc2 = Math.max(t195, t240);
+    let t241 = 0.009;
+    let t202 = acc2 * t241;
+    let t203 = t188 + t202;
+    let t204 = acc231 + t203;
+    let t209 = t204 + t207;
+    let t214 = t209 + t212;
+    let t254 = input["income"];
+    let t215 = t254 - t214;
+    let t255 = input["retirement_contrib"];
+    let t137 = t215 - t255;
+    arr256.push(t137);
   }
-  return arr254;
+  return arr256;
 }
 
 export function _summary(input) {
-  let t269 = input["statuses"];
-  let t286 = input["income"];
-  let t287 = 1.0;
-  let acc1 = Math.max(t286, t287);
-  let t294 = 168600.0;
-  let acc2 = Math.min(t286, t294);
-  let t295 = 0.062;
-  let t221 = acc2 * t295;
-  let t296 = 0.0145;
-  let t224 = t286 * t296;
-  let t225 = t221 + t224;
-  let t303 = input["state_rate"];
-  let t248 = t286 * t303;
-  let t151 = { "marginal": t303, "effective": t303, "tax": t248 };
-  let t304 = input["local_rate"];
-  let t251 = t286 * t304;
-  let t155 = { "marginal": t304, "effective": t304, "tax": t251 };
-  let arr317 = [];
-  for (let statuses_i271 = 0; statuses_i271 < t269.length; statuses_i271++) {
-    let statuses_el270 = t269[statuses_i271];
-    let t272 = input["income"];
-    let t273 = statuses_el270["std"];
-    let t168 = t272 - t273;
-    let t274 = 0;
-    let acc0 = Math.max(t168, t274);
-    let t275 = statuses_el270["rates"];
-    let acc284 = 0.0;
-    let acc285 = 0.0;
-    for (let rates_i277 = 0; rates_i277 < t275.length; rates_i277++) {
-      let rates_el276 = t275[rates_i277];
-      let t278 = rates_el276["lo"];
-      let t178 = acc0 >= t278;
-      let t279 = rates_el276["hi"];
-      let t280 = -1;
-      let t187 = t279 === t280;
-      let t281 = 100000000000.0;
-      let t190 = t187 ? t281 : t279;
-      let t191 = acc0 < t190;
-      let t192 = t178 && t191;
-      let t282 = rates_el276["rate"];
-      let t283 = 0;
-      let t200 = t192 ? t282 : t283;
-      acc284 += t200;
-      let t203 = acc0 - t278;
-      let t206 = t190 - t278;
-      let t207 = Math.min(Math.max(t203, t283), t206);
-      let t208 = t207 * t282;
-      acc285 += t208;
+  let t272 = input["statuses"];
+  let t290 = input["income"];
+  let t291 = 1.0;
+  let acc1 = Math.max(t290, t291);
+  let t298 = 168600.0;
+  let acc2 = Math.min(t290, t298);
+  let t299 = 0.062;
+  let t223 = acc2 * t299;
+  let t300 = 0.0145;
+  let t226 = t290 * t300;
+  let t227 = t223 + t226;
+  let t307 = input["state_rate"];
+  let t251 = t290 * t307;
+  let t151 = { "marginal": t307, "effective": t307, "tax": t251 };
+  let t308 = input["local_rate"];
+  let t254 = t290 * t308;
+  let t156 = { "marginal": t308, "effective": t308, "tax": t254 };
+  let arr321 = [];
+  for (let statuses_i274 = 0; statuses_i274 < t272.length; statuses_i274++) {
+    let statuses_el273 = t272[statuses_i274];
+    let t275 = input["income"];
+    let t276 = statuses_el273["std"];
+    let t176 = t275 - t276;
+    let t277 = 0;
+    let acc0 = Math.max(t176, t277);
+    let t278 = statuses_el273["rates"];
+    let acc286 = 0.0;
+    let acc289 = 0.0;
+    for (let rates_i280 = 0; rates_i280 < t278.length; rates_i280++) {
+      let rates_el279 = t278[rates_i280];
+      let t281 = rates_el279["lo"];
+      let t187 = acc0 >= t281;
+      let t282 = rates_el279["hi"];
+      let t283 = -1;
+      let t196 = t282 === t283;
+      let t284 = 100000000000.0;
+      let t199 = t196 ? t284 : t282;
+      let t200 = acc0 < t199;
+      let t201 = t187 && t200;
+      if (t201) {
+        let t285 = rates_el279["rate"];
+        acc286 += t285;
+      }
+      let t205 = acc0 - t281;
+      let t208 = t199 - t281;
+      let t287 = 0;
+      let t209 = Math.min(Math.max(t205, t287), t208);
+      let t288 = rates_el279["rate"];
+      let t210 = t209 * t288;
+      acc289 += t210;
     }
-    let t215 = acc285 / acc1;
-    let t144 = { "marginal": acc284, "effective": t215, "tax": acc285 };
-    let t299 = input["income"];
-    let t300 = statuses_el270["addl_threshold"];
-    let t232 = t299 - t300;
-    let t301 = 0;
-    let acc3 = Math.max(t232, t301);
-    let t302 = 0.009;
-    let t238 = acc3 * t302;
-    let t239 = t225 + t238;
-    let t245 = t239 / acc1;
-    let t147 = { "effective": t245, "tax": t239 };
-    let t252 = acc285 + t239;
-    let t254 = t252 + t248;
-    let t256 = t254 + t251;
-    let t262 = t256 / acc1;
-    let t158 = { "effective": t262, "tax": t256 };
-    let t310 = input["income"];
-    let t265 = t310 - t256;
-    let t311 = input["retirement_contrib"];
-    let t268 = t265 - t311;
-    let t312 = statuses_el270["name"];
-    let t162 = { "filing_status": t312, "federal": t144, "fica": t147, "state": t151, "local": t155, "total": t158, "after_tax": t265, "retirement_contrib": t311, "take_home": t268 };
-    arr317.push(t162);
+    let t217 = acc289 / acc1;
+    let t144 = { "marginal": acc286, "effective": t217, "tax": acc289 };
+    let t303 = input["income"];
+    let t304 = statuses_el273["addl_threshold"];
+    let t234 = t303 - t304;
+    let t305 = 0;
+    let acc3 = Math.max(t234, t305);
+    let t306 = 0.009;
+    let t241 = acc3 * t306;
+    let t242 = t227 + t241;
+    let t248 = t242 / acc1;
+    let t147 = { "effective": t248, "tax": t242 };
+    let t255 = acc289 + t242;
+    let t257 = t255 + t251;
+    let t259 = t257 + t254;
+    let t265 = t259 / acc1;
+    let t160 = { "effective": t265, "tax": t259 };
+    let t314 = input["income"];
+    let t268 = t314 - t259;
+    let t315 = input["retirement_contrib"];
+    let t271 = t268 - t315;
+    let t316 = statuses_el273["name"];
+    let t165 = { "filing_status": t316, "federal": t144, "fica": t147, "state": t151, "local": t156, "total": t160, "after_tax": t268, "retirement_contrib": t315, "take_home": t271 };
+    arr321.push(t165);
   }
-  return arr317;
+  return arr321;
 }
 
 export function evaluate(input, { validate = false } = {}) {
   if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
-  let t121 = input["statuses"];
-  let t138 = input["income"];
-  let t139 = 1.0;
-  let acc1 = Math.max(t138, t139);
-  let t146 = 168600.0;
-  let acc2 = Math.min(t138, t146);
-  let t147 = 0.062;
-  let t63 = acc2 * t147;
-  let t148 = 0.0145;
-  let t66 = t138 * t148;
-  let t67 = t63 + t66;
-  let t155 = input["state_rate"];
-  let t93 = t138 * t155;
-  let t94 = { "marginal": t155, "effective": t155, "tax": t93 };
-  let t156 = input["local_rate"];
-  let t99 = t138 * t156;
-  let t100 = { "marginal": t156, "effective": t156, "tax": t99 };
-  let arr169 = [];
-  for (let statuses_i123 = 0; statuses_i123 < t121.length; statuses_i123++) {
-    let statuses_el122 = t121[statuses_i123];
-    let t124 = input["income"];
-    let t125 = statuses_el122["std"];
-    let t9 = t124 - t125;
-    let t126 = 0;
-    let acc0 = Math.max(t9, t126);
-    let t127 = statuses_el122["rates"];
-    let acc136 = 0.0;
-    let acc137 = 0.0;
-    for (let rates_i129 = 0; rates_i129 < t127.length; rates_i129++) {
-      let rates_el128 = t127[rates_i129];
-      let t130 = rates_el128["lo"];
-      let t19 = acc0 >= t130;
-      let t131 = rates_el128["hi"];
-      let t132 = -1;
-      let t28 = t131 === t132;
-      let t133 = 100000000000.0;
-      let t31 = t28 ? t133 : t131;
-      let t32 = acc0 < t31;
-      let t33 = t19 && t32;
-      let t134 = rates_el128["rate"];
-      let t135 = 0;
-      let t41 = t33 ? t134 : t135;
-      acc136 += t41;
-      let t44 = acc0 - t130;
-      let t47 = t31 - t130;
-      let t48 = Math.min(Math.max(t44, t135), t47);
-      let t49 = t48 * t134;
-      acc137 += t49;
+  let t124 = input["statuses"];
+  let t142 = input["income"];
+  let t143 = 1.0;
+  let acc1 = Math.max(t142, t143);
+  let t150 = 168600.0;
+  let acc2 = Math.min(t142, t150);
+  let t151 = 0.062;
+  let t62 = acc2 * t151;
+  let t152 = 0.0145;
+  let t65 = t142 * t152;
+  let t66 = t62 + t65;
+  let t159 = input["state_rate"];
+  let t93 = t142 * t159;
+  let t94 = { "marginal": t159, "effective": t159, "tax": t93 };
+  let t160 = input["local_rate"];
+  let t100 = t142 * t160;
+  let t101 = { "marginal": t160, "effective": t160, "tax": t100 };
+  let arr173 = [];
+  for (let statuses_i126 = 0; statuses_i126 < t124.length; statuses_i126++) {
+    let statuses_el125 = t124[statuses_i126];
+    let t127 = input["income"];
+    let t128 = statuses_el125["std"];
+    let t14 = t127 - t128;
+    let t129 = 0;
+    let acc0 = Math.max(t14, t129);
+    let t130 = statuses_el125["rates"];
+    let acc138 = 0.0;
+    let acc141 = 0.0;
+    for (let rates_i132 = 0; rates_i132 < t130.length; rates_i132++) {
+      let rates_el131 = t130[rates_i132];
+      let t133 = rates_el131["lo"];
+      let t25 = acc0 >= t133;
+      let t134 = rates_el131["hi"];
+      let t135 = -1;
+      let t34 = t134 === t135;
+      let t136 = 100000000000.0;
+      let t37 = t34 ? t136 : t134;
+      let t38 = acc0 < t37;
+      let t39 = t25 && t38;
+      if (t39) {
+        let t137 = rates_el131["rate"];
+        acc138 += t137;
+      }
+      let t43 = acc0 - t133;
+      let t46 = t37 - t133;
+      let t139 = 0;
+      let t47 = Math.min(Math.max(t43, t139), t46);
+      let t140 = rates_el131["rate"];
+      let t48 = t47 * t140;
+      acc141 += t48;
     }
-    let t56 = acc137 / acc1;
-    let t57 = { "marginal": acc136, "effective": t56, "tax": acc137 };
-    let t151 = input["income"];
-    let t152 = statuses_el122["addl_threshold"];
-    let t74 = t151 - t152;
-    let t153 = 0;
-    let acc3 = Math.max(t74, t153);
-    let t154 = 0.009;
-    let t80 = acc3 * t154;
-    let t81 = t67 + t80;
+    let t55 = acc141 / acc1;
+    let t56 = { "marginal": acc138, "effective": t55, "tax": acc141 };
+    let t155 = input["income"];
+    let t156 = statuses_el125["addl_threshold"];
+    let t73 = t155 - t156;
+    let t157 = 0;
+    let acc3 = Math.max(t73, t157);
+    let t158 = 0.009;
+    let t80 = acc3 * t158;
+    let t81 = t66 + t80;
     let t87 = t81 / acc1;
     let t88 = { "effective": t87, "tax": t81 };
-    let t101 = acc137 + t81;
-    let t103 = t101 + t93;
-    let t105 = t103 + t99;
-    let t111 = t105 / acc1;
-    let t112 = { "effective": t111, "tax": t105 };
-    let t162 = input["income"];
-    let t115 = t162 - t105;
-    let t163 = input["retirement_contrib"];
-    let t119 = t115 - t163;
-    let t164 = statuses_el122["name"];
-    let t120 = { "filing_status": t164, "federal": t57, "fica": t88, "state": t94, "local": t100, "total": t112, "after_tax": t115, "retirement_contrib": t163, "take_home": t119 };
-    arr169.push(t120);
+    let t103 = acc141 + t81;
+    let t105 = t103 + t93;
+    let t107 = t105 + t100;
+    let t113 = t107 / acc1;
+    let t114 = { "effective": t113, "tax": t107 };
+    let t166 = input["income"];
+    let t117 = t166 - t107;
+    let t167 = input["retirement_contrib"];
+    let t122 = t117 - t167;
+    let t168 = statuses_el125["name"];
+    let t123 = { "filing_status": t168, "federal": t56, "fica": t88, "state": t94, "local": t101, "total": t114, "after_tax": t117, "retirement_contrib": t167, "take_home": t122 };
+    arr173.push(t123);
   }
-  let joint_result = { "summary": arr169 };
+  let joint_result = { "summary": arr173 };
   return joint_result;
 }
 

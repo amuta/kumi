@@ -1,0 +1,26 @@
+function uid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+function grid:
+  %v4 = constant [value=2] One -> integer
+  %v5 = pull (:v4) [link=users.parent] users -> integer
+  %v6 = decl_ref [name=:uid] users -> integer
+  %v7 = map (:v5, :v6) [fn=:core.mul:numeric] users -> integer
+  %v8 = pull (:v7) [link=Pair(users, users, over: One).left] Pair(users, users, over: One) -> integer
+  %v9 = decl_ref [name=:uid] users -> integer
+  %v10 = pull (:v9) [link=Pair(users, users, over: One).right] Pair(users, users, over: One) -> integer
+  %v11 = map (:v8, :v10) [fn=:core.add] Pair(users, users, over: One) -> integer
+  %v12 = constant [value=1] One -> integer
+  %v13 = pull (:v12) [link=Pair(users, users, over: One).left.parent] Pair(users, users, over: One) -> integer
+  %v14 = map (:v11, :v13) [fn=:core.add] Pair(users, users, over: One) -> integer
+function horizontal:
+  %v15 = decl_ref [name=:grid] Pair(users, users, over: One) -> integer
+  %v16 = reduce (:v15) [fn=:agg.sum, link=Pair(users, users, over: One).left] users -> integer
+function vertical:
+  %v17 = decl_ref [name=:grid] Pair(users, users, over: One) -> integer
+  %v18 = reduce (:v17) [fn=:agg.sum, link=Pair(users, users, over: One).right] users -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:horizontal] users -> integer
+  %joint_value_1 = decl_ref [name=:vertical] users -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1) [keys=[:horizontal, :vertical]] One -> hash

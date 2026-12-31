@@ -3,6 +3,7 @@
 require "json"
 require "digest"
 require_relative "function_registry/loader"
+require_relative "function_registry/definition_checks"
 
 module Kumi
   # The function registry: the single source of truth for the functions a schema
@@ -33,12 +34,18 @@ module Kumi
       def select? = id == SELECT_ID
       def elementwise? = kind == :elementwise
 
+      # Legacy join acquired a string identity after its declaration.
+      # Keep the serialized definition and registry fingerprint stable.
+      def effective_reduction_strategy
+        id == "agg.join" ? :identity : (reduction_strategy || :identity)
+      end
+
       def param_names
-        @param_names ||= params.map { |p| p["name"].to_sym }
+        params.map { |p| p["name"].to_sym }
       end
 
       def dtype_rule
-        @dtype_rule ||= Loader.build_dtype_rule_from_yaml(dtype)
+        Loader.build_dtype_rule_from_yaml(dtype)
       end
     end
 
@@ -47,11 +54,13 @@ module Kumi
     # A loaded, queryable registry. Construct via FunctionRegistry.load.
     class Instance
       def initialize(functions_by_id, kernels_by_key)
+        DefinitionChecks.validate!(functions_by_id)
         @functions = functions_by_id                         # "core.mul" => Function<...>
         @alias     = build_alias(@functions)                 # "count" => "agg.count"
         @overload_resolver = Core::Functions::OverloadResolver.new(@functions)
         @kernels   = kernels_by_key                          # [fn_id, target_sym] => Kernel
         @by_id     = @kernels.values.to_h { |k| [k.id, k] }
+        raise ArgumentError, "duplicate kernel id" unless @by_id.size == @kernels.size
       end
 
       # ---- functions ----------------------------------------------------------
@@ -97,7 +106,9 @@ module Kumi
 
       def kernel_for(id, target:)
         fid = resolve_id(id)
-        @kernels[[fid, target.to_sym]] or raise Kumi::Core::Errors::CompilerBug, "no kernel for #{fid} on #{target}"
+        key = [fid, target.to_sym]
+        key = ["core.select", target.to_sym] if fid == SELECT_ID && !@kernels.key?(key)
+        @kernels[key] or raise Kumi::Core::Errors::CompilerBug, "no kernel for #{fid} on #{target}"
       end
 
       def kernel_id_for(id, target:)
@@ -108,8 +119,11 @@ module Kumi
         kernel = kernel_for(id, target: target)
         map = kernel.identity or raise Kumi::Core::Errors::CompilerBug, "no identity for #{kernel.fn_id} on #{target}"
 
-        map[dtype.to_s] || map["any"] or
-          raise Kumi::Core::Errors::CompilerBug, "no identity for dtype #{dtype} on #{kernel.fn_id}"
+        map.fetch(dtype.to_s) do
+          map.fetch("any") do
+            raise Kumi::Core::Errors::CompilerBug, "no identity for dtype #{dtype} on #{kernel.fn_id}"
+          end
+        end
       end
 
       def impl_for(kernel_id)
@@ -153,6 +167,22 @@ module Kumi
     end
 
     module_function
+
+    # Providers expose functions and kernels as collections of records.
+    # Extensions must be pure and deterministic. Express semantic parameters
+    # as positional arguments, since equal calls can be folded or shared.
+    # Kernel placeholders start at $0 and expansion placeholders at $1.
+    # Set builtin_kernels: false to supply only an external implementation.
+    # Retain built-in signatures for lowering even for external-only libraries.
+    def compose(*providers, functions: [], kernels: [], builtin_kernels: true)
+      definitions = functions.to_a + providers.flat_map { |provider| provider.functions.to_a }
+      implementations = kernels.to_a + providers.flat_map { |provider| provider.kernels.to_a }
+      Composition.new(builtin_kernels:).build(definitions, implementations)
+    end
+
+    def builtin_ids
+      @builtin_ids ||= Loader.load_functions(DEFAULT_FUNCTIONS_DIR, Function).keys.freeze
+    end
 
     def load(functions_dir: DEFAULT_FUNCTIONS_DIR, kernels_root: DEFAULT_KERNELS_DIR)
       fn_map = Loader.load_functions(functions_dir, Function)

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../kernel_template"
+
 module Kumi
   module Core
     module Analyzer
@@ -10,32 +12,27 @@ module Kumi
               # Serializes LoopIR into JavaScript. Every opcode maps to a fixed
               # syntax shape; all semantic decisions were made by Loop::Lower.
               class Emitter
-                def initialize(registry)
-                  @registry = registry
-                  @out = []
-                  @indent = 0
-                  @helper_kernels = []
-                end
-
-                def emit(loop_module, schema_digest: nil, streaming: false, input_contract: {})
+                def emit(program)
+                  @program = program
+                  streaming = program.streaming
+                  input_contract = program.input_contract
                   reset!
-
                   emit_validation_runtime(input_contract)
 
-                  @decimal_used = loop_module.functions.values.any? do |fn|
+                  @decimal_used = program.functions.any? do |fn|
                     fn.blocks.any? { |block| block.instructions.any? { |instr| decimal_dtype?(instr.dtype) } }
                   end
                   # Validation covers every declared input, including fields
                   # that were optimized out of the executable.
                   emit_decimal_runtime if @decimal_used || decimal_domain?(input_contract)
 
-                  loop_module.each_function do |fn|
+                  program.functions.each do |fn|
                     emit_function(fn)
                     emit_streaming_function(fn) if streaming
                   end
 
                   emit_helpers
-                  to_s
+                  Kumi::Compiler::GeneratedFiles.new("codegen.mjs" => to_s)
                 end
 
                 private
@@ -159,9 +156,10 @@ module Kumi
                 end
 
                 def reset!
-                  @out.clear
+                  @out = []
                   @indent = 0
                   @helper_kernels = []
+                  @helper_names = HelperNames.new
                 end
 
                 def to_s = @out.join
@@ -250,9 +248,12 @@ module Kumi
                     @indent += 1
                     @loop_depth += 1
                     write "let #{elem} = #{source}[#{idx}];"
-                  when :loop_end
+                  when :guard_start
+                    write "if (#{reg(instr.inputs.first)}) {"
+                    @indent += 1
+                  when :loop_end, :guard_end
                     @indent -= 1
-                    @loop_depth -= 1
+                    @loop_depth -= 1 if instr.opcode == :loop_end
                     write "}"
                   when :array_init
                     emit_array_init(instr, fn, plan)
@@ -270,6 +271,20 @@ module Kumi
                     offset = instr.attributes[:offset]
                     write "let #{out}_j = #{index} - (#{offset});"
                     write "let #{out} = #{out}_j >= 0 && #{out}_j < #{length};"
+                  when :table_init
+                    write "const #{reg(instr.result)} = new Map();"
+                  when :table_read, :table_write
+                    table, *keys, value = instr.inputs.map { reg(_1) }
+                    # Only nested position tuples use a compound key. Scalar
+                    # group keys use Map directly, preserving first-seen order.
+                    key = keys.one? ? keys.first : "JSON.stringify([#{keys.join(', ')}])"
+                    if instr.opcode == :table_read
+                      write "let #{reg(instr.result)} = #{table}.has(#{key}) ? #{table}.get(#{key}) : #{value};"
+                    else
+                      write "#{table}.set(#{key}, #{value});"
+                    end
+                  when :table_keys
+                    write "const #{reg(instr.result)} = Array.from(#{reg(instr.inputs.first)}.keys());"
                   when :acc_init
                     init = instr.attributes[:nil_init] ? "null" : format_literal(instr.attributes[:init])
                     init = "__kumiDecimal(#{init})" if decimal_dtype?(instr.dtype) && !instr.attributes[:nil_init]
@@ -360,23 +375,19 @@ module Kumi
                 def emit_acc_step(instr)
                   acc = reg(instr.inputs[0])
                   value = reg(instr.inputs[1])
-                  if @decimal_used && decimal_dtype?(instr.dtype)
-                    expression = "__kumiDecimalOp(#{instr.attributes[:fn].to_s.inspect}, #{acc}, #{value})"
-                    if instr.attributes[:nil_init]
-                      write "if (#{value} !== null) #{acc} = #{acc} === null ? #{value} : #{expression};"
-                    else
-                      write "#{acc} = #{expression};"
-                    end
-                    return
-                  end
-                  kernel = @registry.kernel_for(instr.attributes[:fn], target: :javascript)
-                  template = kernel.inline
-                  if template.nil? || template.strip.empty?
-                    raise Kumi::Core::Errors::UnsupportedFeature, "no JS inline template for #{instr.attributes[:fn].inspect}"
-                  end
+                  binding = @program.binding_for(instr)
+                  step = if binding.kind == :inline
+                           "#{acc} #{KernelTemplate.render(binding.kernels.first.inline, [acc, value])};"
+                         else
+                           "#{acc} = #{kernel_expr(binding.use.fn, [acc, value], instr:)};"
+                         end
+                  return write(step) unless instr.attributes[:nil_init]
 
-                  step = template.strip.gsub("$0", acc).gsub("$1", value)
-                  write "#{acc} #{step};"
+                  write "if (#{acc} === null) {"
+                  indented { write "#{acc} = #{value};" }
+                  write "} else if (#{value} !== null) {"
+                  indented { write step }
+                  write "}"
                 end
 
                 # An inline kernel expands in place; a kernel that only provides
@@ -385,13 +396,13 @@ module Kumi
                 # called by name — mirroring the Ruby emitter so both targets can
                 # share the same kernel shape for non-trivial semantics.
                 def kernel_expr(fn_id, args, instr:)
-                  if @decimal_used && decimal_operation?(fn_id, instr)
+                  binding = @program.binding_for(instr)
+                  if binding.decimal
                     quoted = fn_id.to_s.inspect
                     return "__kumiDecimalOp(#{quoted}, #{args.join(', ')})"
                   end
-                  kernel = @registry.kernel_for(fn_id, target: :javascript)
-                  inline = kernel.inline
-                  return apply_inline(inline, args) if inline && !inline.strip.empty?
+                  kernel = binding.kernels.fetch(0)
+                  return apply_inline(kernel.inline, args) if binding.kind == :inline
 
                   unless kernel.impl && !kernel.impl.strip.empty?
                     raise Kumi::Core::Errors::UnsupportedFeature,
@@ -405,10 +416,7 @@ module Kumi
                 end
 
                 def apply_inline(template, args)
-                  expr = template.strip
-                  expr = expr.sub(/^=\s*/, "")
-                  args.each_with_index { |arg, idx| expr = expr.gsub("$#{idx}", arg) }
-                  expr
+                  KernelTemplate.render(template, args).sub(/^=\s*/, "")
                 end
 
                 # Emit each used impl-only kernel once as a module-level function.
@@ -423,7 +431,7 @@ module Kumi
                 end
 
                 def kernel_method_name(fn_id)
-                  "__#{fn_id.to_s.tr('.:', '_')}"
+                  @helper_names.fetch(fn_id)
                 end
 
                 def write(line)
@@ -457,17 +465,6 @@ module Kumi
                 def dtype_kind(dtype) = dtype.respond_to?(:kind) ? dtype.kind : dtype
 
                 def decimal_dtype?(dtype) = dtype_kind(dtype) == :decimal
-
-                def decimal_operation?(fn_id, instr)
-                  always_decimal = %w[
-                    core.to_decimal core.decimal_div core.round_decimal core.div core.eq
-                    core.neq core.gt core.gte core.lt core.lte
-                  ]
-                  return true if always_decimal.include?(fn_id.to_s)
-                  return false unless instr && decimal_dtype?(instr.dtype)
-
-                  %w[core.abs core.add core.sub core.mul:numeric core.mod core.max core.min core.pow core.clamp].include?(fn_id.to_s)
-                end
 
                 def emit_decimal_runtime
                   decimal_runtime_source.each_line { |line| write(line.chomp) }

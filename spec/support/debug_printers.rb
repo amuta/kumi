@@ -23,16 +23,8 @@ module DebugPrinters
       # Analyzer objects and structs
       when Kumi::Core::Analyzer::Passes::NameIndexerPass then "NameIndexerPass"
       when Kumi::Core::Analyzer::Structs::InputMeta then print_input_meta(obj)
-      when Kumi::Core::Analyzer::Structs::AccessPlan then print_access_plan(obj)
-      when Kumi::Core::Analyzer::Plans::Scope then print_scope_plan(obj)
-      when Kumi::Core::Analyzer::Plans::Reduce then print_reduce_plan(obj)
-      when Kumi::Core::Analyzer::Plans::Join then print_join_plan(obj)
+      when Kumi::Core::Analyzer::InputPlan then print_access_plan(obj)
       when Kumi::Core::Analyzer::Passes::DependencyResolverPass::DependencyEdge then print_dependency_edge(obj)
-
-      # IR objects
-      when Kumi::Core::IR::Module then print_ir_module(obj)
-      when Kumi::Core::IR::Decl then print_ir_decl(obj)
-      when Kumi::Core::IR::Op then print_ir_op(obj)
 
       # Collections
       when Set then print_set(obj)
@@ -101,35 +93,11 @@ module DebugPrinters
     end
 
     def print_access_plan(obj)
-      "AccessPlan(#{obj.path})"
-    end
-
-    def print_scope_plan(obj)
-      "ScopePlan(#{obj.scope.inspect})"
-    end
-
-    def print_reduce_plan(obj)
-      "ReducePlan(#{obj.function})"
-    end
-
-    def print_join_plan(obj)
-      "JoinPlan(#{obj.policy})"
+      "InputPlan(#{obj.path_fqn})"
     end
 
     def print_dependency_edge(obj)
       "DependencyEdge(#{obj.to})"
-    end
-
-    def print_ir_module(obj)
-      "IRModule(#{obj.inputs.size} inputs)"
-    end
-
-    def print_ir_decl(obj)
-      "IRDecl(#{obj.name}:#{obj.kind})"
-    end
-
-    def print_ir_op(obj)
-      "IROp(#{obj.tag})"
     end
 
     def print_set(obj)

@@ -4,8 +4,8 @@ module Kumi
   module IR
     module Loop
       # Enforces the LoopIR execution contract: only execution-shaped ops,
-      # balanced loops, and registers defined before use. No vector-semantics
-      # ops (map/broadcast/shift/reduce) may survive lowering.
+      # balanced loops and guards, and registers defined before use. No vector-semantics
+      # ops (map/pull/shift/reduce) may survive lowering.
       class Validator
         ALLOWED_OPS = %i[
           constant
@@ -17,6 +17,12 @@ module Kumi
           ref
           loop_start
           loop_end
+          guard_start
+          guard_end
+          table_init
+          table_read
+          table_write
+          table_keys
           array_init
           array_push
           array_len
@@ -56,30 +62,31 @@ module Kumi
           # IR compiles to a block-local read (nil in Ruby, a crash in JS).
           defs = {}
           closed = {} # registers that WERE defined but fell out of scope at loop_end
-          depth = 0
+          scopes = []
 
           function.blocks.each do |block|
             block.instructions.each do |instr|
               validate_instruction(function, instr, defs, closed)
 
               case instr.opcode
-              when :loop_start
-                depth += 1
-                defs[instr.attributes[:index]] = depth
-              when :loop_end
-                drop_defs_at_depth(defs, closed, depth)
-                depth -= 1
-                raise ArgumentError, "LoopIR function #{function.name} has unbalanced loop_end" if depth.negative?
+              when :loop_start, :guard_start
+                scopes << [instr.opcode == :loop_start ? :loop_end : :guard_end, instr.rows]
+                defs[instr.attributes[:index]] = scopes.size if instr.opcode == :loop_start
+              when :loop_end, :guard_end
+                drop_defs_at_depth(defs, closed, scopes.size)
+                unless scopes.pop == [instr.opcode, instr.rows]
+                  raise ArgumentError, "LoopIR function #{function.name} has unbalanced #{instr.opcode} for #{instr.rows}"
+                end
               end
 
               if instr.result
-                defs[instr.result] = depth
+                defs[instr.result] = scopes.size
                 closed.delete(instr.result)
               end
             end
           end
 
-          raise ArgumentError, "LoopIR function #{function.name} has unclosed loops" unless depth.zero?
+          raise ArgumentError, "LoopIR function #{function.name} has unclosed loops or guards" unless scopes.empty?
           return if defs.key?(function.return_reg)
 
           raise ArgumentError, "LoopIR function #{function.name} returns undefined #{function.return_reg.inspect}"
@@ -110,6 +117,12 @@ module Kumi
           end
 
           case instr.opcode
+          when :table_read, :table_write
+            raise ArgumentError, "LoopIR #{instr.opcode} expects a table, keys and a value" if instr.inputs.size < 3
+          when :table_keys
+            raise ArgumentError, "LoopIR table_keys expects one table" unless instr.inputs.size == 1
+          when :guard_start
+            raise ArgumentError, "LoopIR guard expects a condition" unless instr.inputs.size == 1
           when :select
             raise ArgumentError, "LoopIR select expects 3 inputs" unless instr.inputs.size == 3
           when :make_object

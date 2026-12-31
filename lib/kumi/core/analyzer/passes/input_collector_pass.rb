@@ -94,34 +94,14 @@ module Kumi
               prefix = "  " * indent
               debug "#{prefix}[#{name}] (#{node.container})"
               node.child_steps = {}
-              (node.children || {}).each do |cname, child|
-                steps =
-                  case node.container
-                  when :hash, :object
-                    if child.container == :array
-                      [
-                        { kind: :property_access, key: cname.to_s },
-                        { kind: :array_loop,      axis: cname.to_s }
-                      ]
-                    else
-                      [{ kind: :property_access, key: cname.to_s }]
-                    end
-                  when :array
-                    if child.container == :array
-                      [
-                        { kind: :element_access },
-                        { kind: :array_loop, axis: cname.to_s }
-                      ]
-                    else
-                      [{ kind: :element_access }]
-                    end
-                  else
-                    raise Kumi::Core::Errors::CompilerBug, "unknown parent container #{node.container.inspect}"
-                  end
-
-                step_str = steps.map { |s| s[:kind] == :array_loop ? "loop(#{s[:axis]})" : s[:kind].to_s.split("_").first }.join(" → ")
-                debug "#{prefix}  └─ #{cname}: #{step_str}"
-                node.child_steps[cname.to_sym] = steps
+              (node.children || {}).each_key do |cname|
+                step = case node.container
+                       when :hash, :object then { kind: :property_access, key: cname.to_s }
+                       when :array then { kind: :element_access }
+                       else raise Errors::CompilerBug, "unknown parent container #{node.container.inspect}"
+                       end
+                debug "#{prefix}  └─ #{cname}: #{step[:kind]}"
+                node.child_steps[cname.to_sym] = [step.freeze].freeze
               end
 
               annotate_children!(node.children || {}, _errors, indent: indent + 1)

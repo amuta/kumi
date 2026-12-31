@@ -1,0 +1,38 @@
+(Root
+  inputs: [
+    (InputDeclaration :users :array
+      [
+        (InputDeclaration :user :hash
+          [
+            (InputDeclaration :name :string)
+            (InputDeclaration :uid :integer)
+            (InputDeclaration :gid :integer)
+          ]
+        )
+      ]
+    )
+  ]
+  values: [
+    (ValueDeclaration :by_gid
+      (CallExpression :distinct
+        (InputElementReference users.user.gid)
+      )
+    )
+    (ValueDeclaration :sizes
+      (CallExpression :count
+        (InputElementReference users.user.uid)
+      )
+    )
+    (ValueDeclaration :totals
+      (CallExpression :sum
+        (InputElementReference users.user.uid)
+      )
+    )
+    (ValueDeclaration :total_count
+      (CallExpression :sum
+        (DeclarationReference :sizes)
+      )
+    )
+  ]
+  traits: []
+)

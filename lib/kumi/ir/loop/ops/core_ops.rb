@@ -65,27 +65,41 @@ module Kumi
         class LoopStart < Node
           opcode :loop_start
 
-          def initialize(source:, axis:, index:, **kwargs)
+          def initialize(source:, rows:, index:, **kwargs)
             super(
               inputs: [source],
-              attributes: { axis: axis.to_sym, index: index },
+              rows: rows,
+              attributes: { index: index },
               effects: [Base::Effects::CONTROL],
               **kwargs
             )
           end
 
-          def axis = attributes[:axis]
           def index = attributes[:index]
         end
 
         class LoopEnd < Node
           opcode :loop_end
 
-          def initialize(axis:, **kwargs)
-            super(inputs: [], attributes: { axis: axis.to_sym }, effects: [Base::Effects::CONTROL], **kwargs)
+          def initialize(rows:, **kwargs)
+            super(inputs: [], rows: rows, effects: [Base::Effects::CONTROL], **kwargs)
           end
+        end
 
-          def axis = attributes[:axis]
+        class GuardStart < Node
+          opcode :guard_start
+
+          def initialize(condition:, rows:, **kwargs)
+            super(inputs: [condition], rows:, effects: [Base::Effects::CONTROL], **kwargs)
+          end
+        end
+
+        class GuardEnd < Node
+          opcode :guard_end
+
+          def initialize(rows:, **kwargs)
+            super(inputs: [], rows:, effects: [Base::Effects::CONTROL], **kwargs)
+          end
         end
 
         class ArrayInit < Node
@@ -150,6 +164,40 @@ module Kumi
           end
 
           def offset = attributes[:offset]
+        end
+
+        # A local ordered accumulator table. Composite keys are positional
+        # coordinates, scalar keys retain the value's original type.
+        class TableInit < Node
+          opcode :table_init
+
+          def initialize(**kwargs)
+            super(inputs: [], effects: [Base::Effects::MEMORY], **kwargs)
+          end
+        end
+
+        class TableRead < Node
+          opcode :table_read
+
+          def initialize(table:, keys:, fallback:, **kwargs)
+            super(inputs: [table, *keys, fallback], effects: [Base::Effects::MEMORY], **kwargs)
+          end
+        end
+
+        class TableWrite < Node
+          opcode :table_write
+
+          def initialize(table:, keys:, value:, **kwargs)
+            super(inputs: [table, *keys, value], effects: [Base::Effects::MEMORY], **kwargs)
+          end
+        end
+
+        class TableKeys < Node
+          opcode :table_keys
+
+          def initialize(table:, **kwargs)
+            super(inputs: [table], effects: [Base::Effects::MEMORY], **kwargs)
+          end
         end
 
         class AccInit < Node

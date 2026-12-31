@@ -1,53 +1,53 @@
 function order_subtotals:
-  %v1 = load_input [key=:orders, chain=[], plan_ref="orders"] [orders] -> array<hash>
-  %v2 = load_field (:v1) [field=:order, plan_ref="orders.order"] [orders] -> array<hash>
-  %v3 = load_field (:v2) [field=:items, plan_ref="orders.order.items"] [orders] -> array<hash>
-  %v4 = import_call (:v3) [fn_name=:subtotal, source_module="Kumi::TestSharedSchemas::Subtotal", mapping_keys=[:items]] [orders] -> integer
+  %v1 = load_input [key=:orders, chain=[], plan_ref="orders"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:order, plan_ref="orders.order"] orders -> hash
+  %v3 = load_field (:v2) [field=:items, plan_ref="orders.order.items"] orders -> array<hash>
+  %v4 = import_call (:v3) [fn_name=:subtotal, source_module="Kumi::TestSharedSchemas::Subtotal", mapping_keys=[:items], bindings={One => orders, items => orders.order.items, input_arguments: {items: orders.order.items}}] orders -> integer
 function order_with_shipping:
-  %v5 = decl_ref [name=:order_subtotals] [orders] -> integer
-  %v6 = load_input [key=:orders, chain=[], plan_ref="orders"] [orders] -> decimal
-  %v7 = load_field (:v6) [field=:order, plan_ref="orders.order"] [orders] -> decimal
-  %v8 = load_field (:v7) [field=:shipping_cost, plan_ref="orders.order.shipping_cost"] [orders] -> decimal
-  %v9 = map (:v5, :v8) [fn=:core.add] [orders] -> decimal
+  %v5 = decl_ref [name=:order_subtotals] orders -> integer
+  %v6 = load_input [key=:orders, chain=[], plan_ref="orders"] One -> array<hash>
+  %v7 = load_field (:v6) [field=:order, plan_ref="orders.order"] orders -> hash
+  %v8 = load_field (:v7) [field=:shipping_cost, plan_ref="orders.order.shipping_cost"] orders -> decimal
+  %v9 = map (:v5, :v8) [fn=:core.add] orders -> decimal
 function order_discounted:
-  %v10 = decl_ref [name=:order_with_shipping] [orders] -> decimal
-  %v11 = load_input [key=:global_discount_rate, chain=[], plan_ref="global_discount_rate"] [] -> decimal
-  %v12 = axis_broadcast (:v11) [from_axes=[], to_axes=[:orders]] [orders] -> decimal
-  %v13 = import_call (:v10, :v12) [fn_name=:discounted, source_module="Kumi::TestSharedSchemas::Discount", mapping_keys=[:price, :rate]] [orders] -> decimal
+  %v10 = decl_ref [name=:order_with_shipping] orders -> decimal
+  %v11 = load_input [key=:global_discount_rate, chain=[], plan_ref="global_discount_rate"] One -> decimal
+  %v12 = pull (:v11) [link=orders.parent] orders -> decimal
+  %v13 = import_call (:v10, :v12) [fn_name=:discounted, source_module="Kumi::TestSharedSchemas::Discount", mapping_keys=[:price, :rate], bindings={One => orders, input_arguments: {price: core.add(agg.sum(core.mul:string_repeat(orders.order.items.item.quantity, orders.order.items.item.unit_price)), orders.order.shipping_cost), rate: global_discount_rate}}] orders -> decimal
 function order_tax:
-  %v14 = decl_ref [name=:order_discounted] [orders] -> decimal
-  %v15 = import_call (:v14) [fn_name=:tax, source_module="Kumi::TestSharedSchemas::Tax", mapping_keys=[:amount]] [orders] -> decimal
+  %v14 = decl_ref [name=:order_discounted] orders -> decimal
+  %v15 = import_call (:v14) [fn_name=:tax, source_module="Kumi::TestSharedSchemas::Tax", mapping_keys=[:amount], bindings={One => orders, input_arguments: {amount: core.mul:string_repeat(core.add(agg.sum(core.mul:string_repeat(orders.order.items.item.quantity, orders.order.items.item.unit_price)), orders.order.shipping_cost), core.sub(1.0, global_discount_rate))}}] orders -> decimal
 function order_totals:
-  %v16 = decl_ref [name=:order_discounted] [orders] -> decimal
-  %v17 = decl_ref [name=:order_tax] [orders] -> decimal
-  %v18 = map (:v16, :v17) [fn=:core.add] [orders] -> decimal
+  %v16 = decl_ref [name=:order_discounted] orders -> decimal
+  %v17 = decl_ref [name=:order_tax] orders -> decimal
+  %v18 = map (:v16, :v17) [fn=:core.add] orders -> decimal
 function discount_per_order:
-  %v19 = decl_ref [name=:order_with_shipping] [orders] -> decimal
-  %v20 = decl_ref [name=:order_discounted] [orders] -> decimal
-  %v21 = map (:v19, :v20) [fn=:core.sub] [orders] -> decimal
+  %v19 = decl_ref [name=:order_with_shipping] orders -> decimal
+  %v20 = decl_ref [name=:order_discounted] orders -> decimal
+  %v21 = map (:v19, :v20) [fn=:core.sub] orders -> decimal
 function total_orders:
-  %v22 = load_input [key=:orders, chain=[], plan_ref="orders"] [orders] -> string
-  %v23 = load_field (:v22) [field=:order, plan_ref="orders.order"] [orders] -> string
-  %v24 = load_field (:v23) [field=:id, plan_ref="orders.order.id"] [orders] -> string
-  %v25 = reduce (:v24) [fn=:agg.count, over_axes=[:orders]] [] -> integer
+  %v22 = load_input [key=:orders, chain=[], plan_ref="orders"] One -> array<hash>
+  %v23 = load_field (:v22) [field=:order, plan_ref="orders.order"] orders -> hash
+  %v24 = load_field (:v23) [field=:id, plan_ref="orders.order.id"] orders -> string
+  %v25 = reduce (:v24) [fn=:agg.count, link=orders.parent] One -> integer
 function total_revenue:
-  %v26 = decl_ref [name=:order_totals] [orders] -> decimal
-  %v27 = reduce (:v26) [fn=:agg.sum, over_axes=[:orders]] [] -> decimal
+  %v26 = decl_ref [name=:order_totals] orders -> decimal
+  %v27 = reduce (:v26) [fn=:agg.sum, link=orders.parent] One -> decimal
 function total_tax_collected:
-  %v28 = decl_ref [name=:order_tax] [orders] -> decimal
-  %v29 = reduce (:v28) [fn=:agg.sum, over_axes=[:orders]] [] -> decimal
+  %v28 = decl_ref [name=:order_tax] orders -> decimal
+  %v29 = reduce (:v28) [fn=:agg.sum, link=orders.parent] One -> decimal
 function total_discount_given:
-  %v30 = decl_ref [name=:discount_per_order] [orders] -> decimal
-  %v31 = reduce (:v30) [fn=:agg.sum, over_axes=[:orders]] [] -> decimal
+  %v30 = decl_ref [name=:discount_per_order] orders -> decimal
+  %v31 = reduce (:v30) [fn=:agg.sum, link=orders.parent] One -> decimal
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:order_subtotals] [orders] -> integer
-  %joint_value_1 = decl_ref [name=:order_with_shipping] [orders] -> decimal
-  %joint_value_2 = decl_ref [name=:order_discounted] [orders] -> decimal
-  %joint_value_3 = decl_ref [name=:order_tax] [orders] -> decimal
-  %joint_value_4 = decl_ref [name=:order_totals] [orders] -> decimal
-  %joint_value_5 = decl_ref [name=:discount_per_order] [orders] -> decimal
-  %joint_value_6 = decl_ref [name=:total_orders] [] -> integer
-  %joint_value_7 = decl_ref [name=:total_revenue] [] -> decimal
-  %joint_value_8 = decl_ref [name=:total_tax_collected] [] -> decimal
-  %joint_value_9 = decl_ref [name=:total_discount_given] [] -> decimal
-  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5, :joint_value_6, :joint_value_7, :joint_value_8, :joint_value_9) [keys=[:order_subtotals, :order_with_shipping, :order_discounted, :order_tax, :order_totals, :discount_per_order, :total_orders, :total_revenue, :total_tax_collected, :total_discount_given]] [] -> hash
+  %joint_value_0 = decl_ref [name=:order_subtotals] orders -> integer
+  %joint_value_1 = decl_ref [name=:order_with_shipping] orders -> decimal
+  %joint_value_2 = decl_ref [name=:order_discounted] orders -> decimal
+  %joint_value_3 = decl_ref [name=:order_tax] orders -> decimal
+  %joint_value_4 = decl_ref [name=:order_totals] orders -> decimal
+  %joint_value_5 = decl_ref [name=:discount_per_order] orders -> decimal
+  %joint_value_6 = decl_ref [name=:total_orders] One -> integer
+  %joint_value_7 = decl_ref [name=:total_revenue] One -> decimal
+  %joint_value_8 = decl_ref [name=:total_tax_collected] One -> decimal
+  %joint_value_9 = decl_ref [name=:total_discount_given] One -> decimal
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5, :joint_value_6, :joint_value_7, :joint_value_8, :joint_value_9) [keys=[:order_subtotals, :order_with_shipping, :order_discounted, :order_tax, :order_totals, :discount_per_order, :total_orders, :total_revenue, :total_tax_collected, :total_discount_given]] One -> hash

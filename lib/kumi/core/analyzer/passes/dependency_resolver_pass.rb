@@ -9,15 +9,10 @@ module Kumi
           writes :dependencies, :dependents, :leaves
 
           # Enhanced edge with conditional flag and cascade metadata
-          class DependencyEdge
-            attr_reader :to, :type, :via, :conditional, :cascade_owner
-
+          DependencyEdge = Struct.new(:to, :type, :via, :conditional, :cascade_owner, keyword_init: true) do
             def initialize(to:, type:, via:, conditional: false, cascade_owner: nil)
-              @to = to
-              @type = type
-              @via = via
-              @conditional = conditional
-              @cascade_owner = cascade_owner
+              super
+              freeze
             end
           end
 
@@ -25,7 +20,6 @@ module Kumi
 
           def run(errors)
             definitions = get_state(:declarations)
-            input_meta = get_state(:input_metadata)
 
             dependency_graph = Hash.new { |h, k| h[k] = [] }
             reverse_dependencies = Hash.new { |h, k| h[k] = [] }
@@ -34,7 +28,7 @@ module Kumi
             each_decl do |decl|
               # Traverse the expression for each declaration, passing context down
               visit_with_context(decl.expression, { decl_name: decl.name }) do |node, context|
-                process_node(node, decl, dependency_graph, reverse_dependencies, leaf_map, definitions, input_meta, errors, context)
+                process_node(node, decl, dependency_graph, reverse_dependencies, leaf_map, definitions, errors, context)
               end
             end
 
@@ -48,7 +42,7 @@ module Kumi
 
           private
 
-          def process_node(node, decl, graph, reverse_deps, leaves, definitions, _input_meta, errors, context)
+          def process_node(node, decl, graph, reverse_deps, leaves, definitions, errors, context)
             case node
             when DeclarationReference
               report_error(errors, "undefined reference to `#{node.name}`", location: node.loc) unless definitions.key?(node.name)
@@ -60,13 +54,21 @@ module Kumi
               add_dependency_edge(graph, reverse_deps, decl.name, node.name, :ref, context[:via],
                                   conditional: conditional,
                                   cascade_owner: cascade_owner)
+            when CallExpression
+              # A named grouping can appear later in the source. Schedule it
+              # exactly like a referenced declaration, before its reductions.
+              target = node.opts&.[](:to)
+              target = target.value if target.is_a?(Literal)
+              if (target.is_a?(String) || target.is_a?(Symbol)) && definitions.key?(target.to_sym) &&
+                 !%i[one parent left right source].include?(target.to_sym)
+                add_dependency_edge(graph, reverse_deps, decl.name, target.to_sym, :ref, node.fn_name)
+              end
             when InputReference
               add_dependency_edge(graph, reverse_deps, decl.name, node.name, :key, context[:via])
               leaves[decl.name] << node
             when InputElementReference
               # adds the root input declaration as a dependency
-              root_input_declr_name = node.path.first
-              add_dependency_edge(graph, reverse_deps, decl.name, root_input_declr_name, :key, context[:via])
+              add_dependency_edge(graph, reverse_deps, decl.name, node.path.first, :key, context[:via])
             when ImportCall
               # Check that imported name exists
               imported_schemas = get_state(:imported_schemas) || {}
@@ -82,13 +84,7 @@ module Kumi
           end
 
           def add_dependency_edge(graph, reverse_deps, from, to, type, via, conditional: false, cascade_owner: nil)
-            edge = DependencyEdge.new(
-              to: to,
-              type: type,
-              via: via,
-              conditional: conditional,
-              cascade_owner: cascade_owner
-            )
+            edge = DependencyEdge.new(to:, type:, via:, conditional:, cascade_owner:)
             graph[from] << edge
             reverse_deps[to] << from
           end
@@ -101,21 +97,13 @@ module Kumi
 
             case node
             when CascadeExpression
-              node.cases[0..-1].each do |when_case|
-                if when_case.condition
-                  # Visit condition normally
-                  visit_with_context(when_case.condition, context, &block)
-                end
+              node.cases.each do |when_case|
+                visit_with_context(when_case.condition, context, &block)
                 # Visit result expressions as conditional dependencies
                 conditional_context = context.merge(in_cascade_branch: true, cascade_owner: context[:decl_name])
                 visit_with_context(when_case.result, conditional_context, &block)
               end
 
-              # Visit base case with conditional flag
-              # if node.cases.last
-              #   base_context = context.merge(in_cascade_base: true)
-              #   visit_with_context(node.cases.last.result, base_context, &block)
-              # end
             when CallExpression
               new_context = context.merge(via: node.fn_name)
               node.children.each { |child| visit_with_context(child, new_context, &block) }
@@ -125,10 +113,7 @@ module Kumi
           end
 
           def compute_transitive_closure(reverse_dependencies)
-            transitive = {}
-            all_keys = reverse_dependencies.keys
-
-            all_keys.each do |key|
+            reverse_dependencies.keys.to_h do |key|
               visited = Set.new
               to_visit = [key]
               dependents = Set.new
@@ -148,10 +133,8 @@ module Kumi
                 end
               end
 
-              transitive[key] = dependents.to_a
+              [key, dependents.to_a]
             end
-
-            transitive
           end
         end
       end

@@ -1,8 +1,8 @@
 (SNAST
   (VALUE double
     (Call :core.mul:numeric
-      (InputRef x.y.z key_chain=[]) :: [] -> integer
-      (Const 2) :: [] -> integer
-    ) :: [] -> integer
-  ) :: [] -> integer
+      (InputRef x.y.z key_chain=[]) :: One -> integer
+      (Const 2) :: One -> integer
+    ) :: One -> integer
+  ) :: One -> integer
 )

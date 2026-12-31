@@ -1,52 +1,52 @@
 function items_subtotal:
-  %v1 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> float
-  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] [items] -> float
-  %v3 = load_field (:v2) [field=:price, plan_ref="items.item.price"] [items] -> float
-  %v4 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> integer
-  %v5 = load_field (:v4) [field=:item, plan_ref="items.item"] [items] -> integer
-  %v6 = load_field (:v5) [field=:qty, plan_ref="items.item.qty"] [items] -> integer
-  %v7 = map (:v3, :v6) [fn=:core.mul:numeric] [items] -> float
+  %v1 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:item, plan_ref="items.item"] items -> hash
+  %v3 = load_field (:v2) [field=:price, plan_ref="items.item.price"] items -> float
+  %v4 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v5 = load_field (:v4) [field=:item, plan_ref="items.item"] items -> hash
+  %v6 = load_field (:v5) [field=:qty, plan_ref="items.item.qty"] items -> integer
+  %v7 = map (:v3, :v6) [fn=:core.mul:numeric] items -> float
 function items_discounted:
-  %v8 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> float
-  %v9 = load_field (:v8) [field=:item, plan_ref="items.item"] [items] -> float
-  %v10 = load_field (:v9) [field=:price, plan_ref="items.item.price"] [items] -> float
-  %v11 = constant [value=1.0] [] -> float
-  %v12 = load_input [key=:discount, chain=[], plan_ref="discount"] [] -> float
-  %v13 = map (:v11, :v12) [fn=:core.sub] [] -> float
-  %v14 = axis_broadcast (:v13) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v15 = map (:v10, :v14) [fn=:core.mul:numeric] [items] -> float
+  %v8 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v9 = load_field (:v8) [field=:item, plan_ref="items.item"] items -> hash
+  %v10 = load_field (:v9) [field=:price, plan_ref="items.item.price"] items -> float
+  %v11 = constant [value=1.0] One -> float
+  %v12 = load_input [key=:discount, chain=[], plan_ref="discount"] One -> float
+  %v13 = map (:v11, :v12) [fn=:core.sub] One -> float
+  %v14 = pull (:v13) [link=items.parent] items -> float
+  %v15 = map (:v10, :v14) [fn=:core.mul:numeric] items -> float
 function items_is_big:
-  %v16 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> float
-  %v17 = load_field (:v16) [field=:item, plan_ref="items.item"] [items] -> float
-  %v18 = load_field (:v17) [field=:price, plan_ref="items.item.price"] [items] -> float
-  %v19 = constant [value=100.0] [] -> float
-  %v20 = axis_broadcast (:v19) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v21 = map (:v18, :v20) [fn=:core.gt] [items] -> boolean
+  %v16 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v17 = load_field (:v16) [field=:item, plan_ref="items.item"] items -> hash
+  %v18 = load_field (:v17) [field=:price, plan_ref="items.item.price"] items -> float
+  %v19 = constant [value=100.0] One -> float
+  %v20 = pull (:v19) [link=items.parent] items -> float
+  %v21 = map (:v18, :v20) [fn=:core.gt] items -> boolean
 function items_effective:
-  %v22 = decl_ref [name=:items_is_big] [items] -> boolean
-  %v23 = decl_ref [name=:items_subtotal] [items] -> float
-  %v24 = constant [value=0.9] [] -> float
-  %v25 = axis_broadcast (:v24) [from_axes=[], to_axes=[:items]] [items] -> float
-  %v26 = map (:v23, :v25) [fn=:core.mul:numeric] [items] -> float
-  %v27 = decl_ref [name=:items_subtotal] [items] -> float
-  %v28 = select (:v22, :v26, :v27) [items] -> float
+  %v22 = decl_ref [name=:items_is_big] items -> boolean
+  %v23 = decl_ref [name=:items_subtotal] items -> float
+  %v24 = constant [value=0.9] One -> float
+  %v25 = pull (:v24) [link=items.parent] items -> float
+  %v26 = map (:v23, :v25) [fn=:core.mul:numeric] items -> float
+  %v27 = decl_ref [name=:items_subtotal] items -> float
+  %v28 = select (:v22, :v26, :v27) items -> float
 function total_qty:
-  %v29 = load_input [key=:items, chain=[], plan_ref="items"] [items] -> integer
-  %v30 = load_field (:v29) [field=:item, plan_ref="items.item"] [items] -> integer
-  %v31 = load_field (:v30) [field=:qty, plan_ref="items.item.qty"] [items] -> integer
-  %v32 = reduce (:v31) [fn=:agg.sum, over_axes=[:items]] [] -> integer
+  %v29 = load_input [key=:items, chain=[], plan_ref="items"] One -> array<hash>
+  %v30 = load_field (:v29) [field=:item, plan_ref="items.item"] items -> hash
+  %v31 = load_field (:v30) [field=:qty, plan_ref="items.item.qty"] items -> integer
+  %v32 = reduce (:v31) [fn=:agg.sum, link=items.parent] One -> integer
 function cart_total:
-  %v33 = decl_ref [name=:items_subtotal] [items] -> float
-  %v34 = reduce (:v33) [fn=:agg.sum, over_axes=[:items]] [] -> float
+  %v33 = decl_ref [name=:items_subtotal] items -> float
+  %v34 = reduce (:v33) [fn=:agg.sum, link=items.parent] One -> float
 function cart_total_effective:
-  %v35 = decl_ref [name=:items_effective] [items] -> float
-  %v36 = reduce (:v35) [fn=:agg.sum, over_axes=[:items]] [] -> float
+  %v35 = decl_ref [name=:items_effective] items -> float
+  %v36 = reduce (:v35) [fn=:agg.sum, link=items.parent] One -> float
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:items_subtotal] [items] -> float
-  %joint_value_1 = decl_ref [name=:items_discounted] [items] -> float
-  %joint_value_2 = decl_ref [name=:items_is_big] [items] -> boolean
-  %joint_value_3 = decl_ref [name=:items_effective] [items] -> float
-  %joint_value_4 = decl_ref [name=:total_qty] [] -> integer
-  %joint_value_5 = decl_ref [name=:cart_total] [] -> float
-  %joint_value_6 = decl_ref [name=:cart_total_effective] [] -> float
-  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5, :joint_value_6) [keys=[:items_subtotal, :items_discounted, :items_is_big, :items_effective, :total_qty, :cart_total, :cart_total_effective]] [] -> hash
+  %joint_value_0 = decl_ref [name=:items_subtotal] items -> float
+  %joint_value_1 = decl_ref [name=:items_discounted] items -> float
+  %joint_value_2 = decl_ref [name=:items_is_big] items -> boolean
+  %joint_value_3 = decl_ref [name=:items_effective] items -> float
+  %joint_value_4 = decl_ref [name=:total_qty] One -> integer
+  %joint_value_5 = decl_ref [name=:cart_total] One -> float
+  %joint_value_6 = decl_ref [name=:cart_total_effective] One -> float
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4, :joint_value_5, :joint_value_6) [keys=[:items_subtotal, :items_discounted, :items_is_big, :items_effective, :total_qty, :cart_total, :cart_total_effective]] One -> hash

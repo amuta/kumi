@@ -7,7 +7,7 @@ module Kumi
         module_function
 
         def default
-          @default ||= Kumi::IR::Passes::Pipeline.new(default_passes)
+          @default ||= Kumi::IR::Passes::Pipeline.new(default_passes.each(&:freeze)).freeze
         end
 
         def run(graph:, context: {})
@@ -18,7 +18,6 @@ module Kumi
           [
             Passes::DeclInlining.new,
             Passes::LoadDedup.new,
-            Passes::BroadcastSimplify.new,
             Passes::TupleFoldCanonicalization.new,
             Passes::CSE.new,
             Passes::StencilCSE.new,

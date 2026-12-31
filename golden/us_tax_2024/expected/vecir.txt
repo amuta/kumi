@@ -1,647 +1,635 @@
 function state_tax:
-  %v1 = load_input [key=:income, chain=[]] [] -> float
-  %v2 = load_input [key=:state_rate, chain=[]] [] -> float
-  %v3 = map (:v1, :v2) [fn=:core.mul:numeric] [] -> float
+  %v1 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v2 = load_input [key=:state_rate, chain=[], plan_ref="state_rate"] One -> float
+  %v3 = map (:v1, :v2) [fn=:core.mul:numeric] One -> float
 function local_tax:
-  %v4 = load_input [key=:income, chain=[]] [] -> float
-  %v5 = load_input [key=:local_rate, chain=[]] [] -> float
-  %v6 = map (:v4, :v5) [fn=:core.mul:numeric] [] -> float
+  %v4 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v5 = load_input [key=:local_rate, chain=[], plan_ref="local_rate"] One -> float
+  %v6 = map (:v4, :v5) [fn=:core.mul:numeric] One -> float
 function taxable:
-  %v7 = load_input [key=:income, chain=[]] [] -> float
-  %v8 = axis_broadcast (:v7) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v9 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v10 = load_field (:v9) [field=:status] [statuses] -> float
-  %v11 = load_field (:v10) [field=:std] [statuses] -> float
-  %v12 = map (:v8, :v11) [fn=:core.sub] [statuses] -> float
-  %v13 = constant [value=0] [] -> integer
-  %acc0 = map (:v12, :v13) [fn=:core.max] [statuses] -> float
+  %v7 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v8 = pull (:v7) [link=statuses.parent] statuses -> float
+  %v9 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v10 = load_field (:v9) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v11 = load_field (:v10) [field=:std, plan_ref="statuses.status.std"] statuses -> float
+  %v12 = map (:v8, :v11) [fn=:core.sub] statuses -> float
+  %v13 = constant [value=0] One -> integer
+  %v14 = pull (:v13) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v12, :v14) [fn=:core.max] statuses -> float
 function lo:
-  %v16 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v17 = load_field (:v16) [field=:status] [statuses, rates] -> float
-  %v18 = load_field (:v17) [field=:rates] [statuses, rates] -> float
-  %v19 = load_field (:v18) [field=:bracket] [statuses, rates] -> float
-  %v20 = load_field (:v19) [field=:lo] [statuses, rates] -> float
+  %v17 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v18 = load_field (:v17) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v19 = load_field (:v18) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v20 = load_field (:v19) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v21 = load_field (:v20) [field=:lo, plan_ref="statuses.status.rates.bracket.lo"] statuses.status.rates -> float
 function hi:
-  %v21 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v22 = load_field (:v21) [field=:status] [statuses, rates] -> float
-  %v23 = load_field (:v22) [field=:rates] [statuses, rates] -> float
-  %v24 = load_field (:v23) [field=:bracket] [statuses, rates] -> float
-  %v25 = load_field (:v24) [field=:hi] [statuses, rates] -> float
+  %v22 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v23 = load_field (:v22) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v24 = load_field (:v23) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v25 = load_field (:v24) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v26 = load_field (:v25) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
 function rate:
-  %v26 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v27 = load_field (:v26) [field=:status] [statuses, rates] -> float
-  %v28 = load_field (:v27) [field=:rates] [statuses, rates] -> float
-  %v29 = load_field (:v28) [field=:bracket] [statuses, rates] -> float
-  %v30 = load_field (:v29) [field=:rate] [statuses, rates] -> float
+  %v27 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v28 = load_field (:v27) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v29 = load_field (:v28) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v30 = load_field (:v29) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v31 = load_field (:v30) [field=:rate, plan_ref="statuses.status.rates.bracket.rate"] statuses.status.rates -> float
 function big_hi:
-  %v31 = constant [value=100000000000.0] [] -> float
+  %v32 = constant [value=100000000000.0] One -> float
 function hi_eff:
-  %v40 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v41 = load_field (:v40) [field=:status] [statuses, rates] -> float
-  %v42 = load_field (:v41) [field=:rates] [statuses, rates] -> float
-  %v43 = load_field (:v42) [field=:bracket] [statuses, rates] -> float
-  %v44 = load_field (:v43) [field=:hi] [statuses, rates] -> float
-  %v33 = constant [value=-1] [] -> integer
-  %v34 = axis_broadcast (:v33) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v35 = map (:v44, :v34) [fn=:core.eq] [statuses, rates] -> boolean
-  %v36 = constant [value=100000000000.0] [] -> float
-  %v38 = axis_broadcast (:v36) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v39 = select (:v35, :v38, :v44) [statuses, rates] -> float
+  %v41 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v42 = load_field (:v41) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v43 = load_field (:v42) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v44 = load_field (:v43) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v45 = load_field (:v44) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
+  %v34 = constant [value=-1] One -> integer
+  %v35 = pull (:v34) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v36 = map (:v45, :v35) [fn=:core.eq] statuses.status.rates -> boolean
+  %v37 = constant [value=100000000000.0] One -> float
+  %v38 = pull (:v37) [link=statuses.status.rates.parent.parent] statuses.status.rates -> float
+  %v40 = select (:v36, :v38, :v45) statuses.status.rates -> float
 function amt:
-  %v50 = load_input [key=:income, chain=[]] [] -> float
-  %v51 = axis_broadcast (:v50) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v52 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v53 = load_field (:v52) [field=:status] [statuses] -> float
-  %v54 = load_field (:v53) [field=:std] [statuses] -> float
-  %v55 = map (:v51, :v54) [fn=:core.sub] [statuses] -> float
-  %v56 = constant [value=0] [] -> integer
-  %acc0 = map (:v55, :v56) [fn=:core.max] [statuses] -> float
-  %v41 = axis_broadcast (:acc0) [from_axes=[:statuses], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v59 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v60 = load_field (:v59) [field=:status] [statuses, rates] -> float
-  %v61 = load_field (:v60) [field=:rates] [statuses, rates] -> float
-  %v62 = load_field (:v61) [field=:bracket] [statuses, rates] -> float
-  %v63 = load_field (:v62) [field=:lo] [statuses, rates] -> float
-  %v43 = map (:v41, :v63) [fn=:core.sub] [statuses, rates] -> float
-  %v45 = axis_broadcast (:v56) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v68 = load_field (:v62) [field=:hi] [statuses, rates] -> float
-  %v69 = constant [value=-1] [] -> integer
-  %v70 = axis_broadcast (:v69) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v71 = map (:v68, :v70) [fn=:core.eq] [statuses, rates] -> boolean
-  %v72 = constant [value=100000000000.0] [] -> float
-  %v73 = axis_broadcast (:v72) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v74 = select (:v71, :v73, :v68) [statuses, rates] -> float
-  %v48 = map (:v74, :v63) [fn=:core.sub] [statuses, rates] -> float
-  %v49 = map (:v43, :v45, :v48) [fn=:core.clamp] [statuses, rates] -> float
+  %v51 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v52 = pull (:v51) [link=statuses.parent] statuses -> float
+  %v53 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v54 = load_field (:v53) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v55 = load_field (:v54) [field=:std, plan_ref="statuses.status.std"] statuses -> float
+  %v56 = map (:v52, :v55) [fn=:core.sub] statuses -> float
+  %v57 = constant [value=0] One -> integer
+  %v58 = pull (:v57) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v56, :v58) [fn=:core.max] statuses -> float
+  %v42 = pull (:acc0) [link=statuses.status.rates.parent] statuses.status.rates -> float
+  %v63 = load_field (:v54) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v64 = load_field (:v63) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v65 = load_field (:v64) [field=:lo, plan_ref="statuses.status.rates.bracket.lo"] statuses.status.rates -> float
+  %v44 = map (:v42, :v65) [fn=:core.sub] statuses.status.rates -> float
+  %v46 = pull (:v57) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v70 = load_field (:v64) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
+  %v71 = constant [value=-1] One -> integer
+  %v72 = pull (:v71) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v73 = map (:v70, :v72) [fn=:core.eq] statuses.status.rates -> boolean
+  %v74 = constant [value=100000000000.0] One -> float
+  %v75 = pull (:v74) [link=statuses.status.rates.parent.parent] statuses.status.rates -> float
+  %v76 = select (:v73, :v75, :v70) statuses.status.rates -> float
+  %v49 = map (:v76, :v65) [fn=:core.sub] statuses.status.rates -> float
+  %v50 = map (:v44, :v46, :v49) [fn=:core.clamp] statuses.status.rates -> float
 function fed_tax:
-  %v54 = load_input [key=:income, chain=[]] [] -> float
-  %v55 = axis_broadcast (:v54) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v56 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v57 = load_field (:v56) [field=:status] [statuses] -> float
-  %v58 = load_field (:v57) [field=:std] [statuses] -> float
-  %v59 = map (:v55, :v58) [fn=:core.sub] [statuses] -> float
-  %v60 = constant [value=0] [] -> integer
-  %acc0 = map (:v59, :v60) [fn=:core.max] [statuses] -> float
-  %v63 = axis_broadcast (:acc0) [from_axes=[:statuses], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v64 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v65 = load_field (:v64) [field=:status] [statuses, rates] -> float
-  %v66 = load_field (:v65) [field=:rates] [statuses, rates] -> float
-  %v67 = load_field (:v66) [field=:bracket] [statuses, rates] -> float
-  %v68 = load_field (:v67) [field=:lo] [statuses, rates] -> float
-  %v69 = map (:v63, :v68) [fn=:core.sub] [statuses, rates] -> float
-  %v71 = axis_broadcast (:v60) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v76 = load_field (:v67) [field=:hi] [statuses, rates] -> float
-  %v77 = constant [value=-1] [] -> integer
-  %v78 = axis_broadcast (:v77) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v79 = map (:v76, :v78) [fn=:core.eq] [statuses, rates] -> boolean
-  %v80 = constant [value=100000000000.0] [] -> float
-  %v81 = axis_broadcast (:v80) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v82 = select (:v79, :v81, :v76) [statuses, rates] -> float
-  %v83 = map (:v82, :v68) [fn=:core.sub] [statuses, rates] -> float
-  %v84 = map (:v69, :v71, :v83) [fn=:core.clamp] [statuses, rates] -> float
-  %v89 = load_field (:v67) [field=:rate] [statuses, rates] -> float
-  %v52 = map (:v84, :v89) [fn=:core.mul:numeric] [statuses, rates] -> float
-  %v53 = reduce (:v52) [fn=:agg.sum, over_axes=[:rates]] [statuses] -> float
+  %v55 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v56 = pull (:v55) [link=statuses.parent] statuses -> float
+  %v57 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v58 = load_field (:v57) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v59 = load_field (:v58) [field=:std, plan_ref="statuses.status.std"] statuses -> float
+  %v60 = map (:v56, :v59) [fn=:core.sub] statuses -> float
+  %v61 = constant [value=0] One -> integer
+  %v62 = pull (:v61) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v60, :v62) [fn=:core.max] statuses -> float
+  %v65 = pull (:acc0) [link=statuses.status.rates.parent] statuses.status.rates -> float
+  %v68 = load_field (:v58) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v69 = load_field (:v68) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v70 = load_field (:v69) [field=:lo, plan_ref="statuses.status.rates.bracket.lo"] statuses.status.rates -> float
+  %v71 = map (:v65, :v70) [fn=:core.sub] statuses.status.rates -> float
+  %v73 = pull (:v61) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v78 = load_field (:v69) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
+  %v79 = constant [value=-1] One -> integer
+  %v80 = pull (:v79) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v81 = map (:v78, :v80) [fn=:core.eq] statuses.status.rates -> boolean
+  %v82 = constant [value=100000000000.0] One -> float
+  %v83 = pull (:v82) [link=statuses.status.rates.parent.parent] statuses.status.rates -> float
+  %v84 = select (:v81, :v83, :v78) statuses.status.rates -> float
+  %v85 = map (:v84, :v70) [fn=:core.sub] statuses.status.rates -> float
+  %v86 = map (:v71, :v73, :v85) [fn=:core.clamp] statuses.status.rates -> float
+  %v91 = load_field (:v69) [field=:rate, plan_ref="statuses.status.rates.bracket.rate"] statuses.status.rates -> float
+  %v53 = map (:v86, :v91) [fn=:core.mul:numeric] statuses.status.rates -> float
+  %v54 = reduce (:v53) [fn=:agg.sum, link=statuses.status.rates.parent] statuses -> float
 function in_br:
-  %v63 = load_input [key=:income, chain=[]] [] -> float
-  %v64 = axis_broadcast (:v63) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v65 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v66 = load_field (:v65) [field=:status] [statuses] -> float
-  %v67 = load_field (:v66) [field=:std] [statuses] -> float
-  %v68 = map (:v64, :v67) [fn=:core.sub] [statuses] -> float
-  %v69 = constant [value=0] [] -> integer
-  %acc0 = map (:v68, :v69) [fn=:core.max] [statuses] -> float
-  %v55 = axis_broadcast (:acc0) [from_axes=[:statuses], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v72 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v73 = load_field (:v72) [field=:status] [statuses, rates] -> float
-  %v74 = load_field (:v73) [field=:rates] [statuses, rates] -> float
-  %v75 = load_field (:v74) [field=:bracket] [statuses, rates] -> float
-  %v76 = load_field (:v75) [field=:lo] [statuses, rates] -> float
-  %v57 = map (:v55, :v76) [fn=:core.gte] [statuses, rates] -> boolean
-  %v81 = load_field (:v75) [field=:hi] [statuses, rates] -> float
-  %v82 = constant [value=-1] [] -> integer
-  %v83 = axis_broadcast (:v82) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v84 = map (:v81, :v83) [fn=:core.eq] [statuses, rates] -> boolean
-  %v85 = constant [value=100000000000.0] [] -> float
-  %v86 = axis_broadcast (:v85) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v87 = select (:v84, :v86, :v81) [statuses, rates] -> float
-  %v61 = map (:v55, :v87) [fn=:core.lt] [statuses, rates] -> boolean
-  %v62 = map (:v57, :v61) [fn=:core.and] [statuses, rates] -> boolean
+  %v64 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v65 = pull (:v64) [link=statuses.parent] statuses -> float
+  %v66 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v67 = load_field (:v66) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v68 = load_field (:v67) [field=:std, plan_ref="statuses.status.std"] statuses -> float
+  %v69 = map (:v65, :v68) [fn=:core.sub] statuses -> float
+  %v70 = constant [value=0] One -> integer
+  %v71 = pull (:v70) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v69, :v71) [fn=:core.max] statuses -> float
+  %v56 = pull (:acc0) [link=statuses.status.rates.parent] statuses.status.rates -> float
+  %v76 = load_field (:v67) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v77 = load_field (:v76) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v78 = load_field (:v77) [field=:lo, plan_ref="statuses.status.rates.bracket.lo"] statuses.status.rates -> float
+  %v58 = map (:v56, :v78) [fn=:core.gte] statuses.status.rates -> boolean
+  %v83 = load_field (:v77) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
+  %v84 = constant [value=-1] One -> integer
+  %v85 = pull (:v84) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v86 = map (:v83, :v85) [fn=:core.eq] statuses.status.rates -> boolean
+  %v87 = constant [value=100000000000.0] One -> float
+  %v88 = pull (:v87) [link=statuses.status.rates.parent.parent] statuses.status.rates -> float
+  %v89 = select (:v86, :v88, :v83) statuses.status.rates -> float
+  %v62 = map (:v56, :v89) [fn=:core.lt] statuses.status.rates -> boolean
+  %v63 = map (:v58, :v62) [fn=:core.and] statuses.status.rates -> boolean
 function fed_marg:
-  %v69 = load_input [key=:income, chain=[]] [] -> float
-  %v70 = axis_broadcast (:v69) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v71 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v72 = load_field (:v71) [field=:status] [statuses] -> float
-  %v73 = load_field (:v72) [field=:std] [statuses] -> float
-  %v74 = map (:v70, :v73) [fn=:core.sub] [statuses] -> float
-  %v75 = constant [value=0] [] -> integer
-  %acc0 = map (:v74, :v75) [fn=:core.max] [statuses] -> float
-  %v78 = axis_broadcast (:acc0) [from_axes=[:statuses], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v79 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v80 = load_field (:v79) [field=:status] [statuses, rates] -> float
-  %v81 = load_field (:v80) [field=:rates] [statuses, rates] -> float
-  %v82 = load_field (:v81) [field=:bracket] [statuses, rates] -> float
-  %v83 = load_field (:v82) [field=:lo] [statuses, rates] -> float
-  %v84 = map (:v78, :v83) [fn=:core.gte] [statuses, rates] -> boolean
-  %v90 = load_field (:v82) [field=:hi] [statuses, rates] -> float
-  %v91 = constant [value=-1] [] -> integer
-  %v92 = axis_broadcast (:v91) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v93 = map (:v90, :v92) [fn=:core.eq] [statuses, rates] -> boolean
-  %v94 = constant [value=100000000000.0] [] -> float
-  %v95 = axis_broadcast (:v94) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v96 = select (:v93, :v95, :v90) [statuses, rates] -> float
-  %v97 = map (:v78, :v96) [fn=:core.lt] [statuses, rates] -> boolean
-  %v98 = map (:v84, :v97) [fn=:core.and] [statuses, rates] -> boolean
-  %v103 = load_field (:v82) [field=:rate] [statuses, rates] -> float
-  %v66 = axis_broadcast (:v75) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v67 = select (:v98, :v103, :v66) [statuses, rates] -> float
-  %v68 = reduce (:v67) [fn=:agg.sum, over_axes=[:rates]] [statuses] -> float
+  %v68 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v69 = load_field (:v68) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v70 = load_field (:v69) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v71 = load_field (:v70) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v72 = load_field (:v71) [field=:rate, plan_ref="statuses.status.rates.bracket.rate"] statuses.status.rates -> float
+  %v73 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v74 = pull (:v73) [link=statuses.parent] statuses -> float
+  %v77 = load_field (:v69) [field=:std, plan_ref="statuses.status.std"] statuses -> float
+  %v78 = map (:v74, :v77) [fn=:core.sub] statuses -> float
+  %v79 = constant [value=0] One -> integer
+  %v80 = pull (:v79) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v78, :v80) [fn=:core.max] statuses -> float
+  %v83 = pull (:acc0) [link=statuses.status.rates.parent] statuses.status.rates -> float
+  %v88 = load_field (:v71) [field=:lo, plan_ref="statuses.status.rates.bracket.lo"] statuses.status.rates -> float
+  %v89 = map (:v83, :v88) [fn=:core.gte] statuses.status.rates -> boolean
+  %v95 = load_field (:v71) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
+  %v96 = constant [value=-1] One -> integer
+  %v97 = pull (:v96) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v98 = map (:v95, :v97) [fn=:core.eq] statuses.status.rates -> boolean
+  %v99 = constant [value=100000000000.0] One -> float
+  %v100 = pull (:v99) [link=statuses.status.rates.parent.parent] statuses.status.rates -> float
+  %v101 = select (:v98, :v100, :v95) statuses.status.rates -> float
+  %v102 = map (:v83, :v101) [fn=:core.lt] statuses.status.rates -> boolean
+  %v103 = map (:v89, :v102) [fn=:core.and] statuses.status.rates -> boolean
+  %v66 = pull (:v72, :v103) [link=Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))).source] Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))) -> float
+  %v67 = reduce (:v66) [fn=:agg.sum, link=Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))).source.parent] statuses -> float
 function fed_eff:
-  %v76 = load_input [key=:income, chain=[]] [] -> float
-  %v77 = axis_broadcast (:v76) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v78 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v79 = load_field (:v78) [field=:status] [statuses] -> float
-  %v80 = load_field (:v79) [field=:std] [statuses] -> float
-  %v81 = map (:v77, :v80) [fn=:core.sub] [statuses] -> float
-  %v82 = constant [value=0] [] -> integer
-  %acc0 = map (:v81, :v82) [fn=:core.max] [statuses] -> float
-  %v85 = axis_broadcast (:acc0) [from_axes=[:statuses], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v86 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v87 = load_field (:v86) [field=:status] [statuses, rates] -> float
-  %v88 = load_field (:v87) [field=:rates] [statuses, rates] -> float
-  %v89 = load_field (:v88) [field=:bracket] [statuses, rates] -> float
-  %v90 = load_field (:v89) [field=:lo] [statuses, rates] -> float
-  %v91 = map (:v85, :v90) [fn=:core.sub] [statuses, rates] -> float
-  %v93 = axis_broadcast (:v82) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v98 = load_field (:v89) [field=:hi] [statuses, rates] -> float
-  %v99 = constant [value=-1] [] -> integer
-  %v100 = axis_broadcast (:v99) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v101 = map (:v98, :v100) [fn=:core.eq] [statuses, rates] -> boolean
-  %v102 = constant [value=100000000000.0] [] -> float
-  %v103 = axis_broadcast (:v102) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v104 = select (:v101, :v103, :v98) [statuses, rates] -> float
-  %v105 = map (:v104, :v90) [fn=:core.sub] [statuses, rates] -> float
-  %v106 = map (:v91, :v93, :v105) [fn=:core.clamp] [statuses, rates] -> float
-  %v111 = load_field (:v89) [field=:rate] [statuses, rates] -> float
-  %v112 = map (:v106, :v111) [fn=:core.mul:numeric] [statuses, rates] -> float
-  %v113 = reduce (:v112) [fn=:agg.sum, over_axes=[:rates]] [statuses] -> float
-  %v71 = constant [value=1.0] [] -> float
-  %acc1 = map (:v76, :v71) [fn=:core.max] [] -> float
-  %v74 = axis_broadcast (:acc1) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v75 = map (:v113, :v74) [fn=:core.div] [statuses] -> float
+  %v75 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v76 = pull (:v75) [link=statuses.parent] statuses -> float
+  %v77 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v78 = load_field (:v77) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v79 = load_field (:v78) [field=:std, plan_ref="statuses.status.std"] statuses -> float
+  %v80 = map (:v76, :v79) [fn=:core.sub] statuses -> float
+  %v81 = constant [value=0] One -> integer
+  %v82 = pull (:v81) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v80, :v82) [fn=:core.max] statuses -> float
+  %v85 = pull (:acc0) [link=statuses.status.rates.parent] statuses.status.rates -> float
+  %v88 = load_field (:v78) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v89 = load_field (:v88) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v90 = load_field (:v89) [field=:lo, plan_ref="statuses.status.rates.bracket.lo"] statuses.status.rates -> float
+  %v91 = map (:v85, :v90) [fn=:core.sub] statuses.status.rates -> float
+  %v93 = pull (:v81) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v98 = load_field (:v89) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
+  %v99 = constant [value=-1] One -> integer
+  %v100 = pull (:v99) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v101 = map (:v98, :v100) [fn=:core.eq] statuses.status.rates -> boolean
+  %v102 = constant [value=100000000000.0] One -> float
+  %v103 = pull (:v102) [link=statuses.status.rates.parent.parent] statuses.status.rates -> float
+  %v104 = select (:v101, :v103, :v98) statuses.status.rates -> float
+  %v105 = map (:v104, :v90) [fn=:core.sub] statuses.status.rates -> float
+  %v106 = map (:v91, :v93, :v105) [fn=:core.clamp] statuses.status.rates -> float
+  %v111 = load_field (:v89) [field=:rate, plan_ref="statuses.status.rates.bracket.rate"] statuses.status.rates -> float
+  %v112 = map (:v106, :v111) [fn=:core.mul:numeric] statuses.status.rates -> float
+  %v113 = reduce (:v112) [fn=:agg.sum, link=statuses.status.rates.parent] statuses -> float
+  %v70 = constant [value=1.0] One -> float
+  %acc1 = map (:v75, :v70) [fn=:core.max] One -> float
+  %v73 = pull (:acc1) [link=statuses.parent] statuses -> float
+  %v74 = map (:v113, :v73) [fn=:core.div] statuses -> float
 function ss_wage_base:
-  %v76 = constant [value=168600.0] [] -> float
+  %v75 = constant [value=168600.0] One -> float
 function ss_rate:
-  %v77 = constant [value=0.062] [] -> float
+  %v76 = constant [value=0.062] One -> float
 function ss_tax:
-  %v78 = load_input [key=:income, chain=[]] [] -> float
-  %v79 = constant [value=168600.0] [] -> float
-  %acc0 = map (:v78, :v79) [fn=:core.min] [] -> float
-  %v82 = constant [value=0.062] [] -> float
-  %v83 = map (:acc0, :v82) [fn=:core.mul:numeric] [] -> float
+  %v77 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v78 = constant [value=168600.0] One -> float
+  %acc0 = map (:v77, :v78) [fn=:core.min] One -> float
+  %v81 = constant [value=0.062] One -> float
+  %v82 = map (:acc0, :v81) [fn=:core.mul:numeric] One -> float
 function med_base_rate:
-  %v84 = constant [value=0.0145] [] -> float
+  %v83 = constant [value=0.0145] One -> float
 function med_tax:
-  %v85 = load_input [key=:income, chain=[]] [] -> float
-  %v86 = constant [value=0.0145] [] -> float
-  %v87 = map (:v85, :v86) [fn=:core.mul:numeric] [] -> float
+  %v84 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v85 = constant [value=0.0145] One -> float
+  %v86 = map (:v84, :v85) [fn=:core.mul:numeric] One -> float
 function addl_med_rate:
-  %v88 = constant [value=0.009] [] -> float
+  %v87 = constant [value=0.009] One -> float
 function addl_med_tax:
-  %v89 = load_input [key=:income, chain=[]] [] -> float
-  %v90 = axis_broadcast (:v89) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v91 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v92 = load_field (:v91) [field=:status] [statuses] -> float
-  %v93 = load_field (:v92) [field=:addl_threshold] [statuses] -> float
-  %v94 = map (:v90, :v93) [fn=:core.sub] [statuses] -> float
-  %v95 = constant [value=0] [] -> integer
-  %acc0 = map (:v94, :v95) [fn=:core.max] [statuses] -> float
-  %v98 = constant [value=0.009] [] -> float
-  %v99 = axis_broadcast (:v98) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v100 = map (:acc0, :v99) [fn=:core.mul:numeric] [statuses] -> float
+  %v88 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v89 = pull (:v88) [link=statuses.parent] statuses -> float
+  %v90 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v91 = load_field (:v90) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v92 = load_field (:v91) [field=:addl_threshold, plan_ref="statuses.status.addl_threshold"] statuses -> float
+  %v93 = map (:v89, :v92) [fn=:core.sub] statuses -> float
+  %v94 = constant [value=0] One -> integer
+  %v95 = pull (:v94) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v93, :v95) [fn=:core.max] statuses -> float
+  %v98 = constant [value=0.009] One -> float
+  %v99 = pull (:v98) [link=statuses.parent] statuses -> float
+  %v100 = map (:acc0, :v99) [fn=:core.mul:numeric] statuses -> float
 function fica_tax:
-  %v107 = load_input [key=:income, chain=[]] [] -> float
-  %v108 = constant [value=168600.0] [] -> float
-  %acc0 = map (:v107, :v108) [fn=:core.min] [] -> float
-  %v111 = constant [value=0.062] [] -> float
-  %v112 = map (:acc0, :v111) [fn=:core.mul:numeric] [] -> float
-  %v114 = constant [value=0.0145] [] -> float
-  %v115 = map (:v107, :v114) [fn=:core.mul:numeric] [] -> float
-  %v103 = map (:v112, :v115) [fn=:core.add] [] -> float
-  %v104 = axis_broadcast (:v103) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v117 = axis_broadcast (:v107) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v118 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v119 = load_field (:v118) [field=:status] [statuses] -> float
-  %v120 = load_field (:v119) [field=:addl_threshold] [statuses] -> float
-  %v121 = map (:v117, :v120) [fn=:core.sub] [statuses] -> float
-  %v122 = constant [value=0] [] -> integer
-  %acc1 = map (:v121, :v122) [fn=:core.max] [statuses] -> float
-  %v125 = constant [value=0.009] [] -> float
-  %v126 = axis_broadcast (:v125) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v127 = map (:acc1, :v126) [fn=:core.mul:numeric] [statuses] -> float
-  %v106 = map (:v104, :v127) [fn=:core.add] [statuses] -> float
+  %v107 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v108 = constant [value=168600.0] One -> float
+  %acc0 = map (:v107, :v108) [fn=:core.min] One -> float
+  %v111 = constant [value=0.062] One -> float
+  %v112 = map (:acc0, :v111) [fn=:core.mul:numeric] One -> float
+  %v114 = constant [value=0.0145] One -> float
+  %v115 = map (:v107, :v114) [fn=:core.mul:numeric] One -> float
+  %v103 = map (:v112, :v115) [fn=:core.add] One -> float
+  %v104 = pull (:v103) [link=statuses.parent] statuses -> float
+  %v117 = pull (:v107) [link=statuses.parent] statuses -> float
+  %v118 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v119 = load_field (:v118) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v120 = load_field (:v119) [field=:addl_threshold, plan_ref="statuses.status.addl_threshold"] statuses -> float
+  %v121 = map (:v117, :v120) [fn=:core.sub] statuses -> float
+  %v122 = constant [value=0] One -> integer
+  %v123 = pull (:v122) [link=statuses.parent] statuses -> integer
+  %acc1 = map (:v121, :v123) [fn=:core.max] statuses -> float
+  %v126 = constant [value=0.009] One -> float
+  %v127 = pull (:v126) [link=statuses.parent] statuses -> float
+  %v128 = map (:acc1, :v127) [fn=:core.mul:numeric] statuses -> float
+  %v106 = map (:v104, :v128) [fn=:core.add] statuses -> float
 function fica_eff:
-  %v114 = load_input [key=:income, chain=[]] [] -> float
-  %v115 = constant [value=168600.0] [] -> float
-  %acc0 = map (:v114, :v115) [fn=:core.min] [] -> float
-  %v118 = constant [value=0.062] [] -> float
-  %v119 = map (:acc0, :v118) [fn=:core.mul:numeric] [] -> float
-  %v121 = constant [value=0.0145] [] -> float
-  %v122 = map (:v114, :v121) [fn=:core.mul:numeric] [] -> float
-  %v123 = map (:v119, :v122) [fn=:core.add] [] -> float
-  %v124 = axis_broadcast (:v123) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v126 = axis_broadcast (:v114) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v127 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v128 = load_field (:v127) [field=:status] [statuses] -> float
-  %v129 = load_field (:v128) [field=:addl_threshold] [statuses] -> float
-  %v130 = map (:v126, :v129) [fn=:core.sub] [statuses] -> float
-  %v131 = constant [value=0] [] -> integer
-  %acc1 = map (:v130, :v131) [fn=:core.max] [statuses] -> float
-  %v134 = constant [value=0.009] [] -> float
-  %v135 = axis_broadcast (:v134) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v136 = map (:acc1, :v135) [fn=:core.mul:numeric] [statuses] -> float
-  %v137 = map (:v124, :v136) [fn=:core.add] [statuses] -> float
-  %v109 = constant [value=1.0] [] -> float
-  %acc2 = map (:v114, :v109) [fn=:core.max] [] -> float
-  %v112 = axis_broadcast (:acc2) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v113 = map (:v137, :v112) [fn=:core.div] [statuses] -> float
+  %v114 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v115 = constant [value=168600.0] One -> float
+  %acc0 = map (:v114, :v115) [fn=:core.min] One -> float
+  %v118 = constant [value=0.062] One -> float
+  %v119 = map (:acc0, :v118) [fn=:core.mul:numeric] One -> float
+  %v121 = constant [value=0.0145] One -> float
+  %v122 = map (:v114, :v121) [fn=:core.mul:numeric] One -> float
+  %v123 = map (:v119, :v122) [fn=:core.add] One -> float
+  %v124 = pull (:v123) [link=statuses.parent] statuses -> float
+  %v126 = pull (:v114) [link=statuses.parent] statuses -> float
+  %v127 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v128 = load_field (:v127) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v129 = load_field (:v128) [field=:addl_threshold, plan_ref="statuses.status.addl_threshold"] statuses -> float
+  %v130 = map (:v126, :v129) [fn=:core.sub] statuses -> float
+  %v131 = constant [value=0] One -> integer
+  %v132 = pull (:v131) [link=statuses.parent] statuses -> integer
+  %acc1 = map (:v130, :v132) [fn=:core.max] statuses -> float
+  %v135 = constant [value=0.009] One -> float
+  %v136 = pull (:v135) [link=statuses.parent] statuses -> float
+  %v137 = map (:acc1, :v136) [fn=:core.mul:numeric] statuses -> float
+  %v138 = map (:v124, :v137) [fn=:core.add] statuses -> float
+  %v109 = constant [value=1.0] One -> float
+  %acc2 = map (:v114, :v109) [fn=:core.max] One -> float
+  %v112 = pull (:acc2) [link=statuses.parent] statuses -> float
+  %v113 = map (:v138, :v112) [fn=:core.div] statuses -> float
 function total_tax:
-  %v123 = load_input [key=:income, chain=[]] [] -> float
-  %v124 = axis_broadcast (:v123) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v125 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v126 = load_field (:v125) [field=:status] [statuses] -> float
-  %v127 = load_field (:v126) [field=:std] [statuses] -> float
-  %v128 = map (:v124, :v127) [fn=:core.sub] [statuses] -> float
-  %v129 = constant [value=0] [] -> integer
-  %acc0 = map (:v128, :v129) [fn=:core.max] [statuses] -> float
-  %v132 = axis_broadcast (:acc0) [from_axes=[:statuses], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v133 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v134 = load_field (:v133) [field=:status] [statuses, rates] -> float
-  %v135 = load_field (:v134) [field=:rates] [statuses, rates] -> float
-  %v136 = load_field (:v135) [field=:bracket] [statuses, rates] -> float
-  %v137 = load_field (:v136) [field=:lo] [statuses, rates] -> float
-  %v138 = map (:v132, :v137) [fn=:core.sub] [statuses, rates] -> float
-  %v140 = axis_broadcast (:v129) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v145 = load_field (:v136) [field=:hi] [statuses, rates] -> float
-  %v146 = constant [value=-1] [] -> integer
-  %v147 = axis_broadcast (:v146) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v148 = map (:v145, :v147) [fn=:core.eq] [statuses, rates] -> boolean
-  %v149 = constant [value=100000000000.0] [] -> float
-  %v150 = axis_broadcast (:v149) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v151 = select (:v148, :v150, :v145) [statuses, rates] -> float
-  %v152 = map (:v151, :v137) [fn=:core.sub] [statuses, rates] -> float
-  %v153 = map (:v138, :v140, :v152) [fn=:core.clamp] [statuses, rates] -> float
-  %v158 = load_field (:v136) [field=:rate] [statuses, rates] -> float
-  %v159 = map (:v153, :v158) [fn=:core.mul:numeric] [statuses, rates] -> float
-  %v160 = reduce (:v159) [fn=:agg.sum, over_axes=[:rates]] [statuses] -> float
-  %v162 = constant [value=168600.0] [] -> float
-  %acc1 = map (:v123, :v162) [fn=:core.min] [] -> float
-  %v165 = constant [value=0.062] [] -> float
-  %v166 = map (:acc1, :v165) [fn=:core.mul:numeric] [] -> float
-  %v168 = constant [value=0.0145] [] -> float
-  %v169 = map (:v123, :v168) [fn=:core.mul:numeric] [] -> float
-  %v170 = map (:v166, :v169) [fn=:core.add] [] -> float
-  %v171 = axis_broadcast (:v170) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v176 = load_field (:v126) [field=:addl_threshold] [statuses] -> float
-  %v177 = map (:v124, :v176) [fn=:core.sub] [statuses] -> float
-  %acc2 = map (:v177, :v129) [fn=:core.max] [statuses] -> float
-  %v181 = constant [value=0.009] [] -> float
-  %v182 = axis_broadcast (:v181) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v183 = map (:acc2, :v182) [fn=:core.mul:numeric] [statuses] -> float
-  %v184 = map (:v171, :v183) [fn=:core.add] [statuses] -> float
-  %v116 = map (:v160, :v184) [fn=:core.add] [statuses] -> float
-  %v186 = load_input [key=:state_rate, chain=[]] [] -> float
-  %v187 = map (:v123, :v186) [fn=:core.mul:numeric] [] -> float
-  %v118 = axis_broadcast (:v187) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v119 = map (:v116, :v118) [fn=:core.add] [statuses] -> float
-  %v189 = load_input [key=:local_rate, chain=[]] [] -> float
-  %v190 = map (:v123, :v189) [fn=:core.mul:numeric] [] -> float
-  %v121 = axis_broadcast (:v190) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v122 = map (:v119, :v121) [fn=:core.add] [statuses] -> float
+  %v123 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v124 = pull (:v123) [link=statuses.parent] statuses -> float
+  %v125 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v126 = load_field (:v125) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v127 = load_field (:v126) [field=:std, plan_ref="statuses.status.std"] statuses -> float
+  %v128 = map (:v124, :v127) [fn=:core.sub] statuses -> float
+  %v129 = constant [value=0] One -> integer
+  %v130 = pull (:v129) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v128, :v130) [fn=:core.max] statuses -> float
+  %v133 = pull (:acc0) [link=statuses.status.rates.parent] statuses.status.rates -> float
+  %v136 = load_field (:v126) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v137 = load_field (:v136) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v138 = load_field (:v137) [field=:lo, plan_ref="statuses.status.rates.bracket.lo"] statuses.status.rates -> float
+  %v139 = map (:v133, :v138) [fn=:core.sub] statuses.status.rates -> float
+  %v141 = pull (:v129) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v146 = load_field (:v137) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
+  %v147 = constant [value=-1] One -> integer
+  %v148 = pull (:v147) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v149 = map (:v146, :v148) [fn=:core.eq] statuses.status.rates -> boolean
+  %v150 = constant [value=100000000000.0] One -> float
+  %v151 = pull (:v150) [link=statuses.status.rates.parent.parent] statuses.status.rates -> float
+  %v152 = select (:v149, :v151, :v146) statuses.status.rates -> float
+  %v153 = map (:v152, :v138) [fn=:core.sub] statuses.status.rates -> float
+  %v154 = map (:v139, :v141, :v153) [fn=:core.clamp] statuses.status.rates -> float
+  %v159 = load_field (:v137) [field=:rate, plan_ref="statuses.status.rates.bracket.rate"] statuses.status.rates -> float
+  %v160 = map (:v154, :v159) [fn=:core.mul:numeric] statuses.status.rates -> float
+  %v161 = reduce (:v160) [fn=:agg.sum, link=statuses.status.rates.parent] statuses -> float
+  %v163 = constant [value=168600.0] One -> float
+  %acc1 = map (:v123, :v163) [fn=:core.min] One -> float
+  %v166 = constant [value=0.062] One -> float
+  %v167 = map (:acc1, :v166) [fn=:core.mul:numeric] One -> float
+  %v169 = constant [value=0.0145] One -> float
+  %v170 = map (:v123, :v169) [fn=:core.mul:numeric] One -> float
+  %v171 = map (:v167, :v170) [fn=:core.add] One -> float
+  %v172 = pull (:v171) [link=statuses.parent] statuses -> float
+  %v177 = load_field (:v126) [field=:addl_threshold, plan_ref="statuses.status.addl_threshold"] statuses -> float
+  %v178 = map (:v124, :v177) [fn=:core.sub] statuses -> float
+  %acc2 = map (:v178, :v130) [fn=:core.max] statuses -> float
+  %v183 = constant [value=0.009] One -> float
+  %v184 = pull (:v183) [link=statuses.parent] statuses -> float
+  %v185 = map (:acc2, :v184) [fn=:core.mul:numeric] statuses -> float
+  %v186 = map (:v172, :v185) [fn=:core.add] statuses -> float
+  %v116 = map (:v161, :v186) [fn=:core.add] statuses -> float
+  %v188 = load_input [key=:state_rate, chain=[], plan_ref="state_rate"] One -> float
+  %v189 = map (:v123, :v188) [fn=:core.mul:numeric] One -> float
+  %v118 = pull (:v189) [link=statuses.parent] statuses -> float
+  %v119 = map (:v116, :v118) [fn=:core.add] statuses -> float
+  %v191 = load_input [key=:local_rate, chain=[], plan_ref="local_rate"] One -> float
+  %v192 = map (:v123, :v191) [fn=:core.mul:numeric] One -> float
+  %v121 = pull (:v192) [link=statuses.parent] statuses -> float
+  %v122 = map (:v119, :v121) [fn=:core.add] statuses -> float
 function total_eff:
-  %v130 = load_input [key=:income, chain=[]] [] -> float
-  %v131 = axis_broadcast (:v130) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v132 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v133 = load_field (:v132) [field=:status] [statuses] -> float
-  %v134 = load_field (:v133) [field=:std] [statuses] -> float
-  %v135 = map (:v131, :v134) [fn=:core.sub] [statuses] -> float
-  %v136 = constant [value=0] [] -> integer
-  %acc0 = map (:v135, :v136) [fn=:core.max] [statuses] -> float
-  %v139 = axis_broadcast (:acc0) [from_axes=[:statuses], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v140 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v141 = load_field (:v140) [field=:status] [statuses, rates] -> float
-  %v142 = load_field (:v141) [field=:rates] [statuses, rates] -> float
-  %v143 = load_field (:v142) [field=:bracket] [statuses, rates] -> float
-  %v144 = load_field (:v143) [field=:lo] [statuses, rates] -> float
-  %v145 = map (:v139, :v144) [fn=:core.sub] [statuses, rates] -> float
-  %v147 = axis_broadcast (:v136) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v152 = load_field (:v143) [field=:hi] [statuses, rates] -> float
-  %v153 = constant [value=-1] [] -> integer
-  %v154 = axis_broadcast (:v153) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v155 = map (:v152, :v154) [fn=:core.eq] [statuses, rates] -> boolean
-  %v156 = constant [value=100000000000.0] [] -> float
-  %v157 = axis_broadcast (:v156) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v158 = select (:v155, :v157, :v152) [statuses, rates] -> float
-  %v159 = map (:v158, :v144) [fn=:core.sub] [statuses, rates] -> float
-  %v160 = map (:v145, :v147, :v159) [fn=:core.clamp] [statuses, rates] -> float
-  %v165 = load_field (:v143) [field=:rate] [statuses, rates] -> float
-  %v166 = map (:v160, :v165) [fn=:core.mul:numeric] [statuses, rates] -> float
-  %v167 = reduce (:v166) [fn=:agg.sum, over_axes=[:rates]] [statuses] -> float
-  %v169 = constant [value=168600.0] [] -> float
-  %acc1 = map (:v130, :v169) [fn=:core.min] [] -> float
-  %v172 = constant [value=0.062] [] -> float
-  %v173 = map (:acc1, :v172) [fn=:core.mul:numeric] [] -> float
-  %v175 = constant [value=0.0145] [] -> float
-  %v176 = map (:v130, :v175) [fn=:core.mul:numeric] [] -> float
-  %v177 = map (:v173, :v176) [fn=:core.add] [] -> float
-  %v178 = axis_broadcast (:v177) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v183 = load_field (:v133) [field=:addl_threshold] [statuses] -> float
-  %v184 = map (:v131, :v183) [fn=:core.sub] [statuses] -> float
-  %acc2 = map (:v184, :v136) [fn=:core.max] [statuses] -> float
-  %v188 = constant [value=0.009] [] -> float
-  %v189 = axis_broadcast (:v188) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v190 = map (:acc2, :v189) [fn=:core.mul:numeric] [statuses] -> float
-  %v191 = map (:v178, :v190) [fn=:core.add] [statuses] -> float
-  %v192 = map (:v167, :v191) [fn=:core.add] [statuses] -> float
-  %v194 = load_input [key=:state_rate, chain=[]] [] -> float
-  %v195 = map (:v130, :v194) [fn=:core.mul:numeric] [] -> float
-  %v196 = axis_broadcast (:v195) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v197 = map (:v192, :v196) [fn=:core.add] [statuses] -> float
-  %v199 = load_input [key=:local_rate, chain=[]] [] -> float
-  %v200 = map (:v130, :v199) [fn=:core.mul:numeric] [] -> float
-  %v201 = axis_broadcast (:v200) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v202 = map (:v197, :v201) [fn=:core.add] [statuses] -> float
-  %v125 = constant [value=1.0] [] -> float
-  %acc3 = map (:v130, :v125) [fn=:core.max] [] -> float
-  %v128 = axis_broadcast (:acc3) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v129 = map (:v202, :v128) [fn=:core.div] [statuses] -> float
+  %v130 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v131 = pull (:v130) [link=statuses.parent] statuses -> float
+  %v132 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v133 = load_field (:v132) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v134 = load_field (:v133) [field=:std, plan_ref="statuses.status.std"] statuses -> float
+  %v135 = map (:v131, :v134) [fn=:core.sub] statuses -> float
+  %v136 = constant [value=0] One -> integer
+  %v137 = pull (:v136) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v135, :v137) [fn=:core.max] statuses -> float
+  %v140 = pull (:acc0) [link=statuses.status.rates.parent] statuses.status.rates -> float
+  %v143 = load_field (:v133) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v144 = load_field (:v143) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v145 = load_field (:v144) [field=:lo, plan_ref="statuses.status.rates.bracket.lo"] statuses.status.rates -> float
+  %v146 = map (:v140, :v145) [fn=:core.sub] statuses.status.rates -> float
+  %v148 = pull (:v136) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v153 = load_field (:v144) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
+  %v154 = constant [value=-1] One -> integer
+  %v155 = pull (:v154) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v156 = map (:v153, :v155) [fn=:core.eq] statuses.status.rates -> boolean
+  %v157 = constant [value=100000000000.0] One -> float
+  %v158 = pull (:v157) [link=statuses.status.rates.parent.parent] statuses.status.rates -> float
+  %v159 = select (:v156, :v158, :v153) statuses.status.rates -> float
+  %v160 = map (:v159, :v145) [fn=:core.sub] statuses.status.rates -> float
+  %v161 = map (:v146, :v148, :v160) [fn=:core.clamp] statuses.status.rates -> float
+  %v166 = load_field (:v144) [field=:rate, plan_ref="statuses.status.rates.bracket.rate"] statuses.status.rates -> float
+  %v167 = map (:v161, :v166) [fn=:core.mul:numeric] statuses.status.rates -> float
+  %v168 = reduce (:v167) [fn=:agg.sum, link=statuses.status.rates.parent] statuses -> float
+  %v170 = constant [value=168600.0] One -> float
+  %acc1 = map (:v130, :v170) [fn=:core.min] One -> float
+  %v173 = constant [value=0.062] One -> float
+  %v174 = map (:acc1, :v173) [fn=:core.mul:numeric] One -> float
+  %v176 = constant [value=0.0145] One -> float
+  %v177 = map (:v130, :v176) [fn=:core.mul:numeric] One -> float
+  %v178 = map (:v174, :v177) [fn=:core.add] One -> float
+  %v179 = pull (:v178) [link=statuses.parent] statuses -> float
+  %v184 = load_field (:v133) [field=:addl_threshold, plan_ref="statuses.status.addl_threshold"] statuses -> float
+  %v185 = map (:v131, :v184) [fn=:core.sub] statuses -> float
+  %acc2 = map (:v185, :v137) [fn=:core.max] statuses -> float
+  %v190 = constant [value=0.009] One -> float
+  %v191 = pull (:v190) [link=statuses.parent] statuses -> float
+  %v192 = map (:acc2, :v191) [fn=:core.mul:numeric] statuses -> float
+  %v193 = map (:v179, :v192) [fn=:core.add] statuses -> float
+  %v194 = map (:v168, :v193) [fn=:core.add] statuses -> float
+  %v196 = load_input [key=:state_rate, chain=[], plan_ref="state_rate"] One -> float
+  %v197 = map (:v130, :v196) [fn=:core.mul:numeric] One -> float
+  %v198 = pull (:v197) [link=statuses.parent] statuses -> float
+  %v199 = map (:v194, :v198) [fn=:core.add] statuses -> float
+  %v201 = load_input [key=:local_rate, chain=[], plan_ref="local_rate"] One -> float
+  %v202 = map (:v130, :v201) [fn=:core.mul:numeric] One -> float
+  %v203 = pull (:v202) [link=statuses.parent] statuses -> float
+  %v204 = map (:v199, :v203) [fn=:core.add] statuses -> float
+  %v125 = constant [value=1.0] One -> float
+  %acc3 = map (:v130, :v125) [fn=:core.max] One -> float
+  %v128 = pull (:acc3) [link=statuses.parent] statuses -> float
+  %v129 = map (:v204, :v128) [fn=:core.div] statuses -> float
 function after_tax:
-  %v130 = load_input [key=:income, chain=[]] [] -> float
-  %v131 = axis_broadcast (:v130) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v136 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v137 = load_field (:v136) [field=:status] [statuses] -> float
-  %v138 = load_field (:v137) [field=:std] [statuses] -> float
-  %v139 = map (:v131, :v138) [fn=:core.sub] [statuses] -> float
-  %v140 = constant [value=0] [] -> integer
-  %acc0 = map (:v139, :v140) [fn=:core.max] [statuses] -> float
-  %v143 = axis_broadcast (:acc0) [from_axes=[:statuses], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v144 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v145 = load_field (:v144) [field=:status] [statuses, rates] -> float
-  %v146 = load_field (:v145) [field=:rates] [statuses, rates] -> float
-  %v147 = load_field (:v146) [field=:bracket] [statuses, rates] -> float
-  %v148 = load_field (:v147) [field=:lo] [statuses, rates] -> float
-  %v149 = map (:v143, :v148) [fn=:core.sub] [statuses, rates] -> float
-  %v151 = axis_broadcast (:v140) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v156 = load_field (:v147) [field=:hi] [statuses, rates] -> float
-  %v157 = constant [value=-1] [] -> integer
-  %v158 = axis_broadcast (:v157) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v159 = map (:v156, :v158) [fn=:core.eq] [statuses, rates] -> boolean
-  %v160 = constant [value=100000000000.0] [] -> float
-  %v161 = axis_broadcast (:v160) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v162 = select (:v159, :v161, :v156) [statuses, rates] -> float
-  %v163 = map (:v162, :v148) [fn=:core.sub] [statuses, rates] -> float
-  %v164 = map (:v149, :v151, :v163) [fn=:core.clamp] [statuses, rates] -> float
-  %v169 = load_field (:v147) [field=:rate] [statuses, rates] -> float
-  %v170 = map (:v164, :v169) [fn=:core.mul:numeric] [statuses, rates] -> float
-  %v171 = reduce (:v170) [fn=:agg.sum, over_axes=[:rates]] [statuses] -> float
-  %v173 = constant [value=168600.0] [] -> float
-  %acc1 = map (:v130, :v173) [fn=:core.min] [] -> float
-  %v176 = constant [value=0.062] [] -> float
-  %v177 = map (:acc1, :v176) [fn=:core.mul:numeric] [] -> float
-  %v179 = constant [value=0.0145] [] -> float
-  %v180 = map (:v130, :v179) [fn=:core.mul:numeric] [] -> float
-  %v181 = map (:v177, :v180) [fn=:core.add] [] -> float
-  %v182 = axis_broadcast (:v181) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v187 = load_field (:v137) [field=:addl_threshold] [statuses] -> float
-  %v188 = map (:v131, :v187) [fn=:core.sub] [statuses] -> float
-  %acc2 = map (:v188, :v140) [fn=:core.max] [statuses] -> float
-  %v192 = constant [value=0.009] [] -> float
-  %v193 = axis_broadcast (:v192) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v194 = map (:acc2, :v193) [fn=:core.mul:numeric] [statuses] -> float
-  %v195 = map (:v182, :v194) [fn=:core.add] [statuses] -> float
-  %v196 = map (:v171, :v195) [fn=:core.add] [statuses] -> float
-  %v198 = load_input [key=:state_rate, chain=[]] [] -> float
-  %v199 = map (:v130, :v198) [fn=:core.mul:numeric] [] -> float
-  %v200 = axis_broadcast (:v199) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v201 = map (:v196, :v200) [fn=:core.add] [statuses] -> float
-  %v203 = load_input [key=:local_rate, chain=[]] [] -> float
-  %v204 = map (:v130, :v203) [fn=:core.mul:numeric] [] -> float
-  %v205 = axis_broadcast (:v204) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v206 = map (:v201, :v205) [fn=:core.add] [statuses] -> float
-  %v133 = map (:v131, :v206) [fn=:core.sub] [statuses] -> float
+  %v130 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v131 = pull (:v130) [link=statuses.parent] statuses -> float
+  %v136 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v137 = load_field (:v136) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v138 = load_field (:v137) [field=:std, plan_ref="statuses.status.std"] statuses -> float
+  %v139 = map (:v131, :v138) [fn=:core.sub] statuses -> float
+  %v140 = constant [value=0] One -> integer
+  %v141 = pull (:v140) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v139, :v141) [fn=:core.max] statuses -> float
+  %v144 = pull (:acc0) [link=statuses.status.rates.parent] statuses.status.rates -> float
+  %v147 = load_field (:v137) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v148 = load_field (:v147) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v149 = load_field (:v148) [field=:lo, plan_ref="statuses.status.rates.bracket.lo"] statuses.status.rates -> float
+  %v150 = map (:v144, :v149) [fn=:core.sub] statuses.status.rates -> float
+  %v152 = pull (:v140) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v157 = load_field (:v148) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
+  %v158 = constant [value=-1] One -> integer
+  %v159 = pull (:v158) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v160 = map (:v157, :v159) [fn=:core.eq] statuses.status.rates -> boolean
+  %v161 = constant [value=100000000000.0] One -> float
+  %v162 = pull (:v161) [link=statuses.status.rates.parent.parent] statuses.status.rates -> float
+  %v163 = select (:v160, :v162, :v157) statuses.status.rates -> float
+  %v164 = map (:v163, :v149) [fn=:core.sub] statuses.status.rates -> float
+  %v165 = map (:v150, :v152, :v164) [fn=:core.clamp] statuses.status.rates -> float
+  %v170 = load_field (:v148) [field=:rate, plan_ref="statuses.status.rates.bracket.rate"] statuses.status.rates -> float
+  %v171 = map (:v165, :v170) [fn=:core.mul:numeric] statuses.status.rates -> float
+  %v172 = reduce (:v171) [fn=:agg.sum, link=statuses.status.rates.parent] statuses -> float
+  %v174 = constant [value=168600.0] One -> float
+  %acc1 = map (:v130, :v174) [fn=:core.min] One -> float
+  %v177 = constant [value=0.062] One -> float
+  %v178 = map (:acc1, :v177) [fn=:core.mul:numeric] One -> float
+  %v180 = constant [value=0.0145] One -> float
+  %v181 = map (:v130, :v180) [fn=:core.mul:numeric] One -> float
+  %v182 = map (:v178, :v181) [fn=:core.add] One -> float
+  %v183 = pull (:v182) [link=statuses.parent] statuses -> float
+  %v188 = load_field (:v137) [field=:addl_threshold, plan_ref="statuses.status.addl_threshold"] statuses -> float
+  %v189 = map (:v131, :v188) [fn=:core.sub] statuses -> float
+  %acc2 = map (:v189, :v141) [fn=:core.max] statuses -> float
+  %v194 = constant [value=0.009] One -> float
+  %v195 = pull (:v194) [link=statuses.parent] statuses -> float
+  %v196 = map (:acc2, :v195) [fn=:core.mul:numeric] statuses -> float
+  %v197 = map (:v183, :v196) [fn=:core.add] statuses -> float
+  %v198 = map (:v172, :v197) [fn=:core.add] statuses -> float
+  %v200 = load_input [key=:state_rate, chain=[], plan_ref="state_rate"] One -> float
+  %v201 = map (:v130, :v200) [fn=:core.mul:numeric] One -> float
+  %v202 = pull (:v201) [link=statuses.parent] statuses -> float
+  %v203 = map (:v198, :v202) [fn=:core.add] statuses -> float
+  %v205 = load_input [key=:local_rate, chain=[], plan_ref="local_rate"] One -> float
+  %v206 = map (:v130, :v205) [fn=:core.mul:numeric] One -> float
+  %v207 = pull (:v206) [link=statuses.parent] statuses -> float
+  %v208 = map (:v203, :v207) [fn=:core.add] statuses -> float
+  %v133 = map (:v131, :v208) [fn=:core.sub] statuses -> float
 function take_home:
-  %v138 = load_input [key=:income, chain=[]] [] -> float
-  %v139 = axis_broadcast (:v138) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v142 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v143 = load_field (:v142) [field=:status] [statuses] -> float
-  %v144 = load_field (:v143) [field=:std] [statuses] -> float
-  %v145 = map (:v139, :v144) [fn=:core.sub] [statuses] -> float
-  %v146 = constant [value=0] [] -> integer
-  %acc0 = map (:v145, :v146) [fn=:core.max] [statuses] -> float
-  %v149 = axis_broadcast (:acc0) [from_axes=[:statuses], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v150 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v151 = load_field (:v150) [field=:status] [statuses, rates] -> float
-  %v152 = load_field (:v151) [field=:rates] [statuses, rates] -> float
-  %v153 = load_field (:v152) [field=:bracket] [statuses, rates] -> float
-  %v154 = load_field (:v153) [field=:lo] [statuses, rates] -> float
-  %v155 = map (:v149, :v154) [fn=:core.sub] [statuses, rates] -> float
-  %v157 = axis_broadcast (:v146) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v162 = load_field (:v153) [field=:hi] [statuses, rates] -> float
-  %v163 = constant [value=-1] [] -> integer
-  %v164 = axis_broadcast (:v163) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v165 = map (:v162, :v164) [fn=:core.eq] [statuses, rates] -> boolean
-  %v166 = constant [value=100000000000.0] [] -> float
-  %v167 = axis_broadcast (:v166) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v168 = select (:v165, :v167, :v162) [statuses, rates] -> float
-  %v169 = map (:v168, :v154) [fn=:core.sub] [statuses, rates] -> float
-  %v170 = map (:v155, :v157, :v169) [fn=:core.clamp] [statuses, rates] -> float
-  %v175 = load_field (:v153) [field=:rate] [statuses, rates] -> float
-  %v176 = map (:v170, :v175) [fn=:core.mul:numeric] [statuses, rates] -> float
-  %v177 = reduce (:v176) [fn=:agg.sum, over_axes=[:rates]] [statuses] -> float
-  %v179 = constant [value=168600.0] [] -> float
-  %acc1 = map (:v138, :v179) [fn=:core.min] [] -> float
-  %v182 = constant [value=0.062] [] -> float
-  %v183 = map (:acc1, :v182) [fn=:core.mul:numeric] [] -> float
-  %v185 = constant [value=0.0145] [] -> float
-  %v186 = map (:v138, :v185) [fn=:core.mul:numeric] [] -> float
-  %v187 = map (:v183, :v186) [fn=:core.add] [] -> float
-  %v188 = axis_broadcast (:v187) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v193 = load_field (:v143) [field=:addl_threshold] [statuses] -> float
-  %v194 = map (:v139, :v193) [fn=:core.sub] [statuses] -> float
-  %acc2 = map (:v194, :v146) [fn=:core.max] [statuses] -> float
-  %v198 = constant [value=0.009] [] -> float
-  %v199 = axis_broadcast (:v198) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v200 = map (:acc2, :v199) [fn=:core.mul:numeric] [statuses] -> float
-  %v201 = map (:v188, :v200) [fn=:core.add] [statuses] -> float
-  %v202 = map (:v177, :v201) [fn=:core.add] [statuses] -> float
-  %v204 = load_input [key=:state_rate, chain=[]] [] -> float
-  %v205 = map (:v138, :v204) [fn=:core.mul:numeric] [] -> float
-  %v206 = axis_broadcast (:v205) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v207 = map (:v202, :v206) [fn=:core.add] [statuses] -> float
-  %v209 = load_input [key=:local_rate, chain=[]] [] -> float
-  %v210 = map (:v138, :v209) [fn=:core.mul:numeric] [] -> float
-  %v211 = axis_broadcast (:v210) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v212 = map (:v207, :v211) [fn=:core.add] [statuses] -> float
-  %v213 = map (:v139, :v212) [fn=:core.sub] [statuses] -> float
-  %v135 = load_input [key=:retirement_contrib, chain=[]] [] -> float
-  %v136 = axis_broadcast (:v135) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v137 = map (:v213, :v136) [fn=:core.sub] [statuses] -> float
+  %v138 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v139 = pull (:v138) [link=statuses.parent] statuses -> float
+  %v142 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v143 = load_field (:v142) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v144 = load_field (:v143) [field=:std, plan_ref="statuses.status.std"] statuses -> float
+  %v145 = map (:v139, :v144) [fn=:core.sub] statuses -> float
+  %v146 = constant [value=0] One -> integer
+  %v147 = pull (:v146) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v145, :v147) [fn=:core.max] statuses -> float
+  %v150 = pull (:acc0) [link=statuses.status.rates.parent] statuses.status.rates -> float
+  %v153 = load_field (:v143) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v154 = load_field (:v153) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v155 = load_field (:v154) [field=:lo, plan_ref="statuses.status.rates.bracket.lo"] statuses.status.rates -> float
+  %v156 = map (:v150, :v155) [fn=:core.sub] statuses.status.rates -> float
+  %v158 = pull (:v146) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v163 = load_field (:v154) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
+  %v164 = constant [value=-1] One -> integer
+  %v165 = pull (:v164) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v166 = map (:v163, :v165) [fn=:core.eq] statuses.status.rates -> boolean
+  %v167 = constant [value=100000000000.0] One -> float
+  %v168 = pull (:v167) [link=statuses.status.rates.parent.parent] statuses.status.rates -> float
+  %v169 = select (:v166, :v168, :v163) statuses.status.rates -> float
+  %v170 = map (:v169, :v155) [fn=:core.sub] statuses.status.rates -> float
+  %v171 = map (:v156, :v158, :v170) [fn=:core.clamp] statuses.status.rates -> float
+  %v176 = load_field (:v154) [field=:rate, plan_ref="statuses.status.rates.bracket.rate"] statuses.status.rates -> float
+  %v177 = map (:v171, :v176) [fn=:core.mul:numeric] statuses.status.rates -> float
+  %v178 = reduce (:v177) [fn=:agg.sum, link=statuses.status.rates.parent] statuses -> float
+  %v180 = constant [value=168600.0] One -> float
+  %acc1 = map (:v138, :v180) [fn=:core.min] One -> float
+  %v183 = constant [value=0.062] One -> float
+  %v184 = map (:acc1, :v183) [fn=:core.mul:numeric] One -> float
+  %v186 = constant [value=0.0145] One -> float
+  %v187 = map (:v138, :v186) [fn=:core.mul:numeric] One -> float
+  %v188 = map (:v184, :v187) [fn=:core.add] One -> float
+  %v189 = pull (:v188) [link=statuses.parent] statuses -> float
+  %v194 = load_field (:v143) [field=:addl_threshold, plan_ref="statuses.status.addl_threshold"] statuses -> float
+  %v195 = map (:v139, :v194) [fn=:core.sub] statuses -> float
+  %acc2 = map (:v195, :v147) [fn=:core.max] statuses -> float
+  %v200 = constant [value=0.009] One -> float
+  %v201 = pull (:v200) [link=statuses.parent] statuses -> float
+  %v202 = map (:acc2, :v201) [fn=:core.mul:numeric] statuses -> float
+  %v203 = map (:v189, :v202) [fn=:core.add] statuses -> float
+  %v204 = map (:v178, :v203) [fn=:core.add] statuses -> float
+  %v206 = load_input [key=:state_rate, chain=[], plan_ref="state_rate"] One -> float
+  %v207 = map (:v138, :v206) [fn=:core.mul:numeric] One -> float
+  %v208 = pull (:v207) [link=statuses.parent] statuses -> float
+  %v209 = map (:v204, :v208) [fn=:core.add] statuses -> float
+  %v211 = load_input [key=:local_rate, chain=[], plan_ref="local_rate"] One -> float
+  %v212 = map (:v138, :v211) [fn=:core.mul:numeric] One -> float
+  %v213 = pull (:v212) [link=statuses.parent] statuses -> float
+  %v214 = map (:v209, :v213) [fn=:core.add] statuses -> float
+  %v215 = map (:v139, :v214) [fn=:core.sub] statuses -> float
+  %v135 = load_input [key=:retirement_contrib, chain=[], plan_ref="retirement_contrib"] One -> float
+  %v136 = pull (:v135) [link=statuses.parent] statuses -> float
+  %v137 = map (:v215, :v136) [fn=:core.sub] statuses -> float
 function summary:
-  %v138 = load_input [key=:statuses, chain=[]] [statuses] -> string
-  %v139 = load_field (:v138) [field=:status] [statuses] -> string
-  %v140 = load_field (:v139) [field=:name] [statuses] -> string
-  %v163 = load_input [key=:income, chain=[]] [] -> float
-  %v164 = axis_broadcast (:v163) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v165 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v166 = load_field (:v165) [field=:status] [statuses] -> float
-  %v167 = load_field (:v166) [field=:std] [statuses] -> float
-  %v168 = map (:v164, :v167) [fn=:core.sub] [statuses] -> float
-  %v169 = constant [value=0] [] -> integer
-  %acc0 = map (:v168, :v169) [fn=:core.max] [statuses] -> float
-  %v172 = axis_broadcast (:acc0) [from_axes=[:statuses], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v173 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v174 = load_field (:v173) [field=:status] [statuses, rates] -> float
-  %v175 = load_field (:v174) [field=:rates] [statuses, rates] -> float
-  %v176 = load_field (:v175) [field=:bracket] [statuses, rates] -> float
-  %v177 = load_field (:v176) [field=:lo] [statuses, rates] -> float
-  %v178 = map (:v172, :v177) [fn=:core.gte] [statuses, rates] -> boolean
-  %v184 = load_field (:v176) [field=:hi] [statuses, rates] -> float
-  %v185 = constant [value=-1] [] -> integer
-  %v186 = axis_broadcast (:v185) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v187 = map (:v184, :v186) [fn=:core.eq] [statuses, rates] -> boolean
-  %v188 = constant [value=100000000000.0] [] -> float
-  %v189 = axis_broadcast (:v188) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v190 = select (:v187, :v189, :v184) [statuses, rates] -> float
-  %v191 = map (:v172, :v190) [fn=:core.lt] [statuses, rates] -> boolean
-  %v192 = map (:v178, :v191) [fn=:core.and] [statuses, rates] -> boolean
-  %v197 = load_field (:v176) [field=:rate] [statuses, rates] -> float
-  %v199 = axis_broadcast (:v169) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v200 = select (:v192, :v197, :v199) [statuses, rates] -> float
-  %v201 = reduce (:v200) [fn=:agg.sum, over_axes=[:rates]] [statuses] -> float
-  %v203 = map (:v172, :v177) [fn=:core.sub] [statuses, rates] -> float
-  %v206 = map (:v190, :v177) [fn=:core.sub] [statuses, rates] -> float
-  %v207 = map (:v203, :v199, :v206) [fn=:core.clamp] [statuses, rates] -> float
-  %v208 = map (:v207, :v197) [fn=:core.mul:numeric] [statuses, rates] -> float
-  %v209 = reduce (:v208) [fn=:agg.sum, over_axes=[:rates]] [statuses] -> float
-  %v211 = constant [value=1.0] [] -> float
-  %acc1 = map (:v163, :v211) [fn=:core.max] [] -> float
-  %v214 = axis_broadcast (:acc1) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v215 = map (:v209, :v214) [fn=:core.div] [statuses] -> float
-  %v144 = make_object (:v201, :v215, :v209) [keys=[:marginal, :effective, :tax]] [statuses] -> hash
-  %v217 = constant [value=168600.0] [] -> float
-  %acc2 = map (:v163, :v217) [fn=:core.min] [] -> float
-  %v220 = constant [value=0.062] [] -> float
-  %v221 = map (:acc2, :v220) [fn=:core.mul:numeric] [] -> float
-  %v223 = constant [value=0.0145] [] -> float
-  %v224 = map (:v163, :v223) [fn=:core.mul:numeric] [] -> float
-  %v225 = map (:v221, :v224) [fn=:core.add] [] -> float
-  %v226 = axis_broadcast (:v225) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v231 = load_field (:v166) [field=:addl_threshold] [statuses] -> float
-  %v232 = map (:v164, :v231) [fn=:core.sub] [statuses] -> float
-  %acc3 = map (:v232, :v169) [fn=:core.max] [statuses] -> float
-  %v236 = constant [value=0.009] [] -> float
-  %v237 = axis_broadcast (:v236) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v238 = map (:acc3, :v237) [fn=:core.mul:numeric] [statuses] -> float
-  %v239 = map (:v226, :v238) [fn=:core.add] [statuses] -> float
-  %v245 = map (:v239, :v214) [fn=:core.div] [statuses] -> float
-  %v147 = make_object (:v245, :v239) [keys=[:effective, :tax]] [statuses] -> hash
-  %v148 = load_input [key=:state_rate, chain=[]] [] -> float
-  %v248 = map (:v163, :v148) [fn=:core.mul:numeric] [] -> float
-  %v151 = make_object (:v148, :v148, :v248) [keys=[:marginal, :effective, :tax]] [] -> hash
-  %v152 = load_input [key=:local_rate, chain=[]] [] -> float
-  %v251 = map (:v163, :v152) [fn=:core.mul:numeric] [] -> float
-  %v155 = make_object (:v152, :v152, :v251) [keys=[:marginal, :effective, :tax]] [] -> hash
-  %v252 = map (:v209, :v239) [fn=:core.add] [statuses] -> float
-  %v253 = axis_broadcast (:v248) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v254 = map (:v252, :v253) [fn=:core.add] [statuses] -> float
-  %v255 = axis_broadcast (:v251) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v256 = map (:v254, :v255) [fn=:core.add] [statuses] -> float
-  %v262 = map (:v256, :v214) [fn=:core.div] [statuses] -> float
-  %v158 = make_object (:v262, :v256) [keys=[:effective, :tax]] [statuses] -> hash
-  %v265 = map (:v164, :v256) [fn=:core.sub] [statuses] -> float
-  %v160 = load_input [key=:retirement_contrib, chain=[]] [] -> float
-  %v267 = axis_broadcast (:v160) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v268 = map (:v265, :v267) [fn=:core.sub] [statuses] -> float
-  %vec_tmp1 = axis_broadcast (:v151) [from_axes=[], to_axes=[:statuses]] [statuses] -> hash
-  %vec_tmp2 = axis_broadcast (:v155) [from_axes=[], to_axes=[:statuses]] [statuses] -> hash
-  %v162 = make_object (:v140, :v144, :v147, :vec_tmp1, :vec_tmp2, :v158, :v265, :v267, :v268) [keys=[:filing_status, :federal, :fica, :state, :local, :total, :after_tax, :retirement_contrib, :take_home]] [statuses] -> hash
+  %v138 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v139 = load_field (:v138) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v140 = load_field (:v139) [field=:name, plan_ref="statuses.status.name"] statuses -> string
+  %v168 = load_field (:v139) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v169 = load_field (:v168) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v170 = load_field (:v169) [field=:rate, plan_ref="statuses.status.rates.bracket.rate"] statuses.status.rates -> float
+  %v171 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v172 = pull (:v171) [link=statuses.parent] statuses -> float
+  %v175 = load_field (:v139) [field=:std, plan_ref="statuses.status.std"] statuses -> float
+  %v176 = map (:v172, :v175) [fn=:core.sub] statuses -> float
+  %v177 = constant [value=0] One -> integer
+  %v178 = pull (:v177) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v176, :v178) [fn=:core.max] statuses -> float
+  %v181 = pull (:acc0) [link=statuses.status.rates.parent] statuses.status.rates -> float
+  %v186 = load_field (:v169) [field=:lo, plan_ref="statuses.status.rates.bracket.lo"] statuses.status.rates -> float
+  %v187 = map (:v181, :v186) [fn=:core.gte] statuses.status.rates -> boolean
+  %v193 = load_field (:v169) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
+  %v194 = constant [value=-1] One -> integer
+  %v195 = pull (:v194) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v196 = map (:v193, :v195) [fn=:core.eq] statuses.status.rates -> boolean
+  %v197 = constant [value=100000000000.0] One -> float
+  %v198 = pull (:v197) [link=statuses.status.rates.parent.parent] statuses.status.rates -> float
+  %v199 = select (:v196, :v198, :v193) statuses.status.rates -> float
+  %v200 = map (:v181, :v199) [fn=:core.lt] statuses.status.rates -> boolean
+  %v201 = map (:v187, :v200) [fn=:core.and] statuses.status.rates -> boolean
+  %v202 = pull (:v170, :v201) [link=Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))).source] Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))) -> float
+  %v203 = reduce (:v202) [fn=:agg.sum, link=Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))).source.parent] statuses -> float
+  %v205 = map (:v181, :v186) [fn=:core.sub] statuses.status.rates -> float
+  %v207 = pull (:v177) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v208 = map (:v199, :v186) [fn=:core.sub] statuses.status.rates -> float
+  %v209 = map (:v205, :v207, :v208) [fn=:core.clamp] statuses.status.rates -> float
+  %v210 = map (:v209, :v170) [fn=:core.mul:numeric] statuses.status.rates -> float
+  %v211 = reduce (:v210) [fn=:agg.sum, link=statuses.status.rates.parent] statuses -> float
+  %v213 = constant [value=1.0] One -> float
+  %acc1 = map (:v171, :v213) [fn=:core.max] One -> float
+  %v216 = pull (:acc1) [link=statuses.parent] statuses -> float
+  %v217 = map (:v211, :v216) [fn=:core.div] statuses -> float
+  %v144 = make_object (:v203, :v217, :v211) [keys=[:marginal, :effective, :tax]] statuses -> hash
+  %v219 = constant [value=168600.0] One -> float
+  %acc2 = map (:v171, :v219) [fn=:core.min] One -> float
+  %v222 = constant [value=0.062] One -> float
+  %v223 = map (:acc2, :v222) [fn=:core.mul:numeric] One -> float
+  %v225 = constant [value=0.0145] One -> float
+  %v226 = map (:v171, :v225) [fn=:core.mul:numeric] One -> float
+  %v227 = map (:v223, :v226) [fn=:core.add] One -> float
+  %v228 = pull (:v227) [link=statuses.parent] statuses -> float
+  %v233 = load_field (:v139) [field=:addl_threshold, plan_ref="statuses.status.addl_threshold"] statuses -> float
+  %v234 = map (:v172, :v233) [fn=:core.sub] statuses -> float
+  %acc3 = map (:v234, :v178) [fn=:core.max] statuses -> float
+  %v239 = constant [value=0.009] One -> float
+  %v240 = pull (:v239) [link=statuses.parent] statuses -> float
+  %v241 = map (:acc3, :v240) [fn=:core.mul:numeric] statuses -> float
+  %v242 = map (:v228, :v241) [fn=:core.add] statuses -> float
+  %v248 = map (:v242, :v216) [fn=:core.div] statuses -> float
+  %v147 = make_object (:v248, :v242) [keys=[:effective, :tax]] statuses -> hash
+  %v148 = load_input [key=:state_rate, chain=[], plan_ref="state_rate"] One -> float
+  %v251 = map (:v171, :v148) [fn=:core.mul:numeric] One -> float
+  %v151 = make_object (:v148, :v148, :v251) [keys=[:marginal, :effective, :tax]] One -> hash
+  %v152 = pull (:v151) [link=statuses.parent] statuses -> hash
+  %v153 = load_input [key=:local_rate, chain=[], plan_ref="local_rate"] One -> float
+  %v254 = map (:v171, :v153) [fn=:core.mul:numeric] One -> float
+  %v156 = make_object (:v153, :v153, :v254) [keys=[:marginal, :effective, :tax]] One -> hash
+  %v157 = pull (:v156) [link=statuses.parent] statuses -> hash
+  %v255 = map (:v211, :v242) [fn=:core.add] statuses -> float
+  %v256 = pull (:v251) [link=statuses.parent] statuses -> float
+  %v257 = map (:v255, :v256) [fn=:core.add] statuses -> float
+  %v258 = pull (:v254) [link=statuses.parent] statuses -> float
+  %v259 = map (:v257, :v258) [fn=:core.add] statuses -> float
+  %v265 = map (:v259, :v216) [fn=:core.div] statuses -> float
+  %v160 = make_object (:v265, :v259) [keys=[:effective, :tax]] statuses -> hash
+  %v268 = map (:v172, :v259) [fn=:core.sub] statuses -> float
+  %v162 = load_input [key=:retirement_contrib, chain=[], plan_ref="retirement_contrib"] One -> float
+  %v163 = pull (:v162) [link=statuses.parent] statuses -> float
+  %v271 = map (:v268, :v163) [fn=:core.sub] statuses -> float
+  %v165 = make_object (:v140, :v144, :v147, :v152, :v157, :v160, :v268, :v163, :v271) [keys=[:filing_status, :federal, :fica, :state, :local, :total, :after_tax, :retirement_contrib, :take_home]] statuses -> hash
 function __kumi_evaluate:
-  %v1 = load_input [key=:statuses, chain=[]] [statuses] -> string
-  %v2 = load_field (:v1) [field=:status] [statuses] -> string
-  %v3 = load_field (:v2) [field=:name] [statuses] -> string
-  %v4 = load_input [key=:income, chain=[]] [] -> float
-  %v5 = axis_broadcast (:v4) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v6 = load_input [key=:statuses, chain=[]] [statuses] -> float
-  %v7 = load_field (:v6) [field=:status] [statuses] -> float
-  %v8 = load_field (:v7) [field=:std] [statuses] -> float
-  %v9 = map (:v5, :v8) [fn=:core.sub] [statuses] -> float
-  %v10 = constant [value=0] [] -> integer
-  %acc0 = map (:v9, :v10) [fn=:core.max] [statuses] -> float
-  %v13 = axis_broadcast (:acc0) [from_axes=[:statuses], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v14 = load_input [key=:statuses, chain=[]] [statuses, rates] -> float
-  %v15 = load_field (:v14) [field=:status] [statuses, rates] -> float
-  %v16 = load_field (:v15) [field=:rates] [statuses, rates] -> float
-  %v17 = load_field (:v16) [field=:bracket] [statuses, rates] -> float
-  %v18 = load_field (:v17) [field=:lo] [statuses, rates] -> float
-  %v19 = map (:v13, :v18) [fn=:core.gte] [statuses, rates] -> boolean
-  %v25 = load_field (:v17) [field=:hi] [statuses, rates] -> float
-  %v26 = constant [value=-1] [] -> integer
-  %v27 = axis_broadcast (:v26) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v28 = map (:v25, :v27) [fn=:core.eq] [statuses, rates] -> boolean
-  %v29 = constant [value=100000000000.0] [] -> float
-  %v30 = axis_broadcast (:v29) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> float
-  %v31 = select (:v28, :v30, :v25) [statuses, rates] -> float
-  %v32 = map (:v13, :v31) [fn=:core.lt] [statuses, rates] -> boolean
-  %v33 = map (:v19, :v32) [fn=:core.and] [statuses, rates] -> boolean
-  %v38 = load_field (:v17) [field=:rate] [statuses, rates] -> float
-  %v40 = axis_broadcast (:v10) [from_axes=[], to_axes=[:statuses, :rates]] [statuses, rates] -> integer
-  %v41 = select (:v33, :v38, :v40) [statuses, rates] -> float
-  %v42 = reduce (:v41) [fn=:agg.sum, over_axes=[:rates]] [statuses] -> float
-  %v44 = map (:v13, :v18) [fn=:core.sub] [statuses, rates] -> float
-  %v47 = map (:v31, :v18) [fn=:core.sub] [statuses, rates] -> float
-  %v48 = map (:v44, :v40, :v47) [fn=:core.clamp] [statuses, rates] -> float
-  %v49 = map (:v48, :v38) [fn=:core.mul:numeric] [statuses, rates] -> float
-  %v50 = reduce (:v49) [fn=:agg.sum, over_axes=[:rates]] [statuses] -> float
-  %v52 = constant [value=1.0] [] -> float
-  %acc1 = map (:v4, :v52) [fn=:core.max] [] -> float
-  %v55 = axis_broadcast (:acc1) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v56 = map (:v50, :v55) [fn=:core.div] [statuses] -> float
-  %v57 = make_object (:v42, :v56, :v50) [keys=[:marginal, :effective, :tax]] [statuses] -> hash
-  %v59 = constant [value=168600.0] [] -> float
-  %acc2 = map (:v4, :v59) [fn=:core.min] [] -> float
-  %v62 = constant [value=0.062] [] -> float
-  %v63 = map (:acc2, :v62) [fn=:core.mul:numeric] [] -> float
-  %v65 = constant [value=0.0145] [] -> float
-  %v66 = map (:v4, :v65) [fn=:core.mul:numeric] [] -> float
-  %v67 = map (:v63, :v66) [fn=:core.add] [] -> float
-  %v68 = axis_broadcast (:v67) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v73 = load_field (:v7) [field=:addl_threshold] [statuses] -> float
-  %v74 = map (:v5, :v73) [fn=:core.sub] [statuses] -> float
-  %acc3 = map (:v74, :v10) [fn=:core.max] [statuses] -> float
-  %v78 = constant [value=0.009] [] -> float
-  %v79 = axis_broadcast (:v78) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v80 = map (:acc3, :v79) [fn=:core.mul:numeric] [statuses] -> float
-  %v81 = map (:v68, :v80) [fn=:core.add] [statuses] -> float
-  %v87 = map (:v81, :v55) [fn=:core.div] [statuses] -> float
-  %v88 = make_object (:v87, :v81) [keys=[:effective, :tax]] [statuses] -> hash
-  %v89 = load_input [key=:state_rate, chain=[]] [] -> float
-  %v93 = map (:v4, :v89) [fn=:core.mul:numeric] [] -> float
-  %v94 = make_object (:v89, :v89, :v93) [keys=[:marginal, :effective, :tax]] [] -> hash
-  %v95 = load_input [key=:local_rate, chain=[]] [] -> float
-  %v99 = map (:v4, :v95) [fn=:core.mul:numeric] [] -> float
-  %v100 = make_object (:v95, :v95, :v99) [keys=[:marginal, :effective, :tax]] [] -> hash
-  %v101 = map (:v50, :v81) [fn=:core.add] [statuses] -> float
-  %v102 = axis_broadcast (:v93) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v103 = map (:v101, :v102) [fn=:core.add] [statuses] -> float
-  %v104 = axis_broadcast (:v99) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v105 = map (:v103, :v104) [fn=:core.add] [statuses] -> float
-  %v111 = map (:v105, :v55) [fn=:core.div] [statuses] -> float
-  %v112 = make_object (:v111, :v105) [keys=[:effective, :tax]] [statuses] -> hash
-  %v115 = map (:v5, :v105) [fn=:core.sub] [statuses] -> float
-  %v116 = load_input [key=:retirement_contrib, chain=[]] [] -> float
-  %v118 = axis_broadcast (:v116) [from_axes=[], to_axes=[:statuses]] [statuses] -> float
-  %v119 = map (:v115, :v118) [fn=:core.sub] [statuses] -> float
-  %vec_tmp4 = axis_broadcast (:v94) [from_axes=[], to_axes=[:statuses]] [statuses] -> hash
-  %vec_tmp5 = axis_broadcast (:v100) [from_axes=[], to_axes=[:statuses]] [statuses] -> hash
-  %v120 = make_object (:v3, :v57, :v88, :vec_tmp4, :vec_tmp5, :v112, :v115, :v118, :v119) [keys=[:filing_status, :federal, :fica, :state, :local, :total, :after_tax, :retirement_contrib, :take_home]] [statuses] -> hash
-  %joint_result = make_object (:v120) [keys=[:summary]] [] -> hash
+  %v1 = load_input [key=:statuses, chain=[], plan_ref="statuses"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:status, plan_ref="statuses.status"] statuses -> hash
+  %v3 = load_field (:v2) [field=:name, plan_ref="statuses.status.name"] statuses -> string
+  %v6 = load_field (:v2) [field=:rates, plan_ref="statuses.status.rates"] statuses -> array<hash>
+  %v7 = load_field (:v6) [field=:bracket, plan_ref="statuses.status.rates.bracket"] statuses.status.rates -> hash
+  %v8 = load_field (:v7) [field=:rate, plan_ref="statuses.status.rates.bracket.rate"] statuses.status.rates -> float
+  %v9 = load_input [key=:income, chain=[], plan_ref="income"] One -> float
+  %v10 = pull (:v9) [link=statuses.parent] statuses -> float
+  %v13 = load_field (:v2) [field=:std, plan_ref="statuses.status.std"] statuses -> float
+  %v14 = map (:v10, :v13) [fn=:core.sub] statuses -> float
+  %v15 = constant [value=0] One -> integer
+  %v16 = pull (:v15) [link=statuses.parent] statuses -> integer
+  %acc0 = map (:v14, :v16) [fn=:core.max] statuses -> float
+  %v19 = pull (:acc0) [link=statuses.status.rates.parent] statuses.status.rates -> float
+  %v24 = load_field (:v7) [field=:lo, plan_ref="statuses.status.rates.bracket.lo"] statuses.status.rates -> float
+  %v25 = map (:v19, :v24) [fn=:core.gte] statuses.status.rates -> boolean
+  %v31 = load_field (:v7) [field=:hi, plan_ref="statuses.status.rates.bracket.hi"] statuses.status.rates -> float
+  %v32 = constant [value=-1] One -> integer
+  %v33 = pull (:v32) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v34 = map (:v31, :v33) [fn=:core.eq] statuses.status.rates -> boolean
+  %v35 = constant [value=100000000000.0] One -> float
+  %v36 = pull (:v35) [link=statuses.status.rates.parent.parent] statuses.status.rates -> float
+  %v37 = select (:v34, :v36, :v31) statuses.status.rates -> float
+  %v38 = map (:v19, :v37) [fn=:core.lt] statuses.status.rates -> boolean
+  %v39 = map (:v25, :v38) [fn=:core.and] statuses.status.rates -> boolean
+  %v40 = pull (:v8, :v39) [link=Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))).source] Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))) -> float
+  %v41 = reduce (:v40) [fn=:agg.sum, link=Where(statuses.status.rates, core.and(core.gte(agg.max(tuple(core.sub(income, statuses.status.std), 0)), statuses.status.rates.bracket.lo), core.lt(agg.max(tuple(core.sub(income, statuses.status.std), 0)), __select__(core.eq(statuses.status.rates.bracket.hi, -1), 100000000000.0, statuses.status.rates.bracket.hi)))).source.parent] statuses -> float
+  %v43 = map (:v19, :v24) [fn=:core.sub] statuses.status.rates -> float
+  %v45 = pull (:v15) [link=statuses.status.rates.parent.parent] statuses.status.rates -> integer
+  %v46 = map (:v37, :v24) [fn=:core.sub] statuses.status.rates -> float
+  %v47 = map (:v43, :v45, :v46) [fn=:core.clamp] statuses.status.rates -> float
+  %v48 = map (:v47, :v8) [fn=:core.mul:numeric] statuses.status.rates -> float
+  %v49 = reduce (:v48) [fn=:agg.sum, link=statuses.status.rates.parent] statuses -> float
+  %v51 = constant [value=1.0] One -> float
+  %acc1 = map (:v9, :v51) [fn=:core.max] One -> float
+  %v54 = pull (:acc1) [link=statuses.parent] statuses -> float
+  %v55 = map (:v49, :v54) [fn=:core.div] statuses -> float
+  %v56 = make_object (:v41, :v55, :v49) [keys=[:marginal, :effective, :tax]] statuses -> hash
+  %v58 = constant [value=168600.0] One -> float
+  %acc2 = map (:v9, :v58) [fn=:core.min] One -> float
+  %v61 = constant [value=0.062] One -> float
+  %v62 = map (:acc2, :v61) [fn=:core.mul:numeric] One -> float
+  %v64 = constant [value=0.0145] One -> float
+  %v65 = map (:v9, :v64) [fn=:core.mul:numeric] One -> float
+  %v66 = map (:v62, :v65) [fn=:core.add] One -> float
+  %v67 = pull (:v66) [link=statuses.parent] statuses -> float
+  %v72 = load_field (:v2) [field=:addl_threshold, plan_ref="statuses.status.addl_threshold"] statuses -> float
+  %v73 = map (:v10, :v72) [fn=:core.sub] statuses -> float
+  %acc3 = map (:v73, :v16) [fn=:core.max] statuses -> float
+  %v78 = constant [value=0.009] One -> float
+  %v79 = pull (:v78) [link=statuses.parent] statuses -> float
+  %v80 = map (:acc3, :v79) [fn=:core.mul:numeric] statuses -> float
+  %v81 = map (:v67, :v80) [fn=:core.add] statuses -> float
+  %v87 = map (:v81, :v54) [fn=:core.div] statuses -> float
+  %v88 = make_object (:v87, :v81) [keys=[:effective, :tax]] statuses -> hash
+  %v89 = load_input [key=:state_rate, chain=[], plan_ref="state_rate"] One -> float
+  %v93 = map (:v9, :v89) [fn=:core.mul:numeric] One -> float
+  %v94 = make_object (:v89, :v89, :v93) [keys=[:marginal, :effective, :tax]] One -> hash
+  %v95 = pull (:v94) [link=statuses.parent] statuses -> hash
+  %v96 = load_input [key=:local_rate, chain=[], plan_ref="local_rate"] One -> float
+  %v100 = map (:v9, :v96) [fn=:core.mul:numeric] One -> float
+  %v101 = make_object (:v96, :v96, :v100) [keys=[:marginal, :effective, :tax]] One -> hash
+  %v102 = pull (:v101) [link=statuses.parent] statuses -> hash
+  %v103 = map (:v49, :v81) [fn=:core.add] statuses -> float
+  %v104 = pull (:v93) [link=statuses.parent] statuses -> float
+  %v105 = map (:v103, :v104) [fn=:core.add] statuses -> float
+  %v106 = pull (:v100) [link=statuses.parent] statuses -> float
+  %v107 = map (:v105, :v106) [fn=:core.add] statuses -> float
+  %v113 = map (:v107, :v54) [fn=:core.div] statuses -> float
+  %v114 = make_object (:v113, :v107) [keys=[:effective, :tax]] statuses -> hash
+  %v117 = map (:v10, :v107) [fn=:core.sub] statuses -> float
+  %v118 = load_input [key=:retirement_contrib, chain=[], plan_ref="retirement_contrib"] One -> float
+  %v119 = pull (:v118) [link=statuses.parent] statuses -> float
+  %v122 = map (:v117, :v119) [fn=:core.sub] statuses -> float
+  %v123 = make_object (:v3, :v56, :v88, :v95, :v102, :v114, :v117, :v119, :v122) [keys=[:filing_status, :federal, :fica, :state, :local, :total, :after_tax, :retirement_contrib, :take_home]] statuses -> hash
+  %joint_result = make_object (:v123) [keys=[:summary]] One -> hash

@@ -1,8 +1,8 @@
 function v_sum_y:
-  %v1 = load_input [key=:x, chain=[], plan_ref="x"] [x, y] -> integer
-  %v2 = load_field (:v1) [field=:y, plan_ref="x.y"] [x, y] -> integer
-  %v3 = load_field (:v2) [field=:v, plan_ref="x.y.v"] [x, y] -> integer
-  %v4 = reduce (:v3) [fn=:agg.sum, over_axes=[:y]] [x] -> integer
+  %v1 = load_input [key=:x, chain=[], plan_ref="x"] One -> array<array<integer>>
+  %v2 = load_field (:v1) [field=:y, plan_ref="x.y"] x -> array<integer>
+  %v3 = load_field (:v2) [field=:v, plan_ref="x.y.v"] x.y -> integer
+  %v4 = reduce (:v3) [fn=:agg.sum, link=x.y.parent] x -> integer
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:v_sum_y] [x] -> integer
-  %joint_result = make_object (:joint_value_0) [keys=[:v_sum_y]] [] -> hash
+  %joint_value_0 = decl_ref [name=:v_sum_y] x -> integer
+  %joint_result = make_object (:joint_value_0) [keys=[:v_sum_y]] One -> hash

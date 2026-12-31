@@ -1,0 +1,12 @@
+(SNAST
+  (VALUE total
+    (Call :core.add
+      (Reduce :agg.sum link=a.lines.parent
+        (InputRef a.lines.line.x key_chain=[]) :: a.lines -> integer
+      ) :: One -> integer
+      (Reduce :agg.sum link=b.lines.parent
+        (InputRef b.lines.line.y key_chain=[]) :: b.lines -> integer
+      ) :: One -> integer
+    ) :: One -> integer
+  ) :: One -> integer
+)

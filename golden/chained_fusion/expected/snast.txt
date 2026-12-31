@@ -1,55 +1,61 @@
 (SNAST
   (VALUE total_payroll
-    (Reduce :agg.sum over [employees]
-      (InputRef departments.dept.employees.emp.salary key_chain=[]) :: [departments, employees] -> integer
-    ) :: [departments] -> integer
-  ) :: [departments] -> integer
+    (Reduce :agg.sum link=departments.dept.employees.parent
+      (InputRef departments.dept.employees.emp.salary key_chain=[]) :: departments.dept.employees -> integer
+    ) :: departments -> integer
+  ) :: departments -> integer
   (VALUE manager_count
-    (Reduce :agg.sum over [employees]
-      (Select
+    (Reduce :agg.count link=Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")).source.parent
+      (Pull link=Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")).source
+        (Pull link=departments.dept.employees.parent.parent
+          (Const 1) :: One -> integer
+        ) :: departments.dept.employees -> integer
         (Call :core.eq
-          (InputRef departments.dept.employees.emp.role key_chain=[]) :: [departments, employees] -> string
-          (Const "manager") :: [] -> string
-        ) :: [departments, employees] -> boolean
-        (Const 1) :: [] -> integer
-        (Const 0) :: [] -> integer
-      ) :: [departments, employees] -> integer
-    ) :: [departments] -> integer
-  ) :: [departments] -> integer
+          (InputRef departments.dept.employees.emp.role key_chain=[]) :: departments.dept.employees -> string
+          (Pull link=departments.dept.employees.parent.parent
+            (Const "manager") :: One -> string
+          ) :: departments.dept.employees -> string
+        ) :: departments.dept.employees -> boolean
+      ) :: Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "manager")) -> integer
+    ) :: departments -> integer
+  ) :: departments -> integer
   (VALUE senior_employee_count
-    (Reduce :agg.sum over [employees]
-      (Select
+    (Reduce :agg.count link=Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "senior")).source.parent
+      (Pull link=Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "senior")).source
+        (Pull link=departments.dept.employees.parent.parent
+          (Const 1) :: One -> integer
+        ) :: departments.dept.employees -> integer
         (Call :core.eq
-          (InputRef departments.dept.employees.emp.role key_chain=[]) :: [departments, employees] -> string
-          (Const "senior") :: [] -> string
-        ) :: [departments, employees] -> boolean
-        (Const 1) :: [] -> integer
-        (Const 0) :: [] -> integer
-      ) :: [departments, employees] -> integer
-    ) :: [departments] -> integer
-  ) :: [departments] -> integer
+          (InputRef departments.dept.employees.emp.role key_chain=[]) :: departments.dept.employees -> string
+          (Pull link=departments.dept.employees.parent.parent
+            (Const "senior") :: One -> string
+          ) :: departments.dept.employees -> string
+        ) :: departments.dept.employees -> boolean
+      ) :: Where(departments.dept.employees, core.eq(departments.dept.employees.emp.role, "senior")) -> integer
+    ) :: departments -> integer
+  ) :: departments -> integer
   (VALUE max_salary
-    (Reduce :agg.max over [employees]
-      (InputRef departments.dept.employees.emp.salary key_chain=[]) :: [departments, employees] -> integer
-    ) :: [departments] -> integer
-  ) :: [departments] -> integer
+    (Reduce :agg.max link=departments.dept.employees.parent
+      (InputRef departments.dept.employees.emp.salary key_chain=[]) :: departments.dept.employees -> integer
+    ) :: departments -> integer
+  ) :: departments -> integer
   (VALUE department_summary
     (Hash
       (Pair name
-        (InputRef departments.dept.name key_chain=[]) :: [departments] -> string
-      ) :: [departments] -> pair
+        (InputRef departments.dept.name key_chain=[]) :: departments -> string
+      ) :: departments -> pair
       (Pair total_payroll
-        (Ref total_payroll) :: [departments] -> integer
-      ) :: [departments] -> pair
+        (Ref total_payroll) :: departments -> integer
+      ) :: departments -> pair
       (Pair manager_count
-        (Ref manager_count) :: [departments] -> integer
-      ) :: [departments] -> pair
+        (Ref manager_count) :: departments -> integer
+      ) :: departments -> pair
       (Pair senior_count
-        (Ref senior_employee_count) :: [departments] -> integer
-      ) :: [departments] -> pair
+        (Ref senior_employee_count) :: departments -> integer
+      ) :: departments -> pair
       (Pair top_salary
-        (Ref max_salary) :: [departments] -> integer
-      ) :: [departments] -> pair
-    ) :: [departments] -> hash
-  ) :: [departments] -> hash
+        (Ref max_salary) :: departments -> integer
+      ) :: departments -> pair
+    ) :: departments -> hash
+  ) :: departments -> hash
 )

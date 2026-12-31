@@ -1,0 +1,17 @@
+function uid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+function grid:
+  %v4 = decl_ref [name=:uid] users -> integer
+  %v5 = pull (:v4) [link=Pair(users, users, over: One).right] Pair(users, users, over: One) -> integer
+  %v6 = decl_ref [name=:uid] users -> integer
+  %v7 = pull (:v6) [link=Pair(users, users, over: One).right] Pair(users, users, over: One) -> integer
+  %v8 = map (:v5, :v7) [fn=:core.add] Pair(users, users, over: One) -> integer
+function totals:
+  %v9 = decl_ref [name=:grid] Pair(users, users, over: One) -> integer
+  %v10 = reduce (:v9) [fn=:agg.sum, link=Pair(users, users, over: One).left] users -> integer
+function __kumi_evaluate:
+  %joint_value_0 = decl_ref [name=:grid] Pair(users, users, over: One) -> integer
+  %joint_value_1 = decl_ref [name=:totals] users -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1) [keys=[:grid, :totals]] One -> hash

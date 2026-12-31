@@ -3,6 +3,9 @@
 require "spec_helper"
 
 RSpec.describe Kumi::IR::Vec::Pipeline do
+  let(:input_rows) { Kumi::RowSet.input(:rows) }
+  let(:column_rows) { Kumi::RowSet.input("rows.col", parent: input_rows) }
+
   let(:vec_module) { Kumi::IR::Vec::Module.new(name: :game_of_life) }
   let(:function) do
     Kumi::IR::Base::Function.new(
@@ -18,18 +21,18 @@ RSpec.describe Kumi::IR::Vec::Pipeline do
   end
 
   it "runs the default pipeline and keeps VecIR tuple-free" do
-    base = builder.load_input(result: :base, key: :alive, axes: %i[rows col], dtype: int_type)
-    north = builder.axis_shift(result: :north, source: base, axis: :rows, offset: -1, policy: :zero, axes: %i[rows col], dtype: int_type,
-                               metadata: {})
-    south = builder.axis_shift(result: :south, source: base, axis: :rows, offset: 1, policy: :zero, axes: %i[rows col], dtype: int_type,
-                               metadata: {})
-    east = builder.axis_shift(result: :east, source: base, axis: :col, offset: 1, policy: :zero, axes: %i[rows col], dtype: int_type,
-                              metadata: {})
-    west = builder.axis_shift(result: :west, source: base, axis: :col, offset: -1, policy: :zero, axes: %i[rows col], dtype: int_type,
-                              metadata: {})
+    base = builder.load_input(result: :base, key: :alive, rows: column_rows, dtype: int_type)
+    north = builder.shift(result: :north, source: base, target: input_rows, offset: -1, policy: :zero, rows: column_rows, dtype: int_type,
+                          metadata: {})
+    south = builder.shift(result: :south, source: base, target: input_rows, offset: 1, policy: :zero, rows: column_rows, dtype: int_type,
+                          metadata: {})
+    east = builder.shift(result: :east, source: base, target: column_rows, offset: 1, policy: :zero, rows: column_rows, dtype: int_type,
+                         metadata: {})
+    west = builder.shift(result: :west, source: base, target: column_rows, offset: -1, policy: :zero, rows: column_rows, dtype: int_type,
+                         metadata: {})
 
-    builder.map(result: :sum1, fn: :"core.add", args: [north, south], axes: %i[rows col], dtype: int_type, metadata: {})
-    builder.select(result: :alive, cond: base, on_true: east, on_false: west, axes: %i[rows col], dtype: int_type, metadata: {})
+    builder.map(result: :sum1, fn: :"core.add", args: [north, south], rows: column_rows, dtype: int_type, metadata: {})
+    builder.select(result: :alive, cond: base, on_true: east, on_false: west, rows: column_rows, dtype: int_type, metadata: {})
 
     optimized = described_class.run(graph: vec_module, context: {})
     fn = optimized.fetch_function(:neighbors)

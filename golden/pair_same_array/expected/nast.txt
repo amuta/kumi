@@ -1,0 +1,24 @@
+(NAST
+  (VALUE uid
+    (InputRef [:users, :user, :uid])
+  )
+  (VALUE gid
+    (InputRef [:users, :user, :gid])
+  )
+  (VALUE matches
+    (Call :count
+    (Call :where
+      (Const 1)
+      (Call :eq
+        (Call :"core.eq"
+          (Call :cross
+            (Ref gid)
+          )
+          (Ref gid)
+        )
+        (Const true)
+      )
+    )
+  )
+  )
+)

@@ -71,7 +71,7 @@ module Kumi
             [
               attrs[:plan_ref] || attrs[:key],
               Array(attrs[:chain]),
-              Array(instr.axes),
+              instr.rows,
               instr.dtype
             ]
           end
@@ -82,7 +82,7 @@ module Kumi
               inputs.first,
               attrs[:field],
               attrs[:plan_ref],
-              Array(instr.axes),
+              instr.rows,
               instr.dtype
             ]
           end

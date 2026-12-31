@@ -59,11 +59,11 @@ module Kumi
           fbranch = format_concise(node.on_false, indent_level + 1)
           "#{indent}#{header}\n#{cond}\n#{tbranch}\n#{fbranch}\n#{indent}) #{stamp_str}"
 
-        when NAST::Reduce
-          over = "[#{Array(node.over).map(&:to_s).join(', ')}]"
-          header = "(Reduce :#{node.fn} over #{over}"
-          arg = format_concise(node.arg, indent_level + 1)
-          "#{indent}#{header}\n#{arg}\n#{indent}) #{stamp_str}"
+        when NAST::Pull, NAST::Reduce
+          operation = node.is_a?(NAST::Pull) ? "Pull" : "Reduce :#{node.fn}"
+          header = "(#{operation} link=#{node.link}"
+          args = node.children.map { |arg| format_concise(arg, indent_level + 1) }.join("\n")
+          "#{indent}#{header}\n#{args}\n#{indent}) #{stamp_str}"
 
         when NAST::Const
           "#{indent}(Const #{node.value.inspect}) #{stamp_str}"
@@ -109,8 +109,7 @@ module Kumi
       def format_stamp(stamp)
         return "" unless stamp
 
-        axes = Array(stamp[:axes]).map(&:to_s).join(", ")
-        ":: [#{axes}] -> #{stamp[:dtype]}"
+        ":: #{stamp.fetch(:rows)} -> #{stamp[:dtype]}"
       end
     end
   end

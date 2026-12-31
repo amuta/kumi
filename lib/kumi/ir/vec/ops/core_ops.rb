@@ -15,11 +15,12 @@ module Kumi
         class LoadInput < Node
           opcode :load_input
 
-          def initialize(key:, chain: [], **kwargs)
+          def initialize(key:, chain: [], plan_ref: nil, **kwargs)
             attrs = {
               key: key.to_sym,
               chain: Array(chain).map(&:to_s)
             }
+            attrs[:plan_ref] = plan_ref if plan_ref
             super(inputs: [], attributes: attrs, **kwargs)
           end
         end
@@ -27,8 +28,8 @@ module Kumi
         class LoadField < Node
           opcode :load_field
 
-          def initialize(object:, field:, **kwargs)
-            super(inputs: [object], attributes: { field: field.to_sym }, **kwargs)
+          def initialize(object:, field:, plan_ref: nil, **kwargs)
+            super(inputs: [object], attributes: { field: field.to_sym, plan_ref: }.compact, **kwargs)
           end
         end
 
@@ -48,109 +49,65 @@ module Kumi
           end
         end
 
-        class AxisBroadcast < Node
-          opcode :axis_broadcast
+        class Pull < Node
+          opcode :pull
 
-          def initialize(value:, from_axes:, to_axes:, **kwargs)
-            attrs = {
-              from_axes: Array(from_axes).map(&:to_sym),
-              to_axes: Array(to_axes).map(&:to_sym)
-            }
-            super(inputs: [value], attributes: attrs, axes: attrs[:to_axes], **kwargs)
+          def initialize(value:, link:, given: [], **kwargs)
+            super(inputs: [value, *given], attributes: { link: }, **kwargs)
           end
+
+          def value = inputs.first
+          def link = attributes[:link]
+          def given = inputs.drop(1)
         end
 
-        class AxisShift < Node
-          POLICIES = %i[wrap clamp zero].freeze
-          opcode :axis_shift
+        class Shift < Node
+          opcode :shift
 
-          def initialize(source:, axis:, offset:, policy:, **kwargs)
+          POLICIES = %i[wrap clamp zero].freeze
+
+          def initialize(source:, target:, offset:, policy:, **kwargs)
             policy = policy.to_sym
             raise ArgumentError, "invalid policy #{policy}" unless POLICIES.include?(policy)
 
-            attrs = {
-              axis: axis.to_sym,
-              offset: Integer(offset),
-              policy: policy
-            }
-            axes = kwargs[:axes] || extract_axes(source)
-            super(inputs: [source], attributes: attrs, axes:, **kwargs)
+            super(
+              inputs: [source],
+              attributes: {
+                target:,
+                offset: Integer(offset),
+                policy: policy
+              },
+              **kwargs
+            )
           end
 
-          private
-
-          def extract_axes(source)
-            source.respond_to?(:axes) ? source.axes : []
-          end
+          def source = inputs.first
+          def target = attributes[:target]
+          def offset = attributes[:offset]
+          def policy = attributes[:policy]
         end
 
-        class AxisCross < Node
-          opcode :axis_cross
-
-          def initialize(source:, axis:, source_axis:, **kwargs)
-            attrs = {
-              axis: axis.to_sym,
-              source_axis: source_axis.to_sym
-            }
-            axes = kwargs[:axes] || (extract_axes(source) + [attrs[:axis]])
-            super(inputs: [source], attributes: attrs, axes:, **kwargs)
-          end
-
-          private
-
-          def extract_axes(source)
-            source.respond_to?(:axes) ? source.axes : []
-          end
-        end
-
-        class AxisOuter < Node
-          opcode :axis_outer
-
-          def initialize(source:, axis:, source_axis:, **kwargs)
-            attrs = {
-              axis: axis.to_sym,
-              source_axis: source_axis.to_sym
-            }
-            # The outer node carries its source's own axis (e.g. [:lights]); it
-            # only becomes an inner axis when paired downstream, so we don't
-            # append here.
-            axes = kwargs[:axes] || extract_axes(source)
-            super(inputs: [source], attributes: attrs, axes:, **kwargs)
-          end
-
-          private
-
-          def extract_axes(source)
-            source.respond_to?(:axes) ? source.axes : []
-          end
-        end
-
-        class AxisIndex < Node
-          opcode :axis_index
-
-          def initialize(axis:, **kwargs)
-            super(inputs: [], attributes: { axis: axis.to_sym }, **kwargs)
-          end
+        class Index < Node
+          opcode :index
         end
 
         class Reduce < Node
           opcode :reduce
 
-          def initialize(fn:, arg:, over_axes:, **kwargs)
-            attrs = {
-              fn: fn.to_sym,
-              over_axes: Array(over_axes).map(&:to_sym)
-            }
-            axes = kwargs[:axes] || derive_axes(arg, attrs[:over_axes])
-            super(inputs: [arg], attributes: attrs, axes:, **kwargs)
+          def initialize(fn:, arg:, link:, given: [], **kwargs)
+            super(
+              inputs: [arg, *given],
+              attributes: {
+                fn: fn.to_sym,
+                link:
+              },
+              **kwargs
+            )
           end
 
-          private
-
-          def derive_axes(arg, over_axes)
-            source_axes = arg.respond_to?(:axes) ? Array(arg.axes) : []
-            source_axes.reject { |axis| over_axes.include?(axis) }
-          end
+          def reducer = attributes[:fn]
+          def link = attributes[:link]
+          def given = inputs.drop(1)
         end
 
         class MakeObject < Node

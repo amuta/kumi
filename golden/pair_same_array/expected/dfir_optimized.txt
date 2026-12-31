@@ -1,0 +1,37 @@
+function uid:
+  %v1 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:user, plan_ref="users.user"] users -> hash
+  %v3 = load_field (:v2) [field=:uid, plan_ref="users.user.uid"] users -> integer
+function gid:
+  %v4 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v5 = load_field (:v4) [field=:user, plan_ref="users.user"] users -> hash
+  %v6 = load_field (:v5) [field=:gid, plan_ref="users.user.gid"] users -> integer
+function matches:
+  %v7 = constant [value=1] One -> integer
+  %v8 = pull (:v7) [link=Pair(users, users, over: One).left.parent] Pair(users, users, over: One) -> integer
+  %v19 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v20 = load_field (:v19) [field=:user, plan_ref="users.user"] users -> hash
+  %v21 = load_field (:v20) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v10 = pull (:v21) [link=Pair(users, users, over: One).right] Pair(users, users, over: One) -> integer
+  %v12 = pull (:v21) [link=Pair(users, users, over: One).left] Pair(users, users, over: One) -> integer
+  %v13 = map (:v10, :v12) [fn=:core.eq] Pair(users, users, over: One) -> boolean
+  %v14 = constant [value=true] One -> boolean
+  %v15 = pull (:v14) [link=Pair(users, users, over: One).left.parent] Pair(users, users, over: One) -> boolean
+  %v16 = map (:v13, :v15) [fn=:core.eq] Pair(users, users, over: One) -> boolean
+  %v17 = pull (:v8, :v16) [link=Where(Pair(users, users, over: One), core.eq(core.eq(cross(users.user.gid), users.user.gid), true)).source] Where(Pair(users, users, over: One), core.eq(core.eq(cross(users.user.gid), users.user.gid), true)) -> integer
+  %v18 = reduce (:v17) [fn=:agg.count, link=Where(Pair(users, users, over: One), core.eq(core.eq(cross(users.user.gid), users.user.gid), true)).source.left] users -> integer
+function __kumi_evaluate:
+  %v1 = constant [value=1] One -> integer
+  %v2 = pull (:v1) [link=Pair(users, users, over: One).left.parent] Pair(users, users, over: One) -> integer
+  %v3 = load_input [key=:users, chain=[], plan_ref="users"] One -> array<hash>
+  %v4 = load_field (:v3) [field=:user, plan_ref="users.user"] users -> hash
+  %v5 = load_field (:v4) [field=:gid, plan_ref="users.user.gid"] users -> integer
+  %v6 = pull (:v5) [link=Pair(users, users, over: One).right] Pair(users, users, over: One) -> integer
+  %v7 = pull (:v5) [link=Pair(users, users, over: One).left] Pair(users, users, over: One) -> integer
+  %v8 = map (:v6, :v7) [fn=:core.eq] Pair(users, users, over: One) -> boolean
+  %v9 = constant [value=true] One -> boolean
+  %v10 = pull (:v9) [link=Pair(users, users, over: One).left.parent] Pair(users, users, over: One) -> boolean
+  %v11 = map (:v8, :v10) [fn=:core.eq] Pair(users, users, over: One) -> boolean
+  %v12 = pull (:v2, :v11) [link=Where(Pair(users, users, over: One), core.eq(core.eq(cross(users.user.gid), users.user.gid), true)).source] Where(Pair(users, users, over: One), core.eq(core.eq(cross(users.user.gid), users.user.gid), true)) -> integer
+  %v13 = reduce (:v12) [fn=:agg.count, link=Where(Pair(users, users, over: One), core.eq(core.eq(cross(users.user.gid), users.user.gid), true)).source.left] users -> integer
+  %joint_result = make_object (:v13) [keys=[:matches]] One -> hash

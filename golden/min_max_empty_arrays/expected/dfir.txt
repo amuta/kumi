@@ -1,34 +1,34 @@
 function region_max:
-  %v1 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, sales] -> integer
-  %v2 = load_field (:v1) [field=:region, plan_ref="regions.region"] [regions, sales] -> integer
-  %v3 = load_field (:v2) [field=:sales, plan_ref="regions.region.sales"] [regions, sales] -> integer
-  %v4 = load_field (:v3) [field=:sale, plan_ref="regions.region.sales.sale"] [regions, sales] -> integer
-  %v5 = load_field (:v4) [field=:amount, plan_ref="regions.region.sales.sale.amount"] [regions, sales] -> integer
-  %v6 = reduce (:v5) [fn=:agg.max, over_axes=[:sales]] [regions] -> integer
+  %v1 = load_input [key=:regions, chain=[], plan_ref="regions"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:region, plan_ref="regions.region"] regions -> hash
+  %v3 = load_field (:v2) [field=:sales, plan_ref="regions.region.sales"] regions -> array<hash>
+  %v4 = load_field (:v3) [field=:sale, plan_ref="regions.region.sales.sale"] regions.region.sales -> hash
+  %v5 = load_field (:v4) [field=:amount, plan_ref="regions.region.sales.sale.amount"] regions.region.sales -> integer
+  %v6 = reduce (:v5) [fn=:agg.max, link=regions.region.sales.parent] regions -> integer
 function region_min:
-  %v7 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, sales] -> integer
-  %v8 = load_field (:v7) [field=:region, plan_ref="regions.region"] [regions, sales] -> integer
-  %v9 = load_field (:v8) [field=:sales, plan_ref="regions.region.sales"] [regions, sales] -> integer
-  %v10 = load_field (:v9) [field=:sale, plan_ref="regions.region.sales.sale"] [regions, sales] -> integer
-  %v11 = load_field (:v10) [field=:amount, plan_ref="regions.region.sales.sale.amount"] [regions, sales] -> integer
-  %v12 = reduce (:v11) [fn=:agg.min, over_axes=[:sales]] [regions] -> integer
+  %v7 = load_input [key=:regions, chain=[], plan_ref="regions"] One -> array<hash>
+  %v8 = load_field (:v7) [field=:region, plan_ref="regions.region"] regions -> hash
+  %v9 = load_field (:v8) [field=:sales, plan_ref="regions.region.sales"] regions -> array<hash>
+  %v10 = load_field (:v9) [field=:sale, plan_ref="regions.region.sales.sale"] regions.region.sales -> hash
+  %v11 = load_field (:v10) [field=:amount, plan_ref="regions.region.sales.sale.amount"] regions.region.sales -> integer
+  %v12 = reduce (:v11) [fn=:agg.min, link=regions.region.sales.parent] regions -> integer
 function region_labels:
-  %v13 = load_input [key=:regions, chain=[], plan_ref="regions"] [regions, tags] -> string
-  %v14 = load_field (:v13) [field=:region, plan_ref="regions.region"] [regions, tags] -> string
-  %v15 = load_field (:v14) [field=:tags, plan_ref="regions.region.tags"] [regions, tags] -> string
-  %v16 = load_field (:v15) [field=:tag, plan_ref="regions.region.tags.tag"] [regions, tags] -> string
-  %v17 = load_field (:v16) [field=:label, plan_ref="regions.region.tags.tag.label"] [regions, tags] -> string
-  %v18 = reduce (:v17) [fn=:agg.join, over_axes=[:tags]] [regions] -> string
+  %v13 = load_input [key=:regions, chain=[], plan_ref="regions"] One -> array<hash>
+  %v14 = load_field (:v13) [field=:region, plan_ref="regions.region"] regions -> hash
+  %v15 = load_field (:v14) [field=:tags, plan_ref="regions.region.tags"] regions -> array<hash>
+  %v16 = load_field (:v15) [field=:tag, plan_ref="regions.region.tags.tag"] regions.region.tags -> hash
+  %v17 = load_field (:v16) [field=:label, plan_ref="regions.region.tags.tag.label"] regions.region.tags -> string
+  %v18 = reduce (:v17) [fn=:agg.join, link=regions.region.tags.parent] regions -> string
 function best_region_sale:
-  %v19 = decl_ref [name=:region_max] [regions] -> integer
-  %v20 = reduce (:v19) [fn=:agg.max, over_axes=[:regions]] [] -> integer
+  %v19 = decl_ref [name=:region_max] regions -> integer
+  %v20 = reduce (:v19) [fn=:agg.max, link=regions.parent] One -> integer
 function worst_region_sale:
-  %v21 = decl_ref [name=:region_min] [regions] -> integer
-  %v22 = reduce (:v21) [fn=:agg.min, over_axes=[:regions]] [] -> integer
+  %v21 = decl_ref [name=:region_min] regions -> integer
+  %v22 = reduce (:v21) [fn=:agg.min, link=regions.parent] One -> integer
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:region_max] [regions] -> integer
-  %joint_value_1 = decl_ref [name=:region_min] [regions] -> integer
-  %joint_value_2 = decl_ref [name=:region_labels] [regions] -> string
-  %joint_value_3 = decl_ref [name=:best_region_sale] [] -> integer
-  %joint_value_4 = decl_ref [name=:worst_region_sale] [] -> integer
-  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4) [keys=[:region_max, :region_min, :region_labels, :best_region_sale, :worst_region_sale]] [] -> hash
+  %joint_value_0 = decl_ref [name=:region_max] regions -> integer
+  %joint_value_1 = decl_ref [name=:region_min] regions -> integer
+  %joint_value_2 = decl_ref [name=:region_labels] regions -> string
+  %joint_value_3 = decl_ref [name=:best_region_sale] One -> integer
+  %joint_value_4 = decl_ref [name=:worst_region_sale] One -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4) [keys=[:region_max, :region_min, :region_labels, :best_region_sale, :worst_region_sale]] One -> hash

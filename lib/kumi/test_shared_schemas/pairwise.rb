@@ -2,9 +2,7 @@
 
 module Kumi
   module TestSharedSchemas
-    # Uses `cross` internally so imports of this schema exercise cross-axis
-    # survival through DFIR import inlining (the callee mints a `__x` axis the
-    # caller never analyzed).
+    # Exercise remapping a self-pair when its input is supplied by the caller.
     module Pairwise
       extend Kumi::Schema
 

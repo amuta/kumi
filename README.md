@@ -36,6 +36,7 @@ No loops, no iteration plumbing: `line_totals` is computed per item because that
 
 - **One source of truth, defined portable semantics.** The versioned `portable-v1` profile gives exact parity for booleans, safe integers, decimals, structures, and supported string operations across Ruby and JavaScript.
 - **Broadcasting from data shape.** Operations align over arrays automatically based on the declared input structure, including nested and ragged data.
+- **[Filtering and grouping](docs/SYNTAX.md#filter-rows-and-project-values).** Use `where` to keep matching rows, `pull` to read their fields, and `distinct` with `to:` to compute totals by group.
 - **Static checks at compile time.** Type checking, dependency cycle detection, and unsatisfiable-constraint detection happen when the schema is defined, not in production.
 - **Boring generated code.** Output is deterministic, dependency-free, straight-line code with explicit loops. What you read is what runs.
 
@@ -157,6 +158,8 @@ export function _total_tax(input) {
 See [Schema Imports](docs/SCHEMA_IMPORTS.md) for renamed inputs, multiple imports, and imports over nested arrays.
 
 ## Production artifacts
+
+**Upgrading to 0.4.0** requires rebuilding precompiled artifacts for format 2 before deployment. The [changelog](CHANGELOG.md) also covers the change to schemas that mix `cross` and `outer`.
 
 Build checksummed Ruby and JavaScript artifacts before deployment:
 

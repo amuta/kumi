@@ -1,12 +1,12 @@
 (SNAST
   (VALUE item_taxes
     (ImportCall :tax
-      (amount (InputRef items.item.amount key_chain=[]) :: [items] -> decimal)
-    ) :: [items] -> decimal
-  ) :: [items] -> decimal
+      (amount (InputRef items.item.amount key_chain=[]) :: items -> decimal)
+    ) :: items -> decimal
+  ) :: items -> decimal
   (VALUE total_tax
-    (Reduce :agg.sum over [items]
-      (Ref item_taxes) :: [items] -> decimal
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+    (Reduce :agg.sum link=items.parent
+      (Ref item_taxes) :: items -> decimal
+    ) :: One -> decimal
+  ) :: One -> decimal
 )

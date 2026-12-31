@@ -9,7 +9,7 @@ statuses: array (array) access_mode=element
     └─> name: property_access
     └─> std: property_access
     └─> addl_threshold: property_access
-    └─> rates: property_access → array_loop
+    └─> rates: property_access
     name: string
     std: float
     addl_threshold: float

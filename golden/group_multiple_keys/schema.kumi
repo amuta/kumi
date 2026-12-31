@@ -1,0 +1,18 @@
+schema do
+  input do
+    array :users do
+      hash :user do
+        string :name
+        integer :uid
+        integer :gid
+      end
+    end
+  end
+
+  let :uid, input.users.user.uid
+  let :by_gid, distinct(input.users.user.gid)
+  let :by_flag, distinct(uid > 1000)
+  value :gid_counts, fn(:count, uid, to: :by_gid)
+  value :flag_counts, fn(:count, uid, to: :by_flag)
+  value :total, fn(:sum, uid)
+end

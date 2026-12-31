@@ -2,13 +2,13 @@ batch: array (array) access_mode=element
   └─> b: element_access
   b: hash (hash)
     └─> mean: property_access
-    └─> row: property_access → array_loop
+    └─> row: property_access
     mean: float
     row: array (array) access_mode=element
       └─> r: element_access
       r: hash (hash)
         └─> scale: property_access
-        └─> col: property_access → array_loop
+        └─> col: property_access
         scale: float
         col: array (array) access_mode=element
           └─> c: element_access

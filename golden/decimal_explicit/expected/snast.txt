@@ -1,30 +1,30 @@
 (SNAST
   (VALUE price
     (Call :core.to_decimal
-      (InputRef unit_price key_chain=[]) :: [] -> string
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (InputRef unit_price key_chain=[]) :: One -> string
+    ) :: One -> decimal
+  ) :: One -> decimal
   (VALUE rate
     (Call :core.to_decimal
-      (InputRef tax_rate key_chain=[]) :: [] -> string
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (InputRef tax_rate key_chain=[]) :: One -> string
+    ) :: One -> decimal
+  ) :: One -> decimal
   (VALUE subtotal
     (Call :core.mul:numeric
-      (Ref price) :: [] -> decimal
-      (InputRef quantity key_chain=[]) :: [] -> integer
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (Ref price) :: One -> decimal
+      (InputRef quantity key_chain=[]) :: One -> integer
+    ) :: One -> decimal
+  ) :: One -> decimal
   (VALUE tax_amount
     (Call :core.mul:numeric
-      (Ref subtotal) :: [] -> decimal
-      (Ref rate) :: [] -> decimal
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (Ref subtotal) :: One -> decimal
+      (Ref rate) :: One -> decimal
+    ) :: One -> decimal
+  ) :: One -> decimal
   (VALUE total
     (Call :core.add
-      (Ref subtotal) :: [] -> decimal
-      (Ref tax_amount) :: [] -> decimal
-    ) :: [] -> decimal
-  ) :: [] -> decimal
+      (Ref subtotal) :: One -> decimal
+      (Ref tax_amount) :: One -> decimal
+    ) :: One -> decimal
+  ) :: One -> decimal
 )

@@ -1,0 +1,22 @@
+(NAST
+  (VALUE by_gid
+    (Call :distinct
+    (InputRef [:users, :user, :gid])
+  )
+  )
+  (VALUE sizes
+    (Call :count
+    (InputRef [:users, :user, :uid])
+  )
+  )
+  (VALUE totals
+    (Call :sum
+    (InputRef [:users, :user, :uid])
+  )
+  )
+  (VALUE total_count
+    (Call :sum
+    (Ref sizes)
+  )
+  )
+)

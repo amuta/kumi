@@ -1,256 +1,256 @@
 function shift_cols_right_zero:
-  %v5 = load_input [key=:rows]
-  %arr14 = array_init
-  %rows_el6 = loop_start (:v5) [axis=:rows, index=:rows_i7]
-    %arr15 = array_init
-    %col_el8 = loop_start (:rows_el6) [axis=:col, index=:col_i9]
-      %v10 = array_len (:rows_el6)
-      %v11 = shift_read (:rows_el6, :col_i9, :v10) [offset=1, policy=:clamp] [] -> integer
-      %v12 = shift_in_bounds (:col_i9, :v10) [offset=1] [] -> :boolean
-      %v13 = constant [value=0] [] -> integer
-      %v1 = select (:v12, :v11, :v13) [rows, col] -> integer
-      array_push (:arr15, :v1)
-    loop_end [axis=:col]
-    array_push (:arr14, :arr15)
-  loop_end [axis=:rows]
+  %v5 = load_input [key=:rows] One -> "unknown"
+  %arr14 = array_init One -> "unknown"
+  %rows_el6 = loop_start (:v5) [index=:rows_i7] rows -> "unknown"
+    %arr15 = array_init One -> "unknown"
+    %col_el8 = loop_start (:rows_el6) [index=:col_i9] rows.col -> "unknown"
+      %v10 = array_len (:rows_el6) One -> "unknown"
+      %v11 = shift_read (:rows_el6, :col_i9, :v10) [offset=1, policy=:clamp] One -> integer
+      %v12 = shift_in_bounds (:col_i9, :v10) [offset=1] One -> :boolean
+      %v13 = constant [value=0] One -> integer
+      %v4 = select (:v12, :v11, :v13) rows.col -> integer
+      array_push (:arr15, :v4) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr14, :arr15) One -> "unknown"
+  loop_end rows -> "unknown"
 function shift_cols_right_clamp:
-  %v9 = load_input [key=:rows]
-  %arr16 = array_init
-  %rows_el10 = loop_start (:v9) [axis=:rows, index=:rows_i11]
-    %arr17 = array_init
-    %col_el12 = loop_start (:rows_el10) [axis=:col, index=:col_i13]
-      %v14 = array_len (:rows_el10)
-      %v15 = shift_read (:rows_el10, :col_i13, :v14) [offset=1, policy=:clamp] [] -> integer
-      array_push (:arr17, :v15)
-    loop_end [axis=:col]
-    array_push (:arr16, :arr17)
-  loop_end [axis=:rows]
+  %v9 = load_input [key=:rows] One -> "unknown"
+  %arr16 = array_init One -> "unknown"
+  %rows_el10 = loop_start (:v9) [index=:rows_i11] rows -> "unknown"
+    %arr17 = array_init One -> "unknown"
+    %col_el12 = loop_start (:rows_el10) [index=:col_i13] rows.col -> "unknown"
+      %v14 = array_len (:rows_el10) One -> "unknown"
+      %v15 = shift_read (:rows_el10, :col_i13, :v14) [offset=1, policy=:clamp] One -> integer
+      array_push (:arr17, :v15) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr16, :arr17) One -> "unknown"
+  loop_end rows -> "unknown"
 function shift_cols_right_wrap:
-  %v13 = load_input [key=:rows]
-  %arr20 = array_init
-  %rows_el14 = loop_start (:v13) [axis=:rows, index=:rows_i15]
-    %arr21 = array_init
-    %col_el16 = loop_start (:rows_el14) [axis=:col, index=:col_i17]
-      %v18 = array_len (:rows_el14)
-      %v19 = shift_read (:rows_el14, :col_i17, :v18) [offset=1, policy=:wrap] [] -> integer
-      array_push (:arr21, :v19)
-    loop_end [axis=:col]
-    array_push (:arr20, :arr21)
-  loop_end [axis=:rows]
+  %v13 = load_input [key=:rows] One -> "unknown"
+  %arr20 = array_init One -> "unknown"
+  %rows_el14 = loop_start (:v13) [index=:rows_i15] rows -> "unknown"
+    %arr21 = array_init One -> "unknown"
+    %col_el16 = loop_start (:rows_el14) [index=:col_i17] rows.col -> "unknown"
+      %v18 = array_len (:rows_el14) One -> "unknown"
+      %v19 = shift_read (:rows_el14, :col_i17, :v18) [offset=1, policy=:wrap] One -> integer
+      array_push (:arr21, :v19) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr20, :arr21) One -> "unknown"
+  loop_end rows -> "unknown"
 function shift_cols_left_zero:
-  %v17 = load_input [key=:rows]
-  %arr26 = array_init
-  %rows_el18 = loop_start (:v17) [axis=:rows, index=:rows_i19]
-    %arr27 = array_init
-    %col_el20 = loop_start (:rows_el18) [axis=:col, index=:col_i21]
-      %v22 = array_len (:rows_el18)
-      %v23 = shift_read (:rows_el18, :col_i21, :v22) [offset=-1, policy=:clamp] [] -> integer
-      %v24 = shift_in_bounds (:col_i21, :v22) [offset=-1] [] -> :boolean
-      %v25 = constant [value=0] [] -> integer
-      %v13 = select (:v24, :v23, :v25) [rows, col] -> integer
-      array_push (:arr27, :v13)
-    loop_end [axis=:col]
-    array_push (:arr26, :arr27)
-  loop_end [axis=:rows]
+  %v17 = load_input [key=:rows] One -> "unknown"
+  %arr26 = array_init One -> "unknown"
+  %rows_el18 = loop_start (:v17) [index=:rows_i19] rows -> "unknown"
+    %arr27 = array_init One -> "unknown"
+    %col_el20 = loop_start (:rows_el18) [index=:col_i21] rows.col -> "unknown"
+      %v22 = array_len (:rows_el18) One -> "unknown"
+      %v23 = shift_read (:rows_el18, :col_i21, :v22) [offset=-1, policy=:clamp] One -> integer
+      %v24 = shift_in_bounds (:col_i21, :v22) [offset=-1] One -> :boolean
+      %v25 = constant [value=0] One -> integer
+      %v16 = select (:v24, :v23, :v25) rows.col -> integer
+      array_push (:arr27, :v16) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr26, :arr27) One -> "unknown"
+  loop_end rows -> "unknown"
 function shift_cols_left_clamp:
-  %v21 = load_input [key=:rows]
-  %arr28 = array_init
-  %rows_el22 = loop_start (:v21) [axis=:rows, index=:rows_i23]
-    %arr29 = array_init
-    %col_el24 = loop_start (:rows_el22) [axis=:col, index=:col_i25]
-      %v26 = array_len (:rows_el22)
-      %v27 = shift_read (:rows_el22, :col_i25, :v26) [offset=-1, policy=:clamp] [] -> integer
-      array_push (:arr29, :v27)
-    loop_end [axis=:col]
-    array_push (:arr28, :arr29)
-  loop_end [axis=:rows]
+  %v21 = load_input [key=:rows] One -> "unknown"
+  %arr28 = array_init One -> "unknown"
+  %rows_el22 = loop_start (:v21) [index=:rows_i23] rows -> "unknown"
+    %arr29 = array_init One -> "unknown"
+    %col_el24 = loop_start (:rows_el22) [index=:col_i25] rows.col -> "unknown"
+      %v26 = array_len (:rows_el22) One -> "unknown"
+      %v27 = shift_read (:rows_el22, :col_i25, :v26) [offset=-1, policy=:clamp] One -> integer
+      array_push (:arr29, :v27) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr28, :arr29) One -> "unknown"
+  loop_end rows -> "unknown"
 function shift_cols_left_wrap:
-  %v25 = load_input [key=:rows]
-  %arr32 = array_init
-  %rows_el26 = loop_start (:v25) [axis=:rows, index=:rows_i27]
-    %arr33 = array_init
-    %col_el28 = loop_start (:rows_el26) [axis=:col, index=:col_i29]
-      %v30 = array_len (:rows_el26)
-      %v31 = shift_read (:rows_el26, :col_i29, :v30) [offset=-1, policy=:wrap] [] -> integer
-      array_push (:arr33, :v31)
-    loop_end [axis=:col]
-    array_push (:arr32, :arr33)
-  loop_end [axis=:rows]
+  %v25 = load_input [key=:rows] One -> "unknown"
+  %arr32 = array_init One -> "unknown"
+  %rows_el26 = loop_start (:v25) [index=:rows_i27] rows -> "unknown"
+    %arr33 = array_init One -> "unknown"
+    %col_el28 = loop_start (:rows_el26) [index=:col_i29] rows.col -> "unknown"
+      %v30 = array_len (:rows_el26) One -> "unknown"
+      %v31 = shift_read (:rows_el26, :col_i29, :v30) [offset=-1, policy=:wrap] One -> integer
+      array_push (:arr33, :v31) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr32, :arr33) One -> "unknown"
+  loop_end rows -> "unknown"
 function shift_rows_down_zero:
-  %v29 = load_input [key=:rows]
-  %arr40 = array_init
-  %rows_el30 = loop_start (:v29) [axis=:rows, index=:rows_i31]
-    %arr41 = array_init
-    %col_el32 = loop_start (:rows_el30) [axis=:col, index=:col_i33]
-      %v34 = load_input [key=:rows]
-      %v35 = array_len (:v34)
-      %v36 = shift_read (:v34, :rows_i31, :v35) [offset=1, policy=:clamp] [] -> integer
-      %v37 = index_read (:v36, :col_i33)
-      %v38 = shift_in_bounds (:rows_i31, :v35) [offset=1] [] -> :boolean
-      %v39 = constant [value=0] [] -> integer
-      %v25 = select (:v38, :v37, :v39) [rows, col] -> integer
-      array_push (:arr41, :v25)
-    loop_end [axis=:col]
-    array_push (:arr40, :arr41)
-  loop_end [axis=:rows]
+  %v29 = load_input [key=:rows] One -> "unknown"
+  %arr40 = array_init One -> "unknown"
+  %rows_el30 = loop_start (:v29) [index=:rows_i31] rows -> "unknown"
+    %arr41 = array_init One -> "unknown"
+    %col_el32 = loop_start (:rows_el30) [index=:col_i33] rows.col -> "unknown"
+      %v34 = load_input [key=:rows] One -> "unknown"
+      %v35 = array_len (:v34) One -> "unknown"
+      %v36 = shift_read (:v34, :rows_i31, :v35) [offset=1, policy=:clamp] One -> integer
+      %v37 = index_read (:v36, :col_i33) One -> "unknown"
+      %v38 = shift_in_bounds (:rows_i31, :v35) [offset=1] One -> :boolean
+      %v39 = constant [value=0] One -> integer
+      %v28 = select (:v38, :v37, :v39) rows.col -> integer
+      array_push (:arr41, :v28) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr40, :arr41) One -> "unknown"
+  loop_end rows -> "unknown"
 function shift_rows_down_clamp:
-  %v33 = load_input [key=:rows]
-  %arr42 = array_init
-  %rows_el34 = loop_start (:v33) [axis=:rows, index=:rows_i35]
-    %arr43 = array_init
-    %col_el36 = loop_start (:rows_el34) [axis=:col, index=:col_i37]
-      %v38 = load_input [key=:rows]
-      %v39 = array_len (:v38)
-      %v40 = shift_read (:v38, :rows_i35, :v39) [offset=1, policy=:clamp] [] -> integer
-      %v41 = index_read (:v40, :col_i37)
-      array_push (:arr43, :v41)
-    loop_end [axis=:col]
-    array_push (:arr42, :arr43)
-  loop_end [axis=:rows]
+  %v33 = load_input [key=:rows] One -> "unknown"
+  %arr42 = array_init One -> "unknown"
+  %rows_el34 = loop_start (:v33) [index=:rows_i35] rows -> "unknown"
+    %arr43 = array_init One -> "unknown"
+    %col_el36 = loop_start (:rows_el34) [index=:col_i37] rows.col -> "unknown"
+      %v38 = load_input [key=:rows] One -> "unknown"
+      %v39 = array_len (:v38) One -> "unknown"
+      %v40 = shift_read (:v38, :rows_i35, :v39) [offset=1, policy=:clamp] One -> integer
+      %v41 = index_read (:v40, :col_i37) One -> "unknown"
+      array_push (:arr43, :v41) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr42, :arr43) One -> "unknown"
+  loop_end rows -> "unknown"
 function shift_rows_down_wrap:
-  %v37 = load_input [key=:rows]
-  %arr46 = array_init
-  %rows_el38 = loop_start (:v37) [axis=:rows, index=:rows_i39]
-    %arr47 = array_init
-    %col_el40 = loop_start (:rows_el38) [axis=:col, index=:col_i41]
-      %v42 = load_input [key=:rows]
-      %v43 = array_len (:v42)
-      %v44 = shift_read (:v42, :rows_i39, :v43) [offset=1, policy=:wrap] [] -> integer
-      %v45 = index_read (:v44, :col_i41)
-      array_push (:arr47, :v45)
-    loop_end [axis=:col]
-    array_push (:arr46, :arr47)
-  loop_end [axis=:rows]
+  %v37 = load_input [key=:rows] One -> "unknown"
+  %arr46 = array_init One -> "unknown"
+  %rows_el38 = loop_start (:v37) [index=:rows_i39] rows -> "unknown"
+    %arr47 = array_init One -> "unknown"
+    %col_el40 = loop_start (:rows_el38) [index=:col_i41] rows.col -> "unknown"
+      %v42 = load_input [key=:rows] One -> "unknown"
+      %v43 = array_len (:v42) One -> "unknown"
+      %v44 = shift_read (:v42, :rows_i39, :v43) [offset=1, policy=:wrap] One -> integer
+      %v45 = index_read (:v44, :col_i41) One -> "unknown"
+      array_push (:arr47, :v45) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr46, :arr47) One -> "unknown"
+  loop_end rows -> "unknown"
 function shift_rows_up_zero:
-  %v41 = load_input [key=:rows]
-  %arr52 = array_init
-  %rows_el42 = loop_start (:v41) [axis=:rows, index=:rows_i43]
-    %arr53 = array_init
-    %col_el44 = loop_start (:rows_el42) [axis=:col, index=:col_i45]
-      %v46 = load_input [key=:rows]
-      %v47 = array_len (:v46)
-      %v48 = shift_read (:v46, :rows_i43, :v47) [offset=-1, policy=:clamp] [] -> integer
-      %v49 = index_read (:v48, :col_i45)
-      %v50 = shift_in_bounds (:rows_i43, :v47) [offset=-1] [] -> :boolean
-      %v51 = constant [value=0] [] -> integer
-      %v37 = select (:v50, :v49, :v51) [rows, col] -> integer
-      array_push (:arr53, :v37)
-    loop_end [axis=:col]
-    array_push (:arr52, :arr53)
-  loop_end [axis=:rows]
+  %v41 = load_input [key=:rows] One -> "unknown"
+  %arr52 = array_init One -> "unknown"
+  %rows_el42 = loop_start (:v41) [index=:rows_i43] rows -> "unknown"
+    %arr53 = array_init One -> "unknown"
+    %col_el44 = loop_start (:rows_el42) [index=:col_i45] rows.col -> "unknown"
+      %v46 = load_input [key=:rows] One -> "unknown"
+      %v47 = array_len (:v46) One -> "unknown"
+      %v48 = shift_read (:v46, :rows_i43, :v47) [offset=-1, policy=:clamp] One -> integer
+      %v49 = index_read (:v48, :col_i45) One -> "unknown"
+      %v50 = shift_in_bounds (:rows_i43, :v47) [offset=-1] One -> :boolean
+      %v51 = constant [value=0] One -> integer
+      %v40 = select (:v50, :v49, :v51) rows.col -> integer
+      array_push (:arr53, :v40) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr52, :arr53) One -> "unknown"
+  loop_end rows -> "unknown"
 function shift_rows_up_clamp:
-  %v45 = load_input [key=:rows]
-  %arr54 = array_init
-  %rows_el46 = loop_start (:v45) [axis=:rows, index=:rows_i47]
-    %arr55 = array_init
-    %col_el48 = loop_start (:rows_el46) [axis=:col, index=:col_i49]
-      %v50 = load_input [key=:rows]
-      %v51 = array_len (:v50)
-      %v52 = shift_read (:v50, :rows_i47, :v51) [offset=-1, policy=:clamp] [] -> integer
-      %v53 = index_read (:v52, :col_i49)
-      array_push (:arr55, :v53)
-    loop_end [axis=:col]
-    array_push (:arr54, :arr55)
-  loop_end [axis=:rows]
+  %v45 = load_input [key=:rows] One -> "unknown"
+  %arr54 = array_init One -> "unknown"
+  %rows_el46 = loop_start (:v45) [index=:rows_i47] rows -> "unknown"
+    %arr55 = array_init One -> "unknown"
+    %col_el48 = loop_start (:rows_el46) [index=:col_i49] rows.col -> "unknown"
+      %v50 = load_input [key=:rows] One -> "unknown"
+      %v51 = array_len (:v50) One -> "unknown"
+      %v52 = shift_read (:v50, :rows_i47, :v51) [offset=-1, policy=:clamp] One -> integer
+      %v53 = index_read (:v52, :col_i49) One -> "unknown"
+      array_push (:arr55, :v53) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr54, :arr55) One -> "unknown"
+  loop_end rows -> "unknown"
 function shift_rows_up_wrap:
-  %v49 = load_input [key=:rows]
-  %arr58 = array_init
-  %rows_el50 = loop_start (:v49) [axis=:rows, index=:rows_i51]
-    %arr59 = array_init
-    %col_el52 = loop_start (:rows_el50) [axis=:col, index=:col_i53]
-      %v54 = load_input [key=:rows]
-      %v55 = array_len (:v54)
-      %v56 = shift_read (:v54, :rows_i51, :v55) [offset=-1, policy=:wrap] [] -> integer
-      %v57 = index_read (:v56, :col_i53)
-      array_push (:arr59, :v57)
-    loop_end [axis=:col]
-    array_push (:arr58, :arr59)
-  loop_end [axis=:rows]
+  %v49 = load_input [key=:rows] One -> "unknown"
+  %arr58 = array_init One -> "unknown"
+  %rows_el50 = loop_start (:v49) [index=:rows_i51] rows -> "unknown"
+    %arr59 = array_init One -> "unknown"
+    %col_el52 = loop_start (:rows_el50) [index=:col_i53] rows.col -> "unknown"
+      %v54 = load_input [key=:rows] One -> "unknown"
+      %v55 = array_len (:v54) One -> "unknown"
+      %v56 = shift_read (:v54, :rows_i51, :v55) [offset=-1, policy=:wrap] One -> integer
+      %v57 = index_read (:v56, :col_i53) One -> "unknown"
+      array_push (:arr59, :v57) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr58, :arr59) One -> "unknown"
+  loop_end rows -> "unknown"
 function __kumi_evaluate:
-  %v49 = load_input [key=:rows]
-  %arr83 = array_init
-  %arr85 = array_init
-  %arr87 = array_init
-  %arr89 = array_init
-  %arr91 = array_init
-  %arr93 = array_init
-  %arr95 = array_init
-  %arr97 = array_init
-  %arr99 = array_init
-  %arr101 = array_init
-  %arr103 = array_init
-  %arr105 = array_init
-  %rows_el50 = loop_start (:v49) [axis=:rows, index=:rows_i51]
-    %arr84 = array_init
-    %arr86 = array_init
-    %arr88 = array_init
-    %arr90 = array_init
-    %arr92 = array_init
-    %arr94 = array_init
-    %arr96 = array_init
-    %arr98 = array_init
-    %arr100 = array_init
-    %arr102 = array_init
-    %arr104 = array_init
-    %arr106 = array_init
-    %col_el52 = loop_start (:rows_el50) [axis=:col, index=:col_i53]
-      %v54 = array_len (:rows_el50)
-      %v55 = shift_read (:rows_el50, :col_i53, :v54) [offset=1, policy=:clamp] [] -> integer
-      %v56 = shift_in_bounds (:col_i53, :v54) [offset=1] [] -> :boolean
-      %v57 = constant [value=0] [] -> integer
-      %v4 = select (:v56, :v55, :v57) [rows, col] -> integer
-      array_push (:arr84, :v4)
-      %v58 = shift_read (:rows_el50, :col_i53, :v54) [offset=1, policy=:clamp] [] -> integer
-      array_push (:arr86, :v58)
-      %v59 = shift_read (:rows_el50, :col_i53, :v54) [offset=1, policy=:wrap] [] -> integer
-      array_push (:arr88, :v59)
-      %v60 = shift_read (:rows_el50, :col_i53, :v54) [offset=-1, policy=:clamp] [] -> integer
-      %v61 = shift_in_bounds (:col_i53, :v54) [offset=-1] [] -> :boolean
-      %v62 = constant [value=0] [] -> integer
-      %v16 = select (:v61, :v60, :v62) [rows, col] -> integer
-      array_push (:arr90, :v16)
-      %v63 = shift_read (:rows_el50, :col_i53, :v54) [offset=-1, policy=:clamp] [] -> integer
-      array_push (:arr92, :v63)
-      %v64 = shift_read (:rows_el50, :col_i53, :v54) [offset=-1, policy=:wrap] [] -> integer
-      array_push (:arr94, :v64)
-      %v65 = load_input [key=:rows]
-      %v66 = array_len (:v65)
-      %v67 = shift_read (:v65, :rows_i51, :v66) [offset=1, policy=:clamp] [] -> integer
-      %v68 = index_read (:v67, :col_i53)
-      %v69 = shift_in_bounds (:rows_i51, :v66) [offset=1] [] -> :boolean
-      %v70 = constant [value=0] [] -> integer
-      %v28 = select (:v69, :v68, :v70) [rows, col] -> integer
-      array_push (:arr96, :v28)
-      %v71 = shift_read (:v65, :rows_i51, :v66) [offset=1, policy=:clamp] [] -> integer
-      %v72 = index_read (:v71, :col_i53)
-      array_push (:arr98, :v72)
-      %v73 = shift_read (:v65, :rows_i51, :v66) [offset=1, policy=:wrap] [] -> integer
-      %v74 = index_read (:v73, :col_i53)
-      array_push (:arr100, :v74)
-      %v75 = shift_read (:v65, :rows_i51, :v66) [offset=-1, policy=:clamp] [] -> integer
-      %v76 = index_read (:v75, :col_i53)
-      %v77 = shift_in_bounds (:rows_i51, :v66) [offset=-1] [] -> :boolean
-      %v78 = constant [value=0] [] -> integer
-      %v40 = select (:v77, :v76, :v78) [rows, col] -> integer
-      array_push (:arr102, :v40)
-      %v79 = shift_read (:v65, :rows_i51, :v66) [offset=-1, policy=:clamp] [] -> integer
-      %v80 = index_read (:v79, :col_i53)
-      array_push (:arr104, :v80)
-      %v81 = shift_read (:v65, :rows_i51, :v66) [offset=-1, policy=:wrap] [] -> integer
-      %v82 = index_read (:v81, :col_i53)
-      array_push (:arr106, :v82)
-    loop_end [axis=:col]
-    array_push (:arr105, :arr106)
-    array_push (:arr103, :arr104)
-    array_push (:arr101, :arr102)
-    array_push (:arr99, :arr100)
-    array_push (:arr97, :arr98)
-    array_push (:arr95, :arr96)
-    array_push (:arr93, :arr94)
-    array_push (:arr91, :arr92)
-    array_push (:arr89, :arr90)
-    array_push (:arr87, :arr88)
-    array_push (:arr85, :arr86)
-    array_push (:arr83, :arr84)
-  loop_end [axis=:rows]
-  %joint_result = make_object (:arr83, :arr85, :arr87, :arr89, :arr91, :arr93, :arr95, :arr97, :arr99, :arr101, :arr103, :arr105) [keys=[:shift_cols_right_zero, :shift_cols_right_clamp, :shift_cols_right_wrap, :shift_cols_left_zero, :shift_cols_left_clamp, :shift_cols_left_wrap, :shift_rows_down_zero, :shift_rows_down_clamp, :shift_rows_down_wrap, :shift_rows_up_zero, :shift_rows_up_clamp, :shift_rows_up_wrap]] [] -> hash
+  %v49 = load_input [key=:rows] One -> "unknown"
+  %arr83 = array_init One -> "unknown"
+  %arr85 = array_init One -> "unknown"
+  %arr87 = array_init One -> "unknown"
+  %arr89 = array_init One -> "unknown"
+  %arr91 = array_init One -> "unknown"
+  %arr93 = array_init One -> "unknown"
+  %arr95 = array_init One -> "unknown"
+  %arr97 = array_init One -> "unknown"
+  %arr99 = array_init One -> "unknown"
+  %arr101 = array_init One -> "unknown"
+  %arr103 = array_init One -> "unknown"
+  %arr105 = array_init One -> "unknown"
+  %rows_el50 = loop_start (:v49) [index=:rows_i51] rows -> "unknown"
+    %arr84 = array_init One -> "unknown"
+    %arr86 = array_init One -> "unknown"
+    %arr88 = array_init One -> "unknown"
+    %arr90 = array_init One -> "unknown"
+    %arr92 = array_init One -> "unknown"
+    %arr94 = array_init One -> "unknown"
+    %arr96 = array_init One -> "unknown"
+    %arr98 = array_init One -> "unknown"
+    %arr100 = array_init One -> "unknown"
+    %arr102 = array_init One -> "unknown"
+    %arr104 = array_init One -> "unknown"
+    %arr106 = array_init One -> "unknown"
+    %col_el52 = loop_start (:rows_el50) [index=:col_i53] rows.col -> "unknown"
+      %v54 = array_len (:rows_el50) One -> "unknown"
+      %v55 = shift_read (:rows_el50, :col_i53, :v54) [offset=1, policy=:clamp] One -> integer
+      %v56 = shift_in_bounds (:col_i53, :v54) [offset=1] One -> :boolean
+      %v57 = constant [value=0] One -> integer
+      %v4 = select (:v56, :v55, :v57) rows.col -> integer
+      array_push (:arr84, :v4) One -> "unknown"
+      %v58 = shift_read (:rows_el50, :col_i53, :v54) [offset=1, policy=:clamp] One -> integer
+      array_push (:arr86, :v58) One -> "unknown"
+      %v59 = shift_read (:rows_el50, :col_i53, :v54) [offset=1, policy=:wrap] One -> integer
+      array_push (:arr88, :v59) One -> "unknown"
+      %v60 = shift_read (:rows_el50, :col_i53, :v54) [offset=-1, policy=:clamp] One -> integer
+      %v61 = shift_in_bounds (:col_i53, :v54) [offset=-1] One -> :boolean
+      %v62 = constant [value=0] One -> integer
+      %v16 = select (:v61, :v60, :v62) rows.col -> integer
+      array_push (:arr90, :v16) One -> "unknown"
+      %v63 = shift_read (:rows_el50, :col_i53, :v54) [offset=-1, policy=:clamp] One -> integer
+      array_push (:arr92, :v63) One -> "unknown"
+      %v64 = shift_read (:rows_el50, :col_i53, :v54) [offset=-1, policy=:wrap] One -> integer
+      array_push (:arr94, :v64) One -> "unknown"
+      %v65 = load_input [key=:rows] One -> "unknown"
+      %v66 = array_len (:v65) One -> "unknown"
+      %v67 = shift_read (:v65, :rows_i51, :v66) [offset=1, policy=:clamp] One -> integer
+      %v68 = index_read (:v67, :col_i53) One -> "unknown"
+      %v69 = shift_in_bounds (:rows_i51, :v66) [offset=1] One -> :boolean
+      %v70 = constant [value=0] One -> integer
+      %v28 = select (:v69, :v68, :v70) rows.col -> integer
+      array_push (:arr96, :v28) One -> "unknown"
+      %v71 = shift_read (:v65, :rows_i51, :v66) [offset=1, policy=:clamp] One -> integer
+      %v72 = index_read (:v71, :col_i53) One -> "unknown"
+      array_push (:arr98, :v72) One -> "unknown"
+      %v73 = shift_read (:v65, :rows_i51, :v66) [offset=1, policy=:wrap] One -> integer
+      %v74 = index_read (:v73, :col_i53) One -> "unknown"
+      array_push (:arr100, :v74) One -> "unknown"
+      %v75 = shift_read (:v65, :rows_i51, :v66) [offset=-1, policy=:clamp] One -> integer
+      %v76 = index_read (:v75, :col_i53) One -> "unknown"
+      %v77 = shift_in_bounds (:rows_i51, :v66) [offset=-1] One -> :boolean
+      %v78 = constant [value=0] One -> integer
+      %v40 = select (:v77, :v76, :v78) rows.col -> integer
+      array_push (:arr102, :v40) One -> "unknown"
+      %v79 = shift_read (:v65, :rows_i51, :v66) [offset=-1, policy=:clamp] One -> integer
+      %v80 = index_read (:v79, :col_i53) One -> "unknown"
+      array_push (:arr104, :v80) One -> "unknown"
+      %v81 = shift_read (:v65, :rows_i51, :v66) [offset=-1, policy=:wrap] One -> integer
+      %v82 = index_read (:v81, :col_i53) One -> "unknown"
+      array_push (:arr106, :v82) One -> "unknown"
+    loop_end rows.col -> "unknown"
+    array_push (:arr105, :arr106) One -> "unknown"
+    array_push (:arr103, :arr104) One -> "unknown"
+    array_push (:arr101, :arr102) One -> "unknown"
+    array_push (:arr99, :arr100) One -> "unknown"
+    array_push (:arr97, :arr98) One -> "unknown"
+    array_push (:arr95, :arr96) One -> "unknown"
+    array_push (:arr93, :arr94) One -> "unknown"
+    array_push (:arr91, :arr92) One -> "unknown"
+    array_push (:arr89, :arr90) One -> "unknown"
+    array_push (:arr87, :arr88) One -> "unknown"
+    array_push (:arr85, :arr86) One -> "unknown"
+    array_push (:arr83, :arr84) One -> "unknown"
+  loop_end rows -> "unknown"
+  %joint_result = make_object (:arr83, :arr85, :arr87, :arr89, :arr91, :arr93, :arr95, :arr97, :arr99, :arr101, :arr103, :arr105) [keys=[:shift_cols_right_zero, :shift_cols_right_clamp, :shift_cols_right_wrap, :shift_cols_left_zero, :shift_cols_left_clamp, :shift_cols_left_wrap, :shift_rows_down_zero, :shift_rows_down_clamp, :shift_rows_down_wrap, :shift_rows_up_zero, :shift_rows_up_clamp, :shift_rows_up_wrap]] One -> hash

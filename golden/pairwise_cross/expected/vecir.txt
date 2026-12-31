@@ -1,69 +1,69 @@
 function xi:
-  %v1 = load_input [key=:bodies, chain=[]] [bodies] -> float
-  %v2 = load_field (:v1) [field=:body] [bodies] -> float
-  %v3 = load_field (:v2) [field=:x] [bodies] -> float
+  %v1 = load_input [key=:bodies, chain=[], plan_ref="bodies"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:body, plan_ref="bodies.body"] bodies -> hash
+  %v3 = load_field (:v2) [field=:x, plan_ref="bodies.body.x"] bodies -> float
 function xj:
-  %v5 = load_input [key=:bodies, chain=[]] [bodies] -> float
-  %v6 = load_field (:v5) [field=:body] [bodies] -> float
-  %v7 = load_field (:v6) [field=:x] [bodies] -> float
-  %v4 = axis_cross (:v7) [axis=:bodies__x, source_axis=:bodies] [bodies, bodies__x] -> float
+  %v4 = load_input [key=:bodies, chain=[], plan_ref="bodies"] One -> array<hash>
+  %v5 = load_field (:v4) [field=:body, plan_ref="bodies.body"] bodies -> hash
+  %v6 = load_field (:v5) [field=:x, plan_ref="bodies.body.x"] bodies -> float
+  %v7 = pull (:v6) [link=Pair(bodies, bodies, over: One).right] Pair(bodies, bodies, over: One) -> float
 function mj:
-  %v9 = load_input [key=:bodies, chain=[]] [bodies] -> float
-  %v10 = load_field (:v9) [field=:body] [bodies] -> float
-  %v11 = load_field (:v10) [field=:m] [bodies] -> float
-  %v8 = axis_cross (:v11) [axis=:bodies__x, source_axis=:bodies] [bodies, bodies__x] -> float
+  %v8 = load_input [key=:bodies, chain=[], plan_ref="bodies"] One -> array<hash>
+  %v9 = load_field (:v8) [field=:body, plan_ref="bodies.body"] bodies -> hash
+  %v10 = load_field (:v9) [field=:m, plan_ref="bodies.body.m"] bodies -> float
+  %v11 = pull (:v10) [link=Pair(bodies, bodies, over: One).right] Pair(bodies, bodies, over: One) -> float
 function dx:
-  %v16 = load_input [key=:bodies, chain=[]] [bodies] -> float
-  %v17 = load_field (:v16) [field=:body] [bodies] -> float
-  %v18 = load_field (:v17) [field=:x] [bodies] -> float
-  %v19 = axis_cross (:v18) [axis=:bodies__x, source_axis=:bodies] [bodies, bodies__x] -> float
-  %v14 = axis_broadcast (:v18) [from_axes=[:bodies], to_axes=[:bodies, :bodies__x]] [bodies, bodies__x] -> float
-  %v15 = map (:v19, :v14) [fn=:core.sub] [bodies, bodies__x] -> float
+  %v16 = load_input [key=:bodies, chain=[], plan_ref="bodies"] One -> array<hash>
+  %v17 = load_field (:v16) [field=:body, plan_ref="bodies.body"] bodies -> hash
+  %v18 = load_field (:v17) [field=:x, plan_ref="bodies.body.x"] bodies -> float
+  %v19 = pull (:v18) [link=Pair(bodies, bodies, over: One).right] Pair(bodies, bodies, over: One) -> float
+  %v14 = pull (:v18) [link=Pair(bodies, bodies, over: One).left] Pair(bodies, bodies, over: One) -> float
+  %v15 = map (:v19, :v14) [fn=:core.sub] Pair(bodies, bodies, over: One) -> float
 function dist:
-  %v21 = load_input [key=:bodies, chain=[]] [bodies] -> float
-  %v22 = load_field (:v21) [field=:body] [bodies] -> float
-  %v23 = load_field (:v22) [field=:x] [bodies] -> float
-  %v24 = axis_cross (:v23) [axis=:bodies__x, source_axis=:bodies] [bodies, bodies__x] -> float
-  %v28 = axis_broadcast (:v23) [from_axes=[:bodies], to_axes=[:bodies, :bodies__x]] [bodies, bodies__x] -> float
-  %v29 = map (:v24, :v28) [fn=:core.sub] [bodies, bodies__x] -> float
-  %v17 = map (:v29) [fn=:core.abs] [bodies, bodies__x] -> float
-  %v18 = load_input [key=:eps, chain=[]] [] -> float
-  %v19 = axis_broadcast (:v18) [from_axes=[], to_axes=[:bodies, :bodies__x]] [bodies, bodies__x] -> float
-  %v20 = map (:v17, :v19) [fn=:core.add] [bodies, bodies__x] -> float
+  %v21 = load_input [key=:bodies, chain=[], plan_ref="bodies"] One -> array<hash>
+  %v22 = load_field (:v21) [field=:body, plan_ref="bodies.body"] bodies -> hash
+  %v23 = load_field (:v22) [field=:x, plan_ref="bodies.body.x"] bodies -> float
+  %v24 = pull (:v23) [link=Pair(bodies, bodies, over: One).right] Pair(bodies, bodies, over: One) -> float
+  %v28 = pull (:v23) [link=Pair(bodies, bodies, over: One).left] Pair(bodies, bodies, over: One) -> float
+  %v29 = map (:v24, :v28) [fn=:core.sub] Pair(bodies, bodies, over: One) -> float
+  %v17 = map (:v29) [fn=:core.abs] Pair(bodies, bodies, over: One) -> float
+  %v18 = load_input [key=:eps, chain=[], plan_ref="eps"] One -> float
+  %v19 = pull (:v18) [link=Pair(bodies, bodies, over: One).left.parent] Pair(bodies, bodies, over: One) -> float
+  %v20 = map (:v17, :v19) [fn=:core.add] Pair(bodies, bodies, over: One) -> float
 function accel:
-  %v31 = load_input [key=:bodies, chain=[]] [bodies] -> float
-  %v32 = load_field (:v31) [field=:body] [bodies] -> float
-  %v33 = load_field (:v32) [field=:m] [bodies] -> float
-  %v34 = axis_cross (:v33) [axis=:bodies__x, source_axis=:bodies] [bodies, bodies__x] -> float
-  %v37 = load_field (:v32) [field=:x] [bodies] -> float
-  %v38 = axis_cross (:v37) [axis=:bodies__x, source_axis=:bodies] [bodies, bodies__x] -> float
-  %v42 = axis_broadcast (:v37) [from_axes=[:bodies], to_axes=[:bodies, :bodies__x]] [bodies, bodies__x] -> float
-  %v43 = map (:v38, :v42) [fn=:core.sub] [bodies, bodies__x] -> float
-  %v23 = map (:v34, :v43) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-  %v44 = map (:v43) [fn=:core.abs] [bodies, bodies__x] -> float
-  %v45 = load_input [key=:eps, chain=[]] [] -> float
-  %v46 = axis_broadcast (:v45) [from_axes=[], to_axes=[:bodies, :bodies__x]] [bodies, bodies__x] -> float
-  %v47 = map (:v44, :v46) [fn=:core.add] [bodies, bodies__x] -> float
-  %v26 = map (:v47, :v47) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-  %v28 = map (:v26, :v47) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-  %v29 = map (:v23, :v28) [fn=:core.div] [bodies, bodies__x] -> float
-  %v30 = reduce (:v29) [fn=:agg.sum, over_axes=[:bodies__x]] [bodies] -> float
+  %v31 = load_input [key=:bodies, chain=[], plan_ref="bodies"] One -> array<hash>
+  %v32 = load_field (:v31) [field=:body, plan_ref="bodies.body"] bodies -> hash
+  %v33 = load_field (:v32) [field=:m, plan_ref="bodies.body.m"] bodies -> float
+  %v34 = pull (:v33) [link=Pair(bodies, bodies, over: One).right] Pair(bodies, bodies, over: One) -> float
+  %v37 = load_field (:v32) [field=:x, plan_ref="bodies.body.x"] bodies -> float
+  %v38 = pull (:v37) [link=Pair(bodies, bodies, over: One).right] Pair(bodies, bodies, over: One) -> float
+  %v42 = pull (:v37) [link=Pair(bodies, bodies, over: One).left] Pair(bodies, bodies, over: One) -> float
+  %v43 = map (:v38, :v42) [fn=:core.sub] Pair(bodies, bodies, over: One) -> float
+  %v23 = map (:v34, :v43) [fn=:core.mul:numeric] Pair(bodies, bodies, over: One) -> float
+  %v44 = map (:v43) [fn=:core.abs] Pair(bodies, bodies, over: One) -> float
+  %v45 = load_input [key=:eps, chain=[], plan_ref="eps"] One -> float
+  %v46 = pull (:v45) [link=Pair(bodies, bodies, over: One).left.parent] Pair(bodies, bodies, over: One) -> float
+  %v47 = map (:v44, :v46) [fn=:core.add] Pair(bodies, bodies, over: One) -> float
+  %v26 = map (:v47, :v47) [fn=:core.mul:numeric] Pair(bodies, bodies, over: One) -> float
+  %v28 = map (:v26, :v47) [fn=:core.mul:numeric] Pair(bodies, bodies, over: One) -> float
+  %v29 = map (:v23, :v28) [fn=:core.div] Pair(bodies, bodies, over: One) -> float
+  %v30 = reduce (:v29) [fn=:agg.sum, link=Pair(bodies, bodies, over: One).left] bodies -> float
 function __kumi_evaluate:
-  %v1 = load_input [key=:bodies, chain=[]] [bodies] -> float
-  %v2 = load_field (:v1) [field=:body] [bodies] -> float
-  %v3 = load_field (:v2) [field=:m] [bodies] -> float
-  %v4 = axis_cross (:v3) [axis=:bodies__x, source_axis=:bodies] [bodies, bodies__x] -> float
-  %v7 = load_field (:v2) [field=:x] [bodies] -> float
-  %v8 = axis_cross (:v7) [axis=:bodies__x, source_axis=:bodies] [bodies, bodies__x] -> float
-  %v12 = axis_broadcast (:v7) [from_axes=[:bodies], to_axes=[:bodies, :bodies__x]] [bodies, bodies__x] -> float
-  %v13 = map (:v8, :v12) [fn=:core.sub] [bodies, bodies__x] -> float
-  %v14 = map (:v4, :v13) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-  %v15 = map (:v13) [fn=:core.abs] [bodies, bodies__x] -> float
-  %v16 = load_input [key=:eps, chain=[]] [] -> float
-  %v17 = axis_broadcast (:v16) [from_axes=[], to_axes=[:bodies, :bodies__x]] [bodies, bodies__x] -> float
-  %v18 = map (:v15, :v17) [fn=:core.add] [bodies, bodies__x] -> float
-  %v19 = map (:v18, :v18) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-  %v20 = map (:v19, :v18) [fn=:core.mul:numeric] [bodies, bodies__x] -> float
-  %v21 = map (:v14, :v20) [fn=:core.div] [bodies, bodies__x] -> float
-  %v22 = reduce (:v21) [fn=:agg.sum, over_axes=[:bodies__x]] [bodies] -> float
-  %joint_result = make_object (:v22) [keys=[:accel]] [] -> hash
+  %v1 = load_input [key=:bodies, chain=[], plan_ref="bodies"] One -> array<hash>
+  %v2 = load_field (:v1) [field=:body, plan_ref="bodies.body"] bodies -> hash
+  %v3 = load_field (:v2) [field=:m, plan_ref="bodies.body.m"] bodies -> float
+  %v4 = pull (:v3) [link=Pair(bodies, bodies, over: One).right] Pair(bodies, bodies, over: One) -> float
+  %v7 = load_field (:v2) [field=:x, plan_ref="bodies.body.x"] bodies -> float
+  %v8 = pull (:v7) [link=Pair(bodies, bodies, over: One).right] Pair(bodies, bodies, over: One) -> float
+  %v12 = pull (:v7) [link=Pair(bodies, bodies, over: One).left] Pair(bodies, bodies, over: One) -> float
+  %v13 = map (:v8, :v12) [fn=:core.sub] Pair(bodies, bodies, over: One) -> float
+  %v14 = map (:v4, :v13) [fn=:core.mul:numeric] Pair(bodies, bodies, over: One) -> float
+  %v15 = map (:v13) [fn=:core.abs] Pair(bodies, bodies, over: One) -> float
+  %v16 = load_input [key=:eps, chain=[], plan_ref="eps"] One -> float
+  %v17 = pull (:v16) [link=Pair(bodies, bodies, over: One).left.parent] Pair(bodies, bodies, over: One) -> float
+  %v18 = map (:v15, :v17) [fn=:core.add] Pair(bodies, bodies, over: One) -> float
+  %v19 = map (:v18, :v18) [fn=:core.mul:numeric] Pair(bodies, bodies, over: One) -> float
+  %v20 = map (:v19, :v18) [fn=:core.mul:numeric] Pair(bodies, bodies, over: One) -> float
+  %v21 = map (:v14, :v20) [fn=:core.div] Pair(bodies, bodies, over: One) -> float
+  %v22 = reduce (:v21) [fn=:agg.sum, link=Pair(bodies, bodies, over: One).left] bodies -> float
+  %joint_result = make_object (:v22) [keys=[:accel]] One -> hash

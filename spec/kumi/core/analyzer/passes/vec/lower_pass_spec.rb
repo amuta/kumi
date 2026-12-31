@@ -27,7 +27,7 @@ RSpec.describe Kumi::Core::Analyzer::Passes::Vec::LowerPass do
     items = builder.load_input(
       result: :items,
       key: :items,
-      axes: [],
+      rows: Kumi::RowSet.one,
       dtype: ir_types.array(ir_types.scalar(:hash)),
       plan_ref: "items"
     )
@@ -35,7 +35,7 @@ RSpec.describe Kumi::Core::Analyzer::Passes::Vec::LowerPass do
       result: :entry,
       object: items,
       field: :item,
-      axes: %i[items],
+      rows: Kumi::RowSet.input(:items),
       dtype: ir_types.scalar(:hash),
       plan_ref: "items.item"
     )
@@ -43,7 +43,7 @@ RSpec.describe Kumi::Core::Analyzer::Passes::Vec::LowerPass do
       result: :price,
       object: entry,
       field: :price,
-      axes: %i[items],
+      rows: Kumi::RowSet.input(:items),
       dtype: float,
       plan_ref: "items.item.price"
     )
@@ -51,7 +51,7 @@ RSpec.describe Kumi::Core::Analyzer::Passes::Vec::LowerPass do
       result: :qty,
       object: entry,
       field: :qty,
-      axes: %i[items],
+      rows: Kumi::RowSet.input(:items),
       dtype: float,
       plan_ref: "items.item.qty"
     )
@@ -59,7 +59,7 @@ RSpec.describe Kumi::Core::Analyzer::Passes::Vec::LowerPass do
       result: :total,
       fn: :"core.mul:numeric",
       args: %i[price qty],
-      axes: %i[items],
+      rows: Kumi::RowSet.input(:items),
       dtype: float
     )
 

@@ -278,109 +278,109 @@ export function _order_with_shipping(input) {
 }
 
 export function _order_discounted(input) {
-  let t30 = input["orders"];
-  let arr42 = [];
-  for (let orders_i32 = 0; orders_i32 < t30.length; orders_i32++) {
-    let orders_el31 = t30[orders_i32];
-    let t33 = orders_el31["items"];
-    let acc38 = 0;
-    for (let items_i35 = 0; items_i35 < t33.length; items_i35++) {
-      let items_el34 = t33[items_i35];
-      let t36 = items_el34["quantity"];
-      let t37 = items_el34["unit_price"];
-      let t25 = t36 * t37;
-      acc38 += t25;
+  let t31 = input["orders"];
+  let arr43 = [];
+  for (let orders_i33 = 0; orders_i33 < t31.length; orders_i33++) {
+    let orders_el32 = t31[orders_i33];
+    let t34 = orders_el32["items"];
+    let acc39 = 0;
+    for (let items_i36 = 0; items_i36 < t34.length; items_i36++) {
+      let items_el35 = t34[items_i36];
+      let t37 = items_el35["quantity"];
+      let t38 = items_el35["unit_price"];
+      let t25 = t37 * t38;
+      acc39 += t25;
     }
-    let t39 = __kumiDecimal(orders_el31["shipping_cost"]);
-    let t21 = __kumiDecimalOp("core.add", acc38, t39);
-    let t40 = 1.0;
-    let t41 = __kumiDecimal(input["global_discount_rate"]);
-    let t28 = __kumiDecimalOp("core.sub", t40, t41);
-    let t29 = __kumiDecimalOp("core.mul:numeric", t21, t28);
-    arr42.push(t29);
+    let t40 = __kumiDecimal(orders_el32["shipping_cost"]);
+    let t21 = __kumiDecimalOp("core.add", acc39, t40);
+    let t41 = 1.0;
+    let t42 = __kumiDecimal(input["global_discount_rate"]);
+    let t29 = __kumiDecimalOp("core.sub", t41, t42);
+    let t30 = __kumiDecimalOp("core.mul:numeric", t21, t29);
+    arr43.push(t30);
   }
-  return __kumiSerialize(arr42);
+  return __kumiSerialize(arr43);
 }
 
 export function _order_tax(input) {
-  let t37 = input["orders"];
-  let arr50 = [];
-  for (let orders_i39 = 0; orders_i39 < t37.length; orders_i39++) {
-    let orders_el38 = t37[orders_i39];
-    let t40 = orders_el38["items"];
-    let acc45 = 0;
-    for (let items_i42 = 0; items_i42 < t40.length; items_i42++) {
-      let items_el41 = t40[items_i42];
-      let t43 = items_el41["quantity"];
-      let t44 = items_el41["unit_price"];
-      let t30 = t43 * t44;
-      acc45 += t30;
+  let t39 = input["orders"];
+  let arr52 = [];
+  for (let orders_i41 = 0; orders_i41 < t39.length; orders_i41++) {
+    let orders_el40 = t39[orders_i41];
+    let t42 = orders_el40["items"];
+    let acc47 = 0;
+    for (let items_i44 = 0; items_i44 < t42.length; items_i44++) {
+      let items_el43 = t42[items_i44];
+      let t45 = items_el43["quantity"];
+      let t46 = items_el43["unit_price"];
+      let t30 = t45 * t46;
+      acc47 += t30;
     }
-    let t46 = __kumiDecimal(orders_el38["shipping_cost"]);
-    let t23 = __kumiDecimalOp("core.add", acc45, t46);
-    let t47 = 1.0;
-    let t48 = __kumiDecimal(input["global_discount_rate"]);
-    let t33 = __kumiDecimalOp("core.sub", t47, t48);
-    let t34 = __kumiDecimalOp("core.mul:numeric", t23, t33);
-    let t49 = 0.15;
-    let t36 = __kumiDecimalOp("core.mul:numeric", t34, t49);
-    arr50.push(t36);
+    let t48 = __kumiDecimal(orders_el40["shipping_cost"]);
+    let t23 = __kumiDecimalOp("core.add", acc47, t48);
+    let t49 = 1.0;
+    let t50 = __kumiDecimal(input["global_discount_rate"]);
+    let t34 = __kumiDecimalOp("core.sub", t49, t50);
+    let t35 = __kumiDecimalOp("core.mul:numeric", t23, t34);
+    let t51 = 0.15;
+    let t38 = __kumiDecimalOp("core.mul:numeric", t35, t51);
+    arr52.push(t38);
   }
-  return __kumiSerialize(arr50);
+  return __kumiSerialize(arr52);
 }
 
 export function _order_totals(input) {
-  let t41 = input["orders"];
-  let arr54 = [];
-  for (let orders_i43 = 0; orders_i43 < t41.length; orders_i43++) {
-    let orders_el42 = t41[orders_i43];
-    let t44 = orders_el42["items"];
-    let acc49 = 0;
-    for (let items_i46 = 0; items_i46 < t44.length; items_i46++) {
-      let items_el45 = t44[items_i46];
-      let t47 = items_el45["quantity"];
-      let t48 = items_el45["unit_price"];
-      let t34 = t47 * t48;
-      acc49 += t34;
+  let t43 = input["orders"];
+  let arr56 = [];
+  for (let orders_i45 = 0; orders_i45 < t43.length; orders_i45++) {
+    let orders_el44 = t43[orders_i45];
+    let t46 = orders_el44["items"];
+    let acc51 = 0;
+    for (let items_i48 = 0; items_i48 < t46.length; items_i48++) {
+      let items_el47 = t46[items_i48];
+      let t49 = items_el47["quantity"];
+      let t50 = items_el47["unit_price"];
+      let t34 = t49 * t50;
+      acc51 += t34;
     }
-    let t50 = __kumiDecimal(orders_el42["shipping_cost"]);
-    let t26 = __kumiDecimalOp("core.add", acc49, t50);
-    let t51 = 1.0;
-    let t52 = __kumiDecimal(input["global_discount_rate"]);
-    let t37 = __kumiDecimalOp("core.sub", t51, t52);
-    let t38 = __kumiDecimalOp("core.mul:numeric", t26, t37);
-    let t53 = 0.15;
-    let t40 = __kumiDecimalOp("core.mul:numeric", t38, t53);
-    let t18 = __kumiDecimalOp("core.add", t38, t40);
-    arr54.push(t18);
+    let t52 = __kumiDecimal(orders_el44["shipping_cost"]);
+    let t26 = __kumiDecimalOp("core.add", acc51, t52);
+    let t53 = 1.0;
+    let t54 = __kumiDecimal(input["global_discount_rate"]);
+    let t38 = __kumiDecimalOp("core.sub", t53, t54);
+    let t39 = __kumiDecimalOp("core.mul:numeric", t26, t38);
+    let t55 = 0.15;
+    let t42 = __kumiDecimalOp("core.mul:numeric", t39, t55);
+    let t18 = __kumiDecimalOp("core.add", t39, t42);
+    arr56.push(t18);
   }
-  return __kumiSerialize(arr54);
+  return __kumiSerialize(arr56);
 }
 
 export function _discount_per_order(input) {
-  let t41 = input["orders"];
-  let arr53 = [];
-  for (let orders_i43 = 0; orders_i43 < t41.length; orders_i43++) {
-    let orders_el42 = t41[orders_i43];
-    let t44 = orders_el42["items"];
-    let acc49 = 0;
-    for (let items_i46 = 0; items_i46 < t44.length; items_i46++) {
-      let items_el45 = t44[items_i46];
-      let t47 = items_el45["quantity"];
-      let t48 = items_el45["unit_price"];
-      let t36 = t47 * t48;
-      acc49 += t36;
+  let t42 = input["orders"];
+  let arr54 = [];
+  for (let orders_i44 = 0; orders_i44 < t42.length; orders_i44++) {
+    let orders_el43 = t42[orders_i44];
+    let t45 = orders_el43["items"];
+    let acc50 = 0;
+    for (let items_i47 = 0; items_i47 < t45.length; items_i47++) {
+      let items_el46 = t45[items_i47];
+      let t48 = items_el46["quantity"];
+      let t49 = items_el46["unit_price"];
+      let t36 = t48 * t49;
+      acc50 += t36;
     }
-    let t50 = __kumiDecimal(orders_el42["shipping_cost"]);
-    let t29 = __kumiDecimalOp("core.add", acc49, t50);
-    let t51 = 1.0;
-    let t52 = __kumiDecimal(input["global_discount_rate"]);
-    let t39 = __kumiDecimalOp("core.sub", t51, t52);
-    let t40 = __kumiDecimalOp("core.mul:numeric", t29, t39);
-    let t21 = __kumiDecimalOp("core.sub", t29, t40);
-    arr53.push(t21);
+    let t51 = __kumiDecimal(orders_el43["shipping_cost"]);
+    let t29 = __kumiDecimalOp("core.add", acc50, t51);
+    let t52 = 1.0;
+    let t53 = __kumiDecimal(input["global_discount_rate"]);
+    let t40 = __kumiDecimalOp("core.sub", t52, t53);
+    let t41 = __kumiDecimalOp("core.mul:numeric", t29, t40);
+    let t21 = __kumiDecimalOp("core.sub", t29, t41);
+    arr54.push(t21);
   }
-  return __kumiSerialize(arr53);
+  return __kumiSerialize(arr54);
 }
 
 export function _total_orders(input) {
@@ -395,133 +395,133 @@ export function _total_orders(input) {
 }
 
 export function _total_revenue(input) {
-  let t51 = input["orders"];
-  let acc64 = __kumiDecimal(0);
-  for (let orders_i53 = 0; orders_i53 < t51.length; orders_i53++) {
-    let orders_el52 = t51[orders_i53];
-    let t54 = orders_el52["items"];
-    let acc59 = 0;
-    for (let items_i56 = 0; items_i56 < t54.length; items_i56++) {
-      let items_el55 = t54[items_i56];
-      let t57 = items_el55["quantity"];
-      let t58 = items_el55["unit_price"];
-      let t44 = t57 * t58;
-      acc59 += t44;
+  let t53 = input["orders"];
+  let acc66 = __kumiDecimal(0);
+  for (let orders_i55 = 0; orders_i55 < t53.length; orders_i55++) {
+    let orders_el54 = t53[orders_i55];
+    let t56 = orders_el54["items"];
+    let acc61 = 0;
+    for (let items_i58 = 0; items_i58 < t56.length; items_i58++) {
+      let items_el57 = t56[items_i58];
+      let t59 = items_el57["quantity"];
+      let t60 = items_el57["unit_price"];
+      let t44 = t59 * t60;
+      acc61 += t44;
     }
-    let t60 = __kumiDecimal(orders_el52["shipping_cost"]);
-    let t35 = __kumiDecimalOp("core.add", acc59, t60);
-    let t61 = 1.0;
-    let t62 = __kumiDecimal(input["global_discount_rate"]);
-    let t47 = __kumiDecimalOp("core.sub", t61, t62);
-    let t48 = __kumiDecimalOp("core.mul:numeric", t35, t47);
-    let t63 = 0.15;
-    let t50 = __kumiDecimalOp("core.mul:numeric", t48, t63);
-    let t40 = __kumiDecimalOp("core.add", t48, t50);
-    acc64 = __kumiDecimalOp("agg.sum", acc64, t40);
+    let t62 = __kumiDecimal(orders_el54["shipping_cost"]);
+    let t35 = __kumiDecimalOp("core.add", acc61, t62);
+    let t63 = 1.0;
+    let t64 = __kumiDecimal(input["global_discount_rate"]);
+    let t48 = __kumiDecimalOp("core.sub", t63, t64);
+    let t49 = __kumiDecimalOp("core.mul:numeric", t35, t48);
+    let t65 = 0.15;
+    let t52 = __kumiDecimalOp("core.mul:numeric", t49, t65);
+    let t40 = __kumiDecimalOp("core.add", t49, t52);
+    acc66 = __kumiDecimalOp("agg.sum", acc66, t40);
   }
-  return __kumiSerialize(acc64);
+  return __kumiSerialize(acc66);
 }
 
 export function _total_tax_collected(input) {
-  let t52 = input["orders"];
-  let acc65 = __kumiDecimal(0);
-  for (let orders_i54 = 0; orders_i54 < t52.length; orders_i54++) {
-    let orders_el53 = t52[orders_i54];
-    let t55 = orders_el53["items"];
-    let acc60 = 0;
-    for (let items_i57 = 0; items_i57 < t55.length; items_i57++) {
-      let items_el56 = t55[items_i57];
-      let t58 = items_el56["quantity"];
-      let t59 = items_el56["unit_price"];
-      let t45 = t58 * t59;
-      acc60 += t45;
+  let t54 = input["orders"];
+  let acc67 = __kumiDecimal(0);
+  for (let orders_i56 = 0; orders_i56 < t54.length; orders_i56++) {
+    let orders_el55 = t54[orders_i56];
+    let t57 = orders_el55["items"];
+    let acc62 = 0;
+    for (let items_i59 = 0; items_i59 < t57.length; items_i59++) {
+      let items_el58 = t57[items_i59];
+      let t60 = items_el58["quantity"];
+      let t61 = items_el58["unit_price"];
+      let t45 = t60 * t61;
+      acc62 += t45;
     }
-    let t61 = __kumiDecimal(orders_el53["shipping_cost"]);
-    let t37 = __kumiDecimalOp("core.add", acc60, t61);
-    let t62 = 1.0;
-    let t63 = __kumiDecimal(input["global_discount_rate"]);
-    let t48 = __kumiDecimalOp("core.sub", t62, t63);
-    let t49 = __kumiDecimalOp("core.mul:numeric", t37, t48);
-    let t64 = 0.15;
-    let t51 = __kumiDecimalOp("core.mul:numeric", t49, t64);
-    acc65 = __kumiDecimalOp("agg.sum", acc65, t51);
+    let t63 = __kumiDecimal(orders_el55["shipping_cost"]);
+    let t37 = __kumiDecimalOp("core.add", acc62, t63);
+    let t64 = 1.0;
+    let t65 = __kumiDecimal(input["global_discount_rate"]);
+    let t49 = __kumiDecimalOp("core.sub", t64, t65);
+    let t50 = __kumiDecimalOp("core.mul:numeric", t37, t49);
+    let t66 = 0.15;
+    let t53 = __kumiDecimalOp("core.mul:numeric", t50, t66);
+    acc67 = __kumiDecimalOp("agg.sum", acc67, t53);
+  }
+  return __kumiSerialize(acc67);
+}
+
+export function _total_discount_given(input) {
+  let t53 = input["orders"];
+  let acc65 = __kumiDecimal(0);
+  for (let orders_i55 = 0; orders_i55 < t53.length; orders_i55++) {
+    let orders_el54 = t53[orders_i55];
+    let t56 = orders_el54["items"];
+    let acc61 = 0;
+    for (let items_i58 = 0; items_i58 < t56.length; items_i58++) {
+      let items_el57 = t56[items_i58];
+      let t59 = items_el57["quantity"];
+      let t60 = items_el57["unit_price"];
+      let t47 = t59 * t60;
+      acc61 += t47;
+    }
+    let t62 = __kumiDecimal(orders_el54["shipping_cost"]);
+    let t39 = __kumiDecimalOp("core.add", acc61, t62);
+    let t63 = 1.0;
+    let t64 = __kumiDecimal(input["global_discount_rate"]);
+    let t51 = __kumiDecimalOp("core.sub", t63, t64);
+    let t52 = __kumiDecimalOp("core.mul:numeric", t39, t51);
+    let t43 = __kumiDecimalOp("core.sub", t39, t52);
+    acc65 = __kumiDecimalOp("agg.sum", acc65, t43);
   }
   return __kumiSerialize(acc65);
 }
 
-export function _total_discount_given(input) {
-  let t52 = input["orders"];
-  let acc64 = __kumiDecimal(0);
-  for (let orders_i54 = 0; orders_i54 < t52.length; orders_i54++) {
-    let orders_el53 = t52[orders_i54];
-    let t55 = orders_el53["items"];
-    let acc60 = 0;
-    for (let items_i57 = 0; items_i57 < t55.length; items_i57++) {
-      let items_el56 = t55[items_i57];
-      let t58 = items_el56["quantity"];
-      let t59 = items_el56["unit_price"];
-      let t47 = t58 * t59;
-      acc60 += t47;
-    }
-    let t61 = __kumiDecimal(orders_el53["shipping_cost"]);
-    let t39 = __kumiDecimalOp("core.add", acc60, t61);
-    let t62 = 1.0;
-    let t63 = __kumiDecimal(input["global_discount_rate"]);
-    let t50 = __kumiDecimalOp("core.sub", t62, t63);
-    let t51 = __kumiDecimalOp("core.mul:numeric", t39, t50);
-    let t43 = __kumiDecimalOp("core.sub", t39, t51);
-    acc64 = __kumiDecimalOp("agg.sum", acc64, t43);
-  }
-  return __kumiSerialize(acc64);
-}
-
 export function evaluate(input, { validate = false } = {}) {
   if (validate) { const violations = __kumiValidate(input); if (violations.length) throw new KumiInputError(violations); }
-  let t32 = input["orders"];
-  let acc46 = 0;
-  let acc47 = __kumiDecimal(0);
-  let acc48 = __kumiDecimal(0);
+  let t34 = input["orders"];
+  let acc48 = 0;
   let acc49 = __kumiDecimal(0);
-  let arr50 = [];
-  let arr51 = [];
+  let acc50 = __kumiDecimal(0);
+  let acc51 = __kumiDecimal(0);
   let arr52 = [];
   let arr53 = [];
   let arr54 = [];
   let arr55 = [];
-  for (let orders_i34 = 0; orders_i34 < t32.length; orders_i34++) {
-    let orders_el33 = t32[orders_i34];
-    let t35 = orders_el33["items"];
-    let acc40 = 0;
-    for (let items_i37 = 0; items_i37 < t35.length; items_i37++) {
-      let items_el36 = t35[items_i37];
-      let t38 = items_el36["quantity"];
-      let t39 = items_el36["unit_price"];
-      let t25 = t38 * t39;
-      acc40 += t25;
+  let arr56 = [];
+  let arr57 = [];
+  for (let orders_i36 = 0; orders_i36 < t34.length; orders_i36++) {
+    let orders_el35 = t34[orders_i36];
+    let t37 = orders_el35["items"];
+    let acc42 = 0;
+    for (let items_i39 = 0; items_i39 < t37.length; items_i39++) {
+      let items_el38 = t37[items_i39];
+      let t40 = items_el38["quantity"];
+      let t41 = items_el38["unit_price"];
+      let t25 = t40 * t41;
+      acc42 += t25;
     }
-    arr50.push(acc40);
-    let t41 = __kumiDecimal(orders_el33["shipping_cost"]);
-    let t8 = __kumiDecimalOp("core.add", acc40, t41);
-    arr51.push(t8);
-    let t42 = 1.0;
-    let t43 = __kumiDecimal(input["global_discount_rate"]);
-    let t28 = __kumiDecimalOp("core.sub", t42, t43);
-    let t29 = __kumiDecimalOp("core.mul:numeric", t8, t28);
-    arr52.push(t29);
-    let t44 = 0.15;
-    let t31 = __kumiDecimalOp("core.mul:numeric", t29, t44);
-    arr53.push(t31);
-    let t13 = __kumiDecimalOp("core.add", t29, t31);
-    arr54.push(t13);
-    let t14 = __kumiDecimalOp("core.sub", t8, t29);
-    arr55.push(t14);
-    let t45 = orders_el33["id"];
-    acc46 += 1;
-    acc47 = __kumiDecimalOp("agg.sum", acc47, t13);
-    acc48 = __kumiDecimalOp("agg.sum", acc48, t31);
-    acc49 = __kumiDecimalOp("agg.sum", acc49, t14);
+    arr52.push(acc42);
+    let t43 = __kumiDecimal(orders_el35["shipping_cost"]);
+    let t8 = __kumiDecimalOp("core.add", acc42, t43);
+    arr53.push(t8);
+    let t44 = 1.0;
+    let t45 = __kumiDecimal(input["global_discount_rate"]);
+    let t29 = __kumiDecimalOp("core.sub", t44, t45);
+    let t30 = __kumiDecimalOp("core.mul:numeric", t8, t29);
+    arr54.push(t30);
+    let t46 = 0.15;
+    let t33 = __kumiDecimalOp("core.mul:numeric", t30, t46);
+    arr55.push(t33);
+    let t13 = __kumiDecimalOp("core.add", t30, t33);
+    arr56.push(t13);
+    let t14 = __kumiDecimalOp("core.sub", t8, t30);
+    arr57.push(t14);
+    let t47 = orders_el35["id"];
+    acc48 += 1;
+    acc49 = __kumiDecimalOp("agg.sum", acc49, t13);
+    acc50 = __kumiDecimalOp("agg.sum", acc50, t33);
+    acc51 = __kumiDecimalOp("agg.sum", acc51, t14);
   }
-  let joint_result = { "order_subtotals": arr50, "order_with_shipping": arr51, "order_discounted": arr52, "order_tax": arr53, "order_totals": arr54, "discount_per_order": arr55, "total_orders": acc46, "total_revenue": acc47, "total_tax_collected": acc48, "total_discount_given": acc49 };
+  let joint_result = { "order_subtotals": arr52, "order_with_shipping": arr53, "order_discounted": arr54, "order_tax": arr55, "order_totals": arr56, "discount_per_order": arr57, "total_orders": acc48, "total_revenue": acc49, "total_tax_collected": acc50, "total_discount_given": acc51 };
   return __kumiSerialize(joint_result);
 }
 

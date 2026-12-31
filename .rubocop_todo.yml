@@ -193,9 +193,7 @@ Metrics/AbcSize:
     - 'lib/kumi/core/compiler/accessors/ravel_accessor.rb'
     - 'lib/kumi/core/expression_renderer.rb'
     - 'lib/kumi/core/functions/overload_resolver.rb'
-    - 'lib/kumi/core/ir/execution_engine/combinators.rb'
-    - 'lib/kumi/core/ir/execution_engine/interpreter.rb'
-    - 'lib/kumi/core/ir/execution_engine/profiler.rb'
+    - 'lib/kumi/dev/profiler.rb'
     - 'lib/kumi/core/irv2/module.rb'
     - 'lib/kumi/core/ruby_parser/sugar.rb'
     - 'lib/kumi/core/types/inference.rb'
@@ -232,7 +230,6 @@ Metrics/BlockLength:
     - 'lib/kumi/core/compiler/accessors/each_indexed_accessor.rb'
     - 'lib/kumi/core/compiler/accessors/materialize_accessor.rb'
     - 'lib/kumi/core/compiler/accessors/ravel_accessor.rb'
-    - 'lib/kumi/core/ir/execution_engine/interpreter.rb'
     - 'lib/kumi/core/ruby_parser/dsl_cascade_builder.rb'
     - 'lib/kumi/core/ruby_parser/sugar.rb'
     - 'lib/kumi/ir/df/passes/import_inlining.rb'
@@ -265,7 +262,7 @@ Metrics/ClassLength:
     - 'lib/kumi/core/analyzer/passes/snast_pass.rb'
     - 'lib/kumi/core/analyzer/passes/unsat_detector_pass.rb'
     - 'lib/kumi/core/compiler/access_planner_v2.rb'
-    - 'lib/kumi/core/ir/execution_engine/profiler.rb'
+    - 'lib/kumi/dev/profiler.rb'
     - 'lib/kumi/core/ruby_parser/dsl_cascade_builder.rb'
     - 'lib/kumi/core/ruby_parser/input_builder.rb'
     - 'lib/kumi/core/ruby_parser/schema_builder.rb'
@@ -297,9 +294,7 @@ Metrics/CyclomaticComplexity:
     - 'lib/kumi/core/compiler/accessors/ravel_accessor.rb'
     - 'lib/kumi/core/expression_renderer.rb'
     - 'lib/kumi/core/input/type_matcher.rb'
-    - 'lib/kumi/core/ir/execution_engine/combinators.rb'
-    - 'lib/kumi/core/ir/execution_engine/interpreter.rb'
-    - 'lib/kumi/core/ir/execution_engine/profiler.rb'
+    - 'lib/kumi/dev/profiler.rb'
     - 'lib/kumi/core/irv2/module.rb'
     - 'lib/kumi/core/types/inference.rb'
     - 'lib/kumi/core/types/normalizer.rb'
@@ -328,9 +323,7 @@ Metrics/MethodLength:
     - 'lib/kumi/core/compiler/accessors/each_indexed_accessor.rb'
     - 'lib/kumi/core/compiler/accessors/materialize_accessor.rb'
     - 'lib/kumi/core/compiler/accessors/ravel_accessor.rb'
-    - 'lib/kumi/core/ir/execution_engine/combinators.rb'
-    - 'lib/kumi/core/ir/execution_engine/interpreter.rb'
-    - 'lib/kumi/core/ir/execution_engine/profiler.rb'
+    - 'lib/kumi/dev/profiler.rb'
     - 'lib/kumi/core/irv2/module.rb'
     - 'lib/kumi/core/ruby_parser/dsl_cascade_builder.rb'
     - 'lib/kumi/core/ruby_parser/sugar.rb'
@@ -354,8 +347,7 @@ Metrics/ModuleLength:
     - 'lib/kumi/core/compiler/access_emit/base.rb'
     - 'lib/kumi/core/export/node_builders.rb'
     - 'lib/kumi/core/export/node_serializers.rb'
-    - 'lib/kumi/core/ir/execution_engine/interpreter.rb'
-    - 'lib/kumi/core/ir/execution_engine/profiler.rb'
+    - 'lib/kumi/dev/profiler.rb'
     - 'lib/kumi/dev/pretty_printer.rb'
     - 'lib/kumi/dev/profile_runner.rb'
     - 'lib/kumi/pack/builder.rb'
@@ -369,7 +361,7 @@ Metrics/ParameterLists:
     - 'lib/kumi/core/analyzer/passes/dependency_resolver_pass.rb'
     - 'lib/kumi/core/analyzer/structs/access_plan.rb'
     - 'lib/kumi/core/compiler/access_emit/base.rb'
-    - 'lib/kumi/core/ir/execution_engine/profiler.rb'
+    - 'lib/kumi/dev/profiler.rb'
     - 'lib/kumi/ir/df.rb'
     - 'lib/kumi/ir/df/ops/node.rb'
     - 'lib/kumi/ir/loop/builder.rb'
@@ -389,9 +381,7 @@ Metrics/PerceivedComplexity:
     - 'lib/kumi/core/analyzer/pass_manager.rb'
     - 'lib/kumi/core/compiler/access_emit/base.rb'
     - 'lib/kumi/core/compiler/access_planner_v2.rb'
-    - 'lib/kumi/core/ir/execution_engine/combinators.rb'
-    - 'lib/kumi/core/ir/execution_engine/interpreter.rb'
-    - 'lib/kumi/core/ir/execution_engine/profiler.rb'
+    - 'lib/kumi/dev/profiler.rb'
     - 'lib/kumi/dev/parse.rb'
     - 'lib/kumi/dev/profile_aggregator.rb'
     - 'lib/kumi/dev/profile_runner.rb'
@@ -405,7 +395,7 @@ Metrics/PerceivedComplexity:
 # Offense count: 2
 Naming/AccessorMethodName:
   Exclude:
-    - 'lib/kumi/core/ir/execution_engine/profiler.rb'
+    - 'lib/kumi/dev/profiler.rb'
     - 'lib/kumi/ir/base/builder.rb'
 
 # Offense count: 14
@@ -436,9 +426,7 @@ Naming/MethodParameterName:
     - 'lib/kumi/core/analyzer/state_serde.rb'
     - 'lib/kumi/core/compiler/accessors/base.rb'
     - 'lib/kumi/core/ir.rb'
-    - 'lib/kumi/core/ir/execution_engine/combinators.rb'
-    - 'lib/kumi/core/ir/execution_engine/profiler.rb'
-    - 'lib/kumi/core/ir/execution_engine/values.rb'
+    - 'lib/kumi/dev/profiler.rb'
     - 'lib/kumi/core/irv2/builder.rb'
     - 'lib/kumi/core/irv2/value.rb'
     - 'lib/kumi/core/nast.rb'
@@ -712,7 +700,6 @@ Style/DocumentDynamicEvalDefinition:
 # SupportedStyles: allowed_in_returns, forbidden
 Style/DoubleNegation:
   Exclude:
-    - 'lib/kumi/core/ir/execution_engine/interpreter.rb'
     - 'spec/kumi/core/analyzer/checkpoint_spec.rb'
 
 # Offense count: 1
@@ -797,7 +784,7 @@ Style/HashTransformValues:
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Style/IdenticalConditionalBranches:
   Exclude:
-    - 'lib/kumi/core/ir/execution_engine/profiler.rb'
+    - 'lib/kumi/dev/profiler.rb'
     - 'lib/kumi/dev/parse.rb'
 
 # Offense count: 7
@@ -806,8 +793,6 @@ Style/IfUnlessModifier:
   Exclude:
     - 'lib/kumi/core/analyzer/pass_manager.rb'
     - 'lib/kumi/core/analyzer/passes/attach_terminal_info_pass.rb'
-    - 'lib/kumi/core/ir/execution_engine/combinators.rb'
-    - 'lib/kumi/core/ir/execution_engine/interpreter.rb'
     - 'lib/kumi/ir/base/instruction.rb'
     - 'lib/kumi/ir/df/validator.rb'
     - 'lib/kumi/ir/loop/lower.rb'
@@ -835,7 +820,7 @@ Style/MapToHash:
 # Offense count: 19
 Style/MultilineBlockChain:
   Exclude:
-    - 'lib/kumi/core/ir/execution_engine/profiler.rb'
+    - 'lib/kumi/dev/profiler.rb'
     - 'lib/kumi/dev/profile_aggregator.rb'
     - 'lib/kumi/dev/profile_runner.rb'
     - 'spec/integration/location_tracking_spec.rb'
@@ -858,8 +843,7 @@ Style/NumericPredicate:
     - 'lib/kumi/core/analyzer/passes/formal_constraint_propagator.rb'
     - 'lib/kumi/core/error_reporter.rb'
     - 'lib/kumi/core/errors.rb'
-    - 'lib/kumi/core/ir/execution_engine/combinators.rb'
-    - 'lib/kumi/core/ir/execution_engine/profiler.rb'
+    - 'lib/kumi/dev/profiler.rb'
     - 'lib/kumi/dev/profile_aggregator.rb'
     - 'lib/kumi/dev/profile_runner.rb'
 
@@ -893,7 +877,6 @@ Style/SlicingWithRange:
   Exclude:
     - 'lib/kumi/core/analyzer/passes/attach_terminal_info_pass.rb'
     - 'lib/kumi/core/analyzer/passes/dependency_resolver_pass.rb'
-    - 'lib/kumi/core/ir/execution_engine/combinators.rb'
     - 'lib/kumi/pack/builder.rb'
 
 # Offense count: 3

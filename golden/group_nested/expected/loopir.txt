@@ -1,0 +1,109 @@
+function names:
+  %v6 = load_input [key=:groups] One -> "unknown"
+  %arr14 = array_init One -> "unknown"
+  %groups_el7 = loop_start (:v6) [index=:groups_i8] groups -> "unknown"
+    %v9 = load_field (:groups_el7) [field=:members] One -> "unknown"
+    %arr15 = array_init One -> "unknown"
+    %members_el10 = loop_start (:v9) [index=:members_i11] groups.group.members -> "unknown"
+      %v12 = load_field (:members_el10) [field=:name] One -> string
+      array_push (:arr15, :v12) One -> "unknown"
+    loop_end groups.group.members -> "unknown"
+    array_push (:arr14, :arr15) One -> "unknown"
+  loop_end groups -> "unknown"
+function members_by_name:
+  %v13 = load_input [key=:groups] One -> "unknown"
+  %arr24 = array_init One -> "unknown"
+  %groups_el14 = loop_start (:v13) [index=:groups_i15] groups -> "unknown"
+    %v16 = load_field (:groups_el14) [field=:members] One -> "unknown"
+    %totals20 = table_init One -> "unknown"
+    %members_el17 = loop_start (:v16) [index=:members_i18] groups.group.members -> "unknown"
+      %v19 = load_field (:members_el17) [field=:name] One -> string
+      table_write (:totals20, :v19, :v19) One -> "unknown"
+    loop_end groups.group.members -> "unknown"
+    %keys21 = table_keys (:totals20) One -> "unknown"
+    %arr25 = array_init One -> "unknown"
+    %key22 = loop_start (:keys21) [index=:key_index23] Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> "unknown"
+      array_push (:arr25, :key22) One -> "unknown"
+    loop_end Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> "unknown"
+    array_push (:arr24, :arr25) One -> "unknown"
+  loop_end groups -> "unknown"
+function sizes:
+  %v16 = load_input [key=:groups] One -> "unknown"
+  %arr29 = array_init One -> "unknown"
+  %groups_el17 = loop_start (:v16) [index=:groups_i18] groups -> "unknown"
+    %v19 = load_field (:groups_el17) [field=:members] One -> "unknown"
+    %totals23 = table_init One -> "unknown"
+    %seed24 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+    %members_el20 = loop_start (:v19) [index=:members_i21] groups.group.members -> "unknown"
+      %v22 = load_field (:members_el20) [field=:name] One -> string
+      %acc25 = table_read (:totals23, :v22, :seed24) One -> integer
+      acc_step (:acc25, :v22) [fn=:agg.count, nil_init=false] One -> integer
+      table_write (:totals23, :v22, :acc25) One -> "unknown"
+    loop_end groups.group.members -> "unknown"
+    %keys26 = table_keys (:totals23) One -> "unknown"
+    %arr30 = array_init One -> "unknown"
+    %key27 = loop_start (:keys26) [index=:key_index28] Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> "unknown"
+      %v10 = table_read (:totals23, :key27, :seed24) Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> integer
+      array_push (:arr30, :v10) One -> "unknown"
+    loop_end Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> "unknown"
+    array_push (:arr29, :arr30) One -> "unknown"
+  loop_end groups -> "unknown"
+function totals:
+  %v19 = load_input [key=:groups] One -> "unknown"
+  %arr33 = array_init One -> "unknown"
+  %groups_el20 = loop_start (:v19) [index=:groups_i21] groups -> "unknown"
+    %v22 = load_field (:groups_el20) [field=:members] One -> "unknown"
+    %totals26 = table_init One -> "unknown"
+    %seed27 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+    %members_el23 = loop_start (:v22) [index=:members_i24] groups.group.members -> "unknown"
+      %v25 = load_field (:members_el23) [field=:name] One -> string
+      %acc28 = table_read (:totals26, :v25, :seed27) One -> integer
+      acc_step (:acc28, :v25) [fn=:agg.count, nil_init=false] One -> integer
+      table_write (:totals26, :v25, :acc28) One -> "unknown"
+    loop_end groups.group.members -> "unknown"
+    %keys29 = table_keys (:totals26) One -> "unknown"
+    %acc32 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+    %key30 = loop_start (:keys29) [index=:key_index31] Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> "unknown"
+      %v18 = table_read (:totals26, :key30, :seed27) Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> integer
+      acc_step (:acc32, :v18) [fn=:agg.sum, nil_init=false] One -> integer
+    loop_end Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> "unknown"
+    array_push (:arr33, :acc32) One -> "unknown"
+  loop_end groups -> "unknown"
+function __kumi_evaluate:
+  %v9 = load_input [key=:groups] One -> "unknown"
+  %arr30 = array_init One -> "unknown"
+  %arr32 = array_init One -> "unknown"
+  %arr34 = array_init One -> "unknown"
+  %groups_el10 = loop_start (:v9) [index=:groups_i11] groups -> "unknown"
+    %v12 = load_field (:groups_el10) [field=:members] One -> "unknown"
+    %totals16 = table_init One -> "unknown"
+    %members_el13 = loop_start (:v12) [index=:members_i14] groups.group.members -> "unknown"
+      %v15 = load_field (:members_el13) [field=:name] One -> string
+      table_write (:totals16, :v15, :v15) One -> "unknown"
+    loop_end groups.group.members -> "unknown"
+    %keys17 = table_keys (:totals16) One -> "unknown"
+    %arr31 = array_init One -> "unknown"
+    %key18 = loop_start (:keys17) [index=:key_index19] Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> "unknown"
+      array_push (:arr31, :key18) One -> "unknown"
+    loop_end Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> "unknown"
+    array_push (:arr30, :arr31) One -> "unknown"
+    %totals23 = table_init One -> "unknown"
+    %seed24 = acc_init [fn=:agg.count, init=0, nil_init=false] One -> integer
+    %members_el20 = loop_start (:v12) [index=:members_i21] groups.group.members -> "unknown"
+      %v22 = load_field (:members_el20) [field=:name] One -> string
+      %acc25 = table_read (:totals23, :v22, :seed24) One -> integer
+      acc_step (:acc25, :v22) [fn=:agg.count, nil_init=false] One -> integer
+      table_write (:totals23, :v22, :acc25) One -> "unknown"
+    loop_end groups.group.members -> "unknown"
+    %keys26 = table_keys (:totals23) One -> "unknown"
+    %acc29 = acc_init [fn=:agg.sum, init=0, nil_init=false] One -> integer
+    %arr33 = array_init One -> "unknown"
+    %key27 = loop_start (:keys26) [index=:key_index28] Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> "unknown"
+      %v7 = table_read (:totals23, :key27, :seed24) Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> integer
+      array_push (:arr33, :v7) One -> "unknown"
+      acc_step (:acc29, :v7) [fn=:agg.sum, nil_init=false] One -> integer
+    loop_end Distinct(groups.group.members, groups.group.members.member.name, over: groups) -> "unknown"
+    array_push (:arr32, :arr33) One -> "unknown"
+    array_push (:arr34, :acc29) One -> "unknown"
+  loop_end groups -> "unknown"
+  %joint_result = make_object (:arr30, :arr32, :arr34) [keys=[:members_by_name, :sizes, :totals]] One -> hash

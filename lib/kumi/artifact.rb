@@ -12,7 +12,7 @@ module Kumi
   # logic together so the artifact invariants remain visible in one place.
   # rubocop:disable Metrics/ModuleLength, Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   module Artifact
-    FORMAT_VERSION = 1
+    FORMAT_VERSION = 2
     TARGET_FILES = { ruby: "schema.rb", javascript: "schema.mjs" }.freeze
 
     module_function
@@ -21,6 +21,7 @@ module Kumi
       imports = transitive_imports(syntax_tree)
       canonical_ast = Kumi::Syntax::Root.stable_encode([syntax_tree, syntax_tree.hints])
       payload = {
+        format_version: FORMAT_VERSION,
         ast: canonical_ast,
         imports:,
         registry_digest: registry.registry_ref,

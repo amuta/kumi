@@ -1,29 +1,29 @@
 function app_name:
-  %v1 = load_input [key=:config, chain=[], plan_ref="config"] [] -> string
-  %v2 = load_field (:v1) [field=:app_name, plan_ref="config.app_name"] [] -> string
+  %v1 = load_input [key=:config, chain=[], plan_ref="config"] One -> hash
+  %v2 = load_field (:v1) [field=:app_name, plan_ref="config.app_name"] One -> string
 function all_flags:
-  %v3 = load_input [key=:config, chain=[], plan_ref="config"] [feature_flags] -> string
-  %v4 = load_field (:v3) [field=:feature_flags, plan_ref="config.feature_flags"] [feature_flags] -> string
-  %v5 = load_field (:v4) [field=:flag_name, plan_ref="config.feature_flags.flag_name"] [feature_flags] -> string
+  %v3 = load_input [key=:config, chain=[], plan_ref="config"] One -> hash
+  %v4 = load_field (:v3) [field=:feature_flags, plan_ref="config.feature_flags"] One -> array<string>
+  %v5 = load_field (:v4) [field=:flag_name, plan_ref="config.feature_flags.flag_name"] config.feature_flags -> string
 function server_hostnames:
-  %v6 = load_input [key=:config, chain=[], plan_ref="config"] [servers] -> string
-  %v7 = load_field (:v6) [field=:servers, plan_ref="config.servers"] [servers] -> string
-  %v8 = load_field (:v7) [field=:server, plan_ref="config.servers.server"] [servers] -> string
-  %v9 = load_field (:v8) [field=:hostname, plan_ref="config.servers.server.hostname"] [servers] -> string
+  %v6 = load_input [key=:config, chain=[], plan_ref="config"] One -> hash
+  %v7 = load_field (:v6) [field=:servers, plan_ref="config.servers"] One -> array<hash>
+  %v8 = load_field (:v7) [field=:server, plan_ref="config.servers.server"] config.servers -> hash
+  %v9 = load_field (:v8) [field=:hostname, plan_ref="config.servers.server.hostname"] config.servers -> string
 function server_count:
-  %v10 = load_input [key=:config, chain=[], plan_ref="config"] [] -> array<hash>
-  %v11 = load_field (:v10) [field=:servers, plan_ref="config.servers"] [] -> array<hash>
-  %v12 = map (:v11) [fn=:core.array_size] [] -> integer
+  %v10 = load_input [key=:config, chain=[], plan_ref="config"] One -> hash
+  %v11 = load_field (:v10) [field=:servers, plan_ref="config.servers"] One -> array<hash>
+  %v12 = map (:v11) [fn=:core.array_size] One -> integer
 function total_ports:
-  %v13 = load_input [key=:config, chain=[], plan_ref="config"] [servers] -> integer
-  %v14 = load_field (:v13) [field=:servers, plan_ref="config.servers"] [servers] -> integer
-  %v15 = load_field (:v14) [field=:server, plan_ref="config.servers.server"] [servers] -> integer
-  %v16 = load_field (:v15) [field=:port, plan_ref="config.servers.server.port"] [servers] -> integer
-  %v17 = reduce (:v16) [fn=:agg.sum, over_axes=[:servers]] [] -> integer
+  %v13 = load_input [key=:config, chain=[], plan_ref="config"] One -> hash
+  %v14 = load_field (:v13) [field=:servers, plan_ref="config.servers"] One -> array<hash>
+  %v15 = load_field (:v14) [field=:server, plan_ref="config.servers.server"] config.servers -> hash
+  %v16 = load_field (:v15) [field=:port, plan_ref="config.servers.server.port"] config.servers -> integer
+  %v17 = reduce (:v16) [fn=:agg.sum, link=config.servers.parent] One -> integer
 function __kumi_evaluate:
-  %joint_value_0 = decl_ref [name=:app_name] [] -> string
-  %joint_value_1 = decl_ref [name=:all_flags] [feature_flags] -> string
-  %joint_value_2 = decl_ref [name=:server_hostnames] [servers] -> string
-  %joint_value_3 = decl_ref [name=:server_count] [] -> integer
-  %joint_value_4 = decl_ref [name=:total_ports] [] -> integer
-  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4) [keys=[:app_name, :all_flags, :server_hostnames, :server_count, :total_ports]] [] -> hash
+  %joint_value_0 = decl_ref [name=:app_name] One -> string
+  %joint_value_1 = decl_ref [name=:all_flags] config.feature_flags -> string
+  %joint_value_2 = decl_ref [name=:server_hostnames] config.servers -> string
+  %joint_value_3 = decl_ref [name=:server_count] One -> integer
+  %joint_value_4 = decl_ref [name=:total_ports] One -> integer
+  %joint_result = make_object (:joint_value_0, :joint_value_1, :joint_value_2, :joint_value_3, :joint_value_4) [keys=[:app_name, :all_flags, :server_hostnames, :server_count, :total_ports]] One -> hash

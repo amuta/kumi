@@ -1,188 +1,188 @@
 (SNAST
   (VALUE b1
     (Call :core.lte
-      (InputRef birth_year key_chain=[]) :: [] -> integer
-      (Const 1937) :: [] -> integer
-    ) :: [] -> boolean
-  ) :: [] -> boolean
+      (InputRef birth_year key_chain=[]) :: One -> integer
+      (Const 1937) :: One -> integer
+    ) :: One -> boolean
+  ) :: One -> boolean
   (VALUE b2
     (Call :core.and
       (Call :core.gte
-        (InputRef birth_year key_chain=[]) :: [] -> integer
-        (Const 1938) :: [] -> integer
-      ) :: [] -> boolean
+        (InputRef birth_year key_chain=[]) :: One -> integer
+        (Const 1938) :: One -> integer
+      ) :: One -> boolean
       (Call :core.lte
-        (InputRef birth_year key_chain=[]) :: [] -> integer
-        (Const 1942) :: [] -> integer
-      ) :: [] -> boolean
-    ) :: [] -> boolean
-  ) :: [] -> boolean
+        (InputRef birth_year key_chain=[]) :: One -> integer
+        (Const 1942) :: One -> integer
+      ) :: One -> boolean
+    ) :: One -> boolean
+  ) :: One -> boolean
   (VALUE b3
     (Call :core.and
       (Call :core.gte
-        (InputRef birth_year key_chain=[]) :: [] -> integer
-        (Const 1943) :: [] -> integer
-      ) :: [] -> boolean
+        (InputRef birth_year key_chain=[]) :: One -> integer
+        (Const 1943) :: One -> integer
+      ) :: One -> boolean
       (Call :core.lte
-        (InputRef birth_year key_chain=[]) :: [] -> integer
-        (Const 1954) :: [] -> integer
-      ) :: [] -> boolean
-    ) :: [] -> boolean
-  ) :: [] -> boolean
+        (InputRef birth_year key_chain=[]) :: One -> integer
+        (Const 1954) :: One -> integer
+      ) :: One -> boolean
+    ) :: One -> boolean
+  ) :: One -> boolean
   (VALUE b4
     (Call :core.and
       (Call :core.gte
-        (InputRef birth_year key_chain=[]) :: [] -> integer
-        (Const 1955) :: [] -> integer
-      ) :: [] -> boolean
+        (InputRef birth_year key_chain=[]) :: One -> integer
+        (Const 1955) :: One -> integer
+      ) :: One -> boolean
       (Call :core.lte
-        (InputRef birth_year key_chain=[]) :: [] -> integer
-        (Const 1959) :: [] -> integer
-      ) :: [] -> boolean
-    ) :: [] -> boolean
-  ) :: [] -> boolean
+        (InputRef birth_year key_chain=[]) :: One -> integer
+        (Const 1959) :: One -> integer
+      ) :: One -> boolean
+    ) :: One -> boolean
+  ) :: One -> boolean
   (VALUE b5
     (Call :core.gte
-      (InputRef birth_year key_chain=[]) :: [] -> integer
-      (Const 1960) :: [] -> integer
-    ) :: [] -> boolean
-  ) :: [] -> boolean
+      (InputRef birth_year key_chain=[]) :: One -> integer
+      (Const 1960) :: One -> integer
+    ) :: One -> boolean
+  ) :: One -> boolean
   (VALUE full_retirement_age
     (Select
-      (Ref b1) :: [] -> boolean
-      (Const 65.0) :: [] -> float
+      (Ref b1) :: One -> boolean
+      (Const 65.0) :: One -> float
       (Select
-        (Ref b2) :: [] -> boolean
+        (Ref b2) :: One -> boolean
         (Call :core.add
-          (Const 65.0) :: [] -> float
+          (Const 65.0) :: One -> float
           (Call :core.mul:numeric
             (Call :core.sub
-              (InputRef birth_year key_chain=[]) :: [] -> integer
-              (Const 1937) :: [] -> integer
-            ) :: [] -> integer
+              (InputRef birth_year key_chain=[]) :: One -> integer
+              (Const 1937) :: One -> integer
+            ) :: One -> integer
             (Call :core.div
-              (Const 2.0) :: [] -> float
-              (Const 12.0) :: [] -> float
-            ) :: [] -> float
-          ) :: [] -> float
-        ) :: [] -> float
+              (Const 2.0) :: One -> float
+              (Const 12.0) :: One -> float
+            ) :: One -> float
+          ) :: One -> float
+        ) :: One -> float
         (Select
-          (Ref b3) :: [] -> boolean
-          (Const 66.0) :: [] -> float
+          (Ref b3) :: One -> boolean
+          (Const 66.0) :: One -> float
           (Select
-            (Ref b4) :: [] -> boolean
+            (Ref b4) :: One -> boolean
             (Call :core.add
-              (Const 66.0) :: [] -> float
+              (Const 66.0) :: One -> float
               (Call :core.mul:numeric
                 (Call :core.sub
-                  (InputRef birth_year key_chain=[]) :: [] -> integer
-                  (Const 1954) :: [] -> integer
-                ) :: [] -> integer
+                  (InputRef birth_year key_chain=[]) :: One -> integer
+                  (Const 1954) :: One -> integer
+                ) :: One -> integer
                 (Call :core.div
-                  (Const 2.0) :: [] -> float
-                  (Const 12.0) :: [] -> float
-                ) :: [] -> float
-              ) :: [] -> float
-            ) :: [] -> float
+                  (Const 2.0) :: One -> float
+                  (Const 12.0) :: One -> float
+                ) :: One -> float
+              ) :: One -> float
+            ) :: One -> float
             (Select
-              (Ref b5) :: [] -> boolean
-              (Const 67.0) :: [] -> float
-              (Const 67.0) :: [] -> float
-            ) :: [] -> float
-          ) :: [] -> float
-        ) :: [] -> float
-      ) :: [] -> float
-    ) :: [] -> float
-  ) :: [] -> float
+              (Ref b5) :: One -> boolean
+              (Const 67.0) :: One -> float
+              (Const 67.0) :: One -> float
+            ) :: One -> float
+          ) :: One -> float
+        ) :: One -> float
+      ) :: One -> float
+    ) :: One -> float
+  ) :: One -> float
   (VALUE months_delayed
     (Fold :agg.max
       (Tuple
-        (Const 0) :: [] -> integer
+        (Const 0) :: One -> integer
         (Call :core.mul:numeric
-          (Const 12) :: [] -> integer
+          (Const 12) :: One -> integer
           (Call :core.sub
-            (InputRef claiming_age key_chain=[]) :: [] -> integer
-            (Ref full_retirement_age) :: [] -> float
-          ) :: [] -> float
-        ) :: [] -> float
-      ) :: [] -> tuple<integer, float>
-    ) :: [] -> float
-  ) :: [] -> float
+            (InputRef claiming_age key_chain=[]) :: One -> integer
+            (Ref full_retirement_age) :: One -> float
+          ) :: One -> float
+        ) :: One -> float
+      ) :: One -> tuple<integer, float>
+    ) :: One -> float
+  ) :: One -> float
   (VALUE months_early
     (Fold :agg.max
       (Tuple
-        (Const 0) :: [] -> integer
+        (Const 0) :: One -> integer
         (Call :core.mul:numeric
-          (Const 12) :: [] -> integer
+          (Const 12) :: One -> integer
           (Call :core.sub
-            (Ref full_retirement_age) :: [] -> float
-            (InputRef claiming_age key_chain=[]) :: [] -> integer
-          ) :: [] -> float
-        ) :: [] -> float
-      ) :: [] -> tuple<integer, float>
-    ) :: [] -> float
-  ) :: [] -> float
+            (Ref full_retirement_age) :: One -> float
+            (InputRef claiming_age key_chain=[]) :: One -> integer
+          ) :: One -> float
+        ) :: One -> float
+      ) :: One -> tuple<integer, float>
+    ) :: One -> float
+  ) :: One -> float
   (VALUE months_early_first_36
     (Fold :agg.min
       (Tuple
-        (Const 36) :: [] -> integer
-        (Ref months_early) :: [] -> float
-      ) :: [] -> tuple<integer, float>
-    ) :: [] -> float
-  ) :: [] -> float
+        (Const 36) :: One -> integer
+        (Ref months_early) :: One -> float
+      ) :: One -> tuple<integer, float>
+    ) :: One -> float
+  ) :: One -> float
   (VALUE months_early_additional
     (Fold :agg.min
       (Tuple
         (Fold :agg.max
           (Tuple
-            (Const 0) :: [] -> integer
+            (Const 0) :: One -> integer
             (Call :core.sub
-              (Ref months_early) :: [] -> float
-              (Const 36) :: [] -> integer
-            ) :: [] -> float
-          ) :: [] -> tuple<integer, float>
-        ) :: [] -> float
-        (Const 24) :: [] -> integer
-      ) :: [] -> tuple<float, integer>
-    ) :: [] -> float
-  ) :: [] -> float
+              (Ref months_early) :: One -> float
+              (Const 36) :: One -> integer
+            ) :: One -> float
+          ) :: One -> tuple<integer, float>
+        ) :: One -> float
+        (Const 24) :: One -> integer
+      ) :: One -> tuple<float, integer>
+    ) :: One -> float
+  ) :: One -> float
   (VALUE adj
     (Call :core.add
       (Call :core.add
         (Call :core.add
-          (Const 1.0) :: [] -> float
+          (Const 1.0) :: One -> float
           (Call :core.mul:numeric
-            (Ref months_early_first_36) :: [] -> float
+            (Ref months_early_first_36) :: One -> float
             (Call :core.mul:numeric
               (Call :core.div
-                (Const -5.0) :: [] -> float
-                (Const 9.0) :: [] -> float
-              ) :: [] -> float
-              (Const 0.01) :: [] -> float
-            ) :: [] -> float
-          ) :: [] -> float
-        ) :: [] -> float
+                (Const -5.0) :: One -> float
+                (Const 9.0) :: One -> float
+              ) :: One -> float
+              (Const 0.01) :: One -> float
+            ) :: One -> float
+          ) :: One -> float
+        ) :: One -> float
         (Call :core.mul:numeric
-          (Ref months_early_additional) :: [] -> float
+          (Ref months_early_additional) :: One -> float
           (Call :core.mul:numeric
             (Call :core.div
-              (Const -5.0) :: [] -> float
-              (Const 12.0) :: [] -> float
-            ) :: [] -> float
-            (Const 0.01) :: [] -> float
-          ) :: [] -> float
-        ) :: [] -> float
-      ) :: [] -> float
+              (Const -5.0) :: One -> float
+              (Const 12.0) :: One -> float
+            ) :: One -> float
+            (Const 0.01) :: One -> float
+          ) :: One -> float
+        ) :: One -> float
+      ) :: One -> float
       (Call :core.mul:numeric
-        (Ref months_delayed) :: [] -> float
+        (Ref months_delayed) :: One -> float
         (Call :core.mul:numeric
           (Call :core.div
-            (Const 2.0) :: [] -> float
-            (Const 3.0) :: [] -> float
-          ) :: [] -> float
-          (Const 0.01) :: [] -> float
-        ) :: [] -> float
-      ) :: [] -> float
-    ) :: [] -> float
-  ) :: [] -> float
+            (Const 2.0) :: One -> float
+            (Const 3.0) :: One -> float
+          ) :: One -> float
+          (Const 0.01) :: One -> float
+        ) :: One -> float
+      ) :: One -> float
+    ) :: One -> float
+  ) :: One -> float
 )
