@@ -1,11 +1,12 @@
 # Releasing
 
-Use the release rake tasks from a clean worktree on the branch you intend to publish.
+Commit the implementation and its `Unreleased` changelog entry first. Start
+release preparation with a clean worktree on the branch you intend to publish.
 
 ## Prepare a Version
 
 ```sh
-bundle exec rake release:prepare VERSION=0.0.35
+bundle exec rake release:prepare VERSION=0.4.0
 ```
 
 This updates:
@@ -13,27 +14,31 @@ This updates:
 - `lib/kumi/version.rb`
 - `CHANGELOG.md`
 - `Gemfile.lock`
+- `golden/*/expected/schema_ruby.rb` (version-dependent module names only)
 
 The task moves the current `Unreleased` changelog content into a dated release section. It refuses to release an empty changelog unless `ALLOW_EMPTY_CHANGELOG=1` is set.
 
-## Verify and Install Locally
+## Verify Locally
 
 ```sh
-bundle exec rake release:install
+bundle exec rake release:verify
 ```
 
-This runs the full spec suite, builds `pkg/kumi-<version>.gem`, and installs that gem locally with `--no-document`.
+This builds `pkg/kumi-<version>.gem`, runs the specs and golden checks, and
+verifies that the package checksum stayed the same. The specs exercise a
+temporary installation. Use `bundle exec rake release:install` if you also
+want to install the verified gem in your local Ruby environment.
 
 To include the full RuboCop task in release verification:
 
 ```sh
-STRICT=1 bundle exec rake release:install
+STRICT=1 bundle exec rake release:verify
 ```
 
 ## Publish to RubyGems
 
 ```sh
-bundle exec rake release:publish VERSION=0.0.35
+bundle exec rake release:publish VERSION=0.4.0
 ```
 
 The publish task requires the explicit `VERSION` to match `lib/kumi/version.rb`, reruns release verification, then runs `gem push`.
@@ -43,10 +48,11 @@ It also requires a clean git worktree so the published gem matches committed sou
 
 ```sh
 git diff
-bundle exec rake release:install
-git add lib/kumi/version.rb CHANGELOG.md Gemfile.lock Rakefile tasks/release.rake docs/RELEASING.md
-git commit -m "Release 0.0.35"
-bundle exec rake release:publish VERSION=0.0.35
-git tag v0.0.35
+bundle exec rake release:verify
+git add lib/kumi/version.rb CHANGELOG.md Gemfile.lock 'golden/*/expected/schema_ruby.rb'
+git diff --cached --check
+git commit -m "Prepare Kumi 0.4.0"
+bundle exec rake release:publish VERSION=0.4.0
+git tag v0.4.0
 git push origin HEAD --tags
 ```

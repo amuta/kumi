@@ -1,10 +1,15 @@
 ## [Unreleased]
 
+## [0.4.0] – 2026-12-31
+
 ### Added
 - Filter rows with `where` and read another field on those rows with `pull`.
 - Group rows with `distinct`. Keys keep their first-seen order within each parent.
 - Use `to:` on reductions to select a grouping, either side of a pair, or
   an ancestor such as `:one` for a total across nested arrays.
+- Compose function and kernel libraries with `Kumi::FunctionRegistry.compose`
+  and register custom backends with `Kumi::Compiler`. Each backend receives
+  a checked program and returns generated files.
 
 ### Changed
 - **Breaking change.** `cross(uid) + outer(uid)` now reads the same right-hand
@@ -17,6 +22,11 @@
 ### Fixed
 - Keep nested self-pairs within their parent and distinguish sibling arrays
   with the same field name by their full input paths.
+- Isolate compiler passes across concurrent analyses and preserve import
+  dependencies when resuming from a checkpoint.
+- Validate extension calls before expansion and initialize reduction
+  accumulators once for both inline and helper kernels.
+- Parse numeric prefixes consistently across Ruby 3.1 through 3.4.
 
 ### Upgrading
 - Rebuild precompiled artifacts with `bin/kumi build` or `rake kumi:compile`
